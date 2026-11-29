@@ -25,24 +25,6 @@ export const metadata: Metadata = {
   }
 };
 
-const faqItems = [
-  {
-    question: "Who are the best 5-star free agent coaches in Football Manager 27?",
-    answer:
-      "Standout unattached FM27 specialists include Pepe (5.0★ Defending and Possession Tactical), Ricardo Carvalho (4.5★ Defending Tactical), Dennis Bergkamp (4.0★ Attacking and Possession Technical), and 95 free-agent coaches available with zero club compensation."
-  },
-  {
-    question: "How do I filter FM27 coaches by Tactical vs Technical training roles?",
-    answer:
-      "Click Defending, Possession, or Attacking in the top visual pitch zones to reveal the Tactical and Technical focus selector, then combine it with Free Agents, Covers 3+ Roles, or 4.5★+ filters."
-  },
-  {
-    question: "How do I avoid losing half a star on training workload in FM27?",
-    answer:
-      "Assign each specialist to a single primary training category so their workload stays Light, and keep an assistant manager or multi-role coach (Covers 3+ Roles) sharing high-volume squad categories."
-  }
-];
-
 const structuredData = [
   {
     "@context": "https://schema.org",
@@ -61,60 +43,31 @@ const structuredData = [
       { "@type": "ListItem", position: 1, name: "FM Workbench", item: `${siteUrl}/` },
       { "@type": "ListItem", position: 2, name: "FM27 Best Coaches", item: `${siteUrl}/fm27-best-coaches` }
     ]
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqItems.map((item) => ({
-      "@type": "Question",
-      name: item.question,
-      acceptedAnswer: { "@type": "Answer", text: item.answer }
-    }))
   }
 ];
 
 export default function Fm27BestCoachesPage() {
   const seoFooter = (
-    <section className="iw-seo-fold" aria-labelledby="bestCoachesGuideHeading">
-      <h2 id="bestCoachesGuideHeading">Building a 5-Star Backroom Coaching Staff in FM27</h2>
-      <p style={{ margin: "0 0 14px" }}>
-        Our Football Manager 27 staff database indexes <strong>321 verified 4.0★–5.0★ specialist coaches</strong> across Defending, Possession, Attacking, Fitness, Goalkeeping, and Set Pieces. Filter by <strong>Free Agents (95)</strong> to sign elite staff without compensation, compare two targets side-by-side, explore{" "}
-        <Link href="/fm27-football-legends" style={{ color: "var(--accent-ink)", textDecoration: "underline" }}>
-          92 Signable Football Legends
-        </Link>
-        , or test custom regens in the{" "}
-        <Link href="/" style={{ color: "var(--accent-ink)", textDecoration: "underline" }}>
-          FM27 Coach Calculator
-        </Link>
-        .
+    <footer className="iw-micro-foot">
+      <p className="iw-micro-summary">
+        Curated Football Manager 27 database of 321 verified 4.0★–5.0★ specialist coaches and 95 free agents — evaluate custom regens in the{" "}
+        <Link href="/">FM27 Coach Calculator</Link> or read our{" "}
+        <Link href="/fm26-coach-star-ratings-guide">Star Ratings Guide</Link>.
       </p>
-
-      <div>
-        {faqItems.map((f) => (
-          <details key={f.question} className="iw-faq-item">
-            <summary>{f.question}</summary>
-            <p>{f.answer}</p>
-          </details>
-        ))}
-      </div>
-
-      <footer className="iw-site-links">
+      <div className="iw-micro-links">
         <nav aria-label="Footer navigation">
           <Link href="/">FM27 Calculator</Link>
-          <Link href="/fm27-best-coaches">Best Coaches (321)</Link>
           <Link href="/fm27-football-legends">Football Legends (92)</Link>
           <Link href="/methodology">Methodology</Link>
-          <Link href="/fm26-staff-attributes-explained">Attributes Guide</Link>
-          <Link href="/fm26-coach-star-ratings-guide">Star Ratings Guide</Link>
           <Link href="/about">About</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/contact">Contact</Link>
         </nav>
         <span>
-          FM Workbench is an unofficial, fan-made tool and is not affiliated with Sports Interactive, SEGA, or Football Manager.
+          Unofficial fan-made tool · Not affiliated with Sports Interactive, SEGA, or Football Manager.
         </span>
-      </footer>
-    </section>
+      </div>
+    </footer>
   );
 
   return (

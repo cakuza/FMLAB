@@ -207,15 +207,22 @@ describe("SEO structure", () => {
     expect(src).toContain('alternates: { canonical: "/" }');
   });
 
-  it("verifies the version-compatibility FAQ covers FM27 and FM26", () => {
-    const src = readFileSync(resolve(process.cwd(), "app/page.tsx"), "utf8");
-    expect(src).toContain('Can I use this FM coach calculator for FM26 or older Football Manager versions?');
-    expect(src).toContain('FM Workbench is designed for Football Manager 27 and FM26');
+  it("verifies Dual-Intent architecture: homepage stays decluttered and Methodology covers FM27 and FM26", () => {
+    const homeSrc = readFileSync(resolve(process.cwd(), "app/page.tsx"), "utf8");
+    const methSrc = readFileSync(resolve(process.cwd(), "app/methodology/page.tsx"), "utf8");
+    expect(homeSrc).toContain('className="iw-micro-summary"');
+    expect(homeSrc).toContain('href="/methodology"');
+    expect(homeSrc).toContain('href="/fm26-staff-attributes-explained"');
+    expect(homeSrc).toContain('href="/fm26-coach-star-ratings-guide"');
+    expect(homeSrc).not.toContain("<details>");
+    expect(homeSrc).not.toContain('"@type": "FAQPage"');
+    expect(methSrc).toContain("FM Workbench is designed for Football Manager 27 and FM26");
   });
 
-  it("verifies FAQPage JSON-LD matches the visible FAQ", () => {
-    const src = readFileSync(resolve(process.cwd(), "app/page.tsx"), "utf8");
-    expect(src).toContain('mainEntity: faqItems.map');
+  it("verifies Reference pages share the unified Fm27Shell via LayoutChrome", () => {
+    const chromeSrc = readFileSync(resolve(process.cwd(), "components/LayoutChrome.tsx"), "utf8");
+    expect(chromeSrc).toContain("Fm27Shell");
+    expect(chromeSrc).toContain('className="iw-doc-wrap"');
   });
 
   it("verifies WebApplication contains approved FM27 and FM26 alternate names", () => {
@@ -530,15 +537,19 @@ describe("SEO structure", () => {
     }
   });
 
-  it("FM27 Best Coaches and Football Legends pages have unique titles, canonicals, Dataset + FAQPage JSON-LD", () => {
+  it("FM27 Best Coaches and Football Legends pages have unique titles, canonicals, Dataset + BreadcrumbList JSON-LD, and zero-clutter footers", () => {
     const bestSrc = readFileSync(resolve(process.cwd(), "app/fm27-best-coaches/page.tsx"), "utf8");
     const legSrc = readFileSync(resolve(process.cwd(), "app/fm27-football-legends/page.tsx"), "utf8");
     expect(bestSrc).toContain('alternates: { canonical: "/fm27-best-coaches" }');
     expect(legSrc).toContain('alternates: { canonical: "/fm27-football-legends" }');
     expect(bestSrc).toContain('"@type": "Dataset"');
     expect(legSrc).toContain('"@type": "Dataset"');
-    expect(bestSrc).toContain('"@type": "FAQPage"');
-    expect(legSrc).toContain('"@type": "FAQPage"');
+    expect(bestSrc).toContain('"@type": "BreadcrumbList"');
+    expect(legSrc).toContain('"@type": "BreadcrumbList"');
+    expect(bestSrc).not.toContain("<details>");
+    expect(legSrc).not.toContain("<details>");
+    expect(bestSrc).toContain('className="iw-micro-summary"');
+    expect(legSrc).toContain('className="iw-micro-summary"');
     expect(bestSrc).toContain('h1Title="FM27 Best Coaches"');
     expect(legSrc).toContain('h1Title="FM27 Football Legends"');
   });

@@ -3,7 +3,15 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 
-export type Fm27ActiveNav = "calculator" | "coaches" | "legends" | "shortlist";
+export type Fm27ActiveNav =
+  | "calculator"
+  | "coaches"
+  | "legends"
+  | "shortlist"
+  | "methodology"
+  | "attributes"
+  | "starguide"
+  | "info";
 
 const PREFS_KEY = "fmwb_fm27_prefs_v1";
 const SHORTLIST_KEY = "fmwb_fm27_shortlist_v1";
@@ -150,22 +158,25 @@ export function Fm27Shell({
             <div className="iw-rail-lbl">Reference</div>
             <Link
               href="/methodology"
-              className="iw-rail-item"
-              style={{ height: 30, fontSize: 12, color: "var(--ink-3)" }}
+              className={`iw-rail-item ${activeNav === "methodology" ? "is-active" : ""}`}
+              aria-current={activeNav === "methodology" ? "page" : undefined}
+              style={{ height: 32, fontSize: 12.5, color: activeNav === "methodology" ? "var(--ink-1)" : "var(--ink-3)" }}
             >
               <span>Methodology</span>
             </Link>
             <Link
               href="/fm26-staff-attributes-explained"
-              className="iw-rail-item"
-              style={{ height: 30, fontSize: 12, color: "var(--ink-3)" }}
+              className={`iw-rail-item ${activeNav === "attributes" ? "is-active" : ""}`}
+              aria-current={activeNav === "attributes" ? "page" : undefined}
+              style={{ height: 32, fontSize: 12.5, color: activeNav === "attributes" ? "var(--ink-1)" : "var(--ink-3)" }}
             >
               <span>Attributes Guide</span>
             </Link>
             <Link
               href="/fm26-coach-star-ratings-guide"
-              className="iw-rail-item"
-              style={{ height: 30, fontSize: 12, color: "var(--ink-3)" }}
+              className={`iw-rail-item ${activeNav === "starguide" ? "is-active" : ""}`}
+              aria-current={activeNav === "starguide" ? "page" : undefined}
+              style={{ height: 32, fontSize: 12.5, color: activeNav === "starguide" ? "var(--ink-1)" : "var(--ink-3)" }}
             >
               <span>Star Ratings Guide</span>
             </Link>

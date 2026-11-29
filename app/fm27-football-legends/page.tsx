@@ -25,24 +25,6 @@ export const metadata: Metadata = {
   }
 };
 
-const faqItems = [
-  {
-    question: "Which retired football legends can be signed as coaches in FM27?",
-    answer:
-      "Football Manager 27 features 56 signable former-player coaches, assistant managers, and goalkeeping specialists—including Pepe, Dennis Bergkamp, Taffarel, Franck Ribéry, Miroslav Klose, Ashley Cole, Kolo Touré, Ricardo Carvalho, and Víctor Valdés—who can join your training pitch directly."
-  },
-  {
-    question: "Which legendary former players are free agent coaches in FM27?",
-    answer:
-      "There are 34 unattached former-player coaches available at the start of FM27 without club compensation, led by Pepe, Dennis Bergkamp, Víctor Valdés, Franck Ribéry, Patrick Kluivert, Edgar Davids, and Dimitar Berbatov."
-  },
-  {
-    question: "Can I evaluate how a legend coach develops in the FM27 Coach Calculator?",
-    answer:
-      "Yes. Click any legend card to inspect all 9 training area ratings and 12 in-game staff attributes, then click Open in Calculator to simulate coaching course upgrades."
-  }
-];
-
 const structuredData = [
   {
     "@context": "https://schema.org",
@@ -61,60 +43,31 @@ const structuredData = [
       { "@type": "ListItem", position: 1, name: "FM Workbench", item: `${siteUrl}/` },
       { "@type": "ListItem", position: 2, name: "FM27 Football Legends", item: `${siteUrl}/fm27-football-legends` }
     ]
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqItems.map((item) => ({
-      "@type": "Question",
-      name: item.question,
-      acceptedAnswer: { "@type": "Answer", text: item.answer }
-    }))
   }
 ];
 
 export default function Fm27FootballLegendsPage() {
   const seoFooter = (
-    <section className="iw-seo-fold" aria-labelledby="legendsGuideHeading">
-      <h2 id="legendsGuideHeading">Recruiting Former Football Legends onto Your FM27 Coaching Staff</h2>
-      <p style={{ margin: "0 0 14px" }}>
-        Building a dream backroom room with world-famous retired icons is one of the best storylines in Football Manager 27. Our curated hub separates <strong>56 signable pitch coaches, assistant managers, and goalkeeping specialists</strong> from <strong>36 iconic managers and sporting directors</strong>, complete with former clubs, honours, contract statuses, and direct{" "}
-        <Link href="/" style={{ color: "var(--accent-ink)", textDecoration: "underline" }}>
-          FM27 Coach Calculator
-        </Link>{" "}
-        and{" "}
-        <Link href="/fm27-best-coaches" style={{ color: "var(--accent-ink)", textDecoration: "underline" }}>
-          321 Best Coaches
-        </Link>{" "}
-        integration.
+    <footer className="iw-micro-foot">
+      <p className="iw-micro-summary">
+        Football Manager 27 directory of 92 iconic former players (56 signable pitch coaches &amp; 34 free agents) — open any profile in the{" "}
+        <Link href="/">FM27 Coach Calculator</Link> or browse{" "}
+        <Link href="/fm27-best-coaches">321 Best Coaches</Link>.
       </p>
-
-      <div>
-        {faqItems.map((f) => (
-          <details key={f.question} className="iw-faq-item">
-            <summary>{f.question}</summary>
-            <p>{f.answer}</p>
-          </details>
-        ))}
-      </div>
-
-      <footer className="iw-site-links">
+      <div className="iw-micro-links">
         <nav aria-label="Footer navigation">
           <Link href="/">FM27 Calculator</Link>
           <Link href="/fm27-best-coaches">Best Coaches (321)</Link>
-          <Link href="/fm27-football-legends">Football Legends (92)</Link>
           <Link href="/methodology">Methodology</Link>
-          <Link href="/fm26-staff-attributes-explained">Attributes Guide</Link>
-          <Link href="/fm26-coach-star-ratings-guide">Star Ratings Guide</Link>
           <Link href="/about">About</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/contact">Contact</Link>
         </nav>
         <span>
-          FM Workbench is an unofficial, fan-made tool and is not affiliated with Sports Interactive, SEGA, or Football Manager.
+          Unofficial fan-made tool · Not affiliated with Sports Interactive, SEGA, or Football Manager.
         </span>
-      </footer>
-    </section>
+      </div>
+    </footer>
   );
 
   return (

@@ -886,61 +886,108 @@ html {
   pointer-events: none;
 }
 
-/* ── Below-the-Fold Semantic SEO Section & Site Footer Links ── */
-.iw-seo-fold {
-  margin-top: 76px;
-  padding-top: 28px;
+/* ── Whisper-Quiet Micro Footer Strip (Zero Scroll Clutter on Tool Pages) ── */
+.iw-micro-foot {
+  margin-top: 28px;
+  padding-top: 14px;
   border-top: 1px solid var(--line);
-  color: var(--ink-3);
-  font-size: 13px;
-  line-height: 1.6;
-}
-.iw-seo-fold h2 { font-size: 15px; font-weight: 600; color: var(--ink-1); margin: 0 0 8px; letter-spacing: -0.01em; }
-.iw-seo-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin: 14px 0 22px;
-}
-@media (max-width: 820px) { .iw-seo-grid { grid-template-columns: minmax(0, 1fr); } }
-.iw-seo-card {
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--line);
-}
-.iw-seo-card h3 { font-size: 12.5px; font-weight: 600; color: var(--ink-1); margin: 0 0 4px; }
-.iw-seo-card p { margin: 0; font-size: 12px; color: var(--ink-3); }
-.iw-faq-item { border-bottom: 1px solid var(--line); padding: 9px 0; }
-.iw-faq-item summary {
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink-2);
-  list-style: none;
+  font-size: 12px;
+  color: var(--ink-4);
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 8px;
 }
-.iw-faq-item summary::-webkit-details-marker { display: none; }
-.iw-faq-item summary::after { content: "+"; color: var(--ink-4); font-weight: 600; }
-.iw-faq-item[open] summary { color: var(--ink-1); }
-.iw-faq-item[open] summary::after { content: "−"; color: var(--accent-ink); }
-.iw-faq-item p { margin: 6px 0 2px; font-size: 12.5px; color: var(--ink-3); }
-
-.iw-site-links {
-  margin-top: 22px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
+.iw-micro-summary {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-3);
+  line-height: 1.5;
+}
+.iw-micro-summary a {
+  color: var(--accent-ink);
+  text-decoration: none;
+  font-weight: 500;
+}
+.iw-micro-summary a:hover { text-decoration: underline; }
+.iw-micro-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  font-size: 12px;
-  color: var(--ink-4);
+  gap: 10px;
 }
-.iw-site-links nav { display: flex; flex-wrap: wrap; gap: 14px; }
-.iw-site-links a { color: var(--ink-3); text-decoration: none; }
-.iw-site-links a:hover { color: var(--ink-1); text-decoration: underline; }
+.iw-micro-links nav { display: flex; flex-wrap: wrap; gap: 14px; }
+.iw-micro-links a { color: var(--ink-3); text-decoration: none; }
+.iw-micro-links a:hover { color: var(--ink-1); text-decoration: underline; }
+
+/* ── Editorial Reference / Guide Typography Inside Intelligent UI Shell ── */
+.iw-doc-wrap .content-page {
+  max-width: 780px;
+  margin: 0;
+  padding: 0 0 24px;
+}
+.iw-doc-wrap .content-body {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+.iw-doc-wrap .content-body h1 {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink-1);
+  margin: 0 0 6px;
+}
+.iw-doc-wrap .content-body .content-sub {
+  font-size: 14px;
+  color: var(--ink-3);
+  margin: 0 0 22px;
+}
+.iw-doc-wrap .content-body h2 {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink-1);
+  margin: 28px 0 10px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.iw-doc-wrap .content-body h3 {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink-1);
+  margin: 20px 0 8px;
+}
+.iw-doc-wrap .content-body p,
+.iw-doc-wrap .content-body li {
+  color: var(--ink-2);
+}
+.iw-doc-wrap .content-body strong {
+  color: var(--ink-1);
+  font-weight: 600;
+}
+.iw-doc-wrap .content-body a {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.iw-doc-wrap .content-body table {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.iw-doc-wrap .content-body th {
+  background: var(--bg-elevated);
+  color: var(--ink-1);
+  border-bottom: 1px solid var(--line);
+}
+.iw-doc-wrap .content-body td {
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+}
+.iw-doc-wrap .content-back-link {
+  display: none;
+}
