@@ -178,14 +178,14 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
   }, [posFilter, showTraps]);
 
   const compositeTe = useMemo(() => {
-    return Math.round(tuBar * 0.4 + buyInBar * 0.25 + nextMatchBar * 0.15 + abilityBar * 0.2);
+    return Math.round(tuBar * 0.5 + buyInBar * 0.25 + nextMatchBar * 0.15 + abilityBar * 0.1);
   }, [tuBar, buyInBar, nextMatchBar, abilityBar]);
 
   const teDiagnostic = useMemo(() => {
     const actions: { priority: string; title: string; detail: string }[] = [];
     if (tuBar < 51) {
       actions.push({
-        priority: "URGENT · 40% Weight",
+        priority: "URGENT · 50% Weight",
         title: "Cross the 51% Tactical Understanding Cliff First",
         detail:
           matchesPlayed < 8
@@ -508,7 +508,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {[
                 {
-                  label: "1. Tactical Understanding (40% weight)",
+                  label: "1. Tactical Understanding (50% weight)",
                   val: tuBar,
                   set: setTuBar,
                   hint: "Sharp performance cliff at 51%; flatlines past ~70%"
@@ -526,7 +526,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
                   hint: "Driven by your Performance Analyst (Analyzing Data + Tac Knowledge)"
                 },
                 {
-                  label: "4. Player Ability / Role Fit (20% weight)",
+                  label: "4. Player Ability / Role Fit (10% weight)",
                   val: abilityBar,
                   set: setAbilityBar,
                   hint: "Key & Preferred role attributes across your starting XI"

@@ -97,19 +97,81 @@ const MOBILE_DRAWER_ITEMS: {
   href: string;
   nav: Fm27ActiveNav;
   title: string;
-  badge?: string;
   desc: string;
 }[] = [
-  { href: "/", nav: "calculator", title: "Coach Star Calculator", desc: "FM27 word-band & 1–20 coach stars + Screenshot OCR" },
-  { href: "/fm27-staff-optimizer", nav: "optimizer", title: "Auto-Assign Squad", badge: "HTML", desc: "Optimal 9-role coach setup + Free-Agent upgrades" },
-  { href: "/fm27-staff-calculator", nav: "staffcalc", title: "Scout, Physio & HoYD", desc: "Scouts, HoYD intake bleed, Physios, Analysts & Loan Mgr" },
-  { href: "/fm27-personality-calculator", nav: "personality", title: "Personality Decoder", desc: "Exact hidden Professionalism & Ambition + Youth Intake batch" },
-  { href: "/fm27-role-calculator", nav: "rolecalc", title: "Dual-Phase Role Fit", badge: "79", desc: "All 40 In-Possession + 39 Out-of-Possession player roles" },
-  { href: "/fm27-research-lab", nav: "research", title: "Engine Research Lab", badge: "DATA", desc: "446k-match attribute win impact, training & 4-bar check" },
-  { href: "/fm27-best-coaches", nav: "coaches", title: "Best Coaches DB", badge: "321", desc: "Verified 4.5★ & 5★ FM27 coaches & free agents" },
-  { href: "/fm27-football-legends", nav: "legends", title: "Football Legends", badge: "92", desc: "Iconic ex-players in FM27 backroom roles" },
+  { href: "/", nav: "calculator", title: "Coach Star Calculator", desc: "Check any coach's 0.5★–5★ rating from FM27 words or screenshot" },
+  { href: "/fm27-best-coaches", nav: "coaches", title: "Best Coaches (321)", desc: "Verified 4.5★ & 5★ FM27 coaches & 95 free agents" },
+  { href: "/fm27-football-legends", nav: "legends", title: "Football Legends (92)", desc: "Iconic ex-players signable for your backroom staff" },
+  { href: "/fm27-staff-optimizer", nav: "optimizer", title: "Auto-Assign Club Staff", desc: "Drop your FM27 Staff .html file to solve all 9 roles automatically" },
+  { href: "/fm27-staff-calculator", nav: "staffcalc", title: "Scout, Physio & HoYD", desc: "Check Scout, HoYD youth intake, Physio & Analyst key stats" },
+  { href: "/fm27-personality-calculator", nav: "personality", title: "Personality Decoder", desc: "Pick Personality + Media Style to reveal hidden Professionalism" },
+  { href: "/fm27-role-calculator", nav: "rolecalc", title: "Player Role Fit", desc: "Best In-Possession + Out-of-Possession role pair for any player" },
+  { href: "/fm27-research-lab", nav: "research", title: "Meta & Training Guide", desc: "Which attributes win matches, best training schedule & 4-bar check" },
   { href: "/fm27-best-coaches#shortlist", nav: "shortlist", title: "Saved Shortlist", desc: "Your bookmarked coaches & free-agent targets" }
 ];
+
+export function Fm27QuickStart({
+  steps,
+  htmlHelpMode,
+  rightAction
+}: {
+  steps: [string, string, string];
+  htmlHelpMode?: "staff" | "players";
+  rightAction?: React.ReactNode;
+}) {
+  const [helpOpen, setHelpOpen] = useState(false);
+  return (
+    <div className="iw-quickstart-wrap">
+      <div className="iw-quickstart-bar">
+        <div className="iw-quickstart-steps">
+          {steps.map((txt, idx) => (
+            <React.Fragment key={idx}>
+              <span className="iw-qs-item">
+                <span className="iw-qs-num tabular">{idx + 1}</span>
+                <span className="iw-qs-txt">{txt}</span>
+              </span>
+              {idx < 2 && <span className="iw-qs-arrow" aria-hidden="true">→</span>}
+            </React.Fragment>
+          ))}
+        </div>
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          {htmlHelpMode && (
+            <button
+              type="button"
+              className="iw-qs-help-btn"
+              onClick={() => setHelpOpen((v) => !v)}
+              aria-expanded={helpOpen}
+            >
+              {helpOpen ? "Hide .html guide ▴" : "How do I export .html in FM27?"}
+            </button>
+          )}
+          {rightAction}
+        </div>
+      </div>
+
+      {htmlHelpMode && helpOpen && (
+        <div className="iw-qs-drawer">
+          <div className="iw-qs-drawer-step">
+            <strong>1. Open screen in FM27</strong>
+            <span>
+              {htmlHelpMode === "staff"
+                ? "Go to Staff → Overview (make sure Coaching & Mental columns are visible)."
+                : "Go to Youth Intake or Squad → Players list (with Personality & Media Handling columns)."}
+            </span>
+          </div>
+          <div className="iw-qs-drawer-step">
+            <strong>2. Press Ctrl + P (Cmd + P on Mac)</strong>
+            <span>FM&apos;s built-in Print dialog opens immediately — no external tools or mods needed.</span>
+          </div>
+          <div className="iw-qs-drawer-step">
+            <strong>3. Choose &ldquo;Web Page (.html)&rdquo; → Save</strong>
+            <span>Drop that saved .html file onto this page. Everything runs 100% locally in your browser.</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function Fm27Shell({
   activeNav,
@@ -209,15 +271,34 @@ export function Fm27Shell({
                 </span>
               </Link>
               <Link
+                href="/fm27-best-coaches"
+                className={`iw-rail-item ${activeNav === "coaches" ? "is-active" : ""}`}
+                aria-current={activeNav === "coaches" ? "page" : undefined}
+              >
+                <span className="iw-rail-item-lbl">
+                  <Sparkles size={14} strokeWidth={1.85} />
+                  <span>Best Coaches</span>
+                </span>
+              </Link>
+              <Link
+                href="/fm27-football-legends"
+                className={`iw-rail-item ${activeNav === "legends" ? "is-active" : ""}`}
+                aria-current={activeNav === "legends" ? "page" : undefined}
+              >
+                <span className="iw-rail-item-lbl">
+                  <Award size={14} strokeWidth={1.85} />
+                  <span>Football Legends</span>
+                </span>
+              </Link>
+              <Link
                 href="/fm27-staff-optimizer"
                 className={`iw-rail-item ${activeNav === "optimizer" ? "is-active" : ""}`}
                 aria-current={activeNav === "optimizer" ? "page" : undefined}
               >
                 <span className="iw-rail-item-lbl">
                   <Wand2 size={14} strokeWidth={1.85} />
-                  <span>Auto-Assign Squad</span>
+                  <span>Auto-Assign Staff</span>
                 </span>
-                <span className="iw-rail-badge tabular" style={{ color: "var(--accent-ink)", fontWeight: 600 }}>HTML</span>
               </Link>
               <Link
                 href="/fm27-staff-calculator"
@@ -229,28 +310,6 @@ export function Fm27Shell({
                   <span>Scout, Physio &amp; HoYD</span>
                 </span>
               </Link>
-              <Link
-                href="/fm27-best-coaches"
-                className={`iw-rail-item ${activeNav === "coaches" ? "is-active" : ""}`}
-                aria-current={activeNav === "coaches" ? "page" : undefined}
-              >
-                <span className="iw-rail-item-lbl">
-                  <Sparkles size={14} strokeWidth={1.85} />
-                  <span>Best Coaches</span>
-                </span>
-                <span className="iw-rail-badge tabular">321</span>
-              </Link>
-              <Link
-                href="/fm27-football-legends"
-                className={`iw-rail-item ${activeNav === "legends" ? "is-active" : ""}`}
-                aria-current={activeNav === "legends" ? "page" : undefined}
-              >
-                <span className="iw-rail-item-lbl">
-                  <Award size={14} strokeWidth={1.85} />
-                  <span>Football Legends</span>
-                </span>
-                <span className="iw-rail-badge tabular">92</span>
-              </Link>
               {onSelectShortlistTab ? (
                 <button
                   type="button"
@@ -261,7 +320,7 @@ export function Fm27Shell({
                     <Bookmark size={14} strokeWidth={1.85} />
                     <span>Saved Shortlist</span>
                   </span>
-                  <span className="iw-rail-badge tabular">{shortCnt}</span>
+                  {shortCnt > 0 && <span className="iw-rail-badge tabular">{shortCnt}</span>}
                 </button>
               ) : (
                 <Link
@@ -272,7 +331,7 @@ export function Fm27Shell({
                     <Bookmark size={14} strokeWidth={1.85} />
                     <span>Saved Shortlist</span>
                   </span>
-                  <span className="iw-rail-badge tabular">{shortCnt}</span>
+                  {shortCnt > 0 && <span className="iw-rail-badge tabular">{shortCnt}</span>}
                 </Link>
               )}
 
@@ -294,9 +353,8 @@ export function Fm27Shell({
               >
                 <span className="iw-rail-item-lbl">
                   <Compass size={14} strokeWidth={1.85} />
-                  <span>Dual-Phase Role Fit</span>
+                  <span>Player Role Fit</span>
                 </span>
-                <span className="iw-rail-badge tabular">79</span>
               </Link>
               <Link
                 href="/fm27-research-lab"
@@ -305,9 +363,8 @@ export function Fm27Shell({
               >
                 <span className="iw-rail-item-lbl">
                   <FlaskConical size={14} strokeWidth={1.85} />
-                  <span>Engine Research Lab</span>
+                  <span>Meta &amp; Training Guide</span>
                 </span>
-                <span className="iw-rail-badge tabular" style={{ color: "var(--accent-ink)", fontWeight: 600 }}>DATA</span>
               </Link>
             </nav>
 
@@ -395,11 +452,6 @@ export function Fm27Shell({
                           {item.desc}
                         </div>
                       </div>
-                      {item.badge && (
-                        <span className="iw-best-mini" style={{ flexShrink: 0 }}>
-                          {item.badge}
-                        </span>
-                      )}
                     </Link>
                   );
                 })}

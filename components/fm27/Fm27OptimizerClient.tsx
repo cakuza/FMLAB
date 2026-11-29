@@ -17,6 +17,7 @@ import {
 import { Fm27Flag, Fm27Stars } from "./Fm27Flag";
 import {
   copyPlainText,
+  Fm27QuickStart,
   Fm27Shell,
   safeReadPrefs,
   safeWritePrefs
@@ -30,6 +31,7 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [pasteOpen, setPasteOpen] = useState<boolean>(false);
   const [helpOpen, setHelpOpen] = useState<boolean>(false);
+  const [rulesOpen, setRulesOpen] = useState<boolean>(false);
   const [seniorOnly, setSeniorOnly] = useState<boolean>(true);
   const [enforceLocks, setEnforceLocks] = useState<boolean>(true);
   const [includeAssMan, setIncludeAssMan] = useState<boolean>(true);
@@ -174,6 +176,15 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
         </div>
       </header>
 
+      <Fm27QuickStart
+        steps={[
+          "Open Staff → Overview in FM27",
+          "Press Ctrl+P → Web Page (.html) & drop file below",
+          "Copy your best 9-coach setup + free-agent upgrades"
+        ]}
+        htmlHelpMode="staff"
+      />
+
       {/* Drag & Drop + Quick-Add Coach Bar */}
       <section
         className={`iw-dropzone ${isDragging ? "is-drag" : ""}`}
@@ -312,10 +323,35 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
         </div>
       )}
 
-      {/* Real-FM Eligibility & Contract Lock Controls */}
+      {/* Real-FM Eligibility & Contract Lock Controls (Calm Progressive Disclosure) */}
       <section className="iw-smart-bar" aria-label="FM27 coaching eligibility rules">
-        <div className="iw-chips">
-          <span style={{ fontSize: 12, color: "var(--ink-3)", marginRight: 2 }}>FM27 Rules:</span>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <span style={{ fontSize: 12, color: "var(--ink-3)" }}>
+            Active FM27 rules: <strong style={{ color: "var(--ink-2)" }}>Senior Staff Only · GK/Fitness Locks · AssMan Included</strong>
+          </span>
+          <button
+            type="button"
+            className="iw-reset-btn"
+            onClick={() => setRulesOpen((v) => !v)}
+            aria-expanded={rulesOpen}
+          >
+            {rulesOpen ? "Hide Rules ▴" : "Customize Rules ▾"}
+          </button>
+        </div>
+
+        {extraCoaches.length > 0 && (
+          <button
+            type="button"
+            className="iw-reset-btn"
+            onClick={() => setExtraCoaches([])}
+          >
+            Clear +{extraCoaches.length} Added
+          </button>
+        )}
+      </section>
+
+      {rulesOpen && (
+        <div className="iw-chips" style={{ marginBottom: 12 }}>
           <button
             type="button"
             className={`iw-chip ${seniorOnly ? "is-active" : ""}`}
@@ -339,21 +375,8 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
           >
             <span>{includeAssMan ? "✓ " : ""}Include AssMan &amp; Manager</span>
           </button>
-          <a href="#best-9-lineup" className="iw-chip" style={{ color: "var(--accent-ink)" }}>
-            <span>↓ 9-Role Lineup</span>
-          </a>
         </div>
-
-        {extraCoaches.length > 0 && (
-          <button
-            type="button"
-            className="iw-reset-btn"
-            onClick={() => setExtraCoaches([])}
-          >
-            Clear +{extraCoaches.length} Added
-          </button>
-        )}
-      </section>
+      )}
 
       {parsed.error ? (
         <div

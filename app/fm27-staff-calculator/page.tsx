@@ -36,7 +36,7 @@ const FAQS: SeoFaqItem[] = [
   },
   {
     q: "What is the difference between a Physio and a Sports Scientist in FM27?",
-    a: "Sports Scientists reduce the likelihood of muscular and fatigue-related injuries occurring during training and congested fixture weeks, whereas Physios shorten recovery and rehabilitation time after a player has already suffered an injury."
+    a: "In Football Manager, Physiotherapy is the sole core attribute governing how fast a Physio rehabilitates already-injured players, while Sports Science is the primary attribute governing how effectively a Sports Scientist prevents fatigue and muscular injuries during training. Mental stats (Determination, Motivating) act only as minor tie-breakers when hiring a Head Physio."
   },
   {
     q: "Why did Performance Analysts become much more important in FM26 and FM27?",
@@ -108,10 +108,10 @@ export default function Fm27StaffCalculatorPage() {
           ["Scout (Foreign Region)", "Judging Potential + Judging Ability", "Adaptability + Determination"],
           ["Scout (Domestic / Chief)", "Judging Ability + Judging Potential", "Tactical Knowledge (0% Adaptability penalty)"],
           ["Head of Youth Dev (HoYD)", "Working With Youngsters + JPP + JPA", "Model Citizen/Pro Personality + Formation"],
-          ["Physio / Head Physio", "Physiotherapy", "Authority + Determination + Motivating"],
-          ["Sports Scientist", "Sports Science", "Fitness Coaching + Determination"],
+          ["Physio / Head Physio", "Physiotherapy (Sole Core Driver)", "Sports Science / Motivating (Head Physio tie-breaker)"],
+          ["Sports Scientist", "Sports Science (Sole Core Driver)", "Fitness + Physiotherapy (Department tie-breaker)"],
           ["Performance Analyst", "Analyzing Data + Tactical Knowledge", "Drives 15% Next Match Info tactical bar"],
-          ["Loan Manager", "Judging Potential + Ability + WWY", "People Management + Determination"]
+          ["Loan Manager", "Judging Potential + Ability + WWY", "People Management + Analyzing Data"]
         ]
       }}
       faqs={FAQS}

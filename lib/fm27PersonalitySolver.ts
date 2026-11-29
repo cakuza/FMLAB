@@ -690,10 +690,10 @@ export function parseYouthIntakeHtmlOrTsv(raw: string): {
     const pRaw = (row[persCol] || "").trim().toLowerCase();
     if (!pRaw || pRaw === "personality") continue;
 
-    const pDef =
+    const exactDef =
       PERSONALITIES.find((p) => p.label.toLowerCase() === pRaw) ||
-      PERSONALITIES.find((p) => pRaw.includes(p.label.toLowerCase())) ||
-      PERSONALITIES.find((p) => p.id === "balanced")!;
+      PERSONALITIES.find((p) => pRaw.includes(p.label.toLowerCase()));
+    const pDef = exactDef || PERSONALITIES.find((p) => p.id === "balanced")!;
 
     const mRaw = mhsCol >= 0 ? (row[mhsCol] || "").toLowerCase() : "";
     const matchedMhs: MediaHandlingId[] = [];
@@ -710,7 +710,7 @@ export function parseYouthIntakeHtmlOrTsv(raw: string): {
       personalityId: pDef.id,
       mediaStyles: matchedMhs,
       age23Plus: ageNum >= 23,
-      isNewgen: true,
+      isNewgen: ageNum <= 22 || Boolean(pDef.newgenOnly),
       detRange
     });
 
@@ -718,7 +718,7 @@ export function parseYouthIntakeHtmlOrTsv(raw: string): {
       id: `intake_${r}`,
       name: (nameCol >= 0 ? row[nameCol] : row[0]) || `Player ${r}`,
       age: ageNum,
-      personalityLabel: pDef.label,
+      personalityLabel: exactDef ? pDef.label : `${row[persCol]} (as Balanced)`,
       mediaLabel: matchedMhs.length
         ? matchedMhs.map((id) => MEDIA_HANDLING_STYLES.find((x) => x.id === id)?.label || id).join(", ")
         : "—",

@@ -15,7 +15,7 @@ import {
   type ScoutAssignmentMode
 } from "@/lib/fm27BackroomRoles";
 import { runDualPassBrowserOcr } from "@/lib/fm27StaffOptimizer";
-import { Fm27Shell, safeReadPrefs, safeWritePrefs } from "./Fm27Shell";
+import { Fm27QuickStart, Fm27Shell, safeReadPrefs, safeWritePrefs } from "./Fm27Shell";
 
 const SPECIALIST_KEYS: BackroomAttrKey[] = [
   "jpa",
@@ -119,6 +119,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
   const [scoutMode, setScoutMode] = useState<ScoutAssignmentMode>("foreign");
   const [hoydPers, setHoydPers] = useState<HoydPersonalityTier>("model_citizen");
   const [hoydFormationMatch, setHoydFormationMatch] = useState<boolean>(true);
+  const [showAll13, setShowAll13] = useState<boolean>(false);
   const [activePreset, setActivePreset] = useState<string | null>("wonderkid_scout");
   const [nums, setNums] = useState<Record<BackroomAttrKey, number>>(() =>
     buildDefaultNums(PRESETS[0].vals)
@@ -394,6 +395,14 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
         </div>
       </header>
 
+      <Fm27QuickStart
+        steps={[
+          "Click the role you are hiring (Scout, HoYD, Physio...)",
+          "Adjust only the attributes FM27 actually highlights for that job",
+          "Check suitability & youth intake impact"
+        ]}
+      />
+
       {/* 6 Backroom Specialist Tiles */}
       <section aria-label="Backroom specialist roles">
         <div className="iw-zones-6">
@@ -442,8 +451,8 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
           </div>
         ) : (
           <div className="iw-style-subbar is-specialist">
-            <span className="iw-style-subbar-lbl">{active.role.fullName}:</span>
-            <span style={{ color: "var(--ink-3)", fontSize: 12 }}>{active.role.summary}</span>
+            <span className="iw-style-subbar-lbl">What FM27 checks:</span>
+            <span style={{ color: "var(--ink-2)", fontSize: 12 }}>{active.role.inGameTruth}</span>
           </div>
         )}
       </section>
@@ -471,73 +480,98 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
       <div className="iw-calc-split">
         <div>
           <div className="iw-sec-head">
-            <h2 className="iw-sec-title">Specialist Recruitment, Medical &amp; Data Attributes (8)</h2>
-            <span className="iw-sec-sub">
-              <span style={{ color: "var(--accent-ink)", fontWeight: 600 }}>Green</span> = primary ·{" "}
-              <span style={{ color: "var(--supp-ink)", fontWeight: 500 }}>Slate</span> = secondary
-            </span>
-          </div>
-          <div className="iw-attr-grid">{SPECIALIST_KEYS.map((k) => renderCard(k))}</div>
-
-          <div className="iw-sec-head">
-            <h2 className="iw-sec-title">Mental &amp; Coaching Support Attributes (5)</h2>
-          </div>
-          <div className="iw-attr-grid" style={{ marginBottom: 14 }}>
-            {SUPPORT_KEYS.map((k) => renderCard(k))}
-          </div>
-
-          {/* HoYD Personality + Formation Youth Intake Bleed Selector */}
-          <div
-            style={{
-              padding: "12px 14px",
-              borderRadius: 12,
-              background: selectedRole === "hoyd" ? "var(--accent-soft)" : "var(--bg-elevated)",
-              border: `1px solid ${selectedRole === "hoyd" ? "var(--accent-line)" : "var(--line)"}`
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-              <div style={{ fontSize: 12.5, fontWeight: 600, color: selectedRole === "hoyd" ? "var(--accent-ink)" : "var(--ink-2)" }}>
-                HoYD Youth Intake Check: Personality &amp; Preferred Formation
-              </div>
-              <Link
-                href="/fm27-personality-calculator"
-                style={{ fontSize: 11.5, color: "var(--accent-ink)", fontWeight: 600, textDecoration: "none" }}
-              >
-                Check HoYD Personality →
-              </Link>
-            </div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-              {HOYD_PERSONALITIES.map((hp) => (
-                <button
-                  key={hp.id}
-                  type="button"
-                  onClick={() => {
-                    setHoydPers(hp.id);
-                    setSelectedRole("hoyd");
-                  }}
-                  className={`iw-chip ${hoydPers === hp.id ? "is-active" : ""}`}
-                >
-                  <span>{hp.label}</span>
-                </button>
-              ))}
+            <h2 className="iw-sec-title">
+              {showAll13
+                ? "All 13 Backroom Attributes"
+                : `${active.role.fullName} — Relevant Attributes (${active.role.relevantKeys.length})`}
+            </h2>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+              <span className="iw-sec-sub">
+                <span style={{ color: "var(--accent-ink)", fontWeight: 600 }}>Green</span> = primary
+              </span>
               <button
                 type="button"
-                className={`iw-chip ${hoydFormationMatch ? "is-active" : ""}`}
-                onClick={() => setHoydFormationMatch((v) => !v)}
-                title="A 4-4-2 HoYD generates wide midfielders and 0 AMCs even if your first team plays 4-2-3-1!"
+                className="iw-reset-btn"
+                onClick={() => setShowAll13((v) => !v)}
               >
-                <span>{hoydFormationMatch ? "✓ Matches Club Formation" : "⚠ Mismatched HoYD Formation"}</span>
+                {showAll13 ? `Role Only (${active.role.relevantKeys.length}) ▴` : "Show All 13 ▾"}
               </button>
             </div>
-            <p style={{ fontSize: 11.5, color: "var(--ink-2)", margin: "8px 0 0", lineHeight: 1.45 }}>
-              {HOYD_PERSONALITIES.find((x) => x.id === hoydPers)?.note}{" "}
-              {!hoydFormationMatch && (
-                <strong style={{ color: "#fbbf24" }}>
-                  Note: A HoYD spawns youth regens in his own Preferred Formation (e.g., a 4-4-2 HoYD spawns 0 natural AMCs).
-                </strong>
-              )}
-            </p>
           </div>
+
+          {showAll13 ? (
+            <>
+              <div className="iw-attr-grid">{SPECIALIST_KEYS.map((k) => renderCard(k))}</div>
+              <div className="iw-sec-head">
+                <h2 className="iw-sec-title">Mental &amp; Coaching Support Attributes (5)</h2>
+              </div>
+              <div className="iw-attr-grid" style={{ marginBottom: 14 }}>
+                {SUPPORT_KEYS.map((k) => renderCard(k))}
+              </div>
+            </>
+          ) : (
+            <div className="iw-attr-grid" style={{ marginBottom: 14 }}>
+              {active.role.relevantKeys
+                .filter(
+                  (k) =>
+                    !(selectedRole === "scout" && scoutMode === "domestic" && k === "adaptability") &&
+                    !(selectedRole === "scout" && scoutMode === "foreign" && k === "tacticalKnowledge")
+                )
+                .map((k) => renderCard(k))}
+            </div>
+          )}
+
+          {/* HoYD Personality + Formation Youth Intake Bleed Selector (Focused when HoYD is active) */}
+          {selectedRole === "hoyd" && (
+            <div
+              style={{
+                padding: "12px 14px",
+                borderRadius: 12,
+                background: "var(--accent-soft)",
+                border: "1px solid var(--accent-line)"
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
+                <div style={{ fontSize: 12.5, fontWeight: 600, color: "var(--accent-ink)" }}>
+                  HoYD Youth Intake Check: Personality &amp; Preferred Formation
+                </div>
+                <Link
+                  href="/fm27-personality-calculator"
+                  style={{ fontSize: 11.5, color: "var(--accent-ink)", fontWeight: 600, textDecoration: "none" }}
+                >
+                  Check HoYD Personality →
+                </Link>
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                {HOYD_PERSONALITIES.map((hp) => (
+                  <button
+                    key={hp.id}
+                    type="button"
+                    onClick={() => setHoydPers(hp.id)}
+                    className={`iw-chip ${hoydPers === hp.id ? "is-active" : ""}`}
+                  >
+                    <span>{hp.label}</span>
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  className={`iw-chip ${hoydFormationMatch ? "is-active" : ""}`}
+                  onClick={() => setHoydFormationMatch((v) => !v)}
+                  title="A 4-4-2 HoYD generates wide midfielders and 0 AMCs even if your first team plays 4-2-3-1!"
+                >
+                  <span>{hoydFormationMatch ? "✓ Matches Club Formation" : "⚠ Mismatched HoYD Formation"}</span>
+                </button>
+              </div>
+              <p style={{ fontSize: 11.5, color: "var(--ink-2)", margin: "8px 0 0", lineHeight: 1.45 }}>
+                {HOYD_PERSONALITIES.find((x) => x.id === hoydPers)?.note}{" "}
+                {!hoydFormationMatch && (
+                  <strong style={{ color: "#fbbf24" }}>
+                    Note: A HoYD spawns youth regens in his own Preferred Formation (e.g., a 4-4-2 HoYD spawns 0 natural AMCs).
+                  </strong>
+                )}
+              </p>
+            </div>
+          )}
 
           {/* Sticky Mobile Live Bar */}
           <div

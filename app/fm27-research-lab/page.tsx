@@ -40,7 +40,7 @@ const FAQS: SeoFaqItem[] = [
   },
   {
     q: "What is the 51% Tactical Understanding cliff in FM27?",
-    a: "In FM27's four-bar Tactical Effectiveness system, Tactical Understanding carries the heaviest weight (~40%) and exhibits a steep performance drop-off below 51%. Above ~70%, extra tactical sessions yield diminishing returns, making pre-season Match Practice essential when learning a new formation."
+    a: "In FM27's four-bar Tactical Effectiveness system (50% Tactical Understanding, 25% Player Buy-In, 15% Next Match Information, 10% Player Ability), Tactical Understanding carries half the total weight and exhibits a steep performance drop-off below 51%. Above ~70%, extra tactical sessions yield diminishing returns."
   }
 ];
 

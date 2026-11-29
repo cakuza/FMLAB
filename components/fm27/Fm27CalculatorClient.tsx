@@ -28,6 +28,7 @@ import {
 } from "@/lib/fm27StaffOptimizer";
 import {
   copyPlainText,
+  Fm27QuickStart,
   Fm27Shell,
   safeReadPrefs,
   safeReadShortlist,
@@ -752,6 +753,22 @@ export function Fm27CalculatorClient({
           </div>
         </div>
       </header>
+
+      <Fm27QuickStart
+        steps={[
+          "Open Staff → Coach Profile in FM27",
+          "Pick their Words/1–20 stats below (or press Ctrl+V with a screenshot)",
+          "See exact 0.5★–5★ ratings & next +0.5★ tip"
+        ]}
+        rightAction={
+          <Link
+            href="/fm27-best-coaches"
+            style={{ fontSize: 12, fontWeight: 600, color: "var(--accent-ink)", textDecoration: "none" }}
+          >
+            Browse 321 Best Coaches →
+          </Link>
+        }
+      />
 
       <section aria-labelledby="zonesHeading">
         <h2 id="zonesHeading" className="sr-only">

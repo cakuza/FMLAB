@@ -13,6 +13,7 @@ import {
 } from "@/lib/fm27PersonalitySolver";
 import {
   copyPlainText,
+  Fm27QuickStart,
   Fm27Shell,
   safeReadPrefs,
   safeWritePrefs
@@ -129,6 +130,7 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
   const [persSearch, setPersSearch] = useState<string>("");
   const [tierFilter, setTierFilter] = useState<"all" | "elite" | "positive" | "neutral" | "warning">("all");
   const [showAll40, setShowAll40] = useState<boolean>(false);
+  const [refineOpen, setRefineOpen] = useState<boolean>(false);
   const [activePreset, setActivePreset] = useState<string | null>("evasive_unflappable");
   const [batchRaw, setBatchRaw] = useState<string>(SAMPLE_YOUTH_INTAKE_TSV);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -404,6 +406,15 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
         </div>
       </header>
 
+      <Fm27QuickStart
+        steps={[
+          "In FM27, open Player Profile → Overview",
+          "Click their Personality & Media Handling Style below",
+          "Read exact hidden Professionalism (1–20) on the right"
+        ]}
+        htmlHelpMode="players"
+      />
+
       {viewMode === "batch" ? (
         <section aria-label="Batch Youth Intake Decoder">
           <div className="iw-dropzone">
@@ -543,172 +554,10 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
 
           <div className="iw-calc-split">
             <div>
-              {/* 1. Compact Context Strip */}
+              {/* 1. Personality Selector FIRST (EFEM + ChatGPT Smart Order!) */}
               <div className="iw-sec-head">
-                <h2 className="iw-sec-title">1. Player Age &amp; Visible Determination</h2>
-                <span className="iw-sec-sub">Narrows down exact hidden stats</span>
-              </div>
-
-              <div className="iw-context-row">
-                <div className="iw-context-card">
-                  <span className="iw-attr-lbl">Player Origin</span>
-                  <div className="iw-soft-seg">
-                    <button
-                      type="button"
-                      className={isNewgen ? "is-active" : ""}
-                      onClick={() => {
-                        setIsNewgen(true);
-                        setActivePreset(null);
-                      }}
-                    >
-                      Newgen / Regen
-                    </button>
-                    <button
-                      type="button"
-                      className={!isNewgen ? "is-active" : ""}
-                      onClick={() => {
-                        setIsNewgen(false);
-                        setActivePreset(null);
-                      }}
-                    >
-                      Real Player
-                    </button>
-                  </div>
-                </div>
-
-                <div className="iw-context-card">
-                  <span className="iw-attr-lbl">Age Bracket</span>
-                  <div className="iw-soft-seg">
-                    <button
-                      type="button"
-                      className={!age23Plus ? "is-active" : ""}
-                      onClick={() => {
-                        setAge23Plus(false);
-                        setActivePreset(null);
-                      }}
-                    >
-                      Under 23
-                    </button>
-                    <button
-                      type="button"
-                      className={age23Plus ? "is-active" : ""}
-                      onClick={() => {
-                        setAge23Plus(true);
-                        setActivePreset(null);
-                      }}
-                    >
-                      23+ yrs
-                    </button>
-                  </div>
-                </div>
-
-                <div className="iw-context-card">
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
-                    <span className="iw-attr-lbl">Determination</span>
-                    <button
-                      type="button"
-                      className="iw-reset-btn"
-                      onClick={() => {
-                        setDetEnabled((v) => !v);
-                        setActivePreset(null);
-                      }}
-                    >
-                      {detEnabled ? "Known" : "Any"}
-                    </button>
-                  </div>
-                  {detEnabled ? (
-                    <div className="iw-stepper">
-                      <button
-                        type="button"
-                        className="iw-step-btn"
-                        disabled={scale === "nums" ? detNum <= 1 : detWordIdx <= 0}
-                        onClick={() => {
-                          setActivePreset(null);
-                          if (scale === "nums") setDetNum((n) => Math.max(1, n - 1));
-                          else setDetWordIdx((i) => Math.max(0, i - 1));
-                        }}
-                        aria-label="Decrease Determination"
-                      >
-                        −
-                      </button>
-                      <span className="iw-step-val tabular" style={{ cursor: "default" }}>
-                        {scale === "nums" ? detNum : attributeLevels[detWordIdx].label}
-                      </span>
-                      <button
-                        type="button"
-                        className="iw-step-btn"
-                        disabled={scale === "nums" ? detNum >= 20 : detWordIdx >= 7}
-                        onClick={() => {
-                          setActivePreset(null);
-                          if (scale === "nums") setDetNum((n) => Math.min(20, n + 1));
-                          else setDetWordIdx((i) => Math.min(7, i + 1));
-                        }}
-                        aria-label="Increase Determination"
-                      >
-                        +
-                      </button>
-                    </div>
-                  ) : (
-                    <span style={{ fontSize: 12, color: "var(--ink-4)", padding: "4px 0" }}>1–20 (Unfiltered)</span>
-                  )}
-                </div>
-
-                <div className="iw-context-card">
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
-                    <span className="iw-attr-lbl">Leadership</span>
-                    <button
-                      type="button"
-                      className="iw-reset-btn"
-                      onClick={() => {
-                        setLeaEnabled((v) => !v);
-                        setActivePreset(null);
-                      }}
-                    >
-                      {leaEnabled ? "Known" : "Any"}
-                    </button>
-                  </div>
-                  {leaEnabled ? (
-                    <div className="iw-stepper">
-                      <button
-                        type="button"
-                        className="iw-step-btn"
-                        disabled={scale === "nums" ? leaNum <= 1 : leaWordIdx <= 0}
-                        onClick={() => {
-                          setActivePreset(null);
-                          if (scale === "nums") setLeaNum((n) => Math.max(1, n - 1));
-                          else setLeaWordIdx((i) => Math.max(0, i - 1));
-                        }}
-                        aria-label="Decrease Leadership"
-                      >
-                        −
-                      </button>
-                      <span className="iw-step-val tabular" style={{ cursor: "default" }}>
-                        {scale === "nums" ? leaNum : attributeLevels[leaWordIdx].label}
-                      </span>
-                      <button
-                        type="button"
-                        className="iw-step-btn"
-                        disabled={scale === "nums" ? leaNum >= 20 : leaWordIdx >= 7}
-                        onClick={() => {
-                          setActivePreset(null);
-                          if (scale === "nums") setLeaNum((n) => Math.min(20, n + 1));
-                          else setLeaWordIdx((i) => Math.min(7, i + 1));
-                        }}
-                        aria-label="Increase Leadership"
-                      >
-                        +
-                      </button>
-                    </div>
-                  ) : (
-                    <span style={{ fontSize: 12, color: "var(--ink-4)", padding: "4px 0" }}>1–20 (Unfiltered)</span>
-                  )}
-                </div>
-              </div>
-
-              {/* 2. Personality Selector (Compact Top 12 + Show All 40 so Media Handling stays ABOVE THE FOLD!) */}
-              <div className="iw-sec-head" style={{ marginTop: 14 }}>
                 <h2 className="iw-sec-title">
-                  2. Player Personality ({isExpandedList ? "All 40" : "Top 12 Common"})
+                  1. Select Player Personality ({isExpandedList ? "All 40" : "Top 12 Common"})
                 </h2>
                 <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
                   {(["all", "elite", "positive", "warning"] as const).map((t) => (
@@ -769,10 +618,10 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                 })}
               </div>
 
-              {/* 3. Media Handling Style Multi-Select (Now clearly visible above the fold on Desktop!) */}
-              <div className="iw-sec-head" style={{ marginTop: 14 }}>
+              {/* 2. Media Handling Style Multi-Select */}
+              <div className="iw-sec-head" style={{ marginTop: 16 }}>
                 <h2 className="iw-sec-title">
-                  3. Media Handling Style (Select exact tags shown on Information screen)
+                  2. Select Media Handling Style (from Overview → Information)
                 </h2>
                 <button
                   type="button"
@@ -824,30 +673,218 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                 })}
               </div>
 
-              {/* 4. Optional Coach / Scout Report Clues */}
-              <div className="iw-sec-head" style={{ marginTop: 14 }}>
-                <h2 className="iw-sec-title">4. Optional Coach / Scout Report Clues</h2>
-                {reportHints.length > 0 && (
-                  <button
-                    type="button"
-                    className="iw-reset-btn"
-                    onClick={() => setReportHints([])}
-                  >
-                    Clear Clues
-                  </button>
+              {/* 3. Progressive Disclosure: Optional Narrowing (Age, Determination & Scout Clues) */}
+              <div style={{ marginTop: 16 }}>
+                <button
+                  type="button"
+                  onClick={() => setRefineOpen((v) => !v)}
+                  aria-expanded={refineOpen}
+                  style={{
+                    width: "100%",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 8,
+                    padding: "10px 13px",
+                    borderRadius: 11,
+                    border: "1px solid var(--line)",
+                    background: "var(--bg-elevated)",
+                    color: "var(--ink-1)",
+                    fontSize: 13,
+                    fontWeight: 600,
+                    cursor: "pointer"
+                  }}
+                >
+                  <span>3. Optional: Narrow Further with Age, Determination &amp; Scout Clues</span>
+                  <span style={{ fontSize: 12, color: "var(--accent-ink)" }}>
+                    {refineOpen ? "Hide ▴" : `${age23Plus ? "23+" : "U23"} · Det ${detEnabled ? (scale === "nums" ? detNum : attributeLevels[detWordIdx].label) : "Any"} ▾`}
+                  </span>
+                </button>
+
+                {refineOpen && (
+                  <div style={{ marginTop: 10 }}>
+                    <div className="iw-context-row">
+                      <div className="iw-context-card">
+                        <span className="iw-attr-lbl">Player Origin</span>
+                        <div className="iw-soft-seg">
+                          <button
+                            type="button"
+                            className={isNewgen ? "is-active" : ""}
+                            onClick={() => {
+                              setIsNewgen(true);
+                              setActivePreset(null);
+                            }}
+                          >
+                            Newgen / Regen
+                          </button>
+                          <button
+                            type="button"
+                            className={!isNewgen ? "is-active" : ""}
+                            onClick={() => {
+                              setIsNewgen(false);
+                              setActivePreset(null);
+                            }}
+                          >
+                            Real Player
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="iw-context-card">
+                        <span className="iw-attr-lbl">Age Bracket</span>
+                        <div className="iw-soft-seg">
+                          <button
+                            type="button"
+                            className={!age23Plus ? "is-active" : ""}
+                            onClick={() => {
+                              setAge23Plus(false);
+                              setActivePreset(null);
+                            }}
+                          >
+                            Under 23
+                          </button>
+                          <button
+                            type="button"
+                            className={age23Plus ? "is-active" : ""}
+                            onClick={() => {
+                              setAge23Plus(true);
+                              setActivePreset(null);
+                            }}
+                          >
+                            23+ yrs
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="iw-context-card">
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+                          <span className="iw-attr-lbl">Determination</span>
+                          <button
+                            type="button"
+                            className="iw-reset-btn"
+                            onClick={() => {
+                              setDetEnabled((v) => !v);
+                              setActivePreset(null);
+                            }}
+                          >
+                            {detEnabled ? "Known" : "Any"}
+                          </button>
+                        </div>
+                        {detEnabled ? (
+                          <div className="iw-stepper">
+                            <button
+                              type="button"
+                              className="iw-step-btn"
+                              disabled={scale === "nums" ? detNum <= 1 : detWordIdx <= 0}
+                              onClick={() => {
+                                setActivePreset(null);
+                                if (scale === "nums") setDetNum((n) => Math.max(1, n - 1));
+                                else setDetWordIdx((i) => Math.max(0, i - 1));
+                              }}
+                              aria-label="Decrease Determination"
+                            >
+                              −
+                            </button>
+                            <span className="iw-step-val tabular" style={{ cursor: "default" }}>
+                              {scale === "nums" ? detNum : attributeLevels[detWordIdx].label}
+                            </span>
+                            <button
+                              type="button"
+                              className="iw-step-btn"
+                              disabled={scale === "nums" ? detNum >= 20 : detWordIdx >= 7}
+                              onClick={() => {
+                                setActivePreset(null);
+                                if (scale === "nums") setDetNum((n) => Math.min(20, n + 1));
+                                else setDetWordIdx((i) => Math.min(7, i + 1));
+                              }}
+                              aria-label="Increase Determination"
+                            >
+                              +
+                            </button>
+                          </div>
+                        ) : (
+                          <span style={{ fontSize: 12, color: "var(--ink-4)", padding: "4px 0" }}>1–20 (Unfiltered)</span>
+                        )}
+                      </div>
+
+                      <div className="iw-context-card">
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+                          <span className="iw-attr-lbl">Leadership</span>
+                          <button
+                            type="button"
+                            className="iw-reset-btn"
+                            onClick={() => {
+                              setLeaEnabled((v) => !v);
+                              setActivePreset(null);
+                            }}
+                          >
+                            {leaEnabled ? "Known" : "Any"}
+                          </button>
+                        </div>
+                        {leaEnabled ? (
+                          <div className="iw-stepper">
+                            <button
+                              type="button"
+                              className="iw-step-btn"
+                              disabled={scale === "nums" ? leaNum <= 1 : leaWordIdx <= 0}
+                              onClick={() => {
+                                setActivePreset(null);
+                                if (scale === "nums") setLeaNum((n) => Math.max(1, n - 1));
+                                else setLeaWordIdx((i) => Math.max(0, i - 1));
+                              }}
+                              aria-label="Decrease Leadership"
+                            >
+                              −
+                            </button>
+                            <span className="iw-step-val tabular" style={{ cursor: "default" }}>
+                              {scale === "nums" ? leaNum : attributeLevels[leaWordIdx].label}
+                            </span>
+                            <button
+                              type="button"
+                              className="iw-step-btn"
+                              disabled={scale === "nums" ? leaNum >= 20 : leaWordIdx >= 7}
+                              onClick={() => {
+                                setActivePreset(null);
+                                if (scale === "nums") setLeaNum((n) => Math.min(20, n + 1));
+                                else setLeaWordIdx((i) => Math.min(7, i + 1));
+                              }}
+                              aria-label="Increase Leadership"
+                            >
+                              +
+                            </button>
+                          </div>
+                        ) : (
+                          <span style={{ fontSize: 12, color: "var(--ink-4)", padding: "4px 0" }}>1–20 (Unfiltered)</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="iw-sec-head" style={{ marginTop: 12 }}>
+                      <h3 className="iw-sec-title">Coach / Scout Report Clues</h3>
+                      {reportHints.length > 0 && (
+                        <button
+                          type="button"
+                          className="iw-reset-btn"
+                          onClick={() => setReportHints([])}
+                        >
+                          Clear Clues
+                        </button>
+                      )}
+                    </div>
+                    <div className="iw-chips">
+                      {REPORT_HINT_OPTIONS.map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          className={`iw-chip ${reportHints.includes(opt.id) ? "is-active" : ""}`}
+                          onClick={() => toggleReportHint(opt)}
+                        >
+                          <span>{opt.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 )}
-              </div>
-              <div className="iw-chips">
-                {REPORT_HINT_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    className={`iw-chip ${reportHints.includes(opt.id) ? "is-active" : ""}`}
-                    onClick={() => toggleReportHint(opt)}
-                  >
-                    <span>{opt.label}</span>
-                  </button>
-                ))}
               </div>
 
               {/* Sticky Mobile Live Bar */}

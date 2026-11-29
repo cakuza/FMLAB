@@ -4,9 +4,11 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { attributeLevels } from "@/lib/attributeLevels";
 import {
   GK_TECH_KEYS,
+  type ImportedSquadPlayer,
   MENTAL_PLAYER_KEYS,
   OUTFIELD_TECH_KEYS,
   parsePastedPlayerAttributes,
+  parseSquadHtmlPlayers,
   PHYSICAL_PLAYER_KEYS,
   PLAYER_ATTR_LABELS,
   type PlayerAttrKey,
@@ -17,6 +19,7 @@ import {
 } from "@/lib/fm27PlayerRoles";
 import {
   copyPlainText,
+  Fm27QuickStart,
   Fm27Shell,
   safeReadPrefs,
   safeWritePrefs
@@ -123,6 +126,8 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
 
   const [importOpen, setImportOpen] = useState<boolean>(false);
   const [pasteRaw, setPasteRaw] = useState<string>("");
+  const [squadPlayers, setSquadPlayers] = useState<ImportedSquadPlayer[]>([]);
+  const [selectedSquadId, setSelectedSquadId] = useState<string>("");
   const [scanBusy, setScanBusy] = useState<boolean>(false);
   const [scanStatus, setScanStatus] = useState<string>("");
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -161,12 +166,30 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
     window.setTimeout(() => setToastMsg(null), 2200);
   };
 
+  const applySquadPlayer = (sp: ImportedSquadPlayer, label: string) => {
+    setAttrs((prev) => ({ ...prev, ...(sp.patch as Record<PlayerAttrKey, number>) }));
+    setLevels((prev) => ({ ...prev, ...(sp.levelsPatch as Record<PlayerAttrKey, number>) }));
+    setActivePreset(null);
+    setSelectedSquadId(sp.id);
+    showToast(`Loaded ${sp.name} (${sp.matched} attributes · ${label})`);
+  };
+
   const applyParsedAttributes = (raw: string, label: string) => {
+    const multi = parseSquadHtmlPlayers(raw);
+    if (multi.length > 1) {
+      setSquadPlayers(multi);
+      applySquadPlayer(multi[0], `${multi.length} players in ${label}`);
+      setImportOpen(false);
+      setPasteRaw("");
+      setScanStatus("");
+      return true;
+    }
     const res = parsePastedPlayerAttributes(raw);
     if (res.matched === 0) {
       setScanStatus("Could not match player attributes yet. Crop around Technical/Mental/Physical columns or drop an FM Ctrl+P (.html) file.");
       return false;
     }
+    setSquadPlayers([]);
     setAttrs((prev) => ({ ...prev, ...(res.patch as Record<PlayerAttrKey, number>) }));
     setLevels((prev) => ({ ...prev, ...(res.levelsPatch as Record<PlayerAttrKey, number>) }));
     setActivePreset(null);
@@ -457,6 +480,44 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
           </div>
         </div>
       </header>
+
+      <Fm27QuickStart
+        steps={[
+          "Click your player's Pitch Position below (GK to ST)",
+          "Adjust core stats (or press Ctrl+V with a player screenshot)",
+          "Read their #1 In-Possession + Out-of-Possession role pair"
+        ]}
+        htmlHelpMode="players"
+        rightAction={
+          squadPlayers.length > 1 ? (
+            <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--ink-2)" }}>
+              <span>Squad (.html):</span>
+              <select
+                value={selectedSquadId}
+                onChange={(e) => {
+                  const sp = squadPlayers.find((p) => p.id === e.target.value);
+                  if (sp) applySquadPlayer(sp, "Squad HTML");
+                }}
+                style={{
+                  height: 26,
+                  borderRadius: 7,
+                  border: "1px solid var(--accent-line)",
+                  background: "var(--bg-canvas)",
+                  color: "var(--ink-1)",
+                  padding: "0 8px",
+                  fontSize: 12
+                }}
+              >
+                {squadPlayers.map((sp) => (
+                  <option key={sp.id} value={sp.id}>
+                    {sp.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : undefined
+        }
+      />
 
       {importOpen && (
         <div className="iw-dropzone" style={{ marginBottom: 14 }}>

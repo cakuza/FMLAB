@@ -382,6 +382,84 @@ const PLAYER_ABBR_ALIASES: Record<string, PlayerAttrKey> = {
   str: "strength"
 };
 
+export interface ImportedSquadPlayer {
+  id: string;
+  name: string;
+  matched: number;
+  patch: Partial<Record<PlayerAttrKey, number>>;
+  levelsPatch: Partial<Record<PlayerAttrKey, number>>;
+}
+
+export function parseSquadHtmlPlayers(raw: string): ImportedSquadPlayer[] {
+  if (!(raw.includes("<table") || raw.includes("<tr") || raw.includes("\t"))) return [];
+  const entries = Object.entries(PLAYER_ATTR_LABELS) as [PlayerAttrKey, string][];
+  entries.sort((a, b) => b[1].length - a[1].length);
+
+  let tableRows: string[][] = [];
+  if (raw.includes("<table") || raw.includes("<tr")) {
+    const trMatches = raw.match(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi) || [];
+    for (const tr of trMatches) {
+      const cells = tr.match(/<t[hd]\b[^>]*>[\s\S]*?<\/t[hd]>/gi) || [];
+      const parsed = cells.map((c) =>
+        c.replace(/<[^>]+>/g, " ").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/\s+/g, " ").trim()
+      );
+      if (parsed.some(Boolean)) tableRows.push(parsed);
+    }
+  } else {
+    tableRows = raw
+      .split(/\r?\n/)
+      .map((l) => l.split("\t").map((c) => c.trim()))
+      .filter((r) => r.length >= 4);
+  }
+  if (tableRows.length < 2) return [];
+
+  const headers = tableRows[0].map((h) => h.toLowerCase().replace(/[^a-z0-9\s]/g, "").trim());
+  const nameIdx = headers.findIndex((h) => h === "name" || h === "player");
+  const players: ImportedSquadPlayer[] = [];
+
+  for (let r = 1; r < tableRows.length; r++) {
+    const valRow = tableRows[r];
+    const patch: Partial<Record<PlayerAttrKey, number>> = {};
+    const levelsPatch: Partial<Record<PlayerAttrKey, number>> = {};
+    let hMatched = 0;
+
+    headers.forEach((h, idx) => {
+      const cellVal = valRow[idx] || "";
+      const mappedKey =
+        PLAYER_ABBR_ALIASES[h] ??
+        entries.find(([, lbl]) => lbl.toLowerCase() === h)?.[0] ??
+        null;
+      if (mappedKey && cellVal) {
+        const num = parseInt(cellVal, 10);
+        if (!Number.isNaN(num) && num >= 1 && num <= 20 && String(num) === cellVal.trim()) {
+          patch[mappedKey] = num;
+          const lIdx = attributeLevels.findIndex((l) => num <= l.maxValue);
+          levelsPatch[mappedKey] = lIdx >= 0 ? lIdx : 7;
+          hMatched++;
+        } else {
+          const wb = matchFuzzyWordBand(cellVal);
+          if (wb) {
+            patch[mappedKey] = wb.mid;
+            levelsPatch[mappedKey] = wb.idx;
+            hMatched++;
+          }
+        }
+      }
+    });
+
+    if (hMatched >= 3) {
+      players.push({
+        id: `sq_${r}`,
+        name: (nameIdx >= 0 ? valRow[nameIdx] : valRow[0]) || `Player ${r}`,
+        matched: hMatched,
+        patch,
+        levelsPatch
+      });
+    }
+  }
+  return players;
+}
+
 export function parsePastedPlayerAttributes(raw: string): {
   matched: number;
   patch: Partial<Record<PlayerAttrKey, number>>;

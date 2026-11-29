@@ -24,6 +24,7 @@ import {
   FM27_DUAL_ROLES,
   OUTFIELD_TECH_KEYS,
   parsePastedPlayerAttributes,
+  parseSquadHtmlPlayers,
   PLAYER_ATTR_LABELS,
   type PlayerAttrKey,
   scoreBestAcrossAllPositions,
@@ -172,6 +173,13 @@ describe("FM27 Suite (Phases 1–5) Deterministic Contract Tests", () => {
       (e) => e.role.id === "hoyd"
     )!;
     expect(hoydMatch.score).toBeGreaterThanOrEqual(hoydMismatch.score);
+
+    // Accuracy Check: 20 Physiotherapy Physio with average (10) mentals must still score >= 94 Elite!
+    const physioNums = { ...nums, physiotherapy: 20, sportsScience: 10, determination: 10, motivating: 10, authority: 10 };
+    const physioEval = evaluateAllBackroomRoles(physioNums, "nums", lvls, "balanced", "foreign", true).find(
+      (e) => e.role.id === "physio"
+    )!;
+    expect(physioEval.score).toBeGreaterThanOrEqual(94);
   });
 
   it("Phase 5: Dual-Phase Role Calculator uses A–Z order, Words/HTML import, and Cross-Position Retrain Finder", () => {
@@ -202,6 +210,13 @@ describe("FM27 Suite (Phases 1–5) Deterministic Contract Tests", () => {
     expect(wordImport.matched).toBe(3);
     expect(wordImport.levelsPatch.dribbling).toBe(7);
     expect(wordImport.levelsPatch.pace).toBe(6);
+
+    const multiPlayers = parseSquadHtmlPlayers(
+      "Name\tDri\tPac\tAcc\tFin\nKenan Yildiz\t17\t17\t18\t15\nArda Guler\t18\t14\t15\t15"
+    );
+    expect(multiPlayers.length).toBe(2);
+    expect(multiPlayers[0].name).toBe("Kenan Yildiz");
+    expect(multiPlayers[1].patch.dribbling).toBe(18);
   });
 
   it("SEO & Structured Data: all 5 new FM27 tool pages emit WebApplication, BreadcrumbList & synced FAQPage JSON-LD", () => {

@@ -48,8 +48,10 @@ export interface BackroomRoleDef {
   shortName: string;
   fullName: string;
   summary: string;
+  inGameTruth: string;
   weights: Partial<Record<BackroomAttrKey, number>>;
   primaryKeys: BackroomAttrKey[];
+  relevantKeys: BackroomAttrKey[];
 }
 
 export const BACKROOM_ROLES: BackroomRoleDef[] = [
@@ -57,15 +59,16 @@ export const BACKROOM_ROLES: BackroomRoleDef[] = [
     id: "scout",
     shortName: "Scout",
     fullName: "Scout / Chief Scout",
-    summary: "Evaluates transfer targets, wonderkid ceilings, and foreign region adaptability.",
+    summary: "Evaluates transfer targets, wonderkid ceilings, and foreign region settling speed.",
+    inGameTruth:
+      "FM highlights Judging Player Ability & Judging Player Potential. Adaptability only matters when scouting foreign regions.",
     primaryKeys: ["jpa", "jpp"],
+    relevantKeys: ["jpa", "jpp", "adaptability", "tacticalKnowledge", "determination"],
     weights: {
-      jpa: 0.34,
-      jpp: 0.36,
-      adaptability: 0.14,
-      tacticalKnowledge: 0.06,
-      determination: 0.07,
-      motivating: 0.03
+      jpa: 0.38,
+      jpp: 0.40,
+      adaptability: 0.16,
+      determination: 0.06
     }
   },
   {
@@ -73,68 +76,80 @@ export const BACKROOM_ROLES: BackroomRoleDef[] = [
     shortName: "HoYD",
     fullName: "Head of Youth Development",
     summary: "Shapes annual youth intake quality, newgen personalities, and academy potential assessment.",
+    inGameTruth:
+      "FM checks Working With Youngsters, Judging Potential & Judging Ability — plus Personality & Preferred Formation pass directly to your youth intake.",
     primaryKeys: ["wwy", "jpp", "jpa"],
+    relevantKeys: ["wwy", "jpp", "jpa", "determination"],
     weights: {
-      wwy: 0.34,
-      jpp: 0.28,
-      jpa: 0.18,
-      determination: 0.10,
-      tacticalKnowledge: 0.05,
-      authority: 0.05
+      wwy: 0.36,
+      jpp: 0.32,
+      jpa: 0.22,
+      determination: 0.10
     }
   },
   {
     id: "physio",
     shortName: "Physio",
     fullName: "Physio / Head Physio",
-    summary: "Minimizes injury layoff duration and speeds up post-injury rehabilitation.",
+    summary: "Treats injured players and shortens injury recovery layoffs.",
+    inGameTruth:
+      "In FM, Physiotherapy is the sole core attribute governing rehab speed (90%). Sports Science, Determination & Motivating are minor Head Physio tie-breakers only.",
     primaryKeys: ["physiotherapy"],
+    relevantKeys: ["physiotherapy", "sportsScience", "determination", "motivating"],
     weights: {
-      physiotherapy: 0.68,
-      authority: 0.11,
-      determination: 0.13,
-      motivating: 0.08
+      physiotherapy: 0.90,
+      sportsScience: 0.04,
+      determination: 0.03,
+      motivating: 0.03
     }
   },
   {
     id: "scientist",
     shortName: "Sports Scientist",
     fullName: "Sports Scientist",
-    summary: "Reduces muscular/fatigue injury frequency across congested fixture weeks.",
+    summary: "Prevents fatigue and muscular injuries across congested fixture schedules.",
+    inGameTruth:
+      "In FM, Sports Science is the primary attribute preventing muscular/fatigue injuries (86%), with Fitness & Physiotherapy as minor department tie-breakers.",
     primaryKeys: ["sportsScience"],
+    relevantKeys: ["sportsScience", "fitness", "physiotherapy", "determination"],
     weights: {
-      sportsScience: 0.62,
-      fitness: 0.14,
-      authority: 0.08,
-      determination: 0.08,
-      motivating: 0.08
+      sportsScience: 0.86,
+      fitness: 0.06,
+      physiotherapy: 0.04,
+      determination: 0.04
     }
   },
   {
     id: "analyst",
     shortName: "Analyst",
     fullName: "Performance / Recruitment Analyst",
-    summary: "Drives Next Match Info (15% of FM27 Tactical Effectiveness) and statistical scouting reports.",
+    summary: "Powers Next Match Information (15% of FM27 Tactical Effectiveness) and data scouting.",
+    inGameTruth:
+      "FM highlights Analyzing Data as primary, supported by Tactical Knowledge (for match opposition reports) and Judging Ability.",
     primaryKeys: ["analyzingData", "tacticalKnowledge"],
+    relevantKeys: ["analyzingData", "tacticalKnowledge", "jpa", "determination"],
     weights: {
-      analyzingData: 0.58,
-      tacticalKnowledge: 0.22,
-      jpa: 0.12,
-      determination: 0.08
+      analyzingData: 0.72,
+      tacticalKnowledge: 0.16,
+      jpa: 0.08,
+      determination: 0.04
     }
   },
   {
     id: "loan_manager",
     shortName: "Loan Manager",
     fullName: "Loan Manager",
-    summary: "Selects optimal development clubs and playing-time pathways for loaned wonderkids.",
+    summary: "Selects development clubs and playing-time pathways for loaned academy prospects.",
+    inGameTruth:
+      "FM highlights Judging Potential, Judging Ability, Working With Youngsters & People Management to match prospects with the right loan club.",
     primaryKeys: ["jpp", "jpa", "wwy"],
+    relevantKeys: ["jpp", "jpa", "wwy", "peopleManagement", "analyzingData"],
     weights: {
-      jpp: 0.28,
-      jpa: 0.26,
-      wwy: 0.22,
+      jpp: 0.30,
+      jpa: 0.28,
+      wwy: 0.20,
       peopleManagement: 0.14,
-      determination: 0.10
+      analyzingData: 0.08
     }
   }
 ];
