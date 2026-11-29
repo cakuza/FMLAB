@@ -1,13 +1,18 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 export type Fm27ActiveNav =
   | "calculator"
+  | "optimizer"
+  | "staffcalc"
   | "coaches"
   | "legends"
   | "shortlist"
+  | "personality"
+  | "rolecalc"
+  | "research"
   | "methodology"
   | "attributes"
   | "starguide"
@@ -73,6 +78,24 @@ export function copyPlainText(txt: string) {
   }
 }
 
+const MOBILE_DRAWER_ITEMS: {
+  href: string;
+  nav: Fm27ActiveNav;
+  title: string;
+  badge?: string;
+  desc: string;
+}[] = [
+  { href: "/", nav: "calculator", title: "Coach Star Calculator", desc: "FM27 word-band & 1–20 coach stars + Screenshot OCR" },
+  { href: "/fm27-staff-optimizer", nav: "optimizer", title: "Auto-Assign Squad", badge: "HTML", desc: "Optimal 9-role coach setup + Free-Agent upgrades" },
+  { href: "/fm27-staff-calculator", nav: "staffcalc", title: "Scout, Physio & HoYD", desc: "Scouts, HoYD intake bleed, Physios, Analysts & Loan Mgr" },
+  { href: "/fm27-personality-calculator", nav: "personality", title: "Personality Decoder", desc: "Exact hidden Professionalism & Ambition + Youth Intake batch" },
+  { href: "/fm27-role-calculator", nav: "rolecalc", title: "Dual-Phase Role Fit", badge: "79", desc: "All 40 In-Possession + 39 Out-of-Possession player roles" },
+  { href: "/fm27-research-lab", nav: "research", title: "Engine Research Lab", badge: "DATA", desc: "446k-match attribute win impact, training & 4-bar check" },
+  { href: "/fm27-best-coaches", nav: "coaches", title: "Best Coaches DB", badge: "321", desc: "Verified 4.5★ & 5★ FM27 coaches & free agents" },
+  { href: "/fm27-football-legends", nav: "legends", title: "Football Legends", badge: "92", desc: "Iconic ex-players in FM27 backroom roles" },
+  { href: "/fm27-best-coaches#shortlist", nav: "shortlist", title: "Saved Shortlist", desc: "Your bookmarked coaches & free-agent targets" }
+];
+
 export function Fm27Shell({
   activeNav,
   shortlistCountOverride,
@@ -89,10 +112,22 @@ export function Fm27Shell({
   seoFooter?: React.ReactNode;
 }) {
   const [storedShortCnt, setStoredShortCnt] = useState(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const navRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     setStoredShortCnt(safeReadShortlist().length);
   }, []);
+
+  // Auto-scroll active pill into view inside horizontal mobile strip (modern-web-guidance tabs strategy)
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth <= 640 && navRef.current) {
+      const activeEl = navRef.current.querySelector(".iw-rail-item.is-active") as HTMLElement | null;
+      if (activeEl && typeof activeEl.scrollIntoView === "function") {
+        activeEl.scrollIntoView({ block: "nearest", inline: "center" });
+      }
+    }
+  }, [activeNav]);
 
   const shortCnt =
     typeof shortlistCountOverride === "number"
@@ -103,20 +138,50 @@ export function Fm27Shell({
     <div className="iw-root" data-iw-theme={theme}>
       <div className="iw-shell">
         <aside className="iw-rail">
-          <Link href="/" className="iw-brand" aria-label="FM Workbench home">
-            <span className="iw-brand-dot">FM</span>
-            <span className="iw-brand-name">FM Workbench</span>
-            <span className="iw-brand-tag">FM27</span>
-          </Link>
+          <div className="iw-brand-row">
+            <Link href="/" className="iw-brand" aria-label="FM Workbench home">
+              <span className="iw-brand-dot">FM</span>
+              <span className="iw-brand-name">FM Workbench</span>
+              <span className="iw-brand-tag">FM27</span>
+            </Link>
+            <button
+              type="button"
+              className="iw-mobile-all-btn"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open all FM27 tools menu"
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+              <span>All Tools (9)</span>
+            </button>
+          </div>
 
-          <div className="iw-rail-lbl">Workspace</div>
-          <nav className="iw-rail-nav" aria-label="Primary workspace navigation">
+          <div className="iw-rail-lbl">Coaching &amp; Staff</div>
+          <nav ref={navRef} className="iw-rail-nav" aria-label="Primary workspace navigation">
             <Link
               href="/"
               className={`iw-rail-item ${activeNav === "calculator" ? "is-active" : ""}`}
               aria-current={activeNav === "calculator" ? "page" : undefined}
             >
               <span>Coach Calculator</span>
+            </Link>
+            <Link
+              href="/fm27-staff-optimizer"
+              className={`iw-rail-item ${activeNav === "optimizer" ? "is-active" : ""}`}
+              aria-current={activeNav === "optimizer" ? "page" : undefined}
+            >
+              <span>Auto-Assign Squad</span>
+              <span className="iw-rail-badge tabular" style={{ color: "var(--accent-ink)", fontWeight: 600 }}>HTML</span>
+            </Link>
+            <Link
+              href="/fm27-staff-calculator"
+              className={`iw-rail-item ${activeNav === "staffcalc" ? "is-active" : ""}`}
+              aria-current={activeNav === "staffcalc" ? "page" : undefined}
+            >
+              <span>Scout, Physio &amp; HoYD</span>
             </Link>
             <Link
               href="/fm27-best-coaches"
@@ -152,6 +217,31 @@ export function Fm27Shell({
                 <span className="iw-rail-badge tabular">{shortCnt}</span>
               </Link>
             )}
+
+            <div className="iw-rail-lbl iw-rail-sub-lbl">Players &amp; Tactics</div>
+            <Link
+              href="/fm27-personality-calculator"
+              className={`iw-rail-item ${activeNav === "personality" ? "is-active" : ""}`}
+              aria-current={activeNav === "personality" ? "page" : undefined}
+            >
+              <span>Personality Decoder</span>
+            </Link>
+            <Link
+              href="/fm27-role-calculator"
+              className={`iw-rail-item ${activeNav === "rolecalc" ? "is-active" : ""}`}
+              aria-current={activeNav === "rolecalc" ? "page" : undefined}
+            >
+              <span>Dual-Phase Role Fit</span>
+              <span className="iw-rail-badge tabular">79</span>
+            </Link>
+            <Link
+              href="/fm27-research-lab"
+              className={`iw-rail-item ${activeNav === "research" ? "is-active" : ""}`}
+              aria-current={activeNav === "research" ? "page" : undefined}
+            >
+              <span>Engine Research Lab</span>
+              <span className="iw-rail-badge tabular" style={{ color: "var(--accent-ink)", fontWeight: 600 }}>DATA</span>
+            </Link>
           </nav>
 
           <div className="iw-rail-footer">
@@ -160,7 +250,7 @@ export function Fm27Shell({
               href="/methodology"
               className={`iw-rail-item ${activeNav === "methodology" ? "is-active" : ""}`}
               aria-current={activeNav === "methodology" ? "page" : undefined}
-              style={{ height: 32, fontSize: 12.5, color: activeNav === "methodology" ? "var(--ink-1)" : "var(--ink-3)" }}
+              style={{ fontSize: 12.5, color: activeNav === "methodology" ? "var(--ink-1)" : "var(--ink-3)" }}
             >
               <span>Methodology</span>
             </Link>
@@ -168,7 +258,7 @@ export function Fm27Shell({
               href="/fm26-staff-attributes-explained"
               className={`iw-rail-item ${activeNav === "attributes" ? "is-active" : ""}`}
               aria-current={activeNav === "attributes" ? "page" : undefined}
-              style={{ height: 32, fontSize: 12.5, color: activeNav === "attributes" ? "var(--ink-1)" : "var(--ink-3)" }}
+              style={{ fontSize: 12.5, color: activeNav === "attributes" ? "var(--ink-1)" : "var(--ink-3)" }}
             >
               <span>Attributes Guide</span>
             </Link>
@@ -176,7 +266,7 @@ export function Fm27Shell({
               href="/fm26-coach-star-ratings-guide"
               className={`iw-rail-item ${activeNav === "starguide" ? "is-active" : ""}`}
               aria-current={activeNav === "starguide" ? "page" : undefined}
-              style={{ height: 32, fontSize: 12.5, color: activeNav === "starguide" ? "var(--ink-1)" : "var(--ink-3)" }}
+              style={{ fontSize: 12.5, color: activeNav === "starguide" ? "var(--ink-1)" : "var(--ink-3)" }}
             >
               <span>Star Ratings Guide</span>
             </Link>
@@ -188,6 +278,79 @@ export function Fm27Shell({
           {seoFooter}
         </main>
       </div>
+
+      {mobileMenuOpen && (
+        <div
+          className="iw-mobile-sheet-backdrop"
+          onClick={() => setMobileMenuOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="All FM27 tools and reference guides"
+        >
+          <div className="iw-mobile-sheet" onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <strong style={{ fontSize: 15, color: "var(--ink-1)" }}>All FM27 Tools &amp; Guides</strong>
+              <button
+                type="button"
+                className="iw-reset-btn"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Close ✕
+              </button>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              {MOBILE_DRAWER_ITEMS.map((item) => {
+                const isAct = activeNav === item.nav;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 10,
+                      padding: "9px 12px",
+                      borderRadius: 11,
+                      textDecoration: "none",
+                      background: isAct ? "var(--accent-soft)" : "var(--bg-elevated)",
+                      border: `1px solid ${isAct ? "var(--accent-line)" : "var(--line)"}`
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--ink-1)" }}>
+                        {item.title}
+                      </div>
+                      <div style={{ fontSize: 11.5, color: "var(--ink-3)", marginTop: 1 }}>
+                        {item.desc}
+                      </div>
+                    </div>
+                    {item.badge && (
+                      <span className="iw-best-mini" style={{ flexShrink: 0 }}>
+                        {item.badge}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, paddingTop: 6, borderTop: "1px solid var(--line)", fontSize: 12 }}>
+              <Link href="/methodology" onClick={() => setMobileMenuOpen(false)} style={{ color: "var(--ink-3)" }}>
+                Methodology
+              </Link>
+              <span style={{ color: "var(--ink-4)" }}>·</span>
+              <Link href="/fm26-staff-attributes-explained" onClick={() => setMobileMenuOpen(false)} style={{ color: "var(--ink-3)" }}>
+                Attributes Guide
+              </Link>
+              <span style={{ color: "var(--ink-4)" }}>·</span>
+              <Link href="/fm26-coach-star-ratings-guide" onClick={() => setMobileMenuOpen(false)} style={{ color: "var(--ink-3)" }}>
+                Star Ratings Guide
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

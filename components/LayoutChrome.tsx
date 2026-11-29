@@ -13,7 +13,12 @@ import {
 const SELF_SHELLED_ROUTES = new Set([
   "/",
   "/fm27-best-coaches",
-  "/fm27-football-legends"
+  "/fm27-football-legends",
+  "/fm27-personality-calculator",
+  "/fm27-staff-optimizer",
+  "/fm27-staff-calculator",
+  "/fm27-role-calculator",
+  "/fm27-research-lab"
 ]);
 
 export function LayoutChrome({ children }: { children: React.ReactNode }) {

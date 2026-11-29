@@ -19,10 +19,18 @@ import {
 } from "@/lib/trainingCategories";
 import { Fm27Flag, Fm27Stars } from "./Fm27Flag";
 import {
+  parseCoachOcrText,
+  QUICK_COACH_INDEX,
+  type QuickCoachEntry,
+  stripAccents
+} from "@/lib/fm27StaffOptimizer";
+import {
   copyPlainText,
   Fm27Shell,
   safeReadPrefs,
-  safeWritePrefs
+  safeReadShortlist,
+  safeWritePrefs,
+  safeWriteShortlist
 } from "./Fm27Shell";
 
 const HASH_KEYS_12: AttributeKey[] = [
@@ -277,6 +285,12 @@ export function Fm27CalculatorClient({
   const [selectedCat, setSelectedCat] = useState<TrainingCategoryId>("attackingTechnical");
   const [activePreset, setActivePreset] = useState<string | null>("bergkamp");
   const [loadedName, setLoadedName] = useState<string | null>("Dennis Bergkamp");
+  const [loadedDbId, setLoadedDbId] = useState<string | null>(() => {
+    const found = QUICK_COACH_INDEX.find((c) => c.normName === "dennis bergkamp");
+    return found?.id ?? null;
+  });
+  const [loadedIsEstimated, setLoadedIsEstimated] = useState<boolean>(false);
+  const [shortlistIds, setShortlistIds] = useState<string[]>([]);
   const [nums, setNums] = useState<Record<AttributeKey, number>>(() =>
     buildInitialNums(PRESETS.bergkamp.a12)
   );
@@ -288,8 +302,15 @@ export function Fm27CalculatorClient({
     top: number;
     left: number;
   } | null>(null);
+  const [coachQuery, setCoachQuery] = useState<string>("");
+  const [searchFocused, setSearchFocused] = useState<boolean>(false);
+  const [scanOpen, setScanOpen] = useState<boolean>(false);
+  const [scanBusy, setScanBusy] = useState<boolean>(false);
+  const [scanStatus, setScanStatus] = useState<string>("");
+  const [scanRawText, setScanRawText] = useState<string>("");
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const resultPanelRef = useRef<HTMLElement | null>(null);
+  const scanFileRef = useRef<HTMLInputElement | null>(null);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -300,6 +321,7 @@ export function Fm27CalculatorClient({
     const prefs = safeReadPrefs();
     if (prefs.theme === "light") setTheme("light");
     if (prefs.calcScale === "nums") setScale("nums");
+    setShortlistIds(safeReadShortlist());
 
     try {
       const h = window.location.hash || "";
@@ -326,9 +348,16 @@ export function Fm27CalculatorClient({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setPopover(null);
+      if (e.key === "Escape") {
+        setPopover(null);
+        setSearchFocused(false);
+        setScanOpen(false);
+      }
     };
-    const onDocClick = () => setPopover(null);
+    const onDocClick = () => {
+      setPopover(null);
+      setSearchFocused(false);
+    };
     window.addEventListener("keydown", onKey);
     window.addEventListener("click", onDocClick);
     return () => {
@@ -336,6 +365,130 @@ export function Fm27CalculatorClient({
       window.removeEventListener("click", onDocClick);
     };
   }, []);
+
+  const quickSearchMatches = useMemo(() => {
+    const nq = stripAccents(coachQuery);
+    if (!nq) return [];
+    return QUICK_COACH_INDEX.filter(
+      (c) => c.normName.includes(nq) || stripAccents(c.club).includes(nq)
+    ).slice(0, 7);
+  }, [coachQuery]);
+
+  const loadQuickCoach = (entry: QuickCoachEntry) => {
+    const nextNums = buildInitialNums(entry.a12);
+    setNums(nextNums);
+    setLevels(buildLevelsFromNums(nextNums));
+    setSelectedCat(entry.bestRole);
+    setActivePreset(null);
+    setLoadedName(entry.name);
+    setLoadedDbId(entry.id);
+    setLoadedIsEstimated(entry.isEstimatedA12);
+    setCoachQuery("");
+    setSearchFocused(false);
+    showToast(`Loaded ${entry.name} (${entry.maxStars.toFixed(1)}★)`);
+  };
+
+  const toggleShortlistCurrent = () => {
+    if (!loadedDbId) return;
+    const exists = shortlistIds.includes(loadedDbId);
+    const next = exists
+      ? shortlistIds.filter((x) => x !== loadedDbId)
+      : [...shortlistIds, loadedDbId];
+    setShortlistIds(next);
+    safeWriteShortlist(next);
+    showToast(exists ? `Removed ${loadedName} from Shortlist` : `Saved ${loadedName} to Shortlist`);
+  };
+
+  const applyParsedOcrResult = (rawTxt: string, sourceLabel: string) => {
+    const res = parseCoachOcrText(rawTxt);
+    if (res.matchedCount === 0) {
+      setScanStatus(
+        "Could not detect FM attribute labels in that scan. Crop tightly around the Coaching & Mental attribute list and try again."
+      );
+      return false;
+    }
+    setNums((prev) => ({ ...prev, ...(res.nums as Record<AttributeKey, number>) }));
+    setLevels((prev) => ({ ...prev, ...(res.levels as Record<AttributeKey, number>) }));
+    setActivePreset(null);
+    setLoadedName(sourceLabel);
+    setLoadedDbId(null);
+    setLoadedIsEstimated(false);
+    setScanOpen(false);
+    setScanStatus("");
+    setScanRawText("");
+    showToast(`Matched ${res.matchedCount}/12 attributes via Fuzzy FM Dictionary`);
+    return true;
+  };
+
+  const runBrowserFuzzyOcr = async (file: File) => {
+    setScanBusy(true);
+    setScanStatus("Preparing screenshot contrast (100% local in browser)...");
+    try {
+      // Pre-process screenshot on an offscreen canvas (upscale small crops + stretch contrast)
+      const bmpUrl = URL.createObjectURL(file);
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = reject;
+        el.src = bmpUrl;
+      });
+      const scaleFactor = img.width < 1100 ? 2 : 1;
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width * scaleFactor;
+      canvas.height = img.height * scaleFactor;
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          // Invert dark-theme screenshots to crisp dark-ink-on-white for maximum OCR precision
+          const v = lum < 128 ? Math.max(0, 255 - lum * 1.35) : Math.max(0, 255 - lum);
+          d[i] = v;
+          d[i + 1] = v;
+          d[i + 2] = v;
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+      URL.revokeObjectURL(bmpUrl);
+
+      // Lazy-load Tesseract.js WASM from jsDelivr CDN ONLY on demand (0 KB bundle overhead, $0 API cost)
+      const w = window as unknown as {
+        Tesseract?: {
+          recognize: (
+            image: HTMLCanvasElement | File,
+            lang: string
+          ) => Promise<{ data: { text: string } }>;
+        };
+      };
+      if (!w.Tesseract) {
+        setScanStatus("Loading free browser OCR engine (one-time)...");
+        await new Promise<void>((resolve, reject) => {
+          const sc = document.createElement("script");
+          sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+          sc.async = true;
+          sc.onload = () => resolve();
+          sc.onerror = () => reject(new Error("OCR CDN blocked or offline"));
+          document.head.appendChild(sc);
+        });
+      }
+      setScanStatus("Reading FM27 attributes with 20-word Fuzzy Dictionary...");
+      const firstPass = await w.Tesseract!.recognize(canvas, "eng");
+      let ok = applyParsedOcrResult(firstPass.data.text || "", "Scanned Coach");
+      if (!ok) {
+        // Fallback pass on un-inverted original image (in case Light Skin was used!)
+        const secondPass = await w.Tesseract!.recognize(file, "eng");
+        ok = applyParsedOcrResult(secondPass.data.text || "", "Scanned Coach");
+      }
+    } catch {
+      setScanStatus(
+        "Browser OCR could not load (offline or blocked). You can paste attribute text below or use Ctrl+P (.html) in Auto-Assign Squad."
+      );
+    } finally {
+      setScanBusy(false);
+    }
+  };
 
   const wordSelections = useMemo(() => {
     const out = {} as Record<AttributeKey, AttributeLevelId>;
@@ -456,7 +609,31 @@ export function Fm27CalculatorClient({
     setSelectedCat(p.role);
     setActivePreset(key);
     setLoadedName(p.name);
+    const dbMatch = QUICK_COACH_INDEX.find((c) => c.normName === stripAccents(p.name));
+    setLoadedDbId(dbMatch?.id ?? null);
+    setLoadedIsEstimated(false);
   };
+
+  useEffect(() => {
+    const onGlobalPaste = (e: ClipboardEvent) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.startsWith("image/")) {
+          const f = items[i].getAsFile();
+          if (f) {
+            e.preventDefault();
+            setScanOpen(true);
+            runBrowserFuzzyOcr(f);
+            break;
+          }
+        }
+      }
+    };
+    window.addEventListener("paste", onGlobalPaste);
+    return () => window.removeEventListener("paste", onGlobalPaste);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const stepAttr = (key: AttributeKey, dir: -1 | 1) => {
     if (scale === "nums") {
@@ -473,6 +650,8 @@ export function Fm27CalculatorClient({
     }
     setActivePreset(null);
     setLoadedName(null);
+    setLoadedDbId(null);
+    setLoadedIsEstimated(false);
   };
 
   const resetToAverage = () => {
@@ -486,6 +665,8 @@ export function Fm27CalculatorClient({
     setLevels(avgLvls);
     setActivePreset(null);
     setLoadedName(null);
+    setLoadedDbId(null);
+    setLoadedIsEstimated(false);
   };
 
   const copyShareProfile = () => {
@@ -590,16 +771,38 @@ export function Fm27CalculatorClient({
       : "";
 
   return (
-    <Fm27Shell activeNav="calculator" theme={theme} seoFooter={seoFooter}>
+    <Fm27Shell
+      activeNav="calculator"
+      shortlistCountOverride={shortlistIds.length}
+      theme={theme}
+      seoFooter={seoFooter}
+    >
       <header className="iw-top-bar">
         <div className="iw-h1-wrap">
           <h1 className="iw-h1">FM27 Coach Calculator</h1>
           <span className="iw-h1-sub">
-            {loadedName ? `Viewing ${loadedName}` : "Instant 9-role star evaluator"}
+            {loadedName ? (
+              <>
+                Viewing {loadedName}
+                {loadedIsEstimated && scale === "nums" ? " · Est. 1–20 from ★" : ""}
+              </>
+            ) : (
+              "Instant 9-role star evaluator · Press Ctrl+V to scan any screenshot"
+            )}
           </span>
         </div>
 
         <div className="iw-pill-toggles">
+          {loadedDbId && (
+            <button
+              type="button"
+              onClick={toggleShortlistCurrent}
+              className={`iw-chip ${shortlistIds.includes(loadedDbId) ? "is-active" : ""}`}
+              title="Save coach to your local FM27 Shortlist"
+            >
+              <span>{shortlistIds.includes(loadedDbId) ? "★ Saved" : "☆ Save Coach"}</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={copyShareProfile}
@@ -766,6 +969,81 @@ export function Fm27CalculatorClient({
             </button>
           ))}
         </div>
+
+        <div className="iw-search-sort" onClick={(e) => e.stopPropagation()}>
+          <div className="iw-search-wrap" style={{ position: "relative" }}>
+            <svg
+              style={{
+                position: "absolute",
+                left: 10,
+                top: "50%",
+                transform: "translateY(-50%)",
+                color: "var(--ink-4)",
+                pointerEvents: "none"
+              }}
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              type="search"
+              value={coachQuery}
+              onFocus={() => setSearchFocused(true)}
+              onChange={(e) => {
+                setCoachQuery(e.target.value);
+                setSearchFocused(true);
+              }}
+              placeholder="Load from 413 coaches..."
+              aria-label="Quick search 413 real FM27 coaches and legends"
+              className="iw-search-pill"
+              style={{ width: 196 }}
+            />
+            {searchFocused && quickSearchMatches.length > 0 && (
+              <div className="iw-quick-dropdown" role="listbox">
+                {quickSearchMatches.map((entry) => (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    className="iw-quick-opt"
+                    onClick={() => loadQuickCoach(entry)}
+                  >
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 7, minWidth: 0 }}>
+                      <Fm27Flag code={entry.natCode} />
+                      <strong style={{ fontSize: 12.5, color: "var(--ink-1)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                        {entry.name}
+                      </strong>
+                    </span>
+                    <span className="tabular" style={{ fontSize: 11.5, color: "var(--accent-ink)", fontWeight: 600, flexShrink: 0 }}>
+                      {entry.maxStars.toFixed(1)}★
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            className="iw-chip"
+            onClick={() => {
+              setScanOpen(true);
+              setScanStatus("");
+            }}
+            title="Paste (Ctrl+V) or upload an FM27 coach screenshot — 100% free local OCR"
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+            <span>Scan Screenshot</span>
+          </button>
+        </div>
       </section>
 
       <div className="iw-calc-split">
@@ -889,7 +1167,7 @@ export function Fm27CalculatorClient({
                 <div className="tabular" style={{ fontSize: 11.5, color: "var(--ink-3)", marginTop: 2 }}>
                   {scale === "nums"
                     ? `Formula Score: ${active.score} / 100`
-                    : `Band range: ${active.minStars.toFixed(1)} – ${active.maxStars.toFixed(1)} ★`}
+                    : `Word-band range: ${active.minStars.toFixed(1)} – ${active.maxStars.toFixed(1)} ★`}
                 </div>
               </div>
             </div>
@@ -1087,6 +1365,116 @@ export function Fm27CalculatorClient({
               );
             })
           )}
+        </div>
+      )}
+
+      {scanOpen && (
+        <div
+          className="iw-backdrop"
+          onClick={() => !scanBusy && setScanOpen(false)}
+          onPaste={(e) => {
+            const items = e.clipboardData?.items;
+            if (!items) return;
+            for (let i = 0; i < items.length; i++) {
+              if (items[i].type.startsWith("image/")) {
+                const f = items[i].getAsFile();
+                if (f) {
+                  e.preventDefault();
+                  runBrowserFuzzyOcr(f);
+                  return;
+                }
+              }
+            }
+          }}
+        >
+          <div className="iw-sheet" onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>
+                Scan FM27 Coach Screenshot (Free Local OCR)
+              </h2>
+              <button
+                type="button"
+                className="iw-chip"
+                disabled={scanBusy}
+                onClick={() => setScanOpen(false)}
+              >
+                Close
+              </button>
+            </div>
+            <p style={{ fontSize: 13, color: "var(--ink-3)", margin: "8px 0 14px", lineHeight: 1.5 }}>
+              Take a crisp screenshot (<strong>Win+Shift+S</strong> or <strong>Cmd+Shift+4</strong>) around the coach&apos;s{" "}
+              <strong>Coaching &amp; Mental attributes</strong>, then press <strong>Ctrl+V</strong> right here or choose an image file. Runs 100% inside your browser using our 20-word FM Fuzzy Dictionary.
+            </p>
+
+            <div
+              className="iw-dropzone"
+              style={{ marginBottom: 12 }}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                const f = e.dataTransfer.files?.[0];
+                if (f && f.type.startsWith("image/")) runBrowserFuzzyOcr(f);
+              }}
+            >
+              <div>
+                <strong style={{ fontSize: 13.5, color: "var(--ink-1)" }}>
+                  {scanBusy ? "Scanning screenshot..." : "Press Ctrl+V to paste screenshot, or drop image"}
+                </strong>
+                <div style={{ fontSize: 12, color: "var(--ink-3)", marginTop: 2 }}>
+                  Supports both Words (Unsuited–Elite) and 1–20 Numbers
+                </div>
+              </div>
+              <div>
+                <input
+                  ref={scanFileRef}
+                  type="file"
+                  accept="image/*"
+                  style={{ display: "none" }}
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) runBrowserFuzzyOcr(f);
+                  }}
+                />
+                <button
+                  type="button"
+                  className="iw-primary-btn"
+                  disabled={scanBusy}
+                  onClick={() => scanFileRef.current?.click()}
+                >
+                  {scanBusy ? "Scanning..." : "Select Screenshot"}
+                </button>
+              </div>
+            </div>
+
+            {scanStatus && (
+              <div style={{ fontSize: 12.5, color: "var(--accent-ink)", marginBottom: 10 }}>
+                {scanStatus}
+              </div>
+            )}
+
+            <div style={{ borderTop: "1px solid var(--line)", paddingTop: 12, marginTop: 8 }}>
+              <div style={{ fontSize: 12, color: "var(--ink-3)", marginBottom: 6 }}>
+                Or paste copied attribute lines (e.g., <code>Attacking Very Good</code>) for instant 0ms parsing:
+              </div>
+              <textarea
+                rows={4}
+                value={scanRawText}
+                onChange={(e) => setScanRawText(e.target.value)}
+                className="iw-paste-area"
+                placeholder={"Attacking Very Good\nTechnical Elite\nAuthority Good\nDetermination Outstanding\nMotivating Very Good"}
+              />
+              <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 8 }}>
+                <button
+                  type="button"
+                  className="iw-chip"
+                  disabled={!scanRawText.trim()}
+                  onClick={() => applyParsedOcrResult(scanRawText, "Pasted Coach")}
+                >
+                  Parse Pasted Lines
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
