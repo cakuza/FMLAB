@@ -798,7 +798,7 @@ export function Fm27CoachesClient({
         )}
 
         <div className="iw-search-sort">
-          <div style={{ position: "relative" }}>
+          <div className="iw-search-wrap" style={{ position: "relative" }}>
             <svg
               style={{
                 position: "absolute",
@@ -843,22 +843,22 @@ export function Fm27CoachesClient({
 
       {!isLegends ? (
         filteredCoaches.length > 0 ? (
-          <section>
+          <section className="iw-table-wrap">
             <table className="iw-clean-table">
               <thead>
                 <tr>
-                  <th style={{ width: 120 }}>Rating</th>
-                  <th style={{ width: 254 }}>
-                    Coach <span style={{ fontWeight: 400, color: "var(--ink-3)" }}>(click name to copy)</span>
+                  <th className="iw-col-rating">Rating</th>
+                  <th className="iw-col-coach">
+                    Coach <span className="iw-th-hint" style={{ fontWeight: 400, color: "var(--ink-3)" }}>(click name to copy)</span>
                   </th>
-                  <th className="iw-col-club" style={{ width: 146 }}>
+                  <th className="iw-col-club">
                     Club
                   </th>
                   <th className="iw-col-roles">Top Training Areas</th>
-                  <th style={{ width: 118, textAlign: "right" }}>
-                    {period === "yr" ? "Annual Salary" : "Weekly Salary"}
+                  <th className="iw-col-wage" style={{ textAlign: "right" }}>
+                    {period === "yr" ? "Annual" : "Weekly"}
                   </th>
-                  <th style={{ width: 72, textAlign: "right" }}>Actions</th>
+                  <th className="iw-col-act" style={{ textAlign: "right" }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -874,15 +874,20 @@ export function Fm27CoachesClient({
 
                   return (
                     <tr key={c.id} onClick={() => setModalId(c.id)}>
-                      <td>
-                        <Fm27Stars value={sc} />
+                      <td className="iw-col-rating">
+                        <span className="iw-rating-desktop">
+                          <Fm27Stars value={sc} />
+                        </span>
+                        <span className="iw-rating-compact tabular">
+                          {sc.toFixed(1)}★
+                        </span>
                       </td>
-                      <td>
-                        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      <td className="iw-col-coach">
+                        <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
                           <div className={`iw-avatar ${c.isLegend ? "is-legend" : ""}`}>
                             {initials(c.name)}
                           </div>
-                          <div>
+                          <div style={{ minWidth: 0 }}>
                             <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
                               <button
                                 type="button"
@@ -945,8 +950,8 @@ export function Fm27CoachesClient({
                           )}
                         </div>
                       </td>
-                      <td style={{ textAlign: "right" }}>{fmtWage(c.wageK, c.isFree)}</td>
-                      <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                      <td className="iw-col-wage" style={{ textAlign: "right", whiteSpace: "nowrap" }}>{fmtWage(c.wageK, c.isFree)}</td>
+                      <td className="iw-col-act" style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                         <button
                           type="button"
                           className={`iw-icon-act ${inCmp ? "is-cmp" : ""}`}

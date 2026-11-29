@@ -18,10 +18,11 @@ const SELF_SHELLED_ROUTES = new Set([
 
 export function LayoutChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "/";
-  const cleanPath =
+  const rawClean =
     pathname.length > 1
       ? pathname.replace(/\/$/, "").replace(/\.html$/, "")
       : "/";
+  const cleanPath = rawClean === "/index" ? "/" : rawClean;
 
   const [theme, setTheme] = useState<"dark" | "light">("dark");
 
