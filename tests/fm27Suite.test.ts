@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "fs";
+import { resolve } from "path";
 import {
   parseYouthIntakeHtmlOrTsv,
   SAMPLE_YOUTH_INTAKE_TSV,
@@ -162,6 +164,14 @@ describe("FM27 Suite (Phases 1–5) Deterministic Contract Tests", () => {
     expect(ocr.matchedCount).toBe(2);
     expect(ocr.levels.jpp).toBe(6);
     expect(ocr.levels.physiotherapy).toBe(7);
+
+    const hoydMatch = evaluateAllBackroomRoles(nums, "nums", lvls, "model_citizen", "foreign", true).find(
+      (e) => e.role.id === "hoyd"
+    )!;
+    const hoydMismatch = evaluateAllBackroomRoles(nums, "nums", lvls, "model_citizen", "foreign", false).find(
+      (e) => e.role.id === "hoyd"
+    )!;
+    expect(hoydMatch.score).toBeGreaterThanOrEqual(hoydMismatch.score);
   });
 
   it("Phase 5: Dual-Phase Role Calculator uses A–Z order, Words/HTML import, and Cross-Position Retrain Finder", () => {
@@ -192,5 +202,22 @@ describe("FM27 Suite (Phases 1–5) Deterministic Contract Tests", () => {
     expect(wordImport.matched).toBe(3);
     expect(wordImport.levelsPatch.dribbling).toBe(7);
     expect(wordImport.levelsPatch.pace).toBe(6);
+  });
+
+  it("SEO & Structured Data: all 5 new FM27 tool pages emit WebApplication, BreadcrumbList & synced FAQPage JSON-LD", () => {
+    const newPages = [
+      "app/fm27-personality-calculator/page.tsx",
+      "app/fm27-staff-optimizer/page.tsx",
+      "app/fm27-staff-calculator/page.tsx",
+      "app/fm27-research-lab/page.tsx",
+      "app/fm27-role-calculator/page.tsx"
+    ];
+    for (const relPath of newPages) {
+      const src = readFileSync(resolve(process.cwd(), relPath), "utf8");
+      expect(src).toContain('"@type": "WebApplication"');
+      expect(src).toContain('"@type": "BreadcrumbList"');
+      expect(src).toContain("buildFaqJsonLd(FAQS)");
+      expect(src).toContain("<Fm27SeoGuide");
+    }
   });
 });

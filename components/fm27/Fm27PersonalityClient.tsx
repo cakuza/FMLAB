@@ -17,6 +17,7 @@ import {
   safeReadPrefs,
   safeWritePrefs
 } from "./Fm27Shell";
+import { Fm27InfoTip } from "./Fm27Tooltip";
 
 interface ArchetypePreset {
   id: string;
@@ -138,6 +139,23 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
     const prefs = safeReadPrefs();
     if (prefs.theme === "light") setTheme("light");
     if (prefs.calcScale === "words") setScale("words");
+    try {
+      const h = window.location.hash || "";
+      if (h.includes("pers=")) {
+        const params = new URLSearchParams(h.slice(1));
+        const pId = params.get("pers");
+        const found = pId ? PERSONALITIES.find((x) => x.id === pId) : undefined;
+        if (found) {
+          setPersonalityId(found.id);
+          setMediaStyles([]);
+          setActivePreset(null);
+          if (found.minAge23) setAge23Plus(true);
+          if (found.newgenOnly) setIsNewgen(true);
+        }
+      }
+    } catch {
+      // ignore hash errors
+    }
   }, []);
 
   const showToast = (msg: string) => {
@@ -521,14 +539,6 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                 </button>
               ))}
             </div>
-            <button
-              type="button"
-              onClick={copySummary}
-              className="iw-chip"
-              title="Copy decoded hidden attribute ranges"
-            >
-              <span>Copy Report</span>
-            </button>
           </section>
 
           <div className="iw-calc-split">
@@ -900,6 +910,13 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                   >
                     {decoded.valid ? decoded.devTier : "Impossible Combo"}
                   </span>
+                  <button
+                    type="button"
+                    onClick={copySummary}
+                    className="iw-reset-btn"
+                  >
+                    Copy Report
+                  </button>
                 </div>
 
                 <div style={{ fontSize: 19, fontWeight: 600, letterSpacing: "-0.015em", marginTop: 4 }}>
@@ -1011,6 +1028,7 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                                 >
                                   {attr.label}
                                 </strong>
+                                <Fm27InfoTip content={attr.roleNote} label={`About ${attr.label}`} />
                                 {!attr.isHidden && (
                                   <span style={{ fontSize: 10.5, color: "var(--ink-4)" }}>visible</span>
                                 )}

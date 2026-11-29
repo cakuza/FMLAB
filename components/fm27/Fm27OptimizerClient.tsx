@@ -250,8 +250,8 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
                 setDbQuery(e.target.value);
                 setDbFocused(true);
               }}
-              placeholder="+ Add from 413 coaches..."
-              aria-label="Add real coach from 413 database to your squad"
+              placeholder="+ Add from 390 coaches..."
+              aria-label="Add real coach from 390 database to your squad"
               className="iw-search-pill"
               style={{ width: 196, paddingLeft: 12 }}
             />

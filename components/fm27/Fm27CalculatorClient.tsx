@@ -19,9 +19,11 @@ import {
 } from "@/lib/trainingCategories";
 import { Fm27Flag, Fm27Stars } from "./Fm27Flag";
 import {
+  calcExactNumericCategory,
   parseCoachOcrText,
   QUICK_COACH_INDEX,
   type QuickCoachEntry,
+  runDualPassBrowserOcr,
   stripAccents
 } from "@/lib/fm27StaffOptimizer";
 import {
@@ -192,71 +194,11 @@ function numToLevelIdx(n: number): number {
   return idx >= 0 ? idx : attributeLevels.length - 1;
 }
 
-function roundStar(avg: number): number {
-  const norm = 0.5 + ((avg - 1) / 19) * 4.5;
-  const stepped = Math.round((norm + 1e-9) / 0.5) * 0.5;
-  return Math.min(5.0, Math.max(0.5, stepped));
-}
-
 function calcNumericCategory(
   cat: TrainingCategory,
   nums: Record<AttributeKey, number>
 ): { stars: number; score: number } {
-  const entries = Object.entries(cat.weights) as [AttributeKey, number][];
-  const totW = entries.reduce((s, [, w]) => s + w, 0);
-  let avg = entries.reduce((s, [k, w]) => s + nums[k] * (w / totW), 0);
-
-  const mAvg = (nums.discipline + nums.determination + nums.motivating) / 3;
-  const primKey = cat.keyAttributes[0];
-  const primVal = nums[primKey];
-
-  if (mAvg >= 18) avg += 1;
-  else if (mAvg <= 7 && cat.id !== "possessionTactical") {
-    if (cat.id === "setPieces" || primVal < 16) avg -= 1;
-  }
-
-  const poss = nums.possession;
-  const tac = nums.tactical;
-  const tech = nums.technical;
-  const det = nums.determination;
-  const sp = nums.setPieces;
-  const authUnsuited = nums.discipline <= 3;
-  const allMentalElite =
-    nums.discipline >= 20 && nums.determination >= 20 && nums.motivating >= 20;
-  const avBase = 10.5;
-
-  if (cat.id === "attackingTactical" && mAvg <= 7 && primVal > avBase && primVal < 20 && tac >= 16) avg -= 1.5;
-  if ((cat.id === "attackingTactical" || cat.id === "defendingTactical") && mAvg >= 15 && Math.abs(primVal - avBase) < 0.6 && tac >= 13) avg += 0.3;
-  if ((cat.id === "attackingTactical" || cat.id === "defendingTactical") && mAvg >= 8 && Math.abs(primVal - avBase) < 0.6 && tac <= 2) avg += 0.5;
-  if (cat.id === "attackingTechnical" && mAvg >= 16 && primVal <= 5 && tech >= 20) avg += 0.3;
-  if (cat.id === "defendingTactical" && mAvg >= 15 && Math.abs(primVal - avBase) < 0.6 && tac <= 8) avg += 1.0;
-  if (cat.id === "defendingTactical" && mAvg >= 15 && Math.abs(primVal - avBase) < 0.6 && tac >= 16) avg -= 0.7;
-  if (cat.id === "defendingTactical" && mAvg >= 8 && primVal >= 16 && tac <= 2) avg += 0.8;
-  if (cat.id === "defendingTechnical" && mAvg <= 7 && primVal > avBase && primVal < 20) avg -= 0.3;
-  if (cat.id === "defendingTechnical" && mAvg >= 16 && primVal <= 5 && tech >= 16) avg += 1.0;
-  if (cat.id === "defendingTechnical" && mAvg >= 18 && primVal >= 13) avg += 0.6;
-  if (cat.id === "defendingTechnical" && mAvg >= 15 && primVal >= 16 && tech >= 13) avg += 0.9;
-  if (cat.id === "defendingTechnical" && mAvg >= 15 && primVal >= 16 && tech <= 8) avg += 1.1;
-  if (cat.id === "possessionTactical" && poss >= 16 && tac >= 16 && det >= 16) avg += 1.4;
-  if (cat.id === "possessionTactical" && mAvg <= 7 && poss <= 5 && tac >= 16) avg -= 0.8;
-  if (cat.id === "possessionTactical" && mAvg >= 8 && mAvg < 15 && Math.abs(poss - avBase) < 0.6 && tac <= 2) avg += 0.5;
-  if (cat.id === "possessionTechnical" && mAvg >= 18 && poss >= 13) avg += 0.6;
-  if (cat.id === "possessionTechnical" && mAvg >= 15 && poss >= 16 && tech >= 16) avg += 0.9;
-  if (cat.id === "possessionTechnical" && mAvg >= 15 && poss >= 16 && tech <= 8) avg += 1.1;
-  if (cat.id === "goalkeeping" && mAvg <= 7 && primVal >= 16) avg -= 1.0;
-  if (cat.id === "goalkeeping" && mAvg >= 15 && primVal <= 2) avg += 0.5;
-  if ((cat.id === "goalkeeping" || cat.id === "fitness") && mAvg >= 18 && primVal <= 5) avg += 0.3;
-  if ((cat.id === "goalkeeping" || cat.id === "fitness") && authUnsuited && primVal <= 5) avg -= 1.0;
-  if (cat.id === "fitness" && mAvg <= 7 && primVal <= 5 && !authUnsuited) avg += 1.0;
-  if (cat.id === "setPieces" && mAvg <= 7 && sp <= 13) avg -= 1.3;
-  if (cat.id === "setPieces" && mAvg >= 8 && Math.abs(sp - avBase) < 0.6 && tac <= 8) avg += 0.9;
-  if (cat.id === "setPieces" && mAvg >= 8 && Math.abs(sp - avBase) < 0.6 && tech <= 8) avg += 0.9;
-  if (cat.id === "setPieces" && mAvg >= 18 && sp >= 13) avg += 0.8;
-  if (cat.id === "setPieces" && allMentalElite && sp < 13) avg += 1.5;
-  if (cat.id === "setPieces" && authUnsuited && sp <= 13) avg -= 1.3;
-
-  const score = Math.round(Math.min(100, Math.max(0, (avg / 20) * 100)));
-  return { stars: roundStar(avg), score };
+  return calcExactNumericCategory(cat.id, nums);
 }
 
 function buildInitialNums(a12: number[]): Record<AttributeKey, number> {
@@ -422,64 +364,11 @@ export function Fm27CalculatorClient({
 
   const runBrowserFuzzyOcr = async (file: File) => {
     setScanBusy(true);
-    setScanStatus("Preparing screenshot contrast (100% local in browser)...");
     try {
-      // Pre-process screenshot on an offscreen canvas (upscale small crops + stretch contrast)
-      const bmpUrl = URL.createObjectURL(file);
-      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-        const el = new Image();
-        el.onload = () => resolve(el);
-        el.onerror = reject;
-        el.src = bmpUrl;
-      });
-      const scaleFactor = img.width < 1100 ? 2 : 1;
-      const canvas = document.createElement("canvas");
-      canvas.width = img.width * scaleFactor;
-      canvas.height = img.height * scaleFactor;
-      const ctx = canvas.getContext("2d");
-      if (ctx) {
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const d = imgData.data;
-        for (let i = 0; i < d.length; i += 4) {
-          const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-          // Invert dark-theme screenshots to crisp dark-ink-on-white for maximum OCR precision
-          const v = lum < 128 ? Math.max(0, 255 - lum * 1.35) : Math.max(0, 255 - lum);
-          d[i] = v;
-          d[i + 1] = v;
-          d[i + 2] = v;
-        }
-        ctx.putImageData(imgData, 0, 0);
-      }
-      URL.revokeObjectURL(bmpUrl);
-
-      // Lazy-load Tesseract.js WASM from jsDelivr CDN ONLY on demand (0 KB bundle overhead, $0 API cost)
-      const w = window as unknown as {
-        Tesseract?: {
-          recognize: (
-            image: HTMLCanvasElement | File,
-            lang: string
-          ) => Promise<{ data: { text: string } }>;
-        };
-      };
-      if (!w.Tesseract) {
-        setScanStatus("Loading free browser OCR engine (one-time)...");
-        await new Promise<void>((resolve, reject) => {
-          const sc = document.createElement("script");
-          sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-          sc.async = true;
-          sc.onload = () => resolve();
-          sc.onerror = () => reject(new Error("OCR CDN blocked or offline"));
-          document.head.appendChild(sc);
-        });
-      }
-      setScanStatus("Reading FM27 attributes with 20-word Fuzzy Dictionary...");
-      const firstPass = await w.Tesseract!.recognize(canvas, "eng");
-      let ok = applyParsedOcrResult(firstPass.data.text || "", "Scanned Coach");
+      const { invertedText, rawText } = await runDualPassBrowserOcr(file, setScanStatus);
+      let ok = applyParsedOcrResult(invertedText, "Scanned Coach");
       if (!ok) {
-        // Fallback pass on un-inverted original image (in case Light Skin was used!)
-        const secondPass = await w.Tesseract!.recognize(file, "eng");
-        ok = applyParsedOcrResult(secondPass.data.text || "", "Scanned Coach");
+        ok = applyParsedOcrResult(rawText, "Scanned Coach");
       }
     } catch {
       setScanStatus(
@@ -783,11 +672,11 @@ export function Fm27CalculatorClient({
           <span className="iw-h1-sub">
             {loadedName ? (
               <>
-                Viewing {loadedName}
-                {loadedIsEstimated && scale === "nums" ? " · Est. 1–20 from ★" : ""}
+                9-role star solver · Viewing {loadedName}
+                {loadedIsEstimated ? " (Est. stats from ★)" : ""}
               </>
             ) : (
-              "Instant 9-role star evaluator · Press Ctrl+V to scan any screenshot"
+              "9-role star solver · Press Ctrl+V to scan any screenshot"
             )}
           </span>
         </div>
@@ -999,8 +888,8 @@ export function Fm27CalculatorClient({
                 setCoachQuery(e.target.value);
                 setSearchFocused(true);
               }}
-              placeholder="Load from 413 coaches..."
-              aria-label="Quick search 413 real FM27 coaches and legends"
+              placeholder="Load from 390 coaches..."
+              aria-label="Quick search 390 real FM27 coaches and legends"
               className="iw-search-pill"
               style={{ width: 196 }}
             />

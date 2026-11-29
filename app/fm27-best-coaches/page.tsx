@@ -57,11 +57,13 @@ export default function Fm27BestCoachesPage() {
       <div className="iw-micro-links">
         <nav aria-label="Footer navigation">
           <Link href="/">FM27 Calculator</Link>
+          <Link href="/fm27-staff-optimizer">Auto-Assign Squad</Link>
+          <Link href="/fm27-staff-calculator">Scout &amp; HoYD</Link>
+          <Link href="/fm27-personality-calculator">Personality Decoder</Link>
+          <Link href="/fm27-role-calculator">79-Role Fit</Link>
           <Link href="/fm27-football-legends">Football Legends (92)</Link>
           <Link href="/methodology">Methodology</Link>
-          <Link href="/about">About</Link>
           <Link href="/privacy">Privacy</Link>
-          <Link href="/contact">Contact</Link>
         </nav>
         <span>
           Unofficial fan-made tool · Not affiliated with Sports Interactive, SEGA, or Football Manager.

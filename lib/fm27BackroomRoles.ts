@@ -198,7 +198,8 @@ export function evaluateBackroomRole(
   role: BackroomRoleDef,
   nums: Record<BackroomAttrKey, number>,
   hoydPers: HoydPersonalityTier,
-  scoutMode: ScoutAssignmentMode = "foreign"
+  scoutMode: ScoutAssignmentMode = "foreign",
+  hoydFormationMatch = true
 ): { stars: number; score: number; tierLabel: string } {
   const effectiveWeights: Partial<Record<BackroomAttrKey, number>> =
     role.id === "scout" && scoutMode === "domestic"
@@ -217,7 +218,8 @@ export function evaluateBackroomRole(
 
   if (role.id === "hoyd") {
     const pBonus = HOYD_PERSONALITIES.find((p) => p.id === hoydPers)?.bonusScore ?? 0;
-    weighted = Math.min(20, Math.max(1, weighted + pBonus * 0.22));
+    const formDelta = hoydFormationMatch ? 0 : -4;
+    weighted = Math.min(20, Math.max(1, weighted + (pBonus + formDelta) * 0.22));
   }
 
   const norm = 0.5 + ((weighted - 1) / 19) * 4.5;
@@ -245,7 +247,8 @@ export function evaluateAllBackroomRoles(
   scale: "words" | "nums",
   levels: Record<BackroomAttrKey, number>,
   hoydPers: HoydPersonalityTier,
-  scoutMode: ScoutAssignmentMode = "foreign"
+  scoutMode: ScoutAssignmentMode = "foreign",
+  hoydFormationMatch = true
 ): BackroomEvalResult[] {
   const effectiveNums = {} as Record<BackroomAttrKey, number>;
   (Object.keys(BACKROOM_ATTR_LABELS) as BackroomAttrKey[]).forEach((k) => {
@@ -256,8 +259,8 @@ export function evaluateAllBackroomRoles(
   });
 
   return BACKROOM_ROLES.map((role) => {
-    const base = evaluateBackroomRole(role, effectiveNums, hoydPers, scoutMode);
-    let nextTip = `Maximum 5.0★ effectiveness reached for ${role.shortName}.`;
+    const base = evaluateBackroomRole(role, effectiveNums, hoydPers, scoutMode, hoydFormationMatch);
+    let nextTip = `Elite 95+/100 specialist benchmark reached for ${role.shortName}.`;
 
     const activeWeights =
       role.id === "scout" && scoutMode === "domestic"
@@ -272,13 +275,13 @@ export function evaluateAllBackroomRoles(
           const orig = effectiveNums[k];
           for (let v = orig + 1; v <= 20; v++) {
             const probe = { ...effectiveNums, [k]: v };
-            if (evaluateBackroomRole(role, probe, hoydPers, scoutMode).stars >= target) {
+            if (evaluateBackroomRole(role, probe, hoydPers, scoutMode, hoydFormationMatch).stars >= target) {
               const delta = v - orig;
               if (!best || delta < best.delta || (delta === best.delta && w > best.w)) {
                 best = {
                   delta,
                   w,
-                  text: `+${delta} ${BACKROOM_ATTR_LABELS[k]} (${orig} → ${v}) reaches ${target.toFixed(1)}★ in ${role.shortName}.`
+                  text: `+${delta} ${BACKROOM_ATTR_LABELS[k]} (${orig} → ${v}) lifts ${role.shortName} to the next tier.`
                 };
               }
               break;
@@ -291,13 +294,13 @@ export function evaluateAllBackroomRoles(
               ...effectiveNums,
               [k]: Math.round(attributeLevels[idx].estimatedValue)
             };
-            if (evaluateBackroomRole(role, probe, hoydPers, scoutMode).stars >= target) {
+            if (evaluateBackroomRole(role, probe, hoydPers, scoutMode, hoydFormationMatch).stars >= target) {
               const delta = idx - origIdx;
               if (!best || delta < best.delta || (delta === best.delta && w > best.w)) {
                 best = {
                   delta,
                   w,
-                  text: `${BACKROOM_ATTR_LABELS[k]} → ${attributeLevels[idx].label} reaches ${target.toFixed(1)}★ in ${role.shortName}.`
+                  text: `${BACKROOM_ATTR_LABELS[k]} → ${attributeLevels[idx].label} lifts ${role.shortName} to the next tier.`
                 };
               }
               break;

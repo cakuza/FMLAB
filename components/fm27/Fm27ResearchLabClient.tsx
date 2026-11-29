@@ -226,13 +226,13 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
         <div className="iw-h1-wrap">
           <h1 className="iw-h1">FM27 Engine Research Lab</h1>
           <span className="iw-h1-sub">
-            What actually wins matches &amp; grows wonderkids across 446,000+ simulated FM27 games
+            Cross-engine meta synthesis (446k+ controlled sims · FM24/26 → FM27)
           </span>
         </div>
 
         <div className="iw-pill-toggles">
           <span className="iw-chip" style={{ cursor: "default" }}>
-            <span>Verified · FM27 ME 27.x</span>
+            <span>446k+ Sim Synthesis</span>
           </span>
           <div className="iw-soft-seg" role="group" aria-label="Theme">
             <button
@@ -259,11 +259,12 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
         </div>
       </header>
 
-      {/* 1-Line Plain-English Takeaway Callout */}
+      {/* 1-Line Plain-English Takeaway Callout with Open Community Attribution */}
       <div className="iw-tip-box" style={{ marginBottom: 12 }}>
-        <strong>Bottom Line:</strong> Across 446,000+ controlled FM27 simulations,{" "}
+        <strong>Bottom Line:</strong> Across 446,000+ controlled match-engine simulations (<code>Fm-Match-Lab</code> 190k,{" "}
+        <code>FM-Arena</code>, Chinese <code>PlayGM</code> 256.5k EPL study &amp; Korean <code>FMKorea</code> progression logs),{" "}
         <strong style={{ color: "var(--accent-ink)" }}>Acceleration, Pace, Strength, Jumping Reach &amp; Stamina</strong>{" "}
-        add 3×–5× more league points than technical stats like Finishing (+0.55) or Passing (+0.31).{" "}
+        drive 3×–5× more league points than technical stats like Finishing (+0.55) or Passing (+0.31).{" "}
         <button
           type="button"
           onClick={() => setSourcesOpen((v) => !v)}
@@ -277,13 +278,11 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
             cursor: "pointer"
           }}
         >
-          {sourcesOpen ? "Hide lab sources ▴" : "Sources & Methodology ▾"}
+          {sourcesOpen ? "Hide patch scope ▴" : "Engine scope & notes ▾"}
         </button>
         {sourcesOpen && (
           <div style={{ marginTop: 6, fontSize: 11.5, color: "var(--ink-3)" }}>
-            Independent English synthesis of controlled match-engine benchmarks: <code>Fm-Match-Lab</code> (190k matches),{" "}
-            <code>FM-Arena</code> attribute tables, Chinese <code>PlayGM</code> 256,500-match Premier League positional study, and Korean{" "}
-            <code>FMKorea</code> <code>PA − CA ≤ 10</code> training progression tracking.
+            Attribute &amp; training elasticity benchmarks originate from controlled FM24/FM26 headless engine harnesses whose core physical-collision and CA growth math carries into FM27, paired with FM26/FM27&apos;s four-bar Tactical Effectiveness architecture.
           </div>
         )}
       </div>

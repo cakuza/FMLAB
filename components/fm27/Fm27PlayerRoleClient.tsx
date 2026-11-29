@@ -21,6 +21,8 @@ import {
   safeReadPrefs,
   safeWritePrefs
 } from "./Fm27Shell";
+import { Fm27InfoTip } from "./Fm27Tooltip";
+import { runDualPassBrowserOcr } from "@/lib/fm27StaffOptimizer";
 
 const ARCHETYPES: {
   id: string;
@@ -115,6 +117,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
   const [selectedIpId, setSelectedIpId] = useState<string | null>(null);
   const [selectedOopId, setSelectedOopId] = useState<string | null>(null);
   const [inspectPhase, setInspectPhase] = useState<"ip" | "oop">("ip");
+  const [attrFilter, setAttrFilter] = useState<"pos" | "all">("pos");
   const [activePreset, setActivePreset] = useState<string | null>("explosive_if");
   const [showRetrain, setShowRetrain] = useState<boolean>(false);
 
@@ -132,6 +135,25 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
     const prefs = safeReadPrefs();
     if (prefs.theme === "light") setTheme("light");
     if (prefs.calcScale === "words") setScale("words");
+    try {
+      const h = window.location.hash || "";
+      if (h.includes("pos=")) {
+        const params = new URLSearchParams(h.slice(1));
+        const p = params.get("pos") as PlayerPosGroup | null;
+        const rId = params.get("role");
+        const ph = params.get("phase") as "ip" | "oop" | null;
+        if (p && POSITION_GROUPS.some((g) => g.id === p)) setPos(p);
+        if (ph === "ip" && rId) {
+          setSelectedIpId(rId);
+          setInspectPhase("ip");
+        } else if (ph === "oop" && rId) {
+          setSelectedOopId(rId);
+          setInspectPhase("oop");
+        }
+      }
+    } catch {
+      // ignore hash
+    }
   }, []);
 
   const showToast = (msg: string) => {
@@ -157,26 +179,13 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
 
   const runPlayerImageOcr = async (file: File) => {
     setScanBusy(true);
-    setScanStatus("Scanning player screenshot locally in browser ($0 OCR)...");
+    setScanStatus("Scanning player screenshot locally in browser ($0 dual-pass OCR)...");
     try {
-      const w = window as unknown as {
-        Tesseract?: {
-          recognize: (img: File, lang: string) => Promise<{ data: { text: string } }>;
-        };
-      };
-      if (!w.Tesseract) {
-        setScanStatus("Loading free browser OCR engine (one-time)...");
-        await new Promise<void>((resolve, reject) => {
-          const sc = document.createElement("script");
-          sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-          sc.async = true;
-          sc.onload = () => resolve();
-          sc.onerror = () => reject(new Error("OCR CDN offline"));
-          document.head.appendChild(sc);
-        });
-      }
-      const pass = await w.Tesseract!.recognize(file, "eng");
-      applyParsedAttributes(pass.data.text || "", "Screenshot OCR");
+      const { invertedText, rawText } = await runDualPassBrowserOcr(file, (msg) => setScanStatus(msg));
+      const invCnt = parsePastedPlayerAttributes(invertedText).matched;
+      const rawCnt = parsePastedPlayerAttributes(rawText).matched;
+      const bestText = rawCnt > invCnt ? rawText : invertedText;
+      applyParsedAttributes(bestText, "Screenshot OCR");
     } catch {
       setScanStatus("OCR script unavailable offline — paste text or drop an FM .html export below.");
     } finally {
@@ -275,6 +284,34 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
   };
 
   const techKeys = pos === "gk" ? GK_TECH_KEYS : OUTFIELD_TECH_KEYS;
+  const posRelevantSet = useMemo(() => {
+    const s = new Set<PlayerAttrKey>();
+    for (const r of ipRanked) {
+      r.role.key.forEach((k) => s.add(k));
+      r.role.pref.forEach((k) => s.add(k));
+    }
+    for (const r of oopRanked) {
+      r.role.key.forEach((k) => s.add(k));
+      r.role.pref.forEach((k) => s.add(k));
+    }
+    return s;
+  }, [ipRanked, oopRanked]);
+
+  const visibleTechKeys = useMemo(
+    () => (attrFilter === "all" ? techKeys : techKeys.filter((k) => posRelevantSet.has(k))),
+    [attrFilter, techKeys, posRelevantSet]
+  );
+  const visibleMentalKeys = useMemo(
+    () => (attrFilter === "all" ? MENTAL_PLAYER_KEYS : MENTAL_PLAYER_KEYS.filter((k) => posRelevantSet.has(k))),
+    [attrFilter, posRelevantSet]
+  );
+  const visiblePhysicalKeys = useMemo(
+    () => (attrFilter === "all" ? PHYSICAL_PLAYER_KEYS : PHYSICAL_PLAYER_KEYS.filter((k) => posRelevantSet.has(k))),
+    [attrFilter, posRelevantSet]
+  );
+  const totalPosCoreCount = visibleTechKeys.length + visibleMentalKeys.length + visiblePhysicalKeys.length;
+  const totalAllCount = techKeys.length + MENTAL_PLAYER_KEYS.length + PHYSICAL_PLAYER_KEYS.length;
+
   // In Words (FM27) mode, use spacious 2-column grid so "Outstanding" + "First Touch KEY" never truncate!
   const gridClass = scale === "nums" ? "iw-attr-grid iw-attr-grid-3" : "iw-attr-grid";
 
@@ -334,7 +371,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
         <div className="iw-h1-wrap">
           <h1 className="iw-h1">FM27 Dual-Phase Role Fit</h1>
           <span className="iw-h1-sub">
-            All 40 In-Possession + 39 Out-of-Possession roles
+            40 IP + 39 OOP roles
           </span>
         </div>
 
@@ -387,11 +424,14 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
               type="button"
               className={useMeta ? "is-active" : ""}
               onClick={() => setUseMeta(true)}
-              title="Blends 72% Official Role Fit + 28% FM27 Match-Engine Speed/Jumping/Stamina impact"
             >
               + Engine Meta
             </button>
           </div>
+          <Fm27InfoTip
+            content="Official Fit uses Sports Interactive's exact 3x Key / 1x Preferred weights. + Engine Meta blends 72% Official Fit with 28% FM27 match-engine Pace, Acceleration, Jumping Reach & Stamina impact."
+            label="About Official Fit vs Engine Meta"
+          />
 
           <div className="iw-soft-seg" role="group" aria-label="Theme">
             <button
@@ -543,39 +583,59 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
         <div>
           <div className="iw-sec-head">
             <h2 className="iw-sec-title">
-              {pos === "gk" ? "Goalkeeping & Technical (12)" : "Technical Attributes (14 · A–Z)"}
+              {pos === "gk" ? `Goalkeeping & Technical (${visibleTechKeys.length})` : `Technical Attributes (${visibleTechKeys.length} · A–Z)`}
             </h2>
-            <div className="iw-soft-seg" role="group" aria-label="Highlighted phase">
-              <button
-                type="button"
-                className={inspectPhase === "ip" ? "is-active" : ""}
-                onClick={() => setInspectPhase("ip")}
-              >
-                In-Possession Keys
-              </button>
-              <button
-                type="button"
-                className={inspectPhase === "oop" ? "is-active" : ""}
-                onClick={() => setInspectPhase("oop")}
-              >
-                Out-of-Possession Keys
-              </button>
+            <div style={{ display: "inline-flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+              <div className="iw-soft-seg" role="group" aria-label="Attribute set filter">
+                <button
+                  type="button"
+                  className={attrFilter === "pos" ? "is-active" : ""}
+                  onClick={() => setAttrFilter("pos")}
+                  title="Show only attributes weighted by at least one role at this pitch position"
+                >
+                  Positional Core ({attrFilter === "pos" ? totalPosCoreCount : posRelevantSet.size})
+                </button>
+                <button
+                  type="button"
+                  className={attrFilter === "all" ? "is-active" : ""}
+                  onClick={() => setAttrFilter("all")}
+                  title="Show all 36 player attributes including set pieces and leadership"
+                >
+                  All {totalAllCount}
+                </button>
+              </div>
+              <div className="iw-soft-seg" role="group" aria-label="Highlighted phase">
+                <button
+                  type="button"
+                  className={inspectPhase === "ip" ? "is-active" : ""}
+                  onClick={() => setInspectPhase("ip")}
+                >
+                  IP Keys
+                </button>
+                <button
+                  type="button"
+                  className={inspectPhase === "oop" ? "is-active" : ""}
+                  onClick={() => setInspectPhase("oop")}
+                >
+                  OOP Keys
+                </button>
+              </div>
             </div>
           </div>
-          <div className={gridClass}>{techKeys.map((k) => renderAttr(k))}</div>
+          <div className={gridClass}>{visibleTechKeys.map((k) => renderAttr(k))}</div>
 
           <div className="iw-sec-head">
-            <h2 className="iw-sec-title">Mental Attributes (14 · A–Z)</h2>
+            <h2 className="iw-sec-title">Mental Attributes ({visibleMentalKeys.length} · A–Z)</h2>
             <span className="iw-sec-sub">
               Highlighting: <strong style={{ color: "var(--ink-2)" }}>{inspected?.role.name}</strong>
             </span>
           </div>
-          <div className={gridClass}>{MENTAL_PLAYER_KEYS.map((k) => renderAttr(k))}</div>
+          <div className={gridClass}>{visibleMentalKeys.map((k) => renderAttr(k))}</div>
 
           <div className="iw-sec-head">
-            <h2 className="iw-sec-title">Physical Attributes (8 · A–Z)</h2>
+            <h2 className="iw-sec-title">Physical Attributes ({visiblePhysicalKeys.length} · A–Z)</h2>
           </div>
-          <div className={gridClass}>{PHYSICAL_PLAYER_KEYS.map((k) => renderAttr(k))}</div>
+          <div className={gridClass}>{visiblePhysicalKeys.map((k) => renderAttr(k))}</div>
 
           {/* Sticky Mobile Live Bar */}
           <div

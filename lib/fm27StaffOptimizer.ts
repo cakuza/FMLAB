@@ -413,18 +413,124 @@ export function classifyStaffJobEligibility(jobRaw: string): {
   };
 }
 
-function calcExactNumericCategory(
+export function calcExactNumericCategory(
   categoryId: TrainingCategoryId,
   nums: Record<AttributeKey, number>
 ): { stars: number; score: number } {
   const cat = trainingCategories.find((c) => c.id === categoryId)!;
   const entries = Object.entries(cat.weights) as [AttributeKey, number][];
   const totW = entries.reduce((s, [, w]) => s + w, 0);
-  const weighted = entries.reduce((s, [k, w]) => s + nums[k] * (w / totW), 0);
-  const norm = 0.5 + ((weighted - 1) / 19) * 4.5;
+  let avg = entries.reduce((s, [k, w]) => s + nums[k] * (w / totW), 0);
+
+  const mAvg = (nums.discipline + nums.determination + nums.motivating) / 3;
+  const primKey = cat.keyAttributes[0];
+  const primVal = nums[primKey];
+
+  if (mAvg >= 18) avg += 1;
+  else if (mAvg <= 7 && cat.id !== "possessionTactical") {
+    if (cat.id === "setPieces" || primVal < 16) avg -= 1;
+  }
+
+  const poss = nums.possession;
+  const tac = nums.tactical;
+  const tech = nums.technical;
+  const det = nums.determination;
+  const sp = nums.setPieces;
+  const authUnsuited = nums.discipline <= 3;
+  const allMentalElite =
+    nums.discipline >= 20 && nums.determination >= 20 && nums.motivating >= 20;
+  const avBase = 10.5;
+
+  if (cat.id === "attackingTactical" && mAvg <= 7 && primVal > avBase && primVal < 20 && tac >= 16) avg -= 1.5;
+  if ((cat.id === "attackingTactical" || cat.id === "defendingTactical") && mAvg >= 15 && Math.abs(primVal - avBase) < 0.6 && tac >= 13) avg += 0.3;
+  if ((cat.id === "attackingTactical" || cat.id === "defendingTactical") && mAvg >= 8 && Math.abs(primVal - avBase) < 0.6 && tac <= 2) avg += 0.5;
+  if (cat.id === "attackingTechnical" && mAvg >= 16 && primVal <= 5 && tech >= 20) avg += 0.3;
+  if (cat.id === "defendingTactical" && mAvg >= 15 && Math.abs(primVal - avBase) < 0.6 && tac <= 8) avg += 1.0;
+  if (cat.id === "defendingTactical" && mAvg >= 15 && Math.abs(primVal - avBase) < 0.6 && tac >= 16) avg -= 0.7;
+  if (cat.id === "defendingTactical" && mAvg >= 8 && primVal >= 16 && tac <= 2) avg += 0.8;
+  if (cat.id === "defendingTechnical" && mAvg <= 7 && primVal > avBase && primVal < 20) avg -= 0.3;
+  if (cat.id === "defendingTechnical" && mAvg >= 16 && primVal <= 5 && tech >= 16) avg += 1.0;
+  if (cat.id === "defendingTechnical" && mAvg >= 18 && primVal >= 13) avg += 0.6;
+  if (cat.id === "defendingTechnical" && mAvg >= 15 && primVal >= 16 && tech >= 13) avg += 0.9;
+  if (cat.id === "defendingTechnical" && mAvg >= 15 && primVal >= 16 && tech <= 8) avg += 1.1;
+  if (cat.id === "possessionTactical" && poss >= 16 && tac >= 16 && det >= 16) avg += 1.4;
+  if (cat.id === "possessionTactical" && mAvg <= 7 && poss <= 5 && tac >= 16) avg -= 0.8;
+  if (cat.id === "possessionTactical" && mAvg >= 8 && mAvg < 15 && Math.abs(poss - avBase) < 0.6 && tac <= 2) avg += 0.5;
+  if (cat.id === "possessionTechnical" && mAvg >= 18 && poss >= 13) avg += 0.6;
+  if (cat.id === "possessionTechnical" && mAvg >= 15 && poss >= 16 && tech >= 16) avg += 0.9;
+  if (cat.id === "possessionTechnical" && mAvg >= 15 && poss >= 16 && tech <= 8) avg += 1.1;
+  if (cat.id === "goalkeeping" && mAvg <= 7 && primVal >= 16) avg -= 1.0;
+  if (cat.id === "goalkeeping" && mAvg >= 15 && primVal <= 2) avg += 0.5;
+  if ((cat.id === "goalkeeping" || cat.id === "fitness") && mAvg >= 18 && primVal <= 5) avg += 0.3;
+  if ((cat.id === "goalkeeping" || cat.id === "fitness") && authUnsuited && primVal <= 5) avg -= 1.0;
+  if (cat.id === "fitness" && mAvg <= 7 && primVal <= 5 && !authUnsuited) avg += 1.0;
+  if (cat.id === "setPieces" && mAvg <= 7 && sp <= 13) avg -= 1.3;
+  if (cat.id === "setPieces" && mAvg >= 8 && Math.abs(sp - avBase) < 0.6 && tac <= 8) avg += 0.9;
+  if (cat.id === "setPieces" && mAvg >= 8 && Math.abs(sp - avBase) < 0.6 && tech <= 8) avg += 0.9;
+  if (cat.id === "setPieces" && mAvg >= 18 && sp >= 13) avg += 0.8;
+  if (cat.id === "setPieces" && allMentalElite && sp < 13) avg += 1.5;
+  if (cat.id === "setPieces" && authUnsuited && sp <= 13) avg -= 1.3;
+
+  const norm = 0.5 + ((avg - 1) / 19) * 4.5;
   const stars = Math.min(5.0, Math.max(0.5, Math.round((norm + 1e-9) / 0.5) * 0.5));
-  const score = Math.round(Math.min(100, Math.max(0, ((weighted - 1) / 19) * 100)));
+  const score = Math.round(Math.min(100, Math.max(0, (avg / 20) * 100)));
   return { stars, score };
+}
+
+export async function runDualPassBrowserOcr(
+  file: File,
+  onStatus?: (s: string) => void
+): Promise<{ invertedText: string; rawText: string }> {
+  onStatus?.("Preparing high-contrast screenshot canvas (100% local in browser)...");
+  const bmpUrl = URL.createObjectURL(file);
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const el = new Image();
+    el.onload = () => resolve(el);
+    el.onerror = reject;
+    el.src = bmpUrl;
+  });
+  const scaleFactor = img.width < 1100 ? 2 : 1;
+  const canvas = document.createElement("canvas");
+  canvas.width = img.width * scaleFactor;
+  canvas.height = img.height * scaleFactor;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const d = imgData.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      const v = lum < 128 ? Math.max(0, 255 - lum * 1.35) : Math.max(0, 255 - lum);
+      d[i] = v;
+      d[i + 1] = v;
+      d[i + 2] = v;
+    }
+    ctx.putImageData(imgData, 0, 0);
+  }
+  URL.revokeObjectURL(bmpUrl);
+
+  const w = window as unknown as {
+    Tesseract?: {
+      recognize: (image: HTMLCanvasElement | File, lang: string) => Promise<{ data: { text: string } }>;
+    };
+  };
+  if (!w.Tesseract) {
+    onStatus?.("Loading free browser OCR engine (one-time)...");
+    await new Promise<void>((resolve, reject) => {
+      const sc = document.createElement("script");
+      sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+      sc.async = true;
+      sc.onload = () => resolve();
+      sc.onerror = () => reject(new Error("OCR CDN offline"));
+      document.head.appendChild(sc);
+    });
+  }
+  onStatus?.("Reading FM27 attributes with Fuzzy Dictionary...");
+  const firstPass = await w.Tesseract!.recognize(canvas, "eng");
+  const invertedText = firstPass.data.text || "";
+  const secondPass = await w.Tesseract!.recognize(file, "eng");
+  const rawText = secondPass.data.text || "";
+  return { invertedText, rawText };
 }
 
 function mapHeaderToAttr(header: string): AttributeKey | "name" | "job" | null {

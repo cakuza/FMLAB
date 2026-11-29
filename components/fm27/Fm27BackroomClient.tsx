@@ -14,7 +14,7 @@ import {
   parseBackroomOcrText,
   type ScoutAssignmentMode
 } from "@/lib/fm27BackroomRoles";
-import { Fm27Stars } from "./Fm27Flag";
+import { runDualPassBrowserOcr } from "@/lib/fm27StaffOptimizer";
 import { Fm27Shell, safeReadPrefs, safeWritePrefs } from "./Fm27Shell";
 
 const SPECIALIST_KEYS: BackroomAttrKey[] = [
@@ -169,27 +169,10 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
 
   const runBackroomImageOcr = async (file: File) => {
     setScanBusy(true);
-    setScanStatus("Enhancing screenshot locally in browser...");
     try {
-      const w = window as unknown as {
-        Tesseract?: {
-          recognize: (img: File, lang: string) => Promise<{ data: { text: string } }>;
-        };
-      };
-      if (!w.Tesseract) {
-        setScanStatus("Loading free browser OCR engine (one-time)...");
-        await new Promise<void>((resolve, reject) => {
-          const sc = document.createElement("script");
-          sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-          sc.async = true;
-          sc.onload = () => resolve();
-          sc.onerror = () => reject(new Error("OCR CDN offline"));
-          document.head.appendChild(sc);
-        });
-      }
-      setScanStatus("Reading Scout / Physio / HoYD words...");
-      const pass = await w.Tesseract!.recognize(file, "eng");
-      applyScannedBackroom(pass.data.text || "");
+      const { invertedText, rawText } = await runDualPassBrowserOcr(file, setScanStatus);
+      let ok = applyScannedBackroom(invertedText);
+      if (!ok) ok = applyScannedBackroom(rawText);
     } catch {
       setScanStatus("Could not load OCR script. Paste raw attribute text below instead.");
     } finally {
@@ -219,17 +202,17 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
   }, []);
 
   const evaluated = useMemo(
-    () => evaluateAllBackroomRoles(nums, scale, levels, hoydPers, scoutMode),
-    [nums, scale, levels, hoydPers, scoutMode]
+    () => evaluateAllBackroomRoles(nums, scale, levels, hoydPers, scoutMode, hoydFormationMatch),
+    [nums, scale, levels, hoydPers, scoutMode, hoydFormationMatch]
   );
 
   const sorted = useMemo(
-    () => [...evaluated].sort((a, b) => b.stars - a.stars || b.score - a.score),
+    () => [...evaluated].sort((a, b) => b.score - a.score || b.stars - a.stars),
     [evaluated]
   );
-  const bestStars = sorted[0]?.stars ?? 4.0;
+  const bestScore = sorted[0]?.score ?? 80;
   const active = evaluated.find((e) => e.role.id === selectedRole) ?? evaluated[0];
-  const isBestSelected = active.stars === bestStars;
+  const isBestSelected = active.score === bestScore;
 
   const applyPreset = (p: (typeof PRESETS)[number]) => {
     const nextNums = buildDefaultNums(p.vals);
@@ -416,7 +399,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
         <div className="iw-zones-6">
           {evaluated.map((ev) => {
             const isAct = ev.role.id === selectedRole;
-            const isBest = ev.stars === bestStars;
+            const isBest = ev.score === bestScore;
             return (
               <button
                 key={ev.role.id}
@@ -429,9 +412,9 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
                   {isBest && <span className="iw-best-mini">BEST</span>}
                 </div>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 4 }}>
-                  <Fm27Stars value={ev.stars} size={12} />
-                  <strong className="tabular" style={{ fontSize: 13, color: "var(--ink-1)" }}>
-                    {ev.stars.toFixed(1)}★
+                  <span style={{ fontSize: 11.5, color: "var(--ink-3)" }}>{ev.tierLabel}</span>
+                  <strong className="tabular" style={{ fontSize: 13.5, color: "var(--accent-ink)" }}>
+                    {ev.score}/100
                   </strong>
                 </div>
               </button>
@@ -572,16 +555,15 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
               {isBestSelected && <span className="iw-best-mini">BEST</span>}
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-              <Fm27Stars value={active.stars} size={13} />
-              <strong className="tabular" style={{ fontSize: 14, color: "var(--ink-1)" }}>
-                {active.stars.toFixed(1)}★
+              <strong className="tabular" style={{ fontSize: 14, color: "var(--accent-ink)" }}>
+                {active.score}/100 · {active.tierLabel}
               </strong>
-              <span style={{ fontSize: 11, color: "var(--accent-ink)", fontWeight: 600 }}>↓ All 6</span>
+              <span style={{ fontSize: 11, color: "var(--ink-2)", fontWeight: 600 }}>↓ All 6</span>
             </span>
           </div>
         </div>
 
-        <aside ref={resultPanelRef} className="iw-result-panel" aria-label="Calculated specialist rating">
+        <aside ref={resultPanelRef} className="iw-result-panel" aria-label="Calculated specialist suitability">
           <div>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
               <span
@@ -593,7 +575,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
                   letterSpacing: "0.04em"
                 }}
               >
-                Selected Backroom Role
+                Specialist Suitability Index
               </span>
               {isBestSelected && <span className="iw-best-mini">BEST FIT</span>}
             </div>
@@ -616,25 +598,26 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
               }}
             >
               <div>
-                <div className="tabular" style={{ fontSize: 32, fontWeight: 700, lineHeight: 1 }}>
-                  {active.stars.toFixed(1)}★
+                <div className="tabular" style={{ fontSize: 32, fontWeight: 700, lineHeight: 1, color: "var(--accent-ink)" }}>
+                  {active.score}
+                  <span style={{ fontSize: 15, fontWeight: 500, color: "var(--ink-3)" }}>/100</span>
                 </div>
-                <div style={{ marginTop: 6 }}>
-                  <Fm27Stars value={active.stars} size={18} />
+                <div style={{ fontSize: 11.5, color: "var(--ink-3)", marginTop: 5 }}>
+                  Weighted Specialist Benchmark
                 </div>
               </div>
               <div style={{ textAlign: "right" }}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--accent-ink)" }}>
+                <div style={{ fontSize: 14, fontWeight: 600, color: "var(--ink-1)" }}>
                   {active.tierLabel}
                 </div>
-                <div className="tabular" style={{ fontSize: 11.5, color: "var(--ink-3)", marginTop: 2 }}>
-                  Index: {active.score}/100
+                <div style={{ fontSize: 11, color: "var(--ink-4)", marginTop: 2 }}>
+                  FM hides non-coach stars
                 </div>
               </div>
             </div>
 
             <div className="iw-tip-box" style={{ marginTop: 12 }}>
-              <strong>Next +0.5★ step:</strong> {active.nextTip}
+              <strong>Key upgrade lever:</strong> {active.nextTip}
             </div>
 
             <div style={{ marginTop: 16 }}>
@@ -661,10 +644,10 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
                     <span style={{ fontSize: 12.5, fontWeight: 500, color: "var(--ink-1)" }}>
                       {ev.role.fullName}
                     </span>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                      <Fm27Stars value={ev.stars} size={12} />
-                      <strong className="tabular" style={{ fontSize: 12, color: "var(--ink-2)" }}>
-                        {ev.stars.toFixed(1)}★
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                      <span style={{ fontSize: 11.5, color: "var(--ink-3)" }}>{ev.tierLabel}</span>
+                      <strong className="tabular" style={{ fontSize: 12.5, color: "var(--accent-ink)" }}>
+                        {ev.score}/100
                       </strong>
                     </span>
                   </button>
