@@ -1,0 +1,1485 @@
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { FM27_RAW_PAYLOAD, type RawRoleKey } from "@/lib/fm27StaffData";
+import { Fm27Flag, Fm27Stars } from "./Fm27Flag";
+import {
+  copyPlainText,
+  Fm27Shell,
+  safeReadPrefs,
+  safeReadShortlist,
+  safeWritePrefs,
+  safeWriteShortlist
+} from "./Fm27Shell";
+
+const CAT_ORDER: RawRoleKey[] = [
+  "def_tac",
+  "def_tech",
+  "poss_tac",
+  "poss_tech",
+  "att_tac",
+  "att_tech",
+  "gk",
+  "fitness",
+  "set_pieces"
+];
+
+const CAT_LABELS: Record<RawRoleKey, string> = {
+  def_tac: "Def · Tactical",
+  def_tech: "Def · Technical",
+  poss_tac: "Poss · Tactical",
+  poss_tech: "Poss · Technical",
+  att_tac: "Att · Tactical",
+  att_tech: "Att · Technical",
+  gk: "Goalkeeping",
+  fitness: "Fitness",
+  set_pieces: "Set Pieces"
+};
+
+const CALC_MAP: Record<RawRoleKey, string> = {
+  att_tac: "attackingTactical",
+  att_tech: "attackingTechnical",
+  def_tac: "defendingTactical",
+  def_tech: "defendingTechnical",
+  poss_tac: "possessionTactical",
+  poss_tech: "possessionTechnical",
+  gk: "goalkeeping",
+  fitness: "fitness",
+  set_pieces: "setPieces"
+};
+
+const ATTR_NAMES = [
+  "Attacking",
+  "Defending",
+  "Fitness",
+  "Goalkeeping",
+  "Possession",
+  "Set Pieces",
+  "Tactical",
+  "Technical",
+  "Authority",
+  "Determination",
+  "Motivating",
+  "Tactical Knowledge"
+];
+
+type ZoneFilterId = "all" | "def" | "poss" | "att" | "fitness" | "gk" | "set_pieces";
+
+const ZONES: {
+  id: ZoneFilterId;
+  name: string;
+  sub: string;
+  cats: RawRoleKey[] | null;
+}[] = [
+  { id: "all", name: "All Roles", sub: "Best area", cats: null },
+  { id: "def", name: "Defending", sub: "Shape & marking", cats: ["def_tac", "def_tech"] },
+  { id: "poss", name: "Possession", sub: "Press & control", cats: ["poss_tac", "poss_tech"] },
+  { id: "att", name: "Attacking", sub: "Final third & finishing", cats: ["att_tac", "att_tech"] },
+  { id: "fitness", name: "Fitness", sub: "Speed & stamina", cats: ["fitness"] },
+  { id: "gk", name: "Goalkeeping", sub: "Shot stopping", cats: ["gk"] },
+  { id: "set_pieces", name: "Set Pieces", sub: "Corners & free kicks", cats: ["set_pieces"] }
+];
+
+interface StaffRecord {
+  id: string;
+  name: string;
+  age: number;
+  club: string;
+  isFree: boolean;
+  wageK: number;
+  natCode: string;
+  nat: string;
+  roles: Partial<Record<RawRoleKey, number>>;
+  r9: Record<RawRoleKey, number> | null;
+  a12: number[] | null;
+  roleCount: number;
+  maxStars: number;
+  bestCat: RawRoleKey;
+  bestCatLabel: string;
+  job: string;
+  signable: boolean;
+  isLegend: boolean;
+  tier: string;
+  eraClubs: string;
+  honours: string;
+}
+
+const COACHES: StaffRecord[] = FM27_RAW_PAYLOAD.coaches.map((c) => {
+  const entries = Object.entries(c.r) as [RawRoleKey, number][];
+  const bestEntry = [...entries].sort((a, b) => b[1] - a[1])[0];
+  const keys = entries.map(([k]) => k);
+  let job = "Coach";
+  if (keys.length === 1 && keys[0] === "gk") job = "GK Coach";
+  else if (keys.length === 1 && keys[0] === "fitness") job = "Fitness Coach";
+  else if (keys.length === 1 && keys[0] === "set_pieces") job = "Set Piece Coach";
+
+  return {
+    id: c.id,
+    name: c.n,
+    age: c.a,
+    club: c.c,
+    isFree: c.c === "Free Agent",
+    wageK: c.w,
+    natCode: c.nc,
+    nat: c.na,
+    roles: c.r,
+    r9: c.r9 || null,
+    a12: c.a12 || null,
+    roleCount: keys.length,
+    maxStars: bestEntry[1],
+    bestCat: bestEntry[0],
+    bestCatLabel: CAT_LABELS[bestEntry[0]],
+    job,
+    signable: true,
+    isLegend: Boolean(c.st),
+    tier: c.st || "",
+    eraClubs: c.er || "",
+    honours: c.ho || ""
+  };
+});
+
+const LEGENDS: StaffRecord[] = [
+  ...COACHES.filter((c) => c.isLegend),
+  ...FM27_RAW_PAYLOAD.extraIcons.map((x) => ({
+    id: x.id,
+    name: x.n,
+    age: x.a,
+    club: x.c,
+    isFree: x.c === "Free Agent",
+    wageK: x.w,
+    natCode: x.nc,
+    nat: x.na,
+    roles: Object.fromEntries(
+      (Object.entries(x.r9) as [RawRoleKey, number][]).filter(([, v]) => v >= 3.5)
+    ),
+    r9: x.r9,
+    a12: x.a12,
+    roleCount: Object.values(x.r9).filter((v) => v >= 4.0).length,
+    maxStars: x.ms,
+    bestCat: x.bc,
+    bestCatLabel: CAT_LABELS[x.bc] || "Attacking",
+    job: x.job,
+    signable: Boolean(x.sig),
+    isLegend: true,
+    tier: x.st || "star",
+    eraClubs: x.er || "",
+    honours: x.ho || ""
+  }))
+];
+
+const BY_ID = new Map<string, StaffRecord>();
+COACHES.forEach((c) => BY_ID.set(c.id, c));
+LEGENDS.forEach((l) => {
+  if (!BY_ID.has(l.id)) BY_ID.set(l.id, l);
+});
+
+function wordBand(n: number): string {
+  if (n >= 20) return "Elite";
+  if (n >= 18) return "Outstanding";
+  if (n >= 15) return "Very Good";
+  if (n >= 12) return "Good";
+  if (n >= 10) return "Average";
+  if (n >= 7) return "Competent";
+  if (n >= 4) return "Reasonable";
+  return "Unsuited";
+}
+
+function estimateA12ForCoach(item: StaffRecord): number[] {
+  if (item.a12) return item.a12;
+  const r = item.roles || {};
+  const stToAttr = (s: number) => (s >= 5.0 ? 20 : s >= 4.5 ? 18 : s >= 4.0 ? 16 : 9);
+  const maxS = item.maxStars || 4.5;
+  const mVal = maxS >= 5.0 ? 19 : maxS >= 4.5 ? 17 : 15;
+  const att = stToAttr(Math.max(r.att_tac || 0, r.att_tech || 0));
+  const dfn = stToAttr(Math.max(r.def_tac || 0, r.def_tech || 0));
+  const fit = r.fitness ? (r.fitness >= 5.0 ? 20 : 18) : 8;
+  const gk = r.gk ? (r.gk >= 5.0 ? 20 : 18) : 2;
+  const pos = stToAttr(Math.max(r.poss_tac || 0, r.poss_tech || 0));
+  const sp = r.set_pieces ? (r.set_pieces >= 5.0 ? 20 : 18) : 9;
+  const hasTac = Math.max(r.att_tac || 0, r.def_tac || 0, r.poss_tac || 0);
+  const hasTech = Math.max(r.att_tech || 0, r.def_tech || 0, r.poss_tech || 0);
+  const tac = hasTac ? stToAttr(hasTac) : r.set_pieces ? 15 : 11;
+  const tech = hasTech ? stToAttr(hasTech) : r.set_pieces ? 15 : 11;
+  const tk = r.set_pieces ? (r.set_pieces >= 5.0 ? 19 : 17) : 13;
+  return [att, dfn, fit, gk, pos, sp, tac, tech, mVal, mVal, mVal, tk];
+}
+
+function initials(name: string): string {
+  const p = name.trim().split(/\s+/);
+  return (p.length === 1 ? p[0].slice(0, 2) : p[0][0] + p[p.length - 1][0]).toUpperCase();
+}
+
+function ZoneSvg({ id }: { id: ZoneFilterId }) {
+  if (id === "all")
+    return (
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+        <rect x="3" y="3" width="7" height="7" rx="1" />
+        <rect x="14" y="3" width="7" height="7" rx="1" />
+        <rect x="3" y="14" width="7" height="7" rx="1" />
+        <rect x="14" y="14" width="7" height="7" rx="1" />
+      </svg>
+    );
+  if (id === "def")
+    return (
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      </svg>
+    );
+  if (id === "poss")
+    return (
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="12" r="3" />
+      </svg>
+    );
+  if (id === "att")
+    return (
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+      </svg>
+    );
+  if (id === "fitness")
+    return (
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+      </svg>
+    );
+  if (id === "gk")
+    return (
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="M7 19v-6h10v6" />
+      </svg>
+    );
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+      <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+      <line x1="4" y1="22" x2="4" y2="15" />
+    </svg>
+  );
+}
+
+const ScaleIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+    <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+    <path d="M7 21h10" />
+    <path d="M12 3v18" />
+    <path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" />
+  </svg>
+);
+
+export function Fm27CoachesClient({
+  initialMode,
+  h1Title,
+  seoFooter
+}: {
+  initialMode: "coaches" | "legends";
+  h1Title: string;
+  seoFooter: React.ReactNode;
+}) {
+  const [viewTab, setViewTab] = useState<"coaches" | "legends" | "shortlist">(initialMode);
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [period, setPeriod] = useState<"wk" | "yr">("wk");
+  const [curr, setCurr] = useState<"GBP" | "EUR">("GBP");
+  const [zone, setZone] = useState<ZoneFilterId>("all");
+  const [subStyle, setSubStyle] = useState<"both" | "tac" | "tech">("both");
+  const [freeOnly, setFreeOnly] = useState(false);
+  const [multiOnly, setMultiOnly] = useState(false);
+  const [safe55, setSafe55] = useState(false);
+  const [minStars, setMinStars] = useState<number>(0);
+  const [lsub, setLsub] = useState<"pitch" | "free" | "icons" | "all">("pitch");
+  const [q, setQ] = useState("");
+  const [sort, setSort] = useState<"stars_desc" | "wage_asc" | "wage_desc" | "age_asc">("stars_desc");
+  const [shortlist, setShortlist] = useState<string[]>([]);
+  const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({});
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [modalId, setModalId] = useState<string | null>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastMsg(msg);
+    window.setTimeout(() => setToastMsg(null), 2000);
+  };
+
+  useEffect(() => {
+    const prefs = safeReadPrefs();
+    if (prefs.theme === "light") setTheme("light");
+    if (prefs.wagePeriod === "yr") setPeriod("yr");
+    if (prefs.currency === "EUR") setCurr("EUR");
+    setShortlist(safeReadShortlist().filter((id) => BY_ID.has(id)));
+
+    try {
+      const h = (window.location.hash || "").slice(1);
+      if (h === "shortlist") {
+        setViewTab("shortlist");
+      } else if (h.includes("zone=")) {
+        const hp = new URLSearchParams(h);
+        const zp = hp.get("zone") as ZoneFilterId | null;
+        const sp = hp.get("style");
+        if (zp && ZONES.some((z) => z.id === zp)) setZone(zp);
+        if (sp === "tac" || sp === "tech") setSubStyle(sp);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setModalId(null);
+        setCompareOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const fmtWage = (wageK: number, isFree: boolean) => {
+    if (isFree) {
+      return <span style={{ color: "var(--accent-ink)", fontWeight: 600, fontSize: 12.5 }}>Free</span>;
+    }
+    if (!wageK || wageK <= 0) {
+      return <span style={{ color: "var(--ink-4)" }}>—</span>;
+    }
+    const sym = curr === "EUR" ? "€" : "£";
+    const rate = curr === "EUR" ? 1.17 : 1;
+    if (period === "yr") {
+      const y = wageK * 52 * rate;
+      return y >= 1000 ? (
+        <span className="tabular" style={{ fontWeight: 600 }}>
+          {sym}
+          {(y / 1000).toFixed(2)}M
+          <span style={{ color: "var(--ink-3)", fontSize: 11, fontWeight: 400 }}>/yr</span>
+        </span>
+      ) : (
+        <span className="tabular" style={{ fontWeight: 600 }}>
+          {sym}
+          {Math.round(y)}k
+          <span style={{ color: "var(--ink-3)", fontSize: 11, fontWeight: 400 }}>/yr</span>
+        </span>
+      );
+    }
+    const w = wageK * rate;
+    if (w < 1) {
+      const exact = Math.round(w * 100) * 10;
+      return (
+        <span className="tabular" style={{ fontWeight: 600 }}>
+          {sym}
+          {exact}
+          <span style={{ color: "var(--ink-3)", fontSize: 11, fontWeight: 400 }}>/wk</span>
+        </span>
+      );
+    }
+    const numStr =
+      w >= 20 ? w.toFixed(1).replace(/\.0$/, "") : w.toFixed(2).replace(/\.00$/, "");
+    return (
+      <span className="tabular" style={{ fontWeight: 600 }}>
+        {sym}
+        {numStr}k
+        <span style={{ color: "var(--ink-3)", fontSize: 11, fontWeight: 400 }}>/wk</span>
+      </span>
+    );
+  };
+
+  const activeCatsForZone = (): RawRoleKey[] | null => {
+    if (zone === "all") return null;
+    const z = ZONES.find((x) => x.id === zone);
+    if (!z || !z.cats) return null;
+    if (["def", "poss", "att"].includes(zone) && subStyle !== "both") {
+      return [subStyle === "tac" ? z.cats[0] : z.cats[1]];
+    }
+    return z.cats;
+  };
+
+  const scoreForItem = (item: StaffRecord): number => {
+    const cats = activeCatsForZone();
+    if (!cats) return item.maxStars;
+    const m = item.r9 || item.roles || {};
+    return Math.max(...cats.map((k) => m[k] || 0));
+  };
+
+  const toggleShortlist = (id: string) => {
+    const item = BY_ID.get(id);
+    const exists = shortlist.includes(id);
+    const next = exists ? shortlist.filter((x) => x !== id) : [...shortlist, id];
+    setShortlist(next);
+    safeWriteShortlist(next);
+    if (item) {
+      showToast(exists ? `Removed ${item.name} from Shortlist` : `Saved ${item.name} to Shortlist`);
+    }
+  };
+
+  const toggleCompare = (id: string) => {
+    setCompareIds((prev) => {
+      if (prev.includes(id)) return prev.filter((x) => x !== id);
+      const next = prev.length >= 2 ? [prev[1], id] : [...prev, id];
+      if (next.length === 2) setCompareOpen(true);
+      return next;
+    });
+  };
+
+  const isLegends = viewTab === "legends";
+
+  const filteredCoaches = useMemo(() => {
+    const pool =
+      viewTab === "shortlist"
+        ? shortlist.map((id) => BY_ID.get(id)).filter((x): x is StaffRecord => Boolean(x))
+        : COACHES;
+    const cats = activeCatsForZone();
+    const qLow = q.trim().toLowerCase();
+
+    return pool
+      .filter((c) => {
+        if (cats && Math.max(...cats.map((k) => (c.roles && c.roles[k]) || 0)) < 4.0) return false;
+        if (freeOnly && !c.isFree) return false;
+        if (multiOnly && c.roleCount < 3) return false;
+        if (safe55 && c.age >= 55) return false;
+        if (minStars > 0 && scoreForItem(c) < minStars) return false;
+        if (qLow) {
+          const hay = `${c.name} ${c.club} ${c.nat} ${c.natCode} ${c.eraClubs || ""}`.toLowerCase();
+          if (!hay.includes(qLow)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        if (sort === "stars_desc") {
+          const d = scoreForItem(b) - scoreForItem(a);
+          if (d !== 0) return d;
+          if (b.roleCount !== a.roleCount) return b.roleCount - a.roleCount;
+          return (a.wageK || 0) - (b.wageK || 0);
+        }
+        if (sort === "wage_asc") {
+          const wa = a.isFree ? -1 : a.wageK > 0 ? a.wageK : 9999;
+          const wb = b.isFree ? -1 : b.wageK > 0 ? b.wageK : 9999;
+          return wa !== wb ? wa - wb : scoreForItem(b) - scoreForItem(a);
+        }
+        if (sort === "wage_desc") {
+          return (b.isFree ? 0 : b.wageK) - (a.isFree ? 0 : a.wageK);
+        }
+        return a.age - b.age;
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewTab, shortlist, zone, subStyle, freeOnly, multiOnly, safe55, minStars, q, sort]);
+
+  const filteredLegends = useMemo(() => {
+    const cats = activeCatsForZone();
+    const qLow = q.trim().toLowerCase();
+    return LEGENDS.filter((l) => {
+      if (lsub === "pitch" && !l.signable) return false;
+      if (lsub === "free" && !(l.signable && l.isFree)) return false;
+      if (lsub === "icons" && l.signable) return false;
+      if (cats) {
+        const m = l.r9 || l.roles || {};
+        if (Math.max(...cats.map((k) => m[k] || 0)) < 3.5) return false;
+      }
+      if (qLow) {
+        const hay = `${l.name} ${l.club} ${l.nat} ${l.job} ${l.eraClubs} ${l.honours}`.toLowerCase();
+        if (!hay.includes(qLow)) return false;
+      }
+      return true;
+    }).sort((a, b) => {
+      if (sort === "stars_desc") {
+        if (a.signable !== b.signable) return a.signable ? -1 : 1;
+        const d = scoreForItem(b) - scoreForItem(a);
+        if (d !== 0) return d;
+        if ((a.tier === "legend") !== (b.tier === "legend")) return a.tier === "legend" ? -1 : 1;
+        return (b.roleCount || 0) - (a.roleCount || 0);
+      }
+      if (sort === "wage_asc") {
+        const wa = a.isFree ? -1 : a.wageK > 0 ? a.wageK : 9999;
+        const wb = b.isFree ? -1 : b.wageK > 0 ? b.wageK : 9999;
+        return wa !== wb ? wa - wb : scoreForItem(b) - scoreForItem(a);
+      }
+      if (sort === "wage_desc") {
+        return (b.isFree ? 0 : b.wageK) - (a.isFree ? 0 : a.wageK);
+      }
+      return a.age - b.age;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lsub, zone, subStyle, q, sort]);
+
+  const modalCoach = modalId ? BY_ID.get(modalId) ?? null : null;
+  const cmpA = compareIds[0] ? BY_ID.get(compareIds[0]) ?? null : null;
+  const cmpB = compareIds[1] ? BY_ID.get(compareIds[1]) ?? null : null;
+
+  const displayedHeading =
+    viewTab === "shortlist"
+      ? "FM27 Saved Shortlist"
+      : viewTab === "legends"
+        ? "FM27 Football Legends"
+        : h1Title;
+
+  const baseForCounts = isLegends
+    ? lsub === "pitch"
+      ? LEGENDS.filter((l) => l.signable)
+      : lsub === "free"
+        ? LEGENDS.filter((l) => l.signable && l.isFree)
+        : lsub === "icons"
+          ? LEGENDS.filter((l) => !l.signable)
+          : LEGENDS
+    : viewTab === "shortlist"
+      ? shortlist.map((id) => BY_ID.get(id)).filter((x): x is StaffRecord => Boolean(x))
+      : COACHES;
+
+  return (
+    <Fm27Shell
+      activeNav={viewTab}
+      shortlistCountOverride={shortlist.length}
+      onSelectShortlistTab={() => setViewTab(viewTab === "shortlist" ? initialMode : "shortlist")}
+      theme={theme}
+      seoFooter={seoFooter}
+    >
+      <header className="iw-top-bar">
+        <div className="iw-h1-wrap">
+          <h1 className="iw-h1">{displayedHeading}</h1>
+          <span className="iw-h1-sub tabular">
+            {isLegends
+              ? `${filteredLegends.length} ${lsub === "pitch" ? "signable legend coaches" : "football legends"}`
+              : `${filteredCoaches.length} specialists`}
+          </span>
+        </div>
+
+        <div className="iw-pill-toggles">
+          <button
+            type="button"
+            className="iw-chip"
+            onClick={() => {
+              if (shortlist.length === 0) {
+                showToast("Shortlist is empty — bookmark a coach first");
+                return;
+              }
+              const lines = shortlist
+                .map((id) => {
+                  const it = BY_ID.get(id);
+                  return it
+                    ? `${it.name} (${it.natCode}, ${it.age}) — ${it.maxStars.toFixed(1)}★ ${it.bestCatLabel} — ${it.club}`
+                    : "";
+                })
+                .filter(Boolean);
+              copyPlainText(lines.join("\n"));
+              showToast(`Copied ${lines.length} shortlisted staff targets`);
+            }}
+          >
+            <span>Copy Shortlist</span>
+            <strong className="tabular" style={{ color: "var(--accent-ink)" }}>
+              {shortlist.length}
+            </strong>
+          </button>
+
+          <div className="iw-soft-seg" role="group" aria-label="Salary period">
+            <button
+              type="button"
+              className={period === "wk" ? "is-active" : ""}
+              onClick={() => {
+                setPeriod("wk");
+                safeWritePrefs({ wagePeriod: "wk" });
+              }}
+            >
+              Weekly
+            </button>
+            <button
+              type="button"
+              className={period === "yr" ? "is-active" : ""}
+              onClick={() => {
+                setPeriod("yr");
+                safeWritePrefs({ wagePeriod: "yr" });
+              }}
+            >
+              Annual
+            </button>
+          </div>
+
+          <div className="iw-soft-seg" role="group" aria-label="Currency">
+            <button
+              type="button"
+              className={curr === "GBP" ? "is-active" : ""}
+              onClick={() => {
+                setCurr("GBP");
+                safeWritePrefs({ currency: "GBP" });
+              }}
+            >
+              £ GBP
+            </button>
+            <button
+              type="button"
+              className={curr === "EUR" ? "is-active" : ""}
+              onClick={() => {
+                setCurr("EUR");
+                safeWritePrefs({ currency: "EUR" });
+              }}
+            >
+              € EUR
+            </button>
+          </div>
+
+          <div className="iw-soft-seg" role="group" aria-label="Theme">
+            <button
+              type="button"
+              className={theme === "dark" ? "is-active" : ""}
+              onClick={() => {
+                setTheme("dark");
+                safeWritePrefs({ theme: "dark" });
+              }}
+            >
+              Dark
+            </button>
+            <button
+              type="button"
+              className={theme === "light" ? "is-active" : ""}
+              onClick={() => {
+                setTheme("light");
+                safeWritePrefs({ theme: "light" });
+              }}
+            >
+              Light
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <section aria-label="Training area filters">
+        <div className="iw-zones-7">
+          {ZONES.map((z) => {
+            const minTh = isLegends ? 3.5 : 4.0;
+            const cnt =
+              z.id === "all"
+                ? baseForCounts.length
+                : baseForCounts.filter((c) => {
+                    const m = c.r9 || c.roles || {};
+                    return z.cats!.some((k) => (m[k] || 0) >= minTh);
+                  }).length;
+            return (
+              <button
+                key={z.id}
+                type="button"
+                className={`iw-zone-tile ${zone === z.id ? "is-active" : ""}`}
+                onClick={() => {
+                  setZone(z.id);
+                  setSubStyle("both");
+                }}
+              >
+                <div className="iw-zone-top">
+                  <span className="iw-zone-icon">
+                    <ZoneSvg id={z.id} />
+                  </span>
+                  <span className="iw-zone-cnt tabular">{cnt}</span>
+                </div>
+                <div>
+                  <div className="iw-zone-name">{z.name}</div>
+                  <div className="iw-zone-sub">{z.sub}</div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {["def", "poss", "att"].includes(zone) && (
+          <div className="iw-style-subbar">
+            <span className="iw-style-subbar-lbl">
+              {ZONES.find((x) => x.id === zone)?.name} focus:
+            </span>
+            <button
+              type="button"
+              className={`iw-style-pill ${subStyle === "both" ? "is-active" : ""}`}
+              onClick={() => setSubStyle("both")}
+            >
+              Both (Tactical &amp; Technical)
+            </button>
+            <button
+              type="button"
+              className={`iw-style-pill ${subStyle === "tac" ? "is-active" : ""}`}
+              onClick={() => setSubStyle("tac")}
+            >
+              Tactical only
+            </button>
+            <button
+              type="button"
+              className={`iw-style-pill ${subStyle === "tech" ? "is-active" : ""}`}
+              onClick={() => setSubStyle("tech")}
+            >
+              Technical only
+            </button>
+          </div>
+        )}
+      </section>
+
+      <section className="iw-smart-bar">
+        {!isLegends ? (
+          <div className="iw-chips">
+            <button
+              type="button"
+              className={`iw-chip ${!freeOnly && !multiOnly && !safe55 && minStars === 0 ? "is-active" : ""}`}
+              onClick={() => {
+                setFreeOnly(false);
+                setMultiOnly(false);
+                setSafe55(false);
+                setMinStars(0);
+              }}
+            >
+              All Specialists
+            </button>
+            <button
+              type="button"
+              className={`iw-chip ${freeOnly ? "is-active" : ""}`}
+              onClick={() => setFreeOnly(!freeOnly)}
+            >
+              <span>Free Agents</span>
+              <span style={{ opacity: 0.65 }}>95</span>
+            </button>
+            <button
+              type="button"
+              className={`iw-chip ${multiOnly ? "is-active" : ""}`}
+              onClick={() => setMultiOnly(!multiOnly)}
+            >
+              <span>Covers 3+ Roles</span>
+              <span style={{ opacity: 0.65 }}>40</span>
+            </button>
+            <button
+              type="button"
+              className={`iw-chip ${safe55 ? "is-active" : ""}`}
+              onClick={() => setSafe55(!safe55)}
+            >
+              Under 55 yrs
+            </button>
+            <button
+              type="button"
+              className={`iw-chip ${minStars === 4.5 ? "is-active" : ""}`}
+              onClick={() => setMinStars(minStars === 4.5 ? 0 : 4.5)}
+            >
+              4.5★+
+            </button>
+            <button
+              type="button"
+              className={`iw-chip ${minStars === 5.0 ? "is-active" : ""}`}
+              onClick={() => setMinStars(minStars === 5.0 ? 0 : 5.0)}
+            >
+              5.0★ Only
+            </button>
+          </div>
+        ) : (
+          <div className="iw-chips">
+            <button
+              type="button"
+              className={`iw-chip ${lsub === "pitch" ? "is-active" : ""}`}
+              onClick={() => setLsub("pitch")}
+            >
+              <span>Signable Coaches</span>
+              <span style={{ opacity: 0.7 }}>56</span>
+            </button>
+            <button
+              type="button"
+              className={`iw-chip ${lsub === "free" ? "is-active" : ""}`}
+              onClick={() => setLsub("free")}
+            >
+              <span>Free Agent Coaches</span>
+              <span style={{ opacity: 0.7 }}>34</span>
+            </button>
+            <button
+              type="button"
+              className={`iw-chip ${lsub === "icons" ? "is-active" : ""}`}
+              onClick={() => setLsub("icons")}
+            >
+              <span>Managers &amp; Directors</span>
+              <span style={{ opacity: 0.7 }}>36</span>
+            </button>
+            <button
+              type="button"
+              className={`iw-chip ${lsub === "all" ? "is-active" : ""}`}
+              onClick={() => setLsub("all")}
+            >
+              <span>All Legends</span>
+              <span style={{ opacity: 0.7 }}>92</span>
+            </button>
+          </div>
+        )}
+
+        <div className="iw-search-sort">
+          <div style={{ position: "relative" }}>
+            <svg
+              style={{
+                position: "absolute",
+                left: 10,
+                top: "50%",
+                transform: "translateY(-50%)",
+                color: "var(--ink-4)",
+                pointerEvents: "none"
+              }}
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              className="iw-search-pill"
+              placeholder="Search name, club..."
+              aria-label="Search coaches by name or club"
+            />
+          </div>
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value as typeof sort)}
+            className="iw-sort-pill"
+            aria-label="Sort coaches"
+          >
+            <option value="stars_desc">Best Rating</option>
+            <option value="wage_asc">Lowest Salary</option>
+            <option value="wage_desc">Highest Salary</option>
+            <option value="age_asc">Youngest</option>
+          </select>
+        </div>
+      </section>
+
+      {!isLegends ? (
+        filteredCoaches.length > 0 ? (
+          <section>
+            <table className="iw-clean-table">
+              <thead>
+                <tr>
+                  <th style={{ width: 120 }}>Rating</th>
+                  <th style={{ width: 254 }}>
+                    Coach <span style={{ fontWeight: 400, color: "var(--ink-3)" }}>(click name to copy)</span>
+                  </th>
+                  <th className="iw-col-club" style={{ width: 146 }}>
+                    Club
+                  </th>
+                  <th className="iw-col-roles">Top Training Areas</th>
+                  <th style={{ width: 118, textAlign: "right" }}>
+                    {period === "yr" ? "Annual Salary" : "Weekly Salary"}
+                  </th>
+                  <th style={{ width: 72, textAlign: "right" }}>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredCoaches.map((c) => {
+                  const sc = scoreForItem(c);
+                  const saved = shortlist.includes(c.id);
+                  const inCmp = compareIds.includes(c.id);
+                  const entries = (Object.entries(c.roles) as [RawRoleKey, number][]).sort(
+                    (a, b) => b[1] - a[1]
+                  );
+                  const isExp = Boolean(expandedRows[c.id]);
+                  const shown = isExp ? entries : entries.slice(0, 2);
+
+                  return (
+                    <tr key={c.id} onClick={() => setModalId(c.id)}>
+                      <td>
+                        <Fm27Stars value={sc} />
+                      </td>
+                      <td>
+                        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                          <div className={`iw-avatar ${c.isLegend ? "is-legend" : ""}`}>
+                            {initials(c.name)}
+                          </div>
+                          <div>
+                            <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                              <button
+                                type="button"
+                                className="iw-name-copy"
+                                title="Click to copy name"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  copyPlainText(c.name);
+                                  showToast(`Copied "${c.name}" — paste into FM search`);
+                                }}
+                              >
+                                <span>{c.name}</span>
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                                  <rect x="9" y="9" width="13" height="13" rx="2" />
+                                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                                </svg>
+                              </button>
+                              {c.isLegend && <span className="iw-legend-tag">LEGEND</span>}
+                            </div>
+                            <div
+                              className="iw-meta-flag"
+                              style={{ fontSize: 12, color: "var(--ink-3)", marginTop: 1 }}
+                            >
+                              <Fm27Flag code={c.natCode} />
+                              <span>
+                                {c.nat} · {c.age} yrs
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="iw-col-club">
+                        {c.isFree ? (
+                          <span style={{ color: "var(--accent-ink)", fontWeight: 500, fontSize: 12.5 }}>
+                            Free Agent
+                          </span>
+                        ) : (
+                          <span style={{ color: "var(--ink-2)", fontSize: 13 }}>{c.club}</span>
+                        )}
+                      </td>
+                      <td className="iw-col-roles">
+                        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 4 }}>
+                          {shown.map(([k, v], i) => (
+                            <span key={k} className={`iw-role-pill ${i === 0 ? "is-best" : ""}`}>
+                              {CAT_LABELS[k]} <strong className="tabular">{v.toFixed(1)}★</strong>
+                            </span>
+                          ))}
+                          {entries.length > 2 && (
+                            <button
+                              type="button"
+                              className="iw-role-pill"
+                              style={{ border: "1px dashed var(--line-strong)", cursor: "pointer" }}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setExpandedRows((p) => ({ ...p, [c.id]: !p[c.id] }));
+                              }}
+                            >
+                              {isExp ? "Show less" : `+${entries.length - 2} more`}
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                      <td style={{ textAlign: "right" }}>{fmtWage(c.wageK, c.isFree)}</td>
+                      <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                        <button
+                          type="button"
+                          className={`iw-icon-act ${inCmp ? "is-cmp" : ""}`}
+                          title="Compare side-by-side"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleCompare(c.id);
+                          }}
+                        >
+                          <ScaleIcon />
+                        </button>
+                        <button
+                          type="button"
+                          className={`iw-icon-act ${saved ? "is-saved" : ""}`}
+                          title="Save to shortlist"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleShortlist(c.id);
+                          }}
+                        >
+                          <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill={saved ? "currentColor" : "none"}
+                            stroke="currentColor"
+                            strokeWidth="2"
+                          >
+                            <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+                          </svg>
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </section>
+        ) : (
+          <div style={{ padding: "48px 16px", textAlign: "center", color: "var(--ink-3)" }}>
+            <div style={{ fontSize: 15, fontWeight: 600, color: "var(--ink-1)", marginBottom: 4 }}>
+              {viewTab === "shortlist" ? "Your Shortlist is empty" : "No coaches match these filters"}
+            </div>
+            <div style={{ fontSize: 13, marginBottom: 14 }}>
+              {viewTab === "shortlist"
+                ? "Click the bookmark icon on any coach or legend to save targets here."
+                : "Try clearing an active filter pill or search query."}
+            </div>
+            <button
+              type="button"
+              className="iw-chip is-active"
+              onClick={() => {
+                setZone("all");
+                setSubStyle("both");
+                setFreeOnly(false);
+                setMultiOnly(false);
+                setSafe55(false);
+                setMinStars(0);
+                setQ("");
+                if (viewTab === "shortlist") setViewTab(initialMode);
+              }}
+            >
+              {viewTab === "shortlist" ? "Browse Best Coaches" : "Reset all filters"}
+            </button>
+          </div>
+        )
+      ) : (
+        <section className="iw-legends-grid">
+          {filteredLegends.map((l) => {
+            const sc = scoreForItem(l);
+            const saved = shortlist.includes(l.id);
+            const inCmp = compareIds.includes(l.id);
+            const m = l.r9 || l.roles || {};
+            const top2 = (Object.entries(m) as [RawRoleKey, number][])
+              .sort((a, b) => b[1] - a[1])
+              .slice(0, 2);
+
+            return (
+              <article key={l.id} className="iw-leg-card" onClick={() => setModalId(l.id)}>
+                <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+                    <div className="iw-avatar is-legend">{initials(l.name)}</div>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                        <button
+                          type="button"
+                          className="iw-name-copy"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            copyPlainText(l.name);
+                            showToast(`Copied "${l.name}" — paste into FM search`);
+                          }}
+                        >
+                          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                            {l.name}
+                          </span>
+                        </button>
+                        <span className="iw-legend-tag">
+                          {l.tier === "legend" ? "LEGEND PLAYER" : "FAMOUS EX-PRO"}
+                        </span>
+                      </div>
+                      <div
+                        className="iw-meta-flag"
+                        style={{ fontSize: 11.5, color: "var(--ink-3)", marginTop: 2 }}
+                      >
+                        <Fm27Flag code={l.natCode} />
+                        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          {l.natCode} · {l.age}
+                          {l.eraClubs ? ` · ${l.eraClubs}` : ""}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", flexShrink: 0 }}>
+                    <button
+                      type="button"
+                      className={`iw-icon-act ${inCmp ? "is-cmp" : ""}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleCompare(l.id);
+                      }}
+                    >
+                      <ScaleIcon />
+                    </button>
+                    <button
+                      type="button"
+                      className={`iw-icon-act ${saved ? "is-saved" : ""}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleShortlist(l.id);
+                      }}
+                    >
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill={saved ? "currentColor" : "none"}
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 8,
+                    paddingTop: 8,
+                    borderTop: "1px solid var(--line)"
+                  }}
+                >
+                  <div>
+                    <div style={{ fontSize: 11, color: "var(--ink-3)", marginBottom: 2 }}>
+                      {l.bestCatLabel}
+                    </div>
+                    <Fm27Stars value={sc} showNum />
+                  </div>
+                  <div style={{ textAlign: "right" }}>
+                    <div
+                      style={{
+                        fontSize: 11.5,
+                        fontWeight: 600,
+                        color: l.signable ? "var(--accent-ink)" : "var(--ink-2)"
+                      }}
+                    >
+                      {l.job}
+                    </div>
+                    <div style={{ fontSize: 11.5, color: "var(--ink-3)" }}>
+                      {l.isFree ? (
+                        <span style={{ color: "var(--accent-ink)", fontWeight: 500 }}>Free Agent</span>
+                      ) : l.wageK > 0 ? (
+                        <>
+                          {l.club} · {fmtWage(l.wageK, false)}
+                        </>
+                      ) : (
+                        l.club
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+                  {top2.map(([k, v], i) => (
+                    <span key={k} className={`iw-role-pill ${i === 0 ? "is-best" : ""}`}>
+                      {CAT_LABELS[k]} <strong className="tabular">{v.toFixed(1)}★</strong>
+                    </span>
+                  ))}
+                  <span style={{ marginLeft: "auto", fontSize: 11.5, color: "var(--ink-3)", alignSelf: "center" }}>
+                    9 Ratings →
+                  </span>
+                </div>
+              </article>
+            );
+          })}
+        </section>
+      )}
+
+      {/* Profile Modal */}
+      {modalCoach && (
+        <div
+          className="iw-backdrop"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setModalId(null)}
+        >
+          <div className="iw-sheet" onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <div
+                  className={`iw-avatar ${modalCoach.isLegend ? "is-legend" : ""}`}
+                  style={{ width: 42, height: 42, fontSize: 13 }}
+                >
+                  {initials(modalCoach.name)}
+                </div>
+                <div>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                    <button
+                      type="button"
+                      className="iw-name-copy"
+                      style={{ fontSize: 18 }}
+                      onClick={() => {
+                        copyPlainText(modalCoach.name);
+                        showToast(`Copied "${modalCoach.name}" — paste into FM search`);
+                      }}
+                    >
+                      <span>{modalCoach.name}</span>
+                    </button>
+                    {modalCoach.isLegend && <span className="iw-legend-tag">LEGEND PLAYER</span>}
+                  </div>
+                  <div
+                    className="iw-meta-flag"
+                    style={{ fontSize: 12.5, color: "var(--ink-3)", marginTop: 3 }}
+                  >
+                    <Fm27Flag code={modalCoach.natCode} />
+                    <span>
+                      {modalCoach.nat} · {modalCoach.age} yrs · {modalCoach.job} ({modalCoach.club})
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="iw-icon-act"
+                aria-label="Close"
+                onClick={() => setModalId(null)}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            {modalCoach.eraClubs && (
+              <div
+                style={{
+                  marginTop: 12,
+                  padding: "10px 13px",
+                  borderRadius: 10,
+                  background: "var(--bg-elevated)",
+                  fontSize: 12.5,
+                  color: "var(--ink-2)"
+                }}
+              >
+                <div>
+                  <strong style={{ color: "var(--ink-1)" }}>Playing career:</strong>{" "}
+                  {modalCoach.eraClubs}
+                </div>
+                {modalCoach.honours && (
+                  <div style={{ color: "var(--gold-ink)", marginTop: 2, fontSize: 12 }}>
+                    {modalCoach.honours}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div style={{ marginTop: 16 }}>
+              <div style={{ fontSize: 12, fontWeight: 600, color: "var(--ink-2)", display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+                <span>
+                  {modalCoach.r9 ? "All 9 Training Areas" : "4.0★ – 5.0★ Specialist Areas"}
+                </span>
+                <span>{fmtWage(modalCoach.wageK, modalCoach.isFree)}</span>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                {(modalCoach.r9
+                  ? CAT_ORDER
+                  : (Object.keys(modalCoach.roles) as RawRoleKey[]).sort(
+                      (a, b) => (modalCoach.roles[b] || 0) - (modalCoach.roles[a] || 0)
+                    )
+                ).map((k) => {
+                  const v = (modalCoach.r9 || modalCoach.roles)[k] || 0;
+                  return (
+                    <div
+                      key={k}
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "130px 1fr 44px",
+                        alignItems: "center",
+                        gap: 10,
+                        fontSize: 12.5
+                      }}
+                    >
+                      <span style={{ color: "var(--ink-2)" }}>{CAT_LABELS[k]}</span>
+                      <div className="iw-bar-track">
+                        <div
+                          className={`iw-bar-fill ${v >= 4.0 ? "" : "is-muted"}`}
+                          style={{ width: `${Math.round((v / 5) * 100)}%` }}
+                        />
+                      </div>
+                      <span className="tabular" style={{ fontWeight: 600, textAlign: "right" }}>
+                        {v.toFixed(1)}★
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {modalCoach.a12 && (
+              <div style={{ marginTop: 18, paddingTop: 14, borderTop: "1px solid var(--line)" }}>
+                <div style={{ fontSize: 12, fontWeight: 600, color: "var(--ink-2)", marginBottom: 8 }}>
+                  In-Game Staff Attributes
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 6 }}>
+                  {modalCoach.a12.map((v, i) => (
+                    <div
+                      key={ATTR_NAMES[i]}
+                      style={{
+                        padding: "6px 9px",
+                        borderRadius: 8,
+                        background: "var(--bg-elevated)",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 8,
+                        fontSize: 11.5
+                      }}
+                    >
+                      <span style={{ color: "var(--ink-2)", whiteSpace: "nowrap" }}>
+                        {ATTR_NAMES[i]}
+                      </span>
+                      <span
+                        className="tabular"
+                        style={{
+                          color:
+                            v >= 15
+                              ? "var(--accent-ink)"
+                              : v >= 10
+                                ? "var(--ink-1)"
+                                : "var(--ink-4)",
+                          fontWeight: v >= 10 ? 600 : 500,
+                          whiteSpace: "nowrap"
+                        }}
+                      >
+                        {wordBand(v)} ({v})
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div
+              style={{
+                marginTop: 18,
+                paddingTop: 14,
+                borderTop: "1px solid var(--line)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 10,
+                flexWrap: "wrap"
+              }}
+            >
+              <div style={{ display: "flex", gap: 8 }}>
+                <button
+                  type="button"
+                  className="iw-chip"
+                  onClick={() => toggleShortlist(modalCoach.id)}
+                >
+                  {shortlist.includes(modalCoach.id) ? "✓ Saved" : "Save to Shortlist"}
+                </button>
+                <button
+                  type="button"
+                  className="iw-chip"
+                  onClick={() => {
+                    const id = modalCoach.id;
+                    setModalId(null);
+                    toggleCompare(id);
+                  }}
+                >
+                  Compare Side-by-Side
+                </button>
+              </div>
+              <Link
+                href={`/#attrs=${estimateA12ForCoach(modalCoach).join(",")}&role=${CALC_MAP[modalCoach.bestCat] || "attackingTechnical"}&name=${encodeURIComponent(modalCoach.name)}`}
+                className="iw-chip is-active"
+              >
+                <span>Open in Calculator →</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Floating Compare Dock */}
+      {compareIds.length > 0 && !compareOpen && (
+        <div className="iw-compare-dock">
+          <span style={{ fontSize: 12.5, color: "var(--ink-2)", display: "inline-flex", alignItems: "center", gap: 7 }}>
+            <ScaleIcon />
+            {compareIds.length === 1 && cmpA ? (
+              <span>
+                Selected <strong style={{ color: "var(--ink-1)" }}>{cmpA.name}</strong> — click compare on one more coach
+              </span>
+            ) : (
+              cmpA &&
+              cmpB && (
+                <span>
+                  <strong style={{ color: "var(--ink-1)" }}>{cmpA.name}</strong> vs{" "}
+                  <strong style={{ color: "var(--ink-1)" }}>{cmpB.name}</strong>
+                </span>
+              )
+            )}
+          </span>
+          {compareIds.length === 2 && (
+            <button
+              type="button"
+              className="iw-chip is-active"
+              style={{ height: 28, padding: "0 12px", fontSize: 12 }}
+              onClick={() => setCompareOpen(true)}
+            >
+              Compare Side-by-Side →
+            </button>
+          )}
+          <button
+            type="button"
+            className="iw-icon-act"
+            style={{ width: 26, height: 26 }}
+            aria-label="Clear comparison"
+            onClick={() => {
+              setCompareIds([]);
+              setCompareOpen(false);
+            }}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      )}
+
+      {/* Side-by-Side Comparison Modal */}
+      {compareOpen && cmpA && cmpB && (
+        <div
+          className="iw-backdrop"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setCompareOpen(false)}
+        >
+          <div className="iw-sheet" style={{ maxWidth: 700 }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 12 }}>
+              <div style={{ fontSize: 16, fontWeight: 600 }}>Side-by-Side Staff Comparison</div>
+              <button type="button" className="iw-icon-act" onClick={() => setCompareOpen(false)}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <table className="iw-clean-table">
+              <thead>
+                <tr>
+                  <th style={{ width: 132 }}>Training Area</th>
+                  <th>
+                    <div style={{ fontSize: 14, fontWeight: 600, color: "var(--ink-1)" }}>{cmpA.name}</div>
+                    <div className="iw-meta-flag" style={{ fontSize: 11.5, color: "var(--ink-3)", marginTop: 2 }}>
+                      <Fm27Flag code={cmpA.natCode} />
+                      <span>{cmpA.club}</span>
+                    </div>
+                  </th>
+                  <th>
+                    <div style={{ fontSize: 14, fontWeight: 600, color: "var(--ink-1)" }}>{cmpB.name}</div>
+                    <div className="iw-meta-flag" style={{ fontSize: 11.5, color: "var(--ink-3)", marginTop: 2 }}>
+                      <Fm27Flag code={cmpB.natCode} />
+                      <span>{cmpB.club}</span>
+                    </div>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style={{ color: "var(--ink-2)", fontWeight: 500 }}>Contract / Salary</td>
+                  <td>{fmtWage(cmpA.wageK, cmpA.isFree)}</td>
+                  <td>{fmtWage(cmpB.wageK, cmpB.isFree)}</td>
+                </tr>
+                {(cmpA.r9 || cmpB.r9
+                  ? CAT_ORDER
+                  : CAT_ORDER.filter((k) => cmpA.roles[k] || cmpB.roles[k])
+                ).map((k) => {
+                  const va = (cmpA.r9 || cmpA.roles)[k] || 0;
+                  const vb = (cmpB.r9 || cmpB.roles)[k] || 0;
+                  return (
+                    <tr key={k}>
+                      <td style={{ color: "var(--ink-2)", fontWeight: 500 }}>{CAT_LABELS[k]}</td>
+                      <td>
+                        <strong
+                          className="tabular"
+                          style={{ color: va > vb ? "var(--accent-ink)" : "var(--ink-1)" }}
+                        >
+                          {va > 0 ? `${va.toFixed(1)}★` : "—"}
+                        </strong>
+                      </td>
+                      <td>
+                        <strong
+                          className="tabular"
+                          style={{ color: vb > va ? "var(--accent-ink)" : "var(--ink-1)" }}
+                        >
+                          {vb > 0 ? `${vb.toFixed(1)}★` : "—"}
+                        </strong>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {toastMsg && <div className="iw-toast">{toastMsg}</div>}
+    </Fm27Shell>
+  );
+}
