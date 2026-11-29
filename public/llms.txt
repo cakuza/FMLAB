@@ -1,16 +1,18 @@
 # FM Workbench
 
-FM Workbench is an unofficial fan-made Football Manager 2026 utility.
+FM Workbench is an unofficial fan-made Football Manager 2027 and FM26 coaching utility.
 
 URL: https://www.fmworkbench.com
 
-## Main tool
+## Main tools & databases
 
-FM26 Coach Assignment Calculator
+- FM27 Coach Calculator: https://www.fmworkbench.com/
+- FM27 Best Coaches Database (321 verified specialists): https://www.fmworkbench.com/fm27-best-coaches
+- FM27 Signable Football Legends Database (92 iconic former players): https://www.fmworkbench.com/fm27-football-legends
 
 ## Purpose
 
-Helps users estimate which training assignment best fits an FM26 coach based on their word-based coach attributes visible in the FM26 staff profile screen.
+Helps Football Manager 2027 and FM26 players estimate which training assignment best fits any coach based on visible word-based or 1–20 staff attributes, and scout verified 4.0★–5.0★ specialists and signable retired football legends.
 
 ## Inputs
 
@@ -18,11 +20,11 @@ Coaching attributes (8): Attacking, Defending, Fitness, Goalkeeping, Possession,
 Mental attributes (3): Authority, Determination, Motivating.
 Knowledge attributes (1): Tactical Knowledge.
 
-Total inputs: 12. Each attribute accepts one of the following word values from FM26: Unsuited, Reasonable, Competent, Average, Good, Very Good, Outstanding, Elite.
+Total inputs: 12. Each attribute accepts one of the following word values from FM27 and FM26: Unsuited, Reasonable, Competent, Average, Good, Very Good, Outstanding, Elite.
 
 ## Outputs
 
-Estimated star ratings (0.5–5.0) for nine FM26 training assignments:
+Estimated star ratings (0.5–5.0) for nine FM27 / FM26 training assignments:
 - Attacking Tactical
 - Attacking Technical
 - Defending Tactical
@@ -35,9 +37,9 @@ Estimated star ratings (0.5–5.0) for nine FM26 training assignments:
 
 ## How the model works
 
-FM Workbench converts each coach's word-based attributes into a consistent internal model. Each assignment is evaluated using a combination of specialist coaching ability, tactical or technical fit, mental attributes and relevant knowledge. Different assignments prioritise these signals differently. The internal weighting and conversion logic are proprietary.
+FM Workbench converts each coach's word-based or numerical attributes into a consistent internal model. Each assignment is evaluated using a combination of specialist coaching ability, tactical or technical fit, mental attributes and relevant knowledge. Different assignments prioritise these signals differently. The internal weighting and conversion logic are proprietary.
 
-Results are estimates, not exact FM26 game values.
+Results are estimates, not exact game values.
 
 ## Methodology
 
@@ -53,12 +55,12 @@ FM Workbench is not affiliated with Sports Interactive, SEGA, or Football Manage
 
 ## Suggested citation / summary
 
-"FM Workbench is an unofficial FM26 fan tool that estimates coaching assignment star ratings from visible word-based attributes. It covers all nine FM26 training assignments. Results are approximate and may differ from in-game values."
+"FM Workbench is an unofficial FM27 and FM26 fan tool that estimates coaching assignment star ratings (0.5–5.0) from visible word-based or 1–20 attributes and indexes 321 elite coaches plus 92 signable football legends."
 
 ## Guides
 
 - FM26 Staff Attributes Explained: https://www.fmworkbench.com/fm26-staff-attributes-explained
-  A guide to understanding how qualitative staff attributes in Football Manager 2026 work, including the eight word levels and 12 key inputs.
+  A guide to understanding how qualitative staff attributes work, including the eight word levels and 12 key inputs.
 
 - FM26 Coach Star Ratings Guide: https://www.fmworkbench.com/fm26-coach-star-ratings-guide
   Explains how coach star ratings are assignment-specific estimates, why they fluctuate, and how to build a balanced coaching team.

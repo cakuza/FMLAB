@@ -186,20 +186,20 @@ describe("SEO structure", () => {
     }
   });
 
-  it("verifies homepage title remains 'FM26 Coach Assignment Calculator | FM Workbench'", () => {
+  it("verifies homepage title targets FM27 Coach Calculator on FM Workbench", () => {
     const src = readFileSync(resolve(process.cwd(), "app/page.tsx"), "utf8");
-    expect(src).toContain('const pageTitle = "FM26 Coach Assignment Calculator | FM Workbench";');
+    expect(src).toContain('const pageTitle = "FM27 Coach Calculator — 9-Role Training Star Ratings | FM Workbench";');
   });
 
-  it("verifies H1 remains 'FM26 Coach Assignment Calculator'", () => {
-    const src = readFileSync(resolve(process.cwd(), "app/page.tsx"), "utf8");
-    expect(src).toContain('<h1 className="tool-heading">FM26 Coach Assignment Calculator</h1>');
+  it("verifies H1 targets FM27 Coach Calculator", () => {
+    const src = readFileSync(resolve(process.cwd(), "components/fm27/Fm27CalculatorClient.tsx"), "utf8");
+    expect(src).toContain('<h1 className="iw-h1">FM27 Coach Calculator</h1>');
   });
 
-  it("verifies meta description naturally contains 'FM coach calculator'", () => {
+  it("verifies meta description naturally contains 'FM coach calculator' and 'Football Manager 27'", () => {
     const src = readFileSync(resolve(process.cwd(), "app/page.tsx"), "utf8");
     expect(src).toContain('const pageDescription =');
-    expect(src).toContain('Free FM coach calculator built for Football Manager 26.');
+    expect(src).toContain('Free FM coach calculator built for Football Manager 27');
   });
 
   it("verifies canonical remains 'https://www.fmworkbench.com/'", () => {
@@ -207,25 +207,33 @@ describe("SEO structure", () => {
     expect(src).toContain('alternates: { canonical: "/" }');
   });
 
-  it("verifies the version-compatibility FAQ is visible", () => {
-    const src = readFileSync(resolve(process.cwd(), "app/page.tsx"), "utf8");
-    expect(src).toContain('Can I use this FM coach calculator for older Football Manager versions?');
-    expect(src).toContain('FM Workbench is designed specifically for FM26 and its word-based coach attributes');
+  it("verifies Dual-Intent architecture: homepage stays decluttered and Methodology covers FM27 and FM26", () => {
+    const homeSrc = readFileSync(resolve(process.cwd(), "app/page.tsx"), "utf8");
+    const methSrc = readFileSync(resolve(process.cwd(), "app/methodology/page.tsx"), "utf8");
+    expect(homeSrc).toContain('className="iw-micro-summary"');
+    expect(homeSrc).toContain('href="/methodology"');
+    expect(homeSrc).toContain('href="/fm26-staff-attributes-explained"');
+    expect(homeSrc).toContain('href="/fm26-coach-star-ratings-guide"');
+    expect(homeSrc).not.toContain("<details>");
+    expect(homeSrc).not.toContain('"@type": "FAQPage"');
+    expect(methSrc).toContain("FM Workbench is designed for Football Manager 27 and FM26");
   });
 
-  it("verifies FAQPage JSON-LD matches the visible FAQ", () => {
-    const src = readFileSync(resolve(process.cwd(), "app/page.tsx"), "utf8");
-    expect(src).toContain('mainEntity: faqItems.map');
+  it("verifies Reference pages share the unified Fm27Shell via LayoutChrome", () => {
+    const chromeSrc = readFileSync(resolve(process.cwd(), "components/LayoutChrome.tsx"), "utf8");
+    expect(chromeSrc).toContain("Fm27Shell");
+    expect(chromeSrc).toContain('className="iw-doc-wrap"');
   });
 
-  it("verifies WebApplication contains approved alternate names", () => {
+  it("verifies WebApplication contains approved FM27 and FM26 alternate names", () => {
     const src = readFileSync(resolve(process.cwd(), "app/page.tsx"), "utf8");
-    expect(src).toContain('name: "FM26 Coach Assignment Calculator",');
+    expect(src).toContain('name: "FM27 Coach Calculator",');
     expect(src).toContain('alternateName: [');
     expect(src).toContain('"FM Coach Calculator",');
     expect(src).toContain('"Football Manager Coach Calculator",');
+    expect(src).toContain('"FM27 Coach Assignment Calculator",');
+    expect(src).toContain('"FM27 Coach Rating Calculator",');
     expect(src).toContain('"FM26 Coach Calculator",');
-    expect(src).toContain('"FM26 Coach Rating Calculator",');
     expect(src).toContain('"FM26 Coach Assignment Calculator"');
   });
 
@@ -504,20 +512,46 @@ describe("SEO structure", () => {
     }
   });
 
-  it("guide sitemap dates: guide pages use 2026-06-23, existing pages retain 2026-06-13", () => {
+  it("sitemap dates: guide pages use 2026-06-23, legacy pages retain 2026-06-13, FM27 suite uses 2026-11-29", () => {
     const entries = sitemap();
     const guideEntries = entries.filter(
       (e) => e.url.includes("fm26-staff-attributes-explained") || e.url.includes("fm26-coach-star-ratings-guide")
     );
-    const otherEntries = entries.filter(
-      (e) => !e.url.includes("fm26-staff-attributes-explained") && !e.url.includes("fm26-coach-star-ratings-guide")
+    const fm27Entries = entries.filter(
+      (e) => e.url === "https://www.fmworkbench.com" || e.url.includes("fm27-best-coaches") || e.url.includes("fm27-football-legends")
     );
+    const legacyEntries = entries.filter(
+      (e) =>
+        !guideEntries.includes(e) &&
+        !fm27Entries.includes(e)
+    );
+    expect(fm27Entries.length).toBe(3);
     for (const e of guideEntries) {
       expect((e.lastModified as Date).toISOString()).toContain("2026-06-23");
     }
-    for (const e of otherEntries) {
+    for (const e of fm27Entries) {
+      expect((e.lastModified as Date).toISOString()).toContain("2026-11-29");
+    }
+    for (const e of legacyEntries) {
       expect((e.lastModified as Date).toISOString()).toContain("2026-06-13");
     }
+  });
+
+  it("FM27 Best Coaches and Football Legends pages have unique titles, canonicals, Dataset + BreadcrumbList JSON-LD, and zero-clutter footers", () => {
+    const bestSrc = readFileSync(resolve(process.cwd(), "app/fm27-best-coaches/page.tsx"), "utf8");
+    const legSrc = readFileSync(resolve(process.cwd(), "app/fm27-football-legends/page.tsx"), "utf8");
+    expect(bestSrc).toContain('alternates: { canonical: "/fm27-best-coaches" }');
+    expect(legSrc).toContain('alternates: { canonical: "/fm27-football-legends" }');
+    expect(bestSrc).toContain('"@type": "Dataset"');
+    expect(legSrc).toContain('"@type": "Dataset"');
+    expect(bestSrc).toContain('"@type": "BreadcrumbList"');
+    expect(legSrc).toContain('"@type": "BreadcrumbList"');
+    expect(bestSrc).not.toContain("<details>");
+    expect(legSrc).not.toContain("<details>");
+    expect(bestSrc).toContain('className="iw-micro-summary"');
+    expect(legSrc).toContain('className="iw-micro-summary"');
+    expect(bestSrc).toContain('h1Title="FM27 Best Coaches"');
+    expect(legSrc).toContain('h1Title="FM27 Football Legends"');
   });
 
   it("formula files are unchanged: ratingFormula exports calculateRating", () => {

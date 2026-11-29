@@ -3,16 +3,16 @@ import Link from "next/link";
 import { siteUrl } from "@/lib/siteMetadata";
 
 export const metadata: Metadata = {
-  title: "Methodology",
+  title: "Methodology — FM27 & FM26 Coach Rating Model",
   description:
-    "Learn how FM Workbench turns FM26 coach attributes into practical assignment estimates, what factors are considered and why results may vary in game.",
+    "Learn how FM Workbench turns FM27 and FM26 coach attributes into practical assignment estimates, what factors are considered and why results may vary in game.",
   alternates: { canonical: "/methodology" },
   openGraph: {
     type: "website",
     url: `${siteUrl}/methodology`,
-    title: "Methodology | FM Workbench",
+    title: "Methodology — FM27 & FM26 Coach Rating Model | FM Workbench",
     description:
-      "Learn how FM Workbench turns FM26 coach attributes into practical assignment estimates, what factors are considered and why results may vary in game."
+      "Learn how FM Workbench turns FM27 and FM26 coach attributes into practical assignment estimates, what factors are considered and why results may vary in game."
   }
 };
 
@@ -21,12 +21,13 @@ export default function MethodologyPage() {
     <div className="content-page">
       <div className="content-body">
         <h1>Methodology</h1>
-        <p className="content-sub">How FM Workbench estimates coach assignment ratings</p>
+        <p className="content-sub">How FM Workbench estimates FM27 &amp; FM26 coach assignment ratings</p>
 
         <h2>What the calculator estimates</h2>
         <p>
-          FM Workbench estimates how well a coach may fit each of the nine FM26 training
-          assignments, based on the word-based attributes visible on the coach profile screen.
+          FM Workbench estimates how well a coach may fit each of the nine Football Manager 27
+          (FM27) and FM26 training assignments, based on the word-based attributes visible on
+          the coach profile screen (or custom numeric ratings when using numeric input mode).
           It is designed for comparison and decision support — it helps you identify stronger
           and weaker coaching fits before committing to a hire or reassignment in your save.
         </p>
@@ -36,9 +37,19 @@ export default function MethodologyPage() {
           replication of any specific in-game value.
         </p>
 
+        <h2>FM27 and FM26 version compatibility</h2>
+        <p>
+          FM Workbench is designed for Football Manager 27 and FM26, which share the nine
+          training assignment categories (Attacking, Defending, and Possession split into
+          Tactical and Technical, alongside Goalkeeping, Fitness, and Set Pieces) as well as
+          the eight qualitative word bands from Unsuited to Elite. Older Football Manager
+          editions prior to FM26 used different coaching category splits and are not directly
+          compatible with this nine-role model.
+        </p>
+
         <h2>How the model works</h2>
         <p>
-          FM Workbench converts the coach profile&apos;s word-based attributes into a consistent
+          FM Workbench converts the coach profile&apos;s visible attributes into a consistent
           internal model. Each assignment is evaluated using a combination of specialist
           coaching ability, tactical or technical fit, mental attributes and relevant
           knowledge. Different assignments prioritise these signals differently.
@@ -50,7 +61,7 @@ export default function MethodologyPage() {
 
         <h2>Inputs considered</h2>
         <p>
-          The calculator uses these twelve attributes from the FM26 coach profile:
+          The calculator uses these twelve attributes from the FM27 &amp; FM26 coach profile:
         </p>
         <ul>
           <li><strong>Coaching (8):</strong> Attacking, Defending, Fitness, Goalkeeping, Possession, Set Pieces, Tactical, Technical</li>
@@ -65,7 +76,7 @@ export default function MethodologyPage() {
         <h2>Assignment ratings</h2>
         <p>
           FM Workbench returns estimated star ratings from 0.5 to 5 stars in half-star
-          steps for each of the nine FM26 training assignments:
+          steps for each of the nine FM27 &amp; FM26 training assignments:
         </p>
         <ul>
           <li>Attacking Tactical</li>
@@ -93,7 +104,7 @@ export default function MethodologyPage() {
         <h2>Why results may differ in game</h2>
         <p>
           Several factors can cause the calculator output to differ from the star rating
-          shown in FM26:
+          shown in FM27 or FM26:
         </p>
         <ul>
           <li>Word-based attributes represent bands rather than exact visible numbers — the underlying value within a band is not shown in the game interface</li>

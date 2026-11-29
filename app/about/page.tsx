@@ -5,13 +5,13 @@ import { siteUrl } from "@/lib/siteMetadata";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "FM Workbench is an unofficial fan-made Football Manager 2026 tool for estimating coach assignment star ratings from visible staff attributes.",
+    "FM Workbench is an unofficial fan-made Football Manager 27 and FM26 coaching suite for estimating star ratings and scouting verified staff.",
   alternates: { canonical: "/about" },
   openGraph: {
     type: "website",
     url: `${siteUrl}/about`,
     title: "About | FM Workbench",
-    description: "What FM Workbench is, why it exists, and where it is heading."
+    description: "What FM Workbench is, why it exists, and what tools it includes for FM27 and FM26."
   }
 };
 
@@ -20,44 +20,51 @@ export default function AboutPage() {
     <div className="content-page">
       <div className="content-body">
         <h1>About FM Workbench</h1>
-        <p className="content-sub">Unofficial FM26 coaching utilities</p>
+        <p className="content-sub">Unofficial FM27 &amp; FM26 coaching utilities</p>
 
         <h2>What FM Workbench is</h2>
         <p>
           FM Workbench is an unofficial, fan-made collection of practical utilities for
-          Football Manager 2026 players. The site is built and maintained independently
-          and has no affiliation with Sports Interactive, SEGA, or the Football Manager
-          franchise.
+          Football Manager 27 (FM27) and FM26 players. The site is built and maintained
+          independently and has no affiliation with Sports Interactive, SEGA, or the
+          Football Manager franchise.
         </p>
 
         <h2>Why it exists</h2>
         <p>
-          FM26 replaced numerical coach attributes with word-level descriptions such as
-          Average, Good, and Very Good. This makes it harder to quickly compare coaches
-          or know which assignment fits a coach best before committing wages or
-          reassigning staff.
+          Modern Football Manager editions display coach attributes using qualitative word
+          bands such as Average, Good, Very Good, Outstanding, and Elite. This makes it
+          harder to quickly compare coaches or know which assignment fits a coach best
+          before committing wages or reassigning backroom staff.
         </p>
         <p>
-          FM Workbench translates those word levels into estimated assignment star ratings
+          FM Workbench translates those word levels (or custom numeric ratings) into
+          estimated assignment star ratings and pairs them with verified coaching databases
           so you can make faster, better-informed decisions in your save.
         </p>
 
-        <h2>The FM26 Coach Assignment Calculator</h2>
+        <h2>The FM27 Coaching Suite</h2>
         <p>
-          The current main tool is the{" "}
-          <Link href="/">FM coach calculator for FM26</Link>. Enter the word-level
-          attributes from any coach profile in FM26, and the calculator returns estimated
-          star ratings for all nine training assignment categories:
+          FM Workbench provides three integrated workspace tools alongside reference guides:
         </p>
         <ul>
-          <li>Attacking Tactical and Attacking Technical</li>
-          <li>Defending Tactical and Defending Technical</li>
-          <li>Possession Tactical and Possession Technical</li>
-          <li>Goalkeeping, Fitness, and Set Pieces</li>
+          <li>
+            <Link href="/">FM27 Coach Calculator</Link> — evaluate all nine training
+            assignments (Attacking, Defending, and Possession Tactical/Technical, plus
+            Goalkeeping, Fitness, and Set Pieces) from visible coach attributes.
+          </li>
+          <li>
+            <Link href="/fm27-best-coaches">FM27 Best Coaches (321)</Link> — scout verified
+            4.0★–5.0★ specialists and free agents with weekly/annual wages and 1-click search copy.
+          </li>
+          <li>
+            <Link href="/fm27-football-legends">FM27 Football Legends (92)</Link> — hire
+            iconic former players as signable first-team coaches in your backroom team.
+          </li>
         </ul>
         <p>
-          The formula uses 12 visible attributes with different weights per assignment.{" "}
-          <Link href="/methodology">Read the methodology</Link> for full details.
+          The calculator model uses 12 visible attributes with role-specific weights per
+          assignment. <Link href="/methodology">Read the methodology</Link> for full details.
         </p>
 
         <h2>Future direction</h2>
