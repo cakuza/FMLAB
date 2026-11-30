@@ -512,7 +512,7 @@ describe("SEO structure", () => {
     }
   });
 
-  it("sitemap dates: guide pages use 2026-06-23, legacy pages retain 2026-06-13, FM27 suite uses 2026-11-29", () => {
+  it("sitemap dates: guide pages use 2026-06-23, FM27 suite and the rewritten /methodology and /about use 2026-11-29, other legacy pages retain 2026-06-13", () => {
     const entries = sitemap();
     const guideEntries = entries.filter(
       (e) => e.url.includes("fm26-staff-attributes-explained") || e.url.includes("fm26-coach-star-ratings-guide")
@@ -520,10 +520,17 @@ describe("SEO structure", () => {
     const fm27Entries = entries.filter(
       (e) => e.url === "https://www.fmworkbench.com" || e.url.includes("fm27-best-coaches") || e.url.includes("fm27-football-legends")
     );
+    // /methodology and /about were rewritten on 2026-11-29 (36902ac); their lastmod follows the content.
+    const rewritten = entries.filter((e) => e.url.endsWith("/methodology") || e.url.endsWith("/about"));
+    expect(rewritten.length).toBe(2);
+    for (const e of rewritten) {
+      expect((e.lastModified as Date).toISOString()).toContain("2026-11-29");
+    }
     const legacyEntries = entries.filter(
       (e) =>
         !guideEntries.includes(e) &&
-        !fm27Entries.includes(e)
+        !fm27Entries.includes(e) &&
+        !rewritten.includes(e)
     );
     expect(fm27Entries.length).toBe(3);
     for (const e of guideEntries) {
