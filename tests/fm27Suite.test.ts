@@ -1,0 +1,372 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "fs";
+import { resolve } from "path";
+import {
+  parseYouthIntakeHtmlOrTsv,
+  SAMPLE_YOUTH_INTAKE_TSV,
+  solvePersonalityAndMedia
+} from "@/lib/fm27PersonalitySolver";
+import {
+  ATTR_ORDER_12,
+  buildImportedStaffMember,
+  buildStaffMemberFromDbCoach,
+  calcExactNumericCategory,
+  CALCULATOR_COACH_INDEX,
+  classifyStaffJobEligibility,
+  parseCoachOcrText,
+  parseFmStaffHtmlOrTsv,
+  QUICK_COACH_INDEX,
+  SAMPLE_CLUB_HTML_TSV,
+  solveOptimalStaffAssignments
+} from "@/lib/fm27StaffOptimizer";
+import {
+  BACKROOM_ATTR_LABELS,
+  type BackroomAttrKey,
+  evaluateAllBackroomRoles,
+  parseBackroomOcrText
+} from "@/lib/fm27BackroomRoles";
+import {
+  FM27_DUAL_ROLES,
+  GK_TECH_KEYS,
+  MENTAL_PLAYER_KEYS,
+  OUTFIELD_TECH_KEYS,
+  parsePastedPlayerAttributes,
+  parseSquadHtmlPlayers,
+  PHYSICAL_PLAYER_KEYS,
+  PLAYER_ATTR_LABELS,
+  type PlayerAttrKey,
+  scoreBestAcrossAllPositions,
+  scorePlayerRoles
+} from "@/lib/fm27PlayerRoles";
+import { trainingCategories } from "@/lib/trainingCategories";
+import type { AttributeKey } from "@/lib/attributeLevels";
+
+describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Tests", () => {
+  it("Phase 1: Spirited + Evasive + Unflappable pins Temperament to exact 15 without redundant 15–15 text", () => {
+    const res = solvePersonalityAndMedia({
+      personalityId: "spirited",
+      mediaStyles: ["evasive", "unflappable"],
+      age23Plus: false,
+      isNewgen: true,
+      detRange: [16, 16]
+    });
+    expect(res.valid).toBe(true);
+    expect(res.ranges.temperament).toEqual([15, 15]);
+    expect(res.ranges.pressure).toEqual([15, 16]);
+    expect(res.ranges.professionalism).toEqual([15, 17]);
+    expect(res.ranges.controversy).toEqual([6, 14]);
+    expect(res.dressingRoomNote).toContain("Temperament 15 ");
+    expect(res.dressingRoomNote).not.toContain("15–15");
+  });
+
+  it("Phase 1: Model Citizen enforces 15+ Pro/Loy/Spo/Tem, requires verified non-Outspoken media for Ideal Mentor, and guards U23", () => {
+    const unverifiedMedia = solvePersonalityAndMedia({
+      personalityId: "model_citizen",
+      mediaStyles: [],
+      age23Plus: true,
+      isNewgen: false
+    });
+    expect(unverifiedMedia.valid).toBe(true);
+    expect(unverifiedMedia.ranges.professionalism).toEqual([15, 20]);
+    expect(unverifiedMedia.ranges.loyalty).toEqual([15, 20]);
+    expect(unverifiedMedia.ranges.temperament).toEqual([15, 20]);
+    expect(unverifiedMedia.ranges.determination).toEqual([14, 20]);
+    expect(unverifiedMedia.mentorVerdict).toBe("Strong Mentor (Check Media Style)");
+
+    const verifiedReserved = solvePersonalityAndMedia({
+      personalityId: "model_citizen",
+      mediaStyles: ["reserved"],
+      age23Plus: true,
+      isNewgen: false
+    });
+    expect(verifiedReserved.mentorVerdict).toBe("Ideal Mentor");
+
+    const outspokenModelCitizen = solvePersonalityAndMedia({
+      personalityId: "model_citizen",
+      mediaStyles: ["outspoken"],
+      age23Plus: true,
+      isNewgen: false
+    });
+    expect(outspokenModelCitizen.mentorVerdict).toBe("Keep Out of Mentoring");
+
+    const u23 = solvePersonalityAndMedia({
+      personalityId: "model_citizen",
+      mediaStyles: ["reserved"],
+      age23Plus: false,
+      isNewgen: true
+    });
+    expect(u23.mentorVerdict).toBe("High-Pro U23 (Future Mentor)");
+  });
+
+  it("Phase 1: Fickle + Evasive proves hidden Professionalism is 15+ despite warning personality", () => {
+    const res = solvePersonalityAndMedia({
+      personalityId: "fickle",
+      mediaStyles: ["evasive"],
+      age23Plus: false,
+      isNewgen: true
+    });
+    expect(res.valid).toBe(true);
+    expect(res.ranges.loyalty).toEqual([4, 6]);
+    expect(res.ranges.ambition).toEqual([16, 20]);
+    expect(res.ranges.professionalism[0]).toBeGreaterThanOrEqual(15);
+  });
+
+  it("Phase 1: Batch Youth Intake decoder sorts regens by hidden Professionalism floor and exposes Ambition & Pressure", () => {
+    const intake = parseYouthIntakeHtmlOrTsv(SAMPLE_YOUTH_INTAKE_TSV);
+    expect(intake.error).toBeUndefined();
+    expect(intake.rows.length).toBe(5);
+    expect(intake.rows[0].proRange[0]).toBeGreaterThanOrEqual(15);
+    expect(intake.rows[0].ambRange.length).toBe(2);
+    expect(intake.rows[0].preRange.length).toBe(2);
+    expect(intake.rows[intake.rows.length - 1].personalityLabel).toBe("Casual");
+  });
+
+  it("Phase 2: 20-word Fuzzy OCR matcher repairs noisy OCR typos like 0utst4nding and Vcry G00d", () => {
+    const noisy = [
+      "Attacking Vcry G00d",
+      "Technical Elite",
+      "Auth0rity G00d",
+      "Determination 0utst4nding",
+      "Motivating Compctcnt",
+      "Tactical Knowledge Average"
+    ].join("\n");
+    const parsed = parseCoachOcrText(noisy);
+    expect(parsed.matchedCount).toBe(6);
+    expect(parsed.levels.attacking).toBe(5);
+    expect(parsed.levels.technical).toBe(7);
+    expect(parsed.levels.discipline).toBe(4);
+    expect(parsed.levels.determination).toBe(6);
+    expect(parsed.levels.motivating).toBe(2);
+  });
+
+  it("Phase 2: Coach Quick Search index never fabricates a12 for star-only coaches and calcExactNumericCategory is strictly monotonic", () => {
+    expect(QUICK_COACH_INDEX.length).toBe(330);
+    expect(CALCULATOR_COACH_INDEX.length).toBe(33);
+    const starOnly = QUICK_COACH_INDEX.find((c) => c.normName === "holger broich")!;
+    expect(starOnly.a12).toBeNull();
+    const builtStarOnly = buildStaffMemberFromDbCoach(starOnly);
+    expect(builtStarOnly.nums).toBeNull();
+    expect(builtStarOnly.ratings.fitness.stars).toBe(5.0);
+
+    // Monotonicity proof: increasing ANY attribute from v -> v+1 NEVER lowers stars on ANY category!
+    const baseline: Record<AttributeKey, number> = {
+      attacking: 11,
+      defending: 11,
+      fitness: 11,
+      goalkeeping: 11,
+      possession: 11,
+      setPieces: 11,
+      tactical: 11,
+      technical: 11,
+      discipline: 11,
+      determination: 11,
+      motivating: 11,
+      tacticalKnowledge: 11
+    };
+    for (const cat of trainingCategories) {
+      for (const k of ATTR_ORDER_12) {
+        let prevStars = 0;
+        for (let val = 1; val <= 20; val++) {
+          const cur = calcExactNumericCategory(cat.id, { ...baseline, [k]: val }).stars;
+          expect(cur).toBeGreaterThanOrEqual(prevStars);
+          prevStars = cur;
+        }
+      }
+    }
+  });
+
+  it("Phase 2: Optimizer auto-excludes U21 & Physiotherapists, enforces GK/Fitness role locks, and handles empty input gracefully", () => {
+    expect(classifyStaffJobEligibility("Physiotherapist").isYouthOrNonCoach).toBe(true);
+    expect(classifyStaffJobEligibility("Head Physiotherapist").isYouthOrNonCoach).toBe(true);
+    expect(classifyStaffJobEligibility("Performance Analyst").isYouthOrNonCoach).toBe(true);
+    expect(parseFmStaffHtmlOrTsv("").error).toBeUndefined();
+
+    const parsed = parseFmStaffHtmlOrTsv(SAMPLE_CLUB_HTML_TSV);
+    expect(parsed.error).toBeUndefined();
+    expect(parsed.coaches.length).toBe(9);
+    const opt = solveOptimalStaffAssignments(parsed.coaches, {
+      seniorOnly: true,
+      enforceJobLocks: true,
+      includeAssMan: true
+    });
+    expect(opt.excludedYouthOrNonCoaches.length).toBe(1);
+    expect(opt.excludedYouthOrNonCoaches[0].job).toContain("U21");
+    expect(opt.slots.length).toBe(9);
+    expect(opt.slots.filter((s) => s.assignedCoach !== null).length).toBe(8);
+
+    const gkSlot = opt.slots.find((s) => s.categoryId === "goalkeeping");
+    const fitSlot = opt.slots.find((s) => s.categoryId === "fitness");
+    expect(gkSlot?.assignedCoach?.job).toBe("GK Coach");
+    expect(fitSlot?.assignedCoach?.job).toBe("Fitness Coach");
+
+    const allRecNames = opt.slots.flatMap((s) => s.recommendedFreeAgents.map((f) => f.name));
+    expect(allRecNames).not.toContain("Rodolfo Borrell");
+
+    const fit1 = buildImportedStaffMember("f1", "Fit One", "Fitness Coach", { fitness: 20, attacking: 20, technical: 20, discipline: 20, determination: 20, motivating: 20 });
+    const fit2 = buildImportedStaffMember("f2", "Fit Two", "Fitness Coach", { fitness: 19, attacking: 19, technical: 19, discipline: 19, determination: 19, motivating: 19 });
+    const locked = solveOptimalStaffAssignments([fit1, fit2], { enforceJobLocks: true });
+    expect(locked.slots.filter((s) => s.assignedCoach !== null).length).toBe(1);
+  });
+
+  it("Phase 3: Backroom Staff Checker enforces FM27 word-band floors, Analyst Performance/Recruitment split & Loan Manager 4 Keys", () => {
+    const nums = {} as Record<BackroomAttrKey, number>;
+    const lvls = {} as Record<BackroomAttrKey, number>;
+    (Object.keys(BACKROOM_ATTR_LABELS) as BackroomAttrKey[]).forEach((k) => {
+      nums[k] = 18;
+      lvls[k] = 6;
+    });
+    nums.adaptability = 2;
+    lvls.adaptability = 0;
+
+    const foreignScout = evaluateAllBackroomRoles(nums, "nums", lvls, "model_citizen", "foreign").find(
+      (e) => e.role.id === "scout"
+    )!;
+    const domesticScout = evaluateAllBackroomRoles(nums, "nums", lvls, "model_citizen", "domestic").find(
+      (e) => e.role.id === "scout"
+    )!;
+    expect(foreignScout.verdict).toBe("Avoid — Weak Key Stats");
+    expect(domesticScout.verdict).toBe("World-Class Hire");
+    expect(foreignScout.activeKeyKeys).toContain("adaptability");
+    expect(domesticScout.activeKeyKeys).not.toContain("adaptability");
+
+    // Performance Analyst ignores low JPA; Recruitment Analyst checks JPA!
+    const lowJpaNums = { ...nums, adaptability: 18, jpa: 8 };
+    const perfAnalyst = evaluateAllBackroomRoles(lowJpaNums, "nums", lvls, "model_citizen", "foreign", true, "performance").find(
+      (e) => e.role.id === "analyst"
+    )!;
+    const recAnalyst = evaluateAllBackroomRoles(lowJpaNums, "nums", lvls, "model_citizen", "foreign", true, "recruitment").find(
+      (e) => e.role.id === "analyst"
+    )!;
+    expect(perfAnalyst.verdict).toBe("World-Class Hire");
+    expect(recAnalyst.verdict).toBe("Avoid — Weak Key Stats");
+
+    const loanMgr = evaluateAllBackroomRoles(nums, "nums", lvls, "model_citizen").find(
+      (e) => e.role.id === "loan_manager"
+    )!;
+    expect(loanMgr.activeKeyKeys).toEqual(["jpa", "jpp", "peopleManagement", "analyzingData"]);
+
+    const ocr = parseBackroomOcrText("Judging Player Potential Outstanding\nPhysiotherapy Elite");
+    expect(ocr.matchedCount).toBe(2);
+    expect(ocr.levels.jpp).toBe(6);
+    expect(ocr.levels.physiotherapy).toBe(7);
+
+    const hoydTrap = evaluateAllBackroomRoles(nums, "nums", lvls, "poor", "foreign", true).find(
+      (e) => e.role.id === "hoyd"
+    )!;
+    expect(hoydTrap.verdict).toBe("Avoid — HoYD Personality Trap");
+  });
+
+  it("Phase 5: Dual-Phase Role Calculator uses 1–20 scale (zero %), includes Channel Midfielder at MC, and fixes specialist OOP Key arrays", () => {
+    expect(OUTFIELD_TECH_KEYS[0]).toBe("corners");
+    expect(OUTFIELD_TECH_KEYS[OUTFIELD_TECH_KEYS.length - 1]).toBe("technique");
+    expect(OUTFIELD_TECH_KEYS.length + MENTAL_PLAYER_KEYS.length + PHYSICAL_PLAYER_KEYS.length).toBe(36);
+    expect(GK_TECH_KEYS.length + MENTAL_PLAYER_KEYS.length + PHYSICAL_PLAYER_KEYS.length).toBe(36);
+
+    expect(FM27_DUAL_ROLES.length).toBe(82);
+    expect(FM27_DUAL_ROLES.find((r) => r.id === "cm_ip_chm")).toBeDefined();
+    expect(FM27_DUAL_ROLES.find((r) => r.id === "cb_oop_cov")?.key).toEqual(["anticipation", "pace", "marking"]);
+    expect(FM27_DUAL_ROLES.find((r) => r.id === "cb_ip_bpcb")?.key).toContain("composure");
+
+    const attrs = {} as Record<PlayerAttrKey, number>;
+    (Object.keys(PLAYER_ATTR_LABELS) as PlayerAttrKey[]).forEach((k) => {
+      attrs[k] = 12;
+    });
+    attrs.dribbling = 19;
+    attrs.acceleration = 19;
+    attrs.pace = 19;
+    attrs.agility = 18;
+    attrs.crossing = 17;
+
+    const { ipRanked, oopRanked } = scorePlayerRoles("w", attrs);
+    expect(ipRanked.length).toBe(6);
+    expect(oopRanked.length).toBe(7);
+    expect(ipRanked[0].score20).toBeLessThanOrEqual(20);
+    expect(ipRanked[0].score20).toBeGreaterThan(12);
+
+    const across = scoreBestAcrossAllPositions(attrs);
+    expect(across.length).toBe(7);
+    expect(across[0].pairScore20).toBeGreaterThanOrEqual(across[6].pairScore20);
+
+    const singleTsv = parsePastedPlayerAttributes("Name\tDri\tPac\tAcc\tFin\nKenan Yildiz\t17\t17\t18\t15");
+    expect(singleTsv.matched).toBe(4);
+    expect(singleTsv.patch.acceleration).toBe(18);
+
+    const multiPlayers = parseSquadHtmlPlayers(
+      "Name\tDri\tPac\tAcc\tFin\nKenan Yildiz\t17\t17\t18\t15\nArda Guler\t18\t14\t15\t15"
+    );
+    expect(multiPlayers.length).toBe(2);
+  });
+
+  it("SEO & Anti-Hallucination Source Gate: zero false Ctrl+P claims or fabricated 446,000 numbers in FM27 pages", () => {
+    const newPages = [
+      "app/fm27-personality-calculator/page.tsx",
+      "app/fm27-staff-optimizer/page.tsx",
+      "app/fm27-staff-calculator/page.tsx",
+      "app/fm27-research-lab/page.tsx",
+      "app/fm27-role-calculator/page.tsx"
+    ];
+    for (const relPath of newPages) {
+      const src = readFileSync(resolve(process.cwd(), relPath), "utf8");
+      expect(src).toContain('"@type": "WebApplication"');
+      expect(src).toContain('"@type": "BreadcrumbList"');
+      expect(src).toContain("buildFaqJsonLd(FAQS)");
+      expect(src).toContain("<Fm27SeoGuide");
+      expect(src).not.toContain("Ctrl+P");
+      expect(src).not.toContain("446,000");
+      expect(src).not.toContain("446k");
+      expect(src).not.toContain("clusterLinks=");
+    }
+  });
+
+  it("Design, Copy & Light-Mode Contrast Gate: zero stale 92-legend counts, zero promo kickers, and zero hardcoded low-contrast dark hex in FM27 components", () => {
+    const staleCheckFiles = [
+      "components/LayoutChrome.tsx",
+      "app/about/page.tsx",
+      "lib/siteMetadata.ts",
+      "public/llms.txt",
+      "components/fm27/Fm27SeoGuide.tsx"
+    ];
+    for (const relPath of staleCheckFiles) {
+      const src = readFileSync(resolve(process.cwd(), relPath), "utf8");
+      expect(src).not.toContain("Legends (92)");
+      expect(src).not.toContain("92 football legends");
+      expect(src).not.toContain("92 signable");
+      expect(src).not.toContain("92 iconic");
+    }
+
+    const seoGuideSrc = readFileSync(resolve(process.cwd(), "components/fm27/Fm27SeoGuide.tsx"), "utf8");
+    expect(seoGuideSrc).not.toContain("Sparkles");
+    expect(seoGuideSrc).not.toContain("iw-seo-cluster-grid");
+
+    const clientFiles = [
+      "components/fm27/Fm27CalculatorClient.tsx",
+      "components/fm27/Fm27CoachesClient.tsx",
+      "components/fm27/Fm27OptimizerClient.tsx",
+      "components/fm27/Fm27BackroomClient.tsx",
+      "components/fm27/Fm27PersonalityClient.tsx",
+      "components/fm27/Fm27PlayerRoleClient.tsx",
+      "components/fm27/Fm27ResearchLabClient.tsx",
+      "components/fm27/Fm27CommandPalette.tsx"
+    ];
+    const forbiddenInlineHex = ["#93c5fd", "#fbbf24", "#fca5a5", "#f87171", "#60a5fa"];
+    for (const relPath of clientFiles) {
+      const src = readFileSync(resolve(process.cwd(), relPath), "utf8");
+      for (const hex of forbiddenInlineHex) {
+        expect(src).not.toContain(hex);
+      }
+      expect(src).not.toContain("Automatic DP solver");
+      expect(src).not.toContain("$0 API cost");
+      expect(src).not.toContain("Exact 1–20 star formula");
+      expect(src).not.toContain("Classic 300-pt");
+      expect(src).not.toContain("3× Key + 1× Pref");
+      expect(src).not.toContain("9 Roles + OCR");
+      expect(src).not.toContain("Whole Squad (Study 01)");
+      expect(src).not.toContain("Within ±0.03 noise");
+      expect(src).not.toContain("Fuzzy FM Dictionary");
+    }
+
+    const persPageSrc = readFileSync(resolve(process.cwd(), "app/fm27-personality-calculator/page.tsx"), "utf8");
+    expect(persPageSrc).not.toContain("priority cascade");
+    expect(persPageSrc).not.toContain("boolean thresholds");
+  });
+});

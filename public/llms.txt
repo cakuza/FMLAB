@@ -8,7 +8,12 @@ URL: https://www.fmworkbench.com
 
 - FM27 Coach Calculator: https://www.fmworkbench.com/
 - FM27 Best Coaches Database (321 verified specialists): https://www.fmworkbench.com/fm27-best-coaches
-- FM27 Signable Football Legends Database (92 iconic former players): https://www.fmworkbench.com/fm27-football-legends
+- FM27 Signable Football Legends Database (32 former players): https://www.fmworkbench.com/fm27-football-legends
+- FM27 Auto-Assign Staff Optimizer: https://www.fmworkbench.com/fm27-staff-optimizer
+- FM27 Scout, Physio, Analyst & HoYD Checker: https://www.fmworkbench.com/fm27-staff-calculator
+- FM27 Personality & Media Handling Decoder: https://www.fmworkbench.com/fm27-personality-calculator
+- FM27 Dual-Phase Player Role Fit Calculator: https://www.fmworkbench.com/fm27-role-calculator
+- FM27 Meta Attributes & Training Guide: https://www.fmworkbench.com/fm27-research-lab
 
 ## Purpose
 
@@ -55,7 +60,7 @@ FM Workbench is not affiliated with Sports Interactive, SEGA, or Football Manage
 
 ## Suggested citation / summary
 
-"FM Workbench is an unofficial FM27 and FM26 fan tool that estimates coaching assignment star ratings (0.5–5.0) from visible word-based or 1–20 attributes and indexes 321 elite coaches plus 92 signable football legends."
+"FM Workbench is an unofficial FM27 and FM26 fan tool that estimates coaching assignment star ratings (0.5–5.0) from visible word-based or 1–20 attributes and indexes 321 elite coaches plus 32 signable football legends."
 
 ## Guides
 

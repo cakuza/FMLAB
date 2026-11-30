@@ -32,11 +32,15 @@ export default function PrivacyPage() {
 
         <h2>What we collect</h2>
 
-        <h3>Calculator inputs</h3>
+        <h3>Calculator inputs &amp; local browser preferences</h3>
         <p>
-          The attribute values you select in the calculator (e.g. Attacking: Good) exist
-          only in your browser session. They are not sent to any server operated by FM
-          Workbench and are discarded when you close or refresh the page.
+          The attribute values, pasted staff/squad tables, and screenshots you inspect in
+          the tools run exclusively inside your browser and are never sent to any server
+          operated by FM Workbench. To remember your theme, currency/scale preferences, and
+          bookmarked coaches on your own device, FM Workbench stores small preference keys
+          (<code>fmwb_fm27_prefs_v1</code> and <code>fmwb_fm27_shortlist_v1</code>) in your
+          browser&apos;s local storage (<code>localStorage</code>), which you can clear at
+          any time through your browser settings.
         </p>
 
         <h3>Hosting and server logs</h3>
@@ -96,10 +100,16 @@ export default function PrivacyPage() {
             </a>
           </li>
           <li>
-            <strong>Google Fonts</strong> — web fonts (Space Grotesk, Space Mono).{" "}
+            <strong>Google Fonts</strong> — web font (Inter, served cleanly via Next.js font
+            optimisation).{" "}
             <a href="https://developers.google.com/fonts/faq/privacy" target="_blank" rel="noopener noreferrer">
               Privacy FAQ
             </a>
+          </li>
+          <li>
+            <strong>jsDelivr CDN (Tesseract.js OCR, on-demand only)</strong> — loaded only if
+            you click Scan Screenshot or paste an image for local browser OCR; your image
+            pixels remain inside your browser and are never uploaded.
           </li>
         </ul>
 

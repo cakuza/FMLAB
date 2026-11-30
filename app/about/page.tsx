@@ -43,37 +43,51 @@ export default function AboutPage() {
           so you can make faster, better-informed decisions in your save.
         </p>
 
-        <h2>The FM27 Coaching Suite</h2>
+        <h2>The FM27 Workspace Suite</h2>
         <p>
-          FM Workbench provides three integrated workspace tools alongside reference guides:
+          FM Workbench provides eight integrated tools and databases alongside reference guides:
         </p>
         <ul>
           <li>
             <Link href="/">FM27 Coach Calculator</Link> — evaluate all nine training
             assignments (Attacking, Defending, and Possession Tactical/Technical, plus
-            Goalkeeping, Fitness, and Set Pieces) from visible coach attributes.
+            Goalkeeping, Fitness, and Set Pieces) from visible coach attributes or a pasted screenshot.
           </li>
           <li>
             <Link href="/fm27-best-coaches">FM27 Best Coaches (321)</Link> — scout verified
-            4.0★–5.0★ specialists and free agents with weekly/annual wages and 1-click search copy.
+            4.0★–5.0★ specialists and 95 free agents with weekly/annual wages and 1-click search copy.
           </li>
           <li>
-            <Link href="/fm27-football-legends">FM27 Football Legends (92)</Link> — hire
-            iconic former players as signable first-team coaches in your backroom team.
+            <Link href="/fm27-football-legends">FM27 Football Legends (32)</Link> — hire
+            verified former players as signable first-team coaches in your backroom team.
+          </li>
+          <li>
+            <Link href="/fm27-staff-optimizer">Auto-Assign Staff</Link> — assign your club&apos;s
+            senior coaches 1-to-1 across all nine training categories and spot free-agent upgrades.
+          </li>
+          <li>
+            <Link href="/fm27-staff-calculator">Scout, Physio &amp; HoYD Checker</Link> — check
+            Scouts, Heads of Youth Development, Physios, Sports Scientists, Analysts, and Loan Managers
+            using FM27&apos;s highlighted Key attributes.
+          </li>
+          <li>
+            <Link href="/fm27-personality-calculator">Personality Decoder</Link> — intersect
+            player Personality and Media Handling Style to solve exact 1–20 hidden Professionalism,
+            Ambition, and Pressure ranges.
+          </li>
+          <li>
+            <Link href="/fm27-role-calculator">Player Role Fit</Link> — compare 1–20 Key and
+            Preferable averages across all 40 In-Possession and 39 Out-of-Possession FM27 roles.
+          </li>
+          <li>
+            <Link href="/fm27-research-lab">Meta &amp; Training Guide</Link> — browse published
+            match-simulation attribute findings, FM27 Training Intensity bands, and the 4-Gauge
+            Tactical Effectiveness troubleshooter.
           </li>
         </ul>
         <p>
-          The calculator model uses 12 visible attributes with role-specific weights per
+          The coach calculator model uses 12 visible attributes with role-specific weights per
           assignment. <Link href="/methodology">Read the methodology</Link> for full details.
-        </p>
-
-        <h2>Future direction</h2>
-        <p>
-          FM Workbench aims to grow into a small set of practical Football Manager tools —
-          all focused on reducing the lookup and calculation work that currently lives in
-          spreadsheets or forum threads. Future tools may cover staff recruitment
-          filtering, role suitability, or training schedule comparisons, depending on
-          what is most useful.
         </p>
 
         <h2>Unofficial status</h2>

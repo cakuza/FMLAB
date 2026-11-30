@@ -72,12 +72,15 @@ export default function HomePage() {
       </p>
       <div className="iw-micro-links">
         <nav aria-label="Footer navigation">
+          <Link href="/fm27-staff-optimizer">Auto-Assign Staff</Link>
+          <Link href="/fm27-staff-calculator">Scout, Physio &amp; HoYD</Link>
+          <Link href="/fm27-personality-calculator">Personality Decoder</Link>
+          <Link href="/fm27-role-calculator">Player Role Fit</Link>
+          <Link href="/fm27-research-lab">Meta &amp; Training Guide</Link>
           <Link href="/fm27-best-coaches">Best Coaches (321)</Link>
-          <Link href="/fm27-football-legends">Football Legends (92)</Link>
+          <Link href="/fm27-football-legends">Football Legends (32)</Link>
           <Link href="/methodology">Methodology</Link>
-          <Link href="/about">About</Link>
           <Link href="/privacy">Privacy</Link>
-          <Link href="/contact">Contact</Link>
         </nav>
         <span>
           Unofficial fan-made tool · Not affiliated with Sports Interactive, SEGA, or Football Manager.

@@ -13,7 +13,12 @@ import {
 const SELF_SHELLED_ROUTES = new Set([
   "/",
   "/fm27-best-coaches",
-  "/fm27-football-legends"
+  "/fm27-football-legends",
+  "/fm27-personality-calculator",
+  "/fm27-staff-optimizer",
+  "/fm27-staff-calculator",
+  "/fm27-role-calculator",
+  "/fm27-research-lab"
 ]);
 
 export function LayoutChrome({ children }: { children: React.ReactNode }) {
@@ -48,18 +53,21 @@ export function LayoutChrome({ children }: { children: React.ReactNode }) {
         <footer className="iw-micro-foot">
           <div className="iw-micro-links">
             <nav aria-label="Footer navigation">
-              <Link href="/">FM27 Calculator</Link>
+              <Link href="/">Coach Calculator</Link>
+              <Link href="/fm27-staff-optimizer">Auto-Assign Staff</Link>
+              <Link href="/fm27-staff-calculator">Scout, Physio &amp; HoYD</Link>
+              <Link href="/fm27-personality-calculator">Personality Decoder</Link>
+              <Link href="/fm27-role-calculator">Player Role Fit</Link>
+              <Link href="/fm27-research-lab">Meta &amp; Training Guide</Link>
               <Link href="/fm27-best-coaches">Best Coaches (321)</Link>
-              <Link href="/fm27-football-legends">Football Legends (92)</Link>
+              <Link href="/fm27-football-legends">Football Legends (32)</Link>
               <Link href="/methodology">Methodology</Link>
-              <Link href="/fm26-staff-attributes-explained">Attributes Guide</Link>
-              <Link href="/fm26-coach-star-ratings-guide">Star Ratings Guide</Link>
               <Link href="/about">About</Link>
               <Link href="/privacy">Privacy</Link>
               <Link href="/contact">Contact</Link>
             </nav>
             <span>
-              Unofficial fan-made tool · Not affiliated with Sports Interactive or SEGA.
+              Unofficial fan-made tool · Not affiliated with Sports Interactive, SEGA, or Football Manager.
             </span>
           </div>
         </footer>
@@ -74,7 +82,7 @@ export function LayoutChrome({ children }: { children: React.ReactNode }) {
           marginBottom: 18
         }}
       >
-        <Link href="/" className="iw-chip" style={{ height: 28, fontSize: 12 }}>
+        <Link href="/" className="iw-chip" style={{ minHeight: "1.75rem", fontSize: "0.75rem" }}>
           <span>← Back to Workspace</span>
         </Link>
         <div className="iw-soft-seg" role="group" aria-label="Theme">

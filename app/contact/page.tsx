@@ -4,7 +4,7 @@ import { siteUrl } from "@/lib/siteMetadata";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Get in touch with FM Workbench — feedback, bug reports, or questions about the FM26 Coach Assignment Calculator.",
+  description: "Get in touch with FM Workbench — feedback, bug reports, or questions about the FM27 and FM26 coaching and scouting tools.",
   alternates: { canonical: "/contact" },
   openGraph: {
     type: "website",
@@ -42,8 +42,8 @@ export default function ContactPage() {
         <ul>
           <li>The attribute word levels you entered</li>
           <li>The assignment you were checking</li>
-          <li>The in-game star rating you saw in FM26</li>
-          <li>The FM26 version or patch number if known</li>
+          <li>The in-game star rating or attribute screen you saw in FM27 or FM26</li>
+          <li>The Football Manager version or patch number if known</li>
         </ul>
         <p>
           Results can differ slightly from in-game values due to coach workload,

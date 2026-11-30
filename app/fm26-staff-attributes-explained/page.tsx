@@ -124,37 +124,37 @@ export default function StaffAttributesExplainedPage() {
           <div className="overflow-x-auto my-6">
             <table className="w-full text-left border-collapse min-w-[600px]">
               <thead>
-                <tr className="border-b border-[rgba(255,255,255,0.1)]">
-                  <th className="py-3 px-4 font-semibold text-[var(--accent-primary)]">Word Level</th>
-                  <th className="py-3 px-4 font-semibold text-[var(--accent-primary)]">Interpretation</th>
+                <tr>
+                  <th className="py-3 px-4 font-semibold">Word Level</th>
+                  <th className="py-3 px-4 font-semibold">Interpretation</th>
                 </tr>
               </thead>
               <tbody>
-                <tr className="border-b border-[rgba(255,255,255,0.05)]">
+                <tr>
                   <td className="py-3 px-4 font-medium">Unsuited</td>
                   <td className="py-3 px-4">A very weak rating. A coach with this rating is generally unsuited for tasks requiring this attribute.</td>
                 </tr>
-                <tr className="border-b border-[rgba(255,255,255,0.05)]">
+                <tr>
                   <td className="py-3 px-4 font-medium">Reasonable</td>
                   <td className="py-3 px-4">A limited level of competence. Acceptable for lower-league clubs but may struggle at higher professional standards.</td>
                 </tr>
-                <tr className="border-b border-[rgba(255,255,255,0.05)]">
+                <tr>
                   <td className="py-3 px-4 font-medium">Competent</td>
                   <td className="py-3 px-4">A functional rating. The coach understands the fundamentals for this area.</td>
                 </tr>
-                <tr className="border-b border-[rgba(255,255,255,0.05)]">
+                <tr>
                   <td className="py-3 px-4 font-medium">Average</td>
                   <td className="py-3 px-4">The middle band. An Average coach provides a standard level of capability.</td>
                 </tr>
-                <tr className="border-b border-[rgba(255,255,255,0.05)]">
+                <tr>
                   <td className="py-3 px-4 font-medium">Good</td>
                   <td className="py-3 px-4">A positive, dependable attribute. Coaches with Good ratings contribute effectively to training sessions.</td>
                 </tr>
-                <tr className="border-b border-[rgba(255,255,255,0.05)]">
+                <tr>
                   <td className="py-3 px-4 font-medium">Very Good</td>
                   <td className="py-3 px-4">A strong level of expertise. These coaches provide excellent training quality.</td>
                 </tr>
-                <tr className="border-b border-[rgba(255,255,255,0.05)]">
+                <tr>
                   <td className="py-3 px-4 font-medium">Outstanding</td>
                   <td className="py-3 px-4">Exceptional ability. Coaches at this level offer highly effective training sessions.</td>
                 </tr>
@@ -229,12 +229,12 @@ export default function StaffAttributesExplainedPage() {
             <li><strong>Assuming all attributes apply everywhere:</strong> Remember that Tactical Knowledge is relevant to Set Pieces, while Tactical (the coaching attribute) supports assignments like Attacking Tactical and Defending Tactical.</li>
           </ul>
 
-          <div className="p-6 my-8 rounded-lg" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.1)" }}>
+          <div className="p-6 my-8 rounded-lg">
             <h2 className="mt-0 text-xl font-bold">Ready to evaluate your backroom staff?</h2>
             <p className="mb-4">
               Use our calculator to estimate the star rating for any coach based on their visible attributes.
             </p>
-            <Link href="/" className="inline-block px-6 py-3 font-semibold text-black rounded" style={{ background: "var(--accent-primary)" }}>
+            <Link href="/" className="inline-block px-6 py-3 font-semibold rounded">
               Open the FM coach calculator
             </Link>
           </div>
@@ -268,7 +268,7 @@ export default function StaffAttributesExplainedPage() {
             </div>
           </div>
 
-          <hr className="my-8 border-[rgba(255,255,255,0.1)]" />
+          <hr className="my-8" />
           
           <p className="text-sm text-gray-400">
             For more information on how assignments work, read our <Link href="/fm26-coach-star-ratings-guide" className="text-[var(--accent-primary)] hover:underline">FM26 Coach Star Ratings Guide</Link> or view our <Link href="/methodology" className="text-[var(--accent-primary)] hover:underline">Methodology notes</Link>.

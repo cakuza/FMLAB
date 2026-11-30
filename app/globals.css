@@ -20,24 +20,27 @@
 
 /* ── Base ───────────────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; color-scheme: dark; }
+html { scroll-behavior: smooth; color-scheme: dark light; }
+html[data-iw-theme="dark"] { color-scheme: dark; }
+html[data-iw-theme="light"] { color-scheme: light; }
 body {
-  font-family: var(--font-grotesk, 'Space Grotesk', ui-sans-serif, sans-serif);
-  font-size: 14px;
-  color: var(--text);
-  background-color: var(--bg);
-  background-image:
-    linear-gradient(rgba(31,209,114,0.018) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(31,209,114,0.018) 1px, transparent 1px);
-  background-size: 48px 48px;
-  background-attachment: fixed;
+  font-family: var(--font-inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: #ececec;
+  background-color: #212121;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
   margin: 0;
 }
+html[data-iw-theme="light"] body {
+  color: #0d0d0d;
+  background-color: #ffffff;
+}
 button { cursor: pointer; font-family: inherit; }
 a { text-decoration: none; }
-select option { background: #12192a; color: var(--text); }
+select option { background: #212121; color: #ececec; }
+.iw-root select option { background: var(--bg-canvas); color: var(--ink-1); }
 
 /* ── Nav ────────────────────────────────────────────────────────────────── */
 .fm-nav {

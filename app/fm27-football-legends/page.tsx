@@ -5,7 +5,7 @@ import { siteName, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Football Legends — Signable Ex-Player Coaches | FM Workbench";
 const pageDescription =
-  "Hire 92 iconic former players in Football Manager 27, including 56 signable first-team coaches and 34 free agents like Pepe, Dennis Bergkamp, and Taffarel.";
+  "Hire 32 verified former football stars as first-team coaches in Football Manager 27, including 17 free agents such as Pepe, Ruud van Nistelrooij, Pablo Aimar, and Ashley Cole.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
@@ -50,18 +50,21 @@ export default function Fm27FootballLegendsPage() {
   const seoFooter = (
     <footer className="iw-micro-foot">
       <p className="iw-micro-summary">
-        Football Manager 27 directory of 92 iconic former players (56 signable pitch coaches &amp; 34 free agents) — open any profile in the{" "}
+        Football Manager 27 directory of 32 verified, signable former players (including 17 free-agent coaches) — open verified profiles in the{" "}
         <Link href="/">FM27 Coach Calculator</Link> or browse{" "}
         <Link href="/fm27-best-coaches">321 Best Coaches</Link>.
       </p>
       <div className="iw-micro-links">
         <nav aria-label="Footer navigation">
-          <Link href="/">FM27 Calculator</Link>
+          <Link href="/">Coach Calculator</Link>
+          <Link href="/fm27-staff-optimizer">Auto-Assign Staff</Link>
+          <Link href="/fm27-staff-calculator">Scout, Physio &amp; HoYD</Link>
+          <Link href="/fm27-personality-calculator">Personality Decoder</Link>
+          <Link href="/fm27-role-calculator">Player Role Fit</Link>
+          <Link href="/fm27-research-lab">Meta &amp; Training Guide</Link>
           <Link href="/fm27-best-coaches">Best Coaches (321)</Link>
           <Link href="/methodology">Methodology</Link>
-          <Link href="/about">About</Link>
           <Link href="/privacy">Privacy</Link>
-          <Link href="/contact">Contact</Link>
         </nav>
         <span>
           Unofficial fan-made tool · Not affiliated with Sports Interactive, SEGA, or Football Manager.

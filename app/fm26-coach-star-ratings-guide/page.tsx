@@ -182,11 +182,11 @@ export default function CoachStarRatingsGuidePage() {
             To build a cohesive backroom staff, consider this checklist during the offseason:
           </p>
           <ul>
-            <li>[ ] Identify specialists for each of the nine training categories.</li>
-            <li>[ ] Review assignment workload to ensure coaches aren&apos;t over-burdened.</li>
-            <li>[ ] Monitor the overall coaching workload bar.</li>
-            <li>[ ] Check if your Head Coach (you) or Assistant Manager can fill gaps while you recruit.</li>
-            <li>[ ] Review staff contracts to retain key coaches.</li>
+            <li>Identify specialists for each of the nine training categories.</li>
+            <li>Review assignment workload to ensure coaches aren&apos;t over-burdened.</li>
+            <li>Monitor the overall coaching workload bar.</li>
+            <li>Check if your Head Coach (you) or Assistant Manager can fill gaps while you recruit.</li>
+            <li>Review staff contracts to retain key coaches.</li>
           </ul>
 
           <h2>Calculator Estimates vs. In-Game Reality</h2>
@@ -197,12 +197,12 @@ export default function CoachStarRatingsGuidePage() {
             In-game results may differ because visible bands hide exact underlying values and because assignment workload may affect displayed coaching quality. FM Workbench is unofficial and does not claim access to an official published formula.
           </p>
 
-          <div className="p-6 my-8 rounded-lg" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.1)" }}>
+          <div className="p-6 my-8 rounded-lg">
             <h2 className="mt-0 text-xl font-bold">Calculate Your Coach&apos;s Estimated Value</h2>
             <p className="mb-4">
               Use our tool to estimate their assignment ratings based on their visible word attributes.
             </p>
-            <Link href="/" className="inline-block px-6 py-3 font-semibold text-black rounded" style={{ background: "var(--accent-primary)" }}>
+            <Link href="/" className="inline-block px-6 py-3 font-semibold rounded">
               Open the FM coach calculator
             </Link>
           </div>
@@ -236,7 +236,7 @@ export default function CoachStarRatingsGuidePage() {
             </div>
           </div>
 
-          <hr className="my-8 border-[rgba(255,255,255,0.1)]" />
+          <hr className="my-8" />
           
           <p className="text-sm text-gray-400">
             For more information on the underlying inputs, read our <Link href="/fm26-staff-attributes-explained" className="text-[var(--accent-primary)] hover:underline">FM26 Staff Attributes Explained</Link> guide or view our <Link href="/methodology" className="text-[var(--accent-primary)] hover:underline">Methodology notes</Link>.
