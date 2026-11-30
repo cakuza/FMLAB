@@ -36,7 +36,7 @@ const FAQS: SeoFaqItem[] = [
   },
   {
     q: "Can I scan a player screenshot instead of typing 36 numbers?",
-    a: "Yes. Click Scan Screenshot / Import (or press Ctrl+V anywhere on the page after snipping a player's 1–20 attribute columns) to read Technical, Mental, and Physical numbers locally in your browser, or import an exported squad table (.html / .csv from FM View Exporter or FM24)."
+    a: "Yes. Click Scan Screenshot / Import (or press Ctrl+V anywhere on the page after snipping a player's 1–20 attribute columns) to read Technical, Mental, and Physical numbers locally in your browser, or import an exported .html / .csv squad table."
   },
   {
     q: "How do I check if a wonderkid fits better at another pitch position?",
@@ -76,10 +76,9 @@ export default function Fm27RoleCalculatorPage() {
   const seoFooter = (
     <Fm27SeoGuide
       faqGroupId="roles"
-      kicker="Dual-Phase Tactical Reference (40 IP + 39 OOP)"
-      heading="FM27 Dual-Phase Roles & Common Pairings by Pitch Slot"
+      heading="Reference & Common Questions"
       table={{
-        caption: "FM27 In-Possession & Out-of-Possession Role Counts by Pitch Slot",
+        caption: "FM27 In-Possession & Out-of-Possession Roles by Pitch Slot",
         headers: ["Pitch Slot", "Available Roles", "Example In-Possession Role", "Complementary Out-of-Possession Role"],
         rows: [
           ["GK", "3 IP · 3 OOP", "Ball-Playing Goalkeeper", "Sweeper Keeper (Rushing Out + Anticipation + Decisions)"],
@@ -93,26 +92,6 @@ export default function Fm27RoleCalculatorPage() {
         ]
       }}
       faqs={FAQS}
-      clusterLinks={[
-        {
-          href: "/fm27-research-lab",
-          badge: "Sim Studies",
-          title: "FM27 Meta & Training Guide",
-          desc: "Check published Fm-Match-Lab positional attribute impact and weekly training setup."
-        },
-        {
-          href: "/fm27-personality-calculator",
-          badge: "Wonderkid Vet",
-          title: "Personality & Hidden Pro Decoder",
-          desc: "Confirm hidden Professionalism & Ambition before retraining a player's position."
-        },
-        {
-          href: "/",
-          badge: "Training Stars",
-          title: "FM27 Coach Star Calculator",
-          desc: "Check 0.5★–5.0★ coaching assignments to develop your player's key attributes."
-        }
-      ]}
     />
   );
 

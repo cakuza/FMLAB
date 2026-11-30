@@ -117,6 +117,35 @@ export function Fm27QuickStart({
   steps: [string, string, string];
   rightAction?: React.ReactNode;
 }) {
+  const [dismissed, setDismissed] = useState(false);
+
+  useEffect(() => {
+    const prefs = safeReadPrefs();
+    if (prefs.hideQuickStart === "1") setDismissed(true);
+  }, []);
+
+  if (dismissed) {
+    return (
+      <div className="iw-quickstart-collapsed">
+        <button
+          type="button"
+          className="iw-reset-btn"
+          onClick={() => {
+            setDismissed(false);
+            safeWritePrefs({ hideQuickStart: "0" });
+          }}
+        >
+          How to use ▾
+        </button>
+        {rightAction && (
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            {rightAction}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="iw-quickstart-wrap">
       <div className="iw-quickstart-bar">
@@ -131,11 +160,21 @@ export function Fm27QuickStart({
             </React.Fragment>
           ))}
         </div>
-        {rightAction && (
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            {rightAction}
-          </div>
-        )}
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 10, flexWrap: "wrap", flexShrink: 0 }}>
+          {rightAction}
+          <button
+            type="button"
+            className="iw-qs-dismiss"
+            onClick={() => {
+              setDismissed(true);
+              safeWritePrefs({ hideQuickStart: "1" });
+            }}
+            aria-label="Hide quick steps"
+            title="Hide quick steps"
+          >
+            ✕
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -164,6 +203,13 @@ export function Fm27Shell({
   useEffect(() => {
     setStoredShortCnt(safeReadShortlist().length);
   }, []);
+
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      document.documentElement.setAttribute("data-iw-theme", theme);
+      document.documentElement.style.colorScheme = theme;
+    }
+  }, [theme]);
 
   useEffect(() => {
     if (typeof window !== "undefined" && window.innerWidth <= 640 && navRef.current) {

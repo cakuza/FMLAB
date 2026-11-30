@@ -56,10 +56,12 @@ export default function Fm27FootballLegendsPage() {
       </p>
       <div className="iw-micro-links">
         <nav aria-label="Footer navigation">
-          <Link href="/">FM27 Calculator</Link>
-          <Link href="/fm27-staff-optimizer">Auto-Assign Squad</Link>
+          <Link href="/">Coach Calculator</Link>
+          <Link href="/fm27-staff-optimizer">Auto-Assign Staff</Link>
+          <Link href="/fm27-staff-calculator">Scout, Physio &amp; HoYD</Link>
           <Link href="/fm27-personality-calculator">Personality Decoder</Link>
-          <Link href="/fm27-role-calculator">79-Role Fit</Link>
+          <Link href="/fm27-role-calculator">Player Role Fit</Link>
+          <Link href="/fm27-research-lab">Meta &amp; Training Guide</Link>
           <Link href="/fm27-best-coaches">Best Coaches (321)</Link>
           <Link href="/methodology">Methodology</Link>
           <Link href="/privacy">Privacy</Link>

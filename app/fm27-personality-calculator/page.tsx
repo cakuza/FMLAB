@@ -77,10 +77,9 @@ export default function Fm27PersonalityPage() {
   const seoFooter = (
     <Fm27SeoGuide
       faqGroupId="pers"
-      kicker="Wonderkid Scouting & Mentoring Reference"
-      heading="FM27 Personality & Media Handling Exact 1–20 Bounds"
+      heading="Reference & Common Questions"
       table={{
-        caption: "Quick Reference: Common FM27 Wonderkid & Mentor Personalities",
+        caption: "Common FM27 Wonderkid & Mentor Personalities (1–20 Bounds)",
         headers: ["Personality", "Hidden Professionalism", "Key Secondary Bound", "Mentoring / Scouting Note"],
         rows: [
           ["Model Citizen", "15 – 20", "14+ Det/Pre, 12+ Amb, 15+ Loy/Spo/Tem", "Elite wonderkid & mentor (verify non-Outspoken media)"],
@@ -95,26 +94,6 @@ export default function Fm27PersonalityPage() {
         ]
       }}
       faqs={FAQS}
-      clusterLinks={[
-        {
-          href: "/fm27-role-calculator",
-          badge: "79 Dual-Phase Roles",
-          title: "FM27 Player Role Fit Calculator",
-          desc: "Compare your wonderkid's 1–20 Key averages across all In-Possession & Out-of-Possession roles."
-        },
-        {
-          href: "/fm27-staff-calculator",
-          badge: "Youth Intake Bleed",
-          title: "Scout, Physio & HoYD Checker",
-          desc: "Check Head of Youth Development personality transfer and Scout Adaptability."
-        },
-        {
-          href: "/fm27-research-lab",
-          badge: "Sim Studies",
-          title: "FM27 Meta & Training Guide",
-          desc: "See published Fm-Match-Lab positional attribute impact and Training Intensity bands."
-        }
-      ]}
     />
   );
 

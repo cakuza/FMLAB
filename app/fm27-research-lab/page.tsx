@@ -76,10 +76,9 @@ export default function Fm27ResearchLabPage() {
   const seoFooter = (
     <Fm27SeoGuide
       faqGroupId="research"
-      kicker="Open Simulation Attribution · Fm-Match-Lab Studies 01–14"
-      heading="Published Match Engine Attribute Tiers & Recruitment Priorities"
+      heading="Reference & Common Questions"
       table={{
-        caption: "Published Attribute Impact Summary (Fm-Match-Lab Study 01 Whole-XI & Study 13b Positional)",
+        caption: "Published Attribute Impact Summary (Fm-Match-Lab Studies 01 & 13b)",
         headers: ["Tier", "Attributes", "Published Finding (per +1 Attribute Point)", "Recruitment Rule"],
         rows: [
           ["S-Tier", "Acceleration, Pace, Jumping Reach (GK: Agility, Reflexes)", "CB Jumping +0.32 · ST Pace +0.21 · GK Agility +0.58", "Prioritize first on Strikers, Wingers, Full-Backs & High-Line CBs"],
@@ -89,26 +88,6 @@ export default function Fm27ResearchLabPage() {
         ]
       }}
       faqs={FAQS}
-      clusterLinks={[
-        {
-          href: "/fm27-role-calculator",
-          badge: "79 FM27 Roles",
-          title: "Dual-Phase 1–20 Role Fit Calculator",
-          desc: "Compare any player's 1–20 Key & Preferable averages across all 40 IP and 39 OOP roles."
-        },
-        {
-          href: "/fm27-personality-calculator",
-          badge: "Hidden Stats",
-          title: "FM27 Personality & Hidden Pro Decoder",
-          desc: "Verify 15+ hidden Professionalism so wonderkids convert training into growth."
-        },
-        {
-          href: "/fm27-staff-optimizer",
-          badge: "4.5★+ Coaching",
-          title: "Auto-Assign Club Coaching Squad",
-          desc: "Assign your club's coaches across all 9 FM27 training categories."
-        }
-      ]}
     />
   );
 

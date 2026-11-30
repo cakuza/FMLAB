@@ -314,6 +314,49 @@ describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Te
       expect(src).not.toContain("Ctrl+P");
       expect(src).not.toContain("446,000");
       expect(src).not.toContain("446k");
+      expect(src).not.toContain("clusterLinks=");
+    }
+  });
+
+  it("Design, Copy & Light-Mode Contrast Gate: zero stale 92-legend counts, zero promo kickers, and zero hardcoded low-contrast dark hex in FM27 components", () => {
+    const staleCheckFiles = [
+      "components/LayoutChrome.tsx",
+      "app/about/page.tsx",
+      "lib/siteMetadata.ts",
+      "public/llms.txt",
+      "components/fm27/Fm27SeoGuide.tsx"
+    ];
+    for (const relPath of staleCheckFiles) {
+      const src = readFileSync(resolve(process.cwd(), relPath), "utf8");
+      expect(src).not.toContain("Legends (92)");
+      expect(src).not.toContain("92 football legends");
+      expect(src).not.toContain("92 signable");
+      expect(src).not.toContain("92 iconic");
+    }
+
+    const seoGuideSrc = readFileSync(resolve(process.cwd(), "components/fm27/Fm27SeoGuide.tsx"), "utf8");
+    expect(seoGuideSrc).not.toContain("Sparkles");
+    expect(seoGuideSrc).not.toContain("iw-seo-cluster-grid");
+
+    const clientFiles = [
+      "components/fm27/Fm27CalculatorClient.tsx",
+      "components/fm27/Fm27CoachesClient.tsx",
+      "components/fm27/Fm27OptimizerClient.tsx",
+      "components/fm27/Fm27BackroomClient.tsx",
+      "components/fm27/Fm27PersonalityClient.tsx",
+      "components/fm27/Fm27PlayerRoleClient.tsx",
+      "components/fm27/Fm27ResearchLabClient.tsx",
+      "components/fm27/Fm27CommandPalette.tsx"
+    ];
+    const forbiddenInlineHex = ["#93c5fd", "#fbbf24", "#fca5a5", "#f87171", "#60a5fa"];
+    for (const relPath of clientFiles) {
+      const src = readFileSync(resolve(process.cwd(), relPath), "utf8");
+      for (const hex of forbiddenInlineHex) {
+        expect(src).not.toContain(hex);
+      }
+      expect(src).not.toContain("Automatic DP solver");
+      expect(src).not.toContain("$0 API cost");
+      expect(src).not.toContain("Exact 1–20 star formula");
     }
   });
 });

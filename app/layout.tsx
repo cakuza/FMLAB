@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Inter, Space_Grotesk, Space_Mono } from "next/font/google";
+import { Inter } from "next/font/google";
 import { defaultDescription, siteName, siteUrl } from "@/lib/siteMetadata";
 import { LayoutChrome } from "@/components/LayoutChrome";
 import "./globals.css";
@@ -10,20 +10,6 @@ const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
   weight: ["400", "500", "600", "700"],
-  display: "swap"
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-grotesk",
-  weight: ["400", "500", "600", "700"],
-  display: "swap"
-});
-
-const spaceMono = Space_Mono({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-mono",
   display: "swap"
 });
 
@@ -51,11 +37,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${spaceGrotesk.variable} ${spaceMono.variable}`}
-    >
+    <html lang="en" className={inter.variable}>
       <head>
+        <meta name="color-scheme" content="dark light" />
+        <meta name="text-scale" content="scale" />
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script
           async

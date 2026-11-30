@@ -111,11 +111,29 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
   const [selectedSquadId, setSelectedSquadId] = useState<string>("");
   const [scanBusy, setScanBusy] = useState<boolean>(false);
   const [scanStatus, setScanStatus] = useState<string>("");
+  const [popover, setPopover] = useState<{
+    key: PlayerAttrKey;
+    top: number;
+    left: number;
+  } | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const resultPanelRef = useRef<HTMLElement | null>(null);
   const imgFileRef = useRef<HTMLInputElement | null>(null);
   const htmlFileRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const onDocClick = () => setPopover(null);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPopover(null);
+    };
+    window.addEventListener("click", onDocClick);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("click", onDocClick);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
 
   useEffect(() => {
     const prefs = safeReadPrefs();
@@ -320,15 +338,25 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
           >
             −
           </button>
-          <span
+          <button
+            type="button"
             className="iw-step-val tabular"
             style={{
-              cursor: "default",
               color: v >= 16 ? "var(--accent-ink)" : v <= 7 ? "var(--ink-3)" : "var(--ink-1)"
             }}
+            onClick={(e) => {
+              e.stopPropagation();
+              const r = e.currentTarget.getBoundingClientRect();
+              setPopover({
+                key: k,
+                top: Math.min(window.innerHeight - 245, r.bottom + 5),
+                left: Math.min(window.innerWidth - 210, Math.max(10, r.left - 56))
+              });
+            }}
+            aria-label={`Select 1 to 20 value for ${PLAYER_ATTR_LABELS[k]}`}
           >
             {v}
-          </span>
+          </button>
           <button
             type="button"
             className="iw-step-btn"
@@ -347,9 +375,9 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
     <Fm27Shell activeNav="rolecalc" theme={theme} seoFooter={seoFooter}>
       <header className="iw-top-bar">
         <div className="iw-h1-wrap">
-          <h1 className="iw-h1">FM27 Dual-Phase Role Fit</h1>
+          <h1 className="iw-h1">FM27 Player Role Fit</h1>
           <span className="iw-h1-sub">
-            40 In-Possession + 39 Out-of-Possession roles (1–20 Key &amp; Preferable scale)
+            Compare 1–20 Key &amp; Preferable averages across all 40 In-Possession &amp; 39 Out-of-Possession roles
           </span>
         </div>
 
@@ -413,13 +441,13 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
                   if (sp) applySquadPlayer(sp, "Squad Table");
                 }}
                 style={{
-                  height: 26,
+                  minHeight: "1.625rem",
                   borderRadius: 7,
                   border: "1px solid var(--accent-line)",
                   background: "var(--bg-canvas)",
                   color: "var(--ink-1)",
-                  padding: "0 8px",
-                  fontSize: 12
+                  padding: "2px 8px",
+                  fontSize: "0.75rem"
                 }}
               >
                 {squadPlayers.map((sp) => (
@@ -448,8 +476,8 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
             <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--ink-1)" }}>
               Player Import: Screenshot OCR (<code>Ctrl+V</code>), Paste Stats, or Table File (<code>.html</code> / <code>.csv</code>)
             </div>
-            <p style={{ fontSize: 12, color: "var(--ink-3)", margin: "3px 0 0", lineHeight: 1.45 }}>
-              Press <strong>Ctrl+V</strong> anywhere after snipping a player&apos;s <code>1–20</code> attribute screen, drag &amp; drop an image or exported squad table (from FM View Exporter / FM24), or paste text below.
+            <p style={{ fontSize: "0.75rem", color: "var(--ink-3)", margin: "3px 0 0", lineHeight: 1.5 }}>
+              Press <strong>Ctrl+V</strong> anywhere after snipping a player&apos;s <code>1–20</code> attribute screen, drag &amp; drop an image or exported <code>.html</code> / <code>.csv</code> squad table, or paste text below.
             </p>
             {scanStatus && (
               <div style={{ fontSize: 12, color: "var(--accent-ink)", marginTop: 4 }}>{scanStatus}</div>
@@ -669,20 +697,12 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
               </button>
             </div>
 
-            <div
-              style={{
-                marginTop: 10,
-                padding: "12px 14px",
-                borderRadius: 12,
-                background: "var(--bg-canvas)",
-                border: "1px solid var(--line)"
-              }}
-            >
+            <div className="iw-result-hero" style={{ display: "block" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
                 <div>
-                  <div style={{ fontSize: 10.5, color: "var(--accent-ink)", fontWeight: 700 }}>IN POSSESSION</div>
-                  <div style={{ fontSize: 15, fontWeight: 600 }}>{activeIp?.role.name}</div>
-                  <div style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 2 }}>
+                  <div style={{ fontSize: "0.6875rem", color: "var(--accent-ink)", fontWeight: 700 }}>IN POSSESSION</div>
+                  <div style={{ fontSize: "0.9375rem", fontWeight: 600 }}>{activeIp?.role.name}</div>
+                  <div style={{ fontSize: "0.6875rem", color: "var(--ink-3)", marginTop: 2 }}>
                     Key Avg: <strong className="tabular">{activeIp?.keyAvg.toFixed(1)}</strong>
                     {activeIp?.prefAvg !== null && activeIp?.prefAvg !== undefined && (
                       <> · Pref Avg: <span className="tabular">{activeIp.prefAvg.toFixed(1)}</span></>
@@ -690,10 +710,10 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
                   </div>
                 </div>
                 <div style={{ textAlign: "right" }}>
-                  <strong className="tabular" style={{ fontSize: 19, color: "var(--accent-ink)" }}>
+                  <strong className="tabular" style={{ fontSize: "1.1875rem", color: "var(--accent-ink)" }}>
                     {activeIp?.score20.toFixed(1)}
                   </strong>
-                  <span style={{ fontSize: 11.5, color: "var(--ink-3)", marginLeft: 3 }}>/ 20</span>
+                  <span style={{ fontSize: "0.75rem", color: "var(--ink-3)", marginLeft: 3 }}>/ 20</span>
                 </div>
               </div>
 
@@ -701,17 +721,17 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
 
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
                 <div>
-                  <div style={{ fontSize: 10.5, color: "#60a5fa", fontWeight: 700 }}>OUT OF POSSESSION</div>
-                  <div style={{ fontSize: 15, fontWeight: 600 }}>{activeOop?.role.name}</div>
-                  <div style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 2 }}>
+                  <div style={{ fontSize: "0.6875rem", color: "var(--info-ink)", fontWeight: 700 }}>OUT OF POSSESSION</div>
+                  <div style={{ fontSize: "0.9375rem", fontWeight: 600 }}>{activeOop?.role.name}</div>
+                  <div style={{ fontSize: "0.6875rem", color: "var(--ink-3)", marginTop: 2 }}>
                     Key Avg ({activeOop?.role.key.length} stats): <strong className="tabular">{activeOop?.keyAvg.toFixed(1)}</strong>
                   </div>
                 </div>
                 <div style={{ textAlign: "right" }}>
-                  <strong className="tabular" style={{ fontSize: 19, color: "#93c5fd" }}>
+                  <strong className="tabular" style={{ fontSize: "1.1875rem", color: "var(--info-ink)" }}>
                     {activeOop?.score20.toFixed(1)}
                   </strong>
-                  <span style={{ fontSize: 11.5, color: "var(--ink-3)", marginLeft: 3 }}>/ 20</span>
+                  <span style={{ fontSize: "0.75rem", color: "var(--ink-3)", marginLeft: 3 }}>/ 20</span>
                 </div>
               </div>
             </div>
@@ -720,14 +740,18 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
             {pos !== "gk" && topPitchPos && (
               <div style={{ marginTop: 10 }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
-                  <span style={{ fontSize: 11.5, color: "var(--ink-2)" }}>
+                  <span style={{ fontSize: "0.75rem", color: "var(--ink-2)" }}>
                     {topPitchPos.pos !== pos ? (
                       <>
-                        Retrain check: averages <strong className="tabular" style={{ color: "var(--accent-ink)" }}>{topPitchPos.pairScore20.toFixed(1)}/20</strong> at{" "}
-                        <strong>{topPitchPos.posShort}</strong>
+                        Stronger fit at <strong>{topPitchPos.posShort}</strong>:{" "}
+                        <strong className="tabular" style={{ color: "var(--accent-ink)" }}>
+                          {topPitchPos.pairScore20.toFixed(1)}/20
+                        </strong>
                       </>
                     ) : (
-                      <>Highest role average across all 7 outfield positions ({topPitchPos.posShort})</>
+                      <>
+                        Best outfield slot: <strong style={{ whiteSpace: "nowrap" }}>{topPitchPos.posShort}</strong>
+                      </>
                     )}
                   </span>
                   <button
@@ -735,7 +759,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
                     className="iw-reset-btn"
                     onClick={() => setShowRetrain((v) => !v)}
                   >
-                    {showRetrain ? "Hide Pitch ▴" : "All 7 Pos ▾"}
+                    {showRetrain ? "Close ▴" : "All 7 Pos ▾"}
                   </button>
                 </div>
 
@@ -875,6 +899,38 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
           </div>
         </aside>
       </div>
+
+      {popover && (
+        <div
+          className="iw-popover"
+          style={{ top: popover.top, left: popover.left }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 4 }}>
+            {Array.from({ length: 20 }, (_, i) => i + 1).map((n) => {
+              const on = (attrs[popover.key] ?? 12) === n;
+              return (
+                <button
+                  key={n}
+                  type="button"
+                  className="tabular iw-num-pick-btn"
+                  style={{
+                    background: on ? "var(--accent)" : "transparent",
+                    color: on ? "#fff" : "var(--ink-1)"
+                  }}
+                  onClick={() => {
+                    setAttrs((prev) => ({ ...prev, [popover.key]: n }));
+                    setActivePreset(null);
+                    setPopover(null);
+                  }}
+                >
+                  {n}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {toastMsg && <div className="iw-toast">{toastMsg}</div>}
     </Fm27Shell>

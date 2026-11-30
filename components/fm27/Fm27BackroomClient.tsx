@@ -188,7 +188,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
         <div className="iw-attr-lbl-wrap">
           <span className="iw-attr-lbl">{BACKROOM_ATTR_LABELS[key]}</span>
           <span className={`iw-wgt-pill ${isPrim ? "is-primary" : "is-support"}`}>
-            {isPrim ? "KEY" : "TIE"}
+            {isPrim ? "KEY" : "2ND"}
           </span>
         </div>
         <div className="iw-stepper">
@@ -236,10 +236,10 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
     t === "elite"
       ? "var(--accent-ink)"
       : t === "good"
-      ? "#60a5fa"
+      ? "var(--info-ink)"
       : t === "warn"
-      ? "#fbbf24"
-      : "#f87171";
+      ? "var(--gold-ink)"
+      : "var(--danger-ink)";
 
   const shortVerdict = (t: "elite" | "good" | "warn" | "bad") =>
     t === "elite" ? "Hire (Elite)" : t === "good" ? "Strong" : t === "warn" ? "Backup" : "Avoid";
@@ -250,7 +250,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
         <div className="iw-h1-wrap">
           <h1 className="iw-h1">Scout, Physio &amp; Head of Youth Checker</h1>
           <span className="iw-h1-sub">
-            Exact FM27 highlighted Key attributes (non-coaches have no star or percentage formula)
+            FM27 highlighted Key attributes for Scouts, HoYDs, Physios, Scientists, Analysts &amp; Loan Managers
           </span>
         </div>
 
@@ -341,7 +341,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
                   <strong style={{ fontSize: 12, color: toneColor(ev.tone) }}>
                     {shortVerdict(ev.tone)}
                   </strong>
-                  <span style={{ fontSize: 11, color: "var(--ink-4)" }}>
+                  <span className="tabular" style={{ fontSize: "0.6875rem", color: "var(--ink-4)" }}>
                     {ev.activeKeyKeys.length} Key {ev.activeKeyKeys.length === 1 ? "stat" : "stats"}
                   </span>
                 </div>
@@ -498,19 +498,11 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
               Hiring Verdict · {selectedRole === "analyst" ? (analystMode === "performance" ? "Performance Analyst" : "Recruitment Analyst") : active.role.fullName}
             </span>
 
-            <div
-              style={{
-                marginTop: 10,
-                padding: "14px",
-                borderRadius: 12,
-                background: "var(--bg-canvas)",
-                border: "1px solid var(--line)"
-              }}
-            >
-              <div style={{ fontSize: 20, fontWeight: 700, color: toneColor(active.tone) }}>
+            <div className="iw-result-hero" style={{ display: "block" }}>
+              <div style={{ fontSize: "1.25rem", fontWeight: 700, color: toneColor(active.tone) }}>
                 {active.verdict}
               </div>
-              <p style={{ fontSize: 13, color: "var(--ink-2)", margin: "6px 0 0", lineHeight: 1.5 }}>
+              <p style={{ fontSize: "0.8125rem", color: "var(--ink-2)", margin: "6px 0 0", lineHeight: 1.5 }}>
                 {active.summaryLine}
               </p>
             </div>
@@ -519,8 +511,8 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
               <strong>What to check in FM27:</strong> {active.actionTip}
             </div>
 
-            <div style={{ marginTop: 12, fontSize: 11.5, color: "var(--ink-3)", lineHeight: 1.45 }}>
-              <strong>How verdicts work:</strong> Every Key stat <em>Outstanding/Elite (18–20)</em> = World-Class · Every Key stat <em>Very Good+ (15+)</em> = Strong · Every Key stat <em>Good+ (12+)</em> = Backup · Any Key stat <em>Average or below (≤11)</em> = Avoid.
+            <div className="tabular" style={{ marginTop: 10, fontSize: "0.75rem", color: "var(--ink-3)", lineHeight: 1.5 }}>
+              <strong>Bands:</strong> All Key stats <em>Outstanding+</em> = World-Class · <em>Very Good+</em> = Strong · <em>Good+</em> = Backup · <em>Average or below</em> = Avoid.
             </div>
 
             <div style={{ marginTop: 16 }}>
@@ -625,15 +617,8 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
                   <button
                     key={n}
                     type="button"
-                    className="tabular"
+                    className="tabular iw-num-pick-btn"
                     style={{
-                      height: 28,
-                      width: 32,
-                      borderRadius: 6,
-                      border: "none",
-                      cursor: "pointer",
-                      fontSize: 12,
-                      fontWeight: 600,
                       background: on ? "var(--accent)" : "transparent",
                       color: on ? "#fff" : "var(--ink-1)"
                     }}

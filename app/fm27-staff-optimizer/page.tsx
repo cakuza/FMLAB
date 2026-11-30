@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 const FAQS: SeoFaqItem[] = [
   {
     q: "How do I load my club's coaching staff into the FM27 Auto-Assign Optimizer?",
-    a: "Search and add coaches directly from our 330-coach verified database, paste a tab-separated or CSV staff table, or import an exported .html / .csv file (from FM View Exporter or FM24). Everything runs 100% locally in your browser."
+    a: "Search and add coaches from our 330-coach verified database, add any custom club or lower-league coach directly, or paste/import an exported .html / .csv staff table. Everything runs 100% locally in your browser."
   },
   {
     q: "Why does the optimizer exclude U21 Coaches, Scouts, and Physios by default?",
@@ -40,7 +40,7 @@ const FAQS: SeoFaqItem[] = [
   },
   {
     q: "Does the table importer work with both FM27 word bands and 1–20 numbers?",
-    a: "Yes. If your table contains FM27's default words (Elite, Outstanding, Very Good, Good), it evaluates word-band ratings; if it contains 1–20 integers, it evaluates exact 300-point coaching stars."
+    a: "Yes. If your table contains FM27's default words (Elite, Outstanding, Very Good, Good), it evaluates word-band ratings; if it contains 1–20 integers, it evaluates 300-point 1–20 coaching star estimates."
   }
 ];
 
@@ -76,10 +76,9 @@ export default function Fm27StaffOptimizerPage() {
   const seoFooter = (
     <Fm27SeoGuide
       faqGroupId="opt"
-      kicker="Backroom Lineup Solver"
-      heading="All 9 FM27 Senior Training Categories & Contract Rules"
+      heading="Reference & Common Questions"
       table={{
-        caption: "All 9 FM27 Senior Training Categories & Specialist Focus",
+        caption: "All 9 FM27 Senior Training Categories & Eligible Contracts",
         headers: ["Training Category", "Eligible Contract Types", "Primary Coaching Attributes"],
         rows: [
           ["Defending · Tactical", "Coach / Asst. Manager / Manager", "Defending + Tactical + Authority/Det/Mot"],
@@ -94,26 +93,6 @@ export default function Fm27StaffOptimizerPage() {
         ]
       }}
       faqs={FAQS}
-      clusterLinks={[
-        {
-          href: "/",
-          badge: "Single Coach + OCR",
-          title: "FM27 Coach Star Calculator",
-          desc: "Scan any coach screenshot with Ctrl+V or test individual +0.5★ attribute breakpoints."
-        },
-        {
-          href: "/fm27-best-coaches",
-          badge: "321 Verified Staff",
-          title: "FM27 Best Coaches & Free Agents",
-          desc: "Filter 95 zero-compensation free agents and 5-star specialists by wage and role."
-        },
-        {
-          href: "/fm27-staff-calculator",
-          badge: "Recruitment & Medical",
-          title: "Scout, Physio & HoYD Checker",
-          desc: "Check your Chief Scout, Head of Youth Development, Physios, and Performance Analysts."
-        }
-      ]}
     />
   );
 

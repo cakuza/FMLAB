@@ -456,7 +456,7 @@ export function Fm27CoachesClient({
       if (lsub === "icons" && l.signable) return false;
       if (cats) {
         const m = l.r9 || l.roles || {};
-        if (Math.max(...cats.map((k) => m[k] || 0)) < 3.5) return false;
+        if (Math.max(...cats.map((k) => m[k] || 0)) < 3.0) return false;
       }
       if (qLow) {
         const hay = `${l.name} ${l.club} ${l.nat} ${l.job} ${l.eraClubs} ${l.honours}`.toLowerCase();
@@ -626,7 +626,7 @@ export function Fm27CoachesClient({
       <section aria-label="Training area filters">
         <div className="iw-zones-7">
           {ZONES.map((z) => {
-            const minTh = isLegends ? 3.5 : 4.0;
+            const minTh = isLegends ? 3.0 : 4.0;
             const cnt =
               z.id === "all"
                 ? baseForCounts.length
@@ -1006,31 +1006,29 @@ export function Fm27CoachesClient({
             return (
               <article key={l.id} className="iw-leg-card" onClick={() => setModalId(l.id)}>
                 <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+                  <div style={{ display: "flex", alignItems: "flex-start", gap: 10, minWidth: 0, flex: 1 }}>
                     <div className="iw-avatar is-legend">{initials(l.name)}</div>
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                        <button
-                          type="button"
-                          className="iw-name-copy"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            copyPlainText(l.name);
-                            showToast(`Copied "${l.name}" — paste into FM search`);
-                          }}
-                        >
-                          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                            {l.name}
-                          </span>
-                        </button>
-                        <span className="iw-legend-tag">
-                          {l.tier === "legend" ? "LEGEND PLAYER" : "FAMOUS EX-PRO"}
-                        </span>
-                      </div>
-                      <div
-                        className="iw-meta-flag"
-                        style={{ fontSize: 11.5, color: "var(--ink-3)", marginTop: 2 }}
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <button
+                        type="button"
+                        className="iw-name-copy"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          copyPlainText(l.name);
+                          showToast(`Copied "${l.name}" — paste into FM search`);
+                        }}
                       >
+                        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          {l.name}
+                        </span>
+                      </button>
+                      <div
+                        className="iw-meta-flag tabular"
+                        style={{ fontSize: "0.75rem", color: "var(--ink-3)", marginTop: 3 }}
+                      >
+                        <span className="iw-legend-tag">
+                          {l.tier === "legend" ? "LEGEND" : "EX-PRO"}
+                        </span>
                         <Fm27Flag code={l.natCode} />
                         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                           {l.natCode} · {l.age}
@@ -1118,8 +1116,8 @@ export function Fm27CoachesClient({
                       {CAT_LABELS[k]} <strong className="tabular">{v.toFixed(1)}★</strong>
                     </span>
                   ))}
-                  <span style={{ marginLeft: "auto", fontSize: 11.5, color: "var(--ink-3)", alignSelf: "center" }}>
-                    9 Ratings →
+                  <span style={{ marginLeft: "auto", fontSize: "0.75rem", color: "var(--ink-3)", alignSelf: "center" }}>
+                    {l.r9 ? "9 Ratings →" : "Profile →"}
                   </span>
                 </div>
               </article>
@@ -1371,7 +1369,7 @@ export function Fm27CoachesClient({
             <button
               type="button"
               className="iw-chip is-active"
-              style={{ height: 28, padding: "0 12px", fontSize: 12 }}
+              style={{ minHeight: "1.75rem", padding: "0 12px", fontSize: "0.75rem" }}
               onClick={() => setCompareOpen(true)}
             >
               Compare Side-by-Side →

@@ -58,9 +58,27 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
   const [showAll40, setShowAll40] = useState<boolean>(false);
   const [refineOpen, setRefineOpen] = useState<boolean>(false);
   const [batchRaw, setBatchRaw] = useState<string>(SAMPLE_YOUTH_INTAKE_TSV);
+  const [numPopover, setNumPopover] = useState<{
+    field: "det" | "lea";
+    top: number;
+    left: number;
+  } | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const resultPanelRef = useRef<HTMLElement | null>(null);
   const batchFileRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const onDocClick = () => setNumPopover(null);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setNumPopover(null);
+    };
+    window.addEventListener("click", onDocClick);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("click", onDocClick);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
 
   useEffect(() => {
     const prefs = safeReadPrefs();
@@ -209,7 +227,7 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
     proR[0] >= 15
       ? "var(--accent-ink)"
       : proR[1] <= 6
-      ? "#f87171"
+      ? "var(--danger-ink)"
       : "var(--ink-1)";
 
   const copySummary = () => {
@@ -237,7 +255,7 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
         <div className="iw-h1-wrap">
           <h1 className="iw-h1">FM27 Personality Decoder</h1>
           <span className="iw-h1-sub">
-            Exact 1–20 hidden Professionalism, Ambition &amp; Pressure solver
+            Reveal exact 1–20 hidden Professionalism, Ambition &amp; Pressure ranges
           </span>
         </div>
 
@@ -300,8 +318,8 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
               <div style={{ fontSize: 14, fontWeight: 600, color: "var(--ink-1)" }}>
                 Youth Intake Batch Table Decoder
               </div>
-              <p style={{ fontSize: 12.5, color: "var(--ink-3)", margin: "3px 0 0", lineHeight: 1.45 }}>
-                Paste rows below (<code>Name, Age, Personality, Media Handling Style, Det</code>) or import an exported <code>.html</code> / <code>.csv</code> squad table (from FM View Exporter or FM24).
+              <p style={{ fontSize: "0.78125rem", color: "var(--ink-3)", margin: "3px 0 0", lineHeight: 1.5 }}>
+                Paste rows below (<code>Name, Age, Personality, Media Handling Style, Det</code>) or import an exported <code>.html</code> / <code>.csv</code> squad table.
               </p>
             </div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
@@ -359,12 +377,12 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
           />
 
           {batchResult.error ? (
-            <div className="iw-tip-box" style={{ borderColor: "rgba(239,68,68,0.4)", color: "#fca5a5" }}>
+            <div className="iw-tip-box" style={{ borderColor: "var(--danger-line)", color: "var(--danger-ink)" }}>
               {batchResult.error}
             </div>
           ) : (
             <div className="iw-opt-table-wrap" role="region" aria-label="Decoded Youth Intake Prospects">
-              <div style={{ fontSize: 11.5, color: "var(--accent-ink)", fontWeight: 600, marginBottom: 6 }}>
+              <div style={{ fontSize: "0.75rem", color: "var(--accent-ink)", fontWeight: 600, marginBottom: 6 }}>
                 Decoded {batchResult.rows.length} players (sorted by hidden Professionalism floor):
               </div>
               <table className="iw-clean-table iw-opt-table">
@@ -381,11 +399,11 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                     <tr key={r.id}>
                       <td>
                         <strong style={{ color: "var(--ink-1)" }}>{r.name}</strong>
-                        <span style={{ fontSize: 11.5, color: "var(--ink-3)", marginLeft: 6 }}>
+                        <span className="tabular" style={{ fontSize: "0.75rem", color: "var(--ink-3)", marginLeft: 6 }}>
                           {r.age}y
                         </span>
                       </td>
-                      <td style={{ fontSize: 12.5, color: "var(--ink-2)" }}>
+                      <td style={{ fontSize: "0.78125rem", color: "var(--ink-2)" }}>
                         <strong>{r.personalityLabel}</strong> · {r.mediaLabel}
                       </td>
                       <td className="tabular">
@@ -395,18 +413,18 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                               r.proRange[0] >= 15
                                 ? "var(--accent-ink)"
                                 : r.proRange[1] <= 6
-                                ? "#f87171"
+                                ? "var(--danger-ink)"
                                 : "var(--ink-1)"
                           }}
                         >
                           {fmtRange(r.proRange)}
                         </strong>
-                        <span style={{ fontSize: 11.5, color: "var(--ink-3)", marginLeft: 8 }}>
-                          Tem {fmtRange(r.temRange)}
+                        <span style={{ fontSize: "0.75rem", color: "var(--ink-3)", marginLeft: 8 }}>
+                          Temp {fmtRange(r.temRange)}
                         </span>
                       </td>
-                      <td className="tabular" style={{ fontSize: 12, color: "var(--ink-2)" }}>
-                        Amb <strong>{fmtRange(r.ambRange)}</strong> · Pre <strong>{fmtRange(r.preRange)}</strong>
+                      <td className="tabular" style={{ fontSize: "0.75rem", color: "var(--ink-2)" }}>
+                        Ambition <strong>{fmtRange(r.ambRange)}</strong> · Pressure <strong>{fmtRange(r.preRange)}</strong>
                       </td>
                     </tr>
                   ))}
@@ -422,7 +440,7 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
         <div>
           <div className="iw-sec-head">
             <h2 className="iw-sec-title">
-              1. Player&apos;s &ldquo;Personality&rdquo; (Player Profile → Personal Information)
+              1. Player&apos;s Personality
             </h2>
             <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
               {(["all", "elite", "positive", "warning"] as const).map((t) => (
@@ -462,9 +480,9 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                 p.tier === "elite"
                   ? "var(--accent-ink)"
                   : p.tier === "positive"
-                  ? "#60a5fa"
+                  ? "var(--info-ink)"
                   : p.tier === "warning"
-                  ? "#f87171"
+                  ? "var(--danger-ink)"
                   : "var(--ink-4)";
               return (
                 <button
@@ -486,15 +504,19 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
           {/* 2. Media Handling Style Multi-Select */}
           <div className="iw-sec-head" style={{ marginTop: 16 }}>
             <h2 className="iw-sec-title">
-              2. Select Media Handling Style (from Personal Information)
+              2. Media Handling Style
             </h2>
-            <button
-              type="button"
-              onClick={() => setMediaStyles([])}
-              className="iw-reset-btn"
-            >
-              {mediaStyles.length === 0 ? "Any / Unknown" : "Clear Media Tags"}
-            </button>
+            {mediaStyles.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => setMediaStyles([])}
+                className="iw-reset-btn"
+              >
+                Clear Media Tags
+              </button>
+            ) : (
+              <span className="iw-sec-sub">Optional · Select tags shown on Personal Information</span>
+            )}
           </div>
 
           <div className="iw-mhs-grid">
@@ -504,7 +526,7 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                 m.tone === "positive"
                   ? "var(--accent-ink)"
                   : m.tone === "warning"
-                  ? "#f87171"
+                  ? "var(--danger-ink)"
                   : "var(--ink-2)";
               return (
                 <button
@@ -614,7 +636,7 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                         className="iw-reset-btn"
                         onClick={() => setDetEnabled((v) => !v)}
                       >
-                        {detEnabled ? "Known" : "Any"}
+                        {detEnabled ? "Clear" : "Set 1–20"}
                       </button>
                     </div>
                     {detEnabled ? (
@@ -628,9 +650,22 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                         >
                           −
                         </button>
-                        <span className="iw-step-val tabular" style={{ cursor: "default" }}>
-                          {detNum}
-                        </span>
+                        <button
+                          type="button"
+                          className="iw-step-val tabular"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            const r = e.currentTarget.getBoundingClientRect();
+                            setNumPopover({
+                              field: "det",
+                              top: Math.min(window.innerHeight - 240, r.bottom + 5),
+                              left: Math.min(window.innerWidth - 210, Math.max(10, r.left))
+                            });
+                          }}
+                        >
+                          <span>{detNum}</span>
+                          <span style={{ fontSize: 10, opacity: 0.5 }}>▾</span>
+                        </button>
                         <button
                           type="button"
                           className="iw-step-btn"
@@ -642,7 +677,7 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                         </button>
                       </div>
                     ) : (
-                      <span style={{ fontSize: 12, color: "var(--ink-4)", padding: "4px 0" }}>1–20 (Unfiltered)</span>
+                      <span style={{ fontSize: "0.75rem", color: "var(--ink-4)", padding: "4px 0" }}>1–20 (Unfiltered)</span>
                     )}
                   </div>
 
@@ -654,7 +689,7 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                         className="iw-reset-btn"
                         onClick={() => setLeaEnabled((v) => !v)}
                       >
-                        {leaEnabled ? "Known" : "Any"}
+                        {leaEnabled ? "Clear" : "Set 1–20"}
                       </button>
                     </div>
                     {leaEnabled ? (
@@ -668,9 +703,22 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                         >
                           −
                         </button>
-                        <span className="iw-step-val tabular" style={{ cursor: "default" }}>
-                          {leaNum}
-                        </span>
+                        <button
+                          type="button"
+                          className="iw-step-val tabular"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            const r = e.currentTarget.getBoundingClientRect();
+                            setNumPopover({
+                              field: "lea",
+                              top: Math.min(window.innerHeight - 240, r.bottom + 5),
+                              left: Math.min(window.innerWidth - 210, Math.max(10, r.left))
+                            });
+                          }}
+                        >
+                          <span>{leaNum}</span>
+                          <span style={{ fontSize: 10, opacity: 0.5 }}>▾</span>
+                        </button>
                         <button
                           type="button"
                           className="iw-step-btn"
@@ -682,7 +730,7 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                         </button>
                       </div>
                     ) : (
-                      <span style={{ fontSize: 12, color: "var(--ink-4)", padding: "4px 0" }}>1–20 (Unfiltered)</span>
+                      <span style={{ fontSize: "0.75rem", color: "var(--ink-4)", padding: "4px 0" }}>1–20 (Unfiltered)</span>
                     )}
                   </div>
                 </div>
@@ -702,7 +750,7 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
             <span style={{ display: "inline-flex", alignItems: "center", gap: 7, minWidth: 0 }}>
               <strong
                 style={{
-                  fontSize: 12.5,
+                  fontSize: "0.78125rem",
                   color: "var(--ink-1)",
                   whiteSpace: "nowrap",
                   overflow: "hidden",
@@ -713,8 +761,8 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
               </strong>
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-              <strong className="tabular" style={{ fontSize: 13, color: proColor }}>
-                Pro {proStr}/20
+              <strong className="tabular" style={{ fontSize: "0.8125rem", color: proColor }}>
+                Prof. {proStr}/20
               </strong>
               <span style={{ fontSize: 11, color: "var(--accent-ink)", fontWeight: 600 }}>↓ All Stats</span>
             </span>
@@ -769,10 +817,10 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                 style={{
                   padding: "14px",
                   borderRadius: 12,
-                  background: "rgba(239, 68, 68, 0.1)",
-                  border: "1px solid rgba(239, 68, 68, 0.3)",
-                  color: "#fca5a5",
-                  fontSize: 13,
+                  background: "var(--danger-soft)",
+                  border: "1px solid var(--danger-line)",
+                  color: "var(--danger-ink)",
+                  fontSize: "0.8125rem",
                   lineHeight: 1.5
                 }}
               >
@@ -780,43 +828,22 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
               </div>
             ) : (
               <>
-                <div
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "1fr 1fr",
-                    gap: 8,
-                    marginBottom: 14
-                  }}
-                >
-                  <div
-                    style={{
-                      padding: "10px 12px",
-                      borderRadius: 11,
-                      background: "var(--bg-canvas)",
-                      border: "1px solid var(--line)"
-                    }}
-                  >
-                    <div style={{ fontSize: 11, color: "var(--ink-3)" }}>Hidden Professionalism</div>
+                <div className="iw-result-kpi-pair">
+                  <div>
+                    <div style={{ fontSize: "0.6875rem", color: "var(--ink-3)" }}>Hidden Professionalism</div>
                     <div
                       className="tabular"
-                      style={{ fontSize: 21, fontWeight: 700, color: proColor, marginTop: 2 }}
+                      style={{ fontSize: "1.3125rem", fontWeight: 700, color: proColor, marginTop: 2 }}
                     >
                       {proStr}
-                      <span style={{ fontSize: 11.5, fontWeight: 500, color: "var(--ink-3)", marginLeft: 5 }}>
+                      <span style={{ fontSize: "0.75rem", fontWeight: 500, color: "var(--ink-3)", marginLeft: 5 }}>
                         / 20
                       </span>
                     </div>
                   </div>
-                  <div
-                    style={{
-                      padding: "10px 12px",
-                      borderRadius: 11,
-                      background: "var(--bg-canvas)",
-                      border: "1px solid var(--line)"
-                    }}
-                  >
-                    <div style={{ fontSize: 11, color: "var(--ink-3)" }}>Mentoring Group Fit</div>
-                    <div style={{ fontSize: 13, fontWeight: 600, marginTop: 5, color: "var(--ink-1)" }}>
+                  <div>
+                    <div style={{ fontSize: "0.6875rem", color: "var(--ink-3)" }}>Mentoring Group Fit</div>
+                    <div style={{ fontSize: "0.8125rem", fontWeight: 600, marginTop: 5, color: "var(--ink-1)" }}>
                       {decoded.mentorVerdict}
                     </div>
                   </div>
@@ -835,7 +862,7 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                     const barColor = goodHigh
                       ? "var(--accent)"
                       : badLow
-                      ? "#ef4444"
+                      ? "var(--danger-ink)"
                       : isInverse && attr.max <= 5
                       ? "var(--accent)"
                       : "var(--supp-ink)";
@@ -847,7 +874,7 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "space-between",
-                            fontSize: 12.5,
+                            fontSize: "0.78125rem",
                             marginBottom: 4
                           }}
                         >
@@ -862,7 +889,7 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                             </strong>
                             <Fm27InfoTip content={attr.roleNote} label={`About ${attr.label}`} />
                             {!attr.isHidden && (
-                              <span style={{ fontSize: 10.5, color: "var(--ink-4)" }}>visible</span>
+                              <span style={{ fontSize: "0.6875rem", color: "var(--ink-4)" }}>in-game</span>
                             )}
                           </span>
                           <span
@@ -874,7 +901,7 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                                 : goodHigh
                                 ? "var(--accent-ink)"
                                 : badLow
-                                ? "#f87171"
+                                ? "var(--danger-ink)"
                                 : "var(--ink-1)"
                             }}
                           >
@@ -920,6 +947,39 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
           </div>
         </aside>
       </div>
+
+      {numPopover && (
+        <div
+          className="iw-popover"
+          style={{ top: numPopover.top, left: numPopover.left }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 4 }}>
+            {Array.from({ length: 20 }, (_, i) => i + 1).map((n) => {
+              const curVal = numPopover.field === "det" ? detNum : leaNum;
+              const on = curVal === n;
+              return (
+                <button
+                  key={n}
+                  type="button"
+                  className="tabular iw-num-pick-btn"
+                  style={{
+                    background: on ? "var(--accent)" : "transparent",
+                    color: on ? "#fff" : "var(--ink-1)"
+                  }}
+                  onClick={() => {
+                    if (numPopover.field === "det") setDetNum(n);
+                    else setLeaNum(n);
+                    setNumPopover(null);
+                  }}
+                >
+                  {n}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {toastMsg && <div className="iw-toast">{toastMsg}</div>}
     </Fm27Shell>

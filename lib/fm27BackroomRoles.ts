@@ -215,7 +215,7 @@ export function evaluateAllBackroomRoles(
     // - Level 6+ (Outstanding 18–19 / Elite 20) on EVERY Key attribute -> World-Class Hire
     // - Level 5+ (Very Good 15–17+) on EVERY Key attribute -> Strong First-Team Staff
     // - Level 4+ (Good 12–14+) on EVERY Key attribute -> Solid Lower-League / Backup
-    // - Level 3 or lower (Average 9–11 or worse) on ANY Key attribute -> Avoid — Weak Key Stats
+    // - Level 3 or lower (Average 10–11 or worse) on ANY Key attribute -> Avoid — Weak Key Stats
     const minLevelIdx = Math.min(...activeKeyKeys.map((k) => effectiveLevels[k] ?? 3));
 
     let verdict: HiringVerdict;

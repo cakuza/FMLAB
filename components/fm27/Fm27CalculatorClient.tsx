@@ -274,13 +274,20 @@ export function Fm27CalculatorClient({
           const nextNums = buildInitialNums(raw);
           setNums(nextNums);
           setLevels(buildLevelsFromNums(nextNums));
-          setScale("nums");
+          if (params.get("scale") === "nums") {
+            setScale("nums");
+          }
           const roleParam = params.get("role") as TrainingCategoryId | null;
           if (roleParam && trainingCategoryById[roleParam]) {
             setSelectedCat(roleParam);
           }
           setActivePreset(null);
-          setLoadedName(params.get("name") || "Imported Coach");
+          const importedName = params.get("name") || "Imported Coach";
+          setLoadedName(importedName);
+          const dbMatch = CALCULATOR_COACH_INDEX.find(
+            (c) => c.normName === stripAccents(importedName)
+          );
+          setLoadedDbId(dbMatch?.id ?? null);
         }
       }
     } catch {
@@ -560,7 +567,8 @@ export function Fm27CalculatorClient({
         ? nums[k]
         : Math.round(attributeLevels[levels[k]].estimatedValue)
     );
-    const hash = `#attrs=${arr.join(",")}&role=${active.id}`;
+    const scaleSuffix = scale === "nums" ? "&scale=nums" : "";
+    const hash = `#attrs=${arr.join(",")}&role=${active.id}${scaleSuffix}`;
     try {
       window.history.replaceState(null, "", hash);
     } catch {
@@ -669,8 +677,8 @@ export function Fm27CalculatorClient({
           <h1 className="iw-h1">FM27 Coach Calculator</h1>
           <span className="iw-h1-sub">
             {loadedName
-              ? `9-role star solver · Viewing ${loadedName}`
-              : "9-role star solver · Press Ctrl+V to scan any screenshot"}
+              ? `9 training categories · Viewing ${loadedName}`
+              : "Evaluate 0.5★–5.0★ ratings across all 9 FM27 training categories"}
           </span>
         </div>
 
@@ -933,7 +941,7 @@ export function Fm27CalculatorClient({
               setScanOpen(true);
               setScanStatus("");
             }}
-            title="Paste (Ctrl+V) or upload an FM27 coach screenshot — 100% free local OCR"
+            title="Paste (Ctrl+V) or upload an FM27 coach screenshot"
           >
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
@@ -965,7 +973,7 @@ export function Fm27CalculatorClient({
           <div className="iw-sec-head">
             <h2 className="iw-sec-title">Mental &amp; Tactical Knowledge (4)</h2>
             <span className="iw-sec-sub">
-              Authority, Determination &amp; Motivating boost every role
+              Mental attributes support all 9 categories
             </span>
           </div>
           <div className="iw-attr-grid" style={{ marginBottom: 0 }}>
@@ -1033,41 +1041,29 @@ export function Fm27CalculatorClient({
               {active.displayLabel}
             </div>
 
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 12,
-                marginTop: 10,
-                padding: "12px 14px",
-                borderRadius: 12,
-                background: "var(--bg-canvas)",
-                border: "1px solid var(--line)"
-              }}
-            >
+            <div className="iw-result-hero">
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <Fm27Stars value={active.stars} size={20} />
-                <span className="tabular" style={{ fontSize: 24, fontWeight: 700, lineHeight: 1 }}>
+                <span className="tabular" style={{ fontSize: "1.5rem", fontWeight: 700, lineHeight: 1 }}>
                   {active.stars.toFixed(1)}
                 </span>
               </div>
               <div style={{ textAlign: "right" }}>
                 <div
                   style={{
-                    fontSize: 12.5,
+                    fontSize: "0.78125rem",
                     fontWeight: 600,
                     color: active.stars >= 4.0 ? "var(--accent-ink)" : "var(--ink-1)"
                   }}
                 >
                   {active.stars.toFixed(1)} / 5.0 ★
                 </div>
-                <div className="tabular" style={{ fontSize: 11.5, color: "var(--ink-3)", marginTop: 2 }}>
+                <div className="tabular" style={{ fontSize: "0.75rem", color: "var(--ink-3)", marginTop: 2 }}>
                   {scale === "nums"
-                    ? "Exact 1–20 star formula"
+                    ? "Classic 300-pt 1–20 model"
                     : active.minStars === active.maxStars
-                    ? `Word-band lock: ${active.minStars.toFixed(1)} ★`
-                    : `Word-band range: ${active.minStars.toFixed(1)} – ${active.maxStars.toFixed(1)} ★`}
+                    ? `Possible range: ${active.minStars.toFixed(1)} ★`
+                    : `Possible range: ${active.minStars.toFixed(1)} – ${active.maxStars.toFixed(1)} ★`}
                 </div>
               </div>
             </div>
@@ -1181,7 +1177,7 @@ export function Fm27CalculatorClient({
             <Link
               href={`/fm27-best-coaches#zone=${activeZone.id}${browseStyleSuffix}`}
               className="iw-chip is-active"
-              style={{ height: 28, fontSize: 11.5 }}
+              style={{ minHeight: "1.75rem", fontSize: "0.75rem" }}
             >
               <span>Browse {activeZone.name} Coaches →</span>
             </Link>
@@ -1203,15 +1199,8 @@ export function Fm27CalculatorClient({
                   <button
                     key={n}
                     type="button"
-                    className="tabular"
+                    className="tabular iw-num-pick-btn"
                     style={{
-                      height: 28,
-                      width: 32,
-                      borderRadius: 6,
-                      border: "none",
-                      cursor: "pointer",
-                      fontSize: 12,
-                      fontWeight: 600,
                       background: on ? "var(--accent)" : "transparent",
                       color: on ? "#fff" : "var(--ink-1)"
                     }}
@@ -1281,9 +1270,9 @@ export function Fm27CalculatorClient({
           <div className="iw-sheet" style={{ maxWidth: 520 }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
               <div>
-                <div style={{ fontSize: 16, fontWeight: 600 }}>Scan Coach Screenshot (Free Local OCR)</div>
-                <div style={{ fontSize: 12, color: "var(--ink-3)", marginTop: 2 }}>
-                  Press <strong>Ctrl+V</strong> anywhere with a snipped screenshot, upload a photo, or paste attribute text.
+                <div style={{ fontSize: "1rem", fontWeight: 600 }}>Scan Coach Screenshot</div>
+                <div style={{ fontSize: "0.75rem", color: "var(--ink-3)", marginTop: 2 }}>
+                  Press <strong>Ctrl+V</strong> anywhere with a snipped screenshot, upload an image, or paste attribute text.
                 </div>
               </div>
               <button
@@ -1309,9 +1298,9 @@ export function Fm27CalculatorClient({
               }}
             >
               <div style={{ flex: "1 1 220px" }}>
-                <div style={{ fontSize: 13.5, fontWeight: 600 }}>Drop or Choose Coach Screenshot</div>
-                <div style={{ fontSize: 11.5, color: "var(--ink-3)", marginTop: 2 }}>
-                  Crop around the Coaching &amp; Mental columns for fastest accuracy ($0 API cost).
+                <div style={{ fontSize: "0.84375rem", fontWeight: 600 }}>Drop or Choose Coach Screenshot</div>
+                <div style={{ fontSize: "0.75rem", color: "var(--ink-3)", marginTop: 2 }}>
+                  Crop around the Coaching &amp; Mental columns for fastest accuracy (runs locally in your browser).
                 </div>
               </div>
               <input

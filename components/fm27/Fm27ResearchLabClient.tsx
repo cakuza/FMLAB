@@ -472,13 +472,13 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
       />
 
       {/* 3 Single-Row Accessible Study Tabs */}
-      <section className="iw-smart-bar" aria-label="Research lab sections">
-        <div className="iw-chips" role="tablist" aria-label="Meta and training guide sections">
+      <section className="iw-tab-bar" aria-label="Research lab sections">
+        <div className="iw-tab-list" role="tablist" aria-label="Meta and training guide sections">
           <button
             type="button"
             role="tab"
             aria-selected={tab === "elasticity"}
-            className={`iw-chip ${tab === "elasticity" ? "is-active" : ""}`}
+            className={`iw-tab-btn ${tab === "elasticity" ? "is-active" : ""}`}
             onClick={(e) => {
               setTab("elasticity");
               e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -490,7 +490,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
             type="button"
             role="tab"
             aria-selected={tab === "training"}
-            className={`iw-chip ${tab === "training" ? "is-active" : ""}`}
+            className={`iw-tab-btn ${tab === "training" ? "is-active" : ""}`}
             onClick={(e) => {
               setTab("training");
               e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -502,7 +502,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
             type="button"
             role="tab"
             aria-selected={tab === "effectiveness"}
-            className={`iw-chip ${tab === "effectiveness" ? "is-active" : ""}`}
+            className={`iw-tab-btn ${tab === "effectiveness" ? "is-active" : ""}`}
             onClick={(e) => {
               setTab("effectiveness");
               e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -733,7 +733,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: 12 }}>
           <div className="iw-kpi-card">
             <span className="iw-kpi-lbl">Rule 1 · Minimalist Weekly Schedule</span>
-            <strong className="iw-kpi-val" style={{ fontSize: 16 }}>
+            <strong className="iw-rule-title">
               2 High-Impact Sessions (Quickness / Match Practice) + Rest &amp; Recovery
             </strong>
             <p className="iw-kpi-sub" style={{ marginTop: 6 }}>
@@ -743,7 +743,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
 
           <div className="iw-kpi-card">
             <span className="iw-kpi-lbl">Rule 2 · FM26 / FM27 Training Intensity Bands</span>
-            <strong className="iw-kpi-val" style={{ fontSize: 16 }}>
+            <strong className="iw-rule-title">
               Very Poor / Poor = &ldquo;No Pitch or Gym Work&rdquo; · Excellent = &ldquo;Double Intensity&rdquo;
             </strong>
             <p className="iw-kpi-sub" style={{ marginTop: 6 }}>
@@ -753,7 +753,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
 
           <div className="iw-kpi-card">
             <span className="iw-kpi-lbl">Rule 3 · Under-18 Academy vs Age-18+ Loans</span>
-            <strong className="iw-kpi-val" style={{ fontSize: 16 }}>
+            <strong className="iw-rule-title">
               Under 18: Keep at Club · Age 18+: Needs 25+ Competitive Starts
             </strong>
             <p className="iw-kpi-sub" style={{ marginTop: 6 }}>
@@ -763,8 +763,8 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
           </div>
 
           <div className="iw-kpi-card">
-            <span className="iw-kpi-lbl">Rule 4 · Sub-Integer Attribute Steps</span>
-            <strong className="iw-kpi-val" style={{ fontSize: 16 }}>
+            <span className="iw-kpi-lbl">Rule 4 · Hidden Decimal Growth</span>
+            <strong className="iw-rule-title">
               Attributes Progress Internally Before Crossing Whole Numbers
             </strong>
             <p className="iw-kpi-sub" style={{ marginTop: 6 }}>

@@ -2,8 +2,10 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { attributeLevels, type AttributeKey } from "@/lib/attributeLevels";
 import {
   ATTR_ORDER_12,
+  buildImportedStaffMember,
   buildStaffMemberFromDbCoach,
   type ImportedStaffMember,
   parseFmStaffHtmlOrTsv,
@@ -26,9 +28,26 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [rawText, setRawText] = useState<string>(SAMPLE_CLUB_HTML_TSV);
   const [extraCoaches, setExtraCoaches] = useState<ImportedStaffMember[]>([]);
-  const [sourceLabel, setSourceLabel] = useState<string>("Sample Club Squad (8 Senior + 1 U21)");
+  const [sourceLabel, setSourceLabel] = useState<string>("Sample Club Staff (8 Senior + 1 U21)");
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [pasteOpen, setPasteOpen] = useState<boolean>(false);
+  const [customOpen, setCustomOpen] = useState<boolean>(false);
+  const [customName, setCustomName] = useState<string>("");
+  const [customJob, setCustomJob] = useState<string>("Coach");
+  const [customWords, setCustomWords] = useState<Record<AttributeKey, string>>({
+    attacking: "Good",
+    defending: "Good",
+    fitness: "Average",
+    goalkeeping: "Reasonable",
+    possession: "Good",
+    setPieces: "Average",
+    tactical: "Good",
+    technical: "Good",
+    discipline: "Good",
+    determination: "Good",
+    motivating: "Good",
+    tacticalKnowledge: "Good"
+  });
   const [helpOpen, setHelpOpen] = useState<boolean>(false);
   const [rulesOpen, setRulesOpen] = useState<boolean>(false);
   const [seniorOnly, setSeniorOnly] = useState<boolean>(true);
@@ -113,13 +132,31 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
     showToast("Copied 9-role coaching lineup");
   };
 
+  const addCustomCoach = () => {
+    const cleanName = customName.trim() || `Custom Coach ${extraCoaches.length + 1}`;
+    const built = buildImportedStaffMember(
+      `custom_${Date.now()}`,
+      cleanName,
+      customJob,
+      customWords
+    );
+    if (rawText === SAMPLE_CLUB_HTML_TSV && extraCoaches.length === 0) {
+      setRawText("");
+      setSourceLabel("My Club Coaching Staff");
+    }
+    setExtraCoaches((prev) => [...prev, built]);
+    setCustomName("");
+    setCustomOpen(false);
+    showToast(`Added ${cleanName} (${built.bestStars.toFixed(1)}★ best)`);
+  };
+
   return (
     <Fm27Shell activeNav="optimizer" theme={theme} seoFooter={seoFooter}>
       <header className="iw-top-bar">
         <div className="iw-h1-wrap">
           <h1 className="iw-h1">FM27 Auto-Assign Coaches</h1>
           <span className="iw-h1-sub">
-            Optimal 9-role senior coach solver + Free-Agent gap finder (100% browser-local)
+            Assign your club&apos;s best coach to all 9 training categories &amp; spot Free-Agent upgrades
           </span>
         </div>
 
@@ -166,8 +203,8 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
 
       <Fm27QuickStart
         steps={[
-          `Search & add your club's coaches below (from ${QUICK_COACH_INDEX.length} verified profiles) or paste a staff table`,
-          "Automatic DP solver assigns the highest-star lead coach to each of the 9 categories",
+          "Add your club's coaches below (search, + Custom Coach, or import table)",
+          "See the highest-star 1-to-1 coach assignment across all 9 categories",
           "Click any green Free-Agent pill next to sub-4.0★ slots to copy upgrades"
         ]}
       />
@@ -188,12 +225,12 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
         }}
         aria-label="Add coaches by name or import staff table"
       >
-        <div style={{ flex: "1 1 310px", minWidth: 0 }}>
-          <div style={{ fontSize: 14, fontWeight: 600, color: "var(--ink-1)" }}>
-            Add Coaches by Name — or Import a Staff Table (<code>.html</code> / <code>.csv</code> / TSV)
+        <div style={{ flex: "1 1 290px", minWidth: 0 }}>
+          <div style={{ fontSize: "0.875rem", fontWeight: 600, color: "var(--ink-1)" }}>
+            Add Your Club&apos;s Coaches — or Import a Staff Table (<code>.html</code> / <code>.csv</code>)
           </div>
-          <p style={{ fontSize: 12.5, color: "var(--ink-3)", margin: "4px 0 0", lineHeight: 1.45 }}>
-            Add coaches straight from our {QUICK_COACH_INDEX.length}-coach database, paste rows, or drop an exported staff table (from FM View Exporter or FM24).{" "}
+          <p style={{ fontSize: "0.78125rem", color: "var(--ink-3)", margin: "4px 0 0", lineHeight: 1.5 }}>
+            Search {QUICK_COACH_INDEX.length} verified coaches, enter any custom/regen coach, or import an exported table.{" "}
             <button
               type="button"
               onClick={() => setHelpOpen((v) => !v)}
@@ -202,12 +239,12 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
                 border: "none",
                 padding: 0,
                 color: "var(--accent-ink)",
-                fontSize: 12,
+                fontSize: "0.75rem",
                 fontWeight: 600,
                 cursor: "pointer"
               }}
             >
-              {helpOpen ? "Hide table columns ▴" : "Supported table columns ▾"}
+              {helpOpen ? "Hide table columns ▴" : "Supported columns ▾"}
             </button>
           </p>
         </div>
@@ -264,6 +301,14 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
 
           <button
             type="button"
+            className={`iw-chip ${customOpen ? "is-active" : ""}`}
+            onClick={() => setCustomOpen((v) => !v)}
+          >
+            <span>{customOpen ? "Close Custom ✕" : "+ Custom Coach"}</span>
+          </button>
+
+          <button
+            type="button"
             className="iw-chip"
             onClick={() => setPasteOpen((v) => !v)}
           >
@@ -290,6 +335,108 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
         </div>
       </section>
 
+      {customOpen && (
+        <section
+          aria-label="Add custom club coach"
+          style={{
+            marginBottom: 14,
+            padding: "14px 16px",
+            borderRadius: 13,
+            background: "var(--bg-elevated)",
+            border: "1px solid var(--accent-line)"
+          }}
+        >
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginBottom: 10 }}>
+            <input
+              type="text"
+              value={customName}
+              onChange={(e) => setCustomName(e.target.value)}
+              placeholder="Coach name (e.g. John Smith)..."
+              aria-label="Custom coach name"
+              className="iw-search-pill"
+              style={{ width: 220, paddingLeft: 12 }}
+            />
+            <select
+              value={customJob}
+              onChange={(e) => setCustomJob(e.target.value)}
+              aria-label="Custom coach contract role"
+              className="iw-sort-pill"
+            >
+              <option value="Coach">Coach (All Outfield)</option>
+              <option value="Assistant Manager">Assistant Manager</option>
+              <option value="GK Coach">GK Coach (Goalkeeping Only)</option>
+              <option value="Fitness Coach">Fitness Coach (Fitness Only)</option>
+              <option value="Set Piece Coach">Set Piece Coach (Set Pieces Only)</option>
+            </select>
+            <button type="button" className="iw-primary-btn" onClick={addCustomCoach}>
+              Add Coach to Squad
+            </button>
+          </div>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fill, minmax(175px, 1fr))",
+              gap: 6
+            }}
+          >
+            {(
+              [
+                ["attacking", "Attacking"],
+                ["defending", "Defending"],
+                ["possession", "Possession"],
+                ["tactical", "Tactical"],
+                ["technical", "Technical"],
+                ["fitness", "Fitness"],
+                ["goalkeeping", "Goalkeeping"],
+                ["setPieces", "Set Pieces"],
+                ["discipline", "Authority"],
+                ["determination", "Determination"],
+                ["motivating", "Motivating"],
+                ["tacticalKnowledge", "Tactical Know."]
+              ] as [AttributeKey, string][]
+            ).map(([k, lbl]) => (
+              <label
+                key={k}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 6,
+                  padding: "5px 8px",
+                  borderRadius: 8,
+                  background: "var(--bg-canvas)",
+                  border: "1px solid var(--line)",
+                  fontSize: "0.75rem"
+                }}
+              >
+                <span style={{ color: "var(--ink-2)", fontWeight: 500 }}>{lbl}</span>
+                <select
+                  value={customWords[k]}
+                  onChange={(e) =>
+                    setCustomWords((prev) => ({ ...prev, [k]: e.target.value }))
+                  }
+                  style={{
+                    background: "transparent",
+                    border: "none",
+                    color: "var(--ink-1)",
+                    fontSize: "0.75rem",
+                    fontWeight: 600,
+                    outline: "none",
+                    cursor: "pointer"
+                  }}
+                >
+                  {attributeLevels.map((lvl) => (
+                    <option key={lvl.id} value={lvl.label}>
+                      {lvl.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </div>
+        </section>
+      )}
+
       {helpOpen && (
         <div className="iw-tip-box" style={{ marginBottom: 12 }}>
           <strong>Supported Staff Table Columns:</strong> Include <code>Name</code>, <code>Role</code> (e.g. Coach, Assistant Manager, GK Coach, Fitness Coach), plus Coaching columns (Attacking, Defending, Fitness, Goalkeeping, Possession, Set Pieces, Tactical, Technical) and Mental/Knowledge columns (Authority, Determination, Motivating, Tactical Knowledge). Both FM27 Word bands (<em>Elite, Outstanding, Very Good</em>) and <code>1–20</code> integers parse automatically.
@@ -314,8 +461,8 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
       {/* Real-FM Eligibility & Contract Lock Controls */}
       <section className="iw-smart-bar" aria-label="FM27 coaching eligibility rules">
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <span style={{ fontSize: 12, color: "var(--ink-3)" }}>
-            Active FM27 rules: <strong style={{ color: "var(--ink-2)" }}>Senior Staff Only · GK/Fitness Locks · Asst. Manager Included</strong>
+          <span style={{ fontSize: "0.75rem", color: "var(--ink-3)" }}>
+            Contract rules: <strong style={{ color: "var(--ink-2)" }}>Senior Staff Only · Specialist Role Locks · Asst. Manager Included</strong>
           </span>
           <button
             type="button"
@@ -327,15 +474,30 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
           </button>
         </div>
 
-        {extraCoaches.length > 0 && (
-          <button
-            type="button"
-            className="iw-reset-btn"
-            onClick={() => setExtraCoaches([])}
-          >
-            Clear +{extraCoaches.length} Added
-          </button>
-        )}
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          {rawText === SAMPLE_CLUB_HTML_TSV && extraCoaches.length === 0 && (
+            <button
+              type="button"
+              className="iw-reset-btn"
+              onClick={() => {
+                setRawText("");
+                setSourceLabel("My Club Coaching Staff");
+                showToast("Cleared demo staff — add your own coaches above");
+              }}
+            >
+              Clear Demo Squad ✕
+            </button>
+          )}
+          {extraCoaches.length > 0 && (
+            <button
+              type="button"
+              className="iw-reset-btn"
+              onClick={() => setExtraCoaches([])}
+            >
+              Clear +{extraCoaches.length} Added
+            </button>
+          )}
+        </div>
       </section>
 
       {rulesOpen && (
@@ -366,47 +528,15 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
         </div>
       )}
 
-      {rawText === SAMPLE_CLUB_HTML_TSV && extraCoaches.length === 0 && (
-        <div
-          style={{
-            marginBottom: 12,
-            padding: "10px 14px",
-            borderRadius: 11,
-            background: "var(--gold-soft)",
-            border: "1px solid var(--gold-line)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: 10
-          }}
-        >
-          <span style={{ fontSize: 12.5, color: "var(--ink-1)" }}>
-            <strong style={{ color: "var(--gold-ink)" }}>SAMPLE DEMO LINEUP SHOWN BELOW:</strong> Search &amp; add your own coaches above, or clear the demo to start from scratch.
-          </span>
-          <button
-            type="button"
-            className="iw-chip"
-            onClick={() => {
-              setRawText("");
-              setSourceLabel("My Custom Club Staff");
-              showToast("Cleared demo staff — add your coaches using '+ Add coach' above!");
-            }}
-          >
-            <span>Clear Demo &amp; Start Empty</span>
-          </button>
-        </div>
-      )}
-
       {parsed.error && combinedCoaches.length === 0 ? (
         <div
           style={{
             padding: "16px 18px",
             borderRadius: 12,
-            background: "rgba(239, 68, 68, 0.08)",
-            border: "1px solid rgba(239, 68, 68, 0.28)",
-            color: "#fca5a5",
-            fontSize: 13
+            background: "var(--danger-soft)",
+            border: "1px solid var(--danger-line)",
+            color: "var(--danger-ink)",
+            fontSize: "0.8125rem"
           }}
         >
           {parsed.error}
@@ -421,11 +551,11 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
             textAlign: "center"
           }}
         >
-          <strong style={{ fontSize: 15, color: "var(--ink-1)", display: "block", marginBottom: 6 }}>
-            Ready for Your Custom Club Coaching Lineup
+          <strong style={{ fontSize: "0.9375rem", color: "var(--ink-1)", display: "block", marginBottom: 6 }}>
+            Ready for Your Club&apos;s Coaching Staff
           </strong>
-          <p style={{ fontSize: 13, color: "var(--ink-3)", margin: "0 auto 12px", maxWidth: 520, lineHeight: 1.5 }}>
-            Type a coach&apos;s name into <strong>+ Add coach</strong> above, click <strong>Paste Table</strong> to enter custom coaches, or load the sample squad to see the 9-slot solver in action.
+          <p style={{ fontSize: "0.8125rem", color: "var(--ink-3)", margin: "0 auto 12px", maxWidth: 520, lineHeight: 1.5 }}>
+            Search <strong>+ Add coach</strong> above, click <strong>+ Custom Coach</strong> to enter any coach&apos;s FM27 word bands, or load the sample squad.
           </p>
           <button
             type="button"
@@ -443,9 +573,14 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
           {/* Summary KPI Strip */}
           <section className="iw-kpi-strip" aria-label="Squad optimization summary">
             <div className="iw-kpi-card">
-              <span className="iw-kpi-lbl">Current Squad</span>
-              <strong className="iw-kpi-val">{sourceLabel}</strong>
-              <span className="iw-kpi-sub">
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+                <span className="iw-kpi-lbl">Current Squad</span>
+                {rawText === SAMPLE_CLUB_HTML_TSV && extraCoaches.length === 0 && (
+                  <span className="iw-legend-tag">DEMO</span>
+                )}
+              </div>
+              <strong className="iw-kpi-val" style={{ fontSize: "1.0625rem" }}>{sourceLabel}</strong>
+              <span className="iw-kpi-sub tabular">
                 {combinedCoaches.length - opt.excludedYouthOrNonCoaches.length} eligible senior coaches
                 {opt.excludedYouthOrNonCoaches.length > 0
                   ? ` · ${opt.excludedYouthOrNonCoaches.length} U21/non-coaching filtered`
@@ -458,21 +593,21 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
                 {opt.averageStars.toFixed(2)} ★
               </strong>
               <span className="iw-kpi-sub">
-                1-to-1 lead coach assignment for Light workload
+                One dedicated lead coach per category for Light workload
               </span>
             </div>
             <div className="iw-kpi-card">
               <span className="iw-kpi-lbl">Weak / Missing Areas (&lt; 4.0★)</span>
               <strong
                 className="iw-kpi-val tabular"
-                style={{ color: opt.weakSlotCount > 0 ? "#fbbf24" : "var(--accent-ink)" }}
+                style={{ color: opt.weakSlotCount > 0 ? "var(--gold-ink)" : "var(--accent-ink)" }}
               >
                 {opt.weakSlotCount} {opt.weakSlotCount === 1 ? "slot" : "slots"}
               </strong>
               <span className="iw-kpi-sub">
                 {opt.weakSlotCount > 0
-                  ? "Click any Free-Agent pill below to copy name into FM search"
-                  : "All 9 training categories covered at 4.0★ or higher!"}
+                  ? "Click any Free-Agent pill below to copy into FM search"
+                  : "All 9 training categories covered at 4.0★ or higher"}
               </span>
             </div>
           </section>
@@ -531,7 +666,7 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
                               <span style={{ fontSize: 11.5, color: "var(--ink-3)" }}>{c.job}</span>
                             </div>
                           ) : (
-                            <span style={{ color: "#f87171", fontWeight: 600, fontSize: 12.5 }}>
+                            <span style={{ color: "var(--danger-ink)", fontWeight: 600, fontSize: "0.78125rem" }}>
                               Unassigned (Need specialist)
                             </span>
                           )}
@@ -543,8 +678,8 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
                               <strong
                                 className="tabular"
                                 style={{
-                                  fontSize: 13.5,
-                                  color: slot.stars >= 4.0 ? "var(--accent-ink)" : "#fbbf24"
+                                  fontSize: "0.84375rem",
+                                  color: slot.stars >= 4.0 ? "var(--accent-ink)" : "var(--gold-ink)"
                                 }}
                               >
                                 {slot.stars.toFixed(1)}★
@@ -592,14 +727,14 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
           </section>
 
           {opt.unassignedCoaches.length > 0 && (
-            <div style={{ marginTop: 14, fontSize: 12.5, color: "var(--ink-3)", lineHeight: 1.5 }}>
+            <div style={{ marginTop: 14, fontSize: "0.78125rem", color: "var(--ink-3)", lineHeight: 1.5 }}>
               <strong style={{ color: "var(--ink-2)" }}>
-                Workload-Relief Support Coaches ({opt.unassignedCoaches.length}):
+                Extra Coaches ({opt.unassignedCoaches.length}):
               </strong>{" "}
               {opt.unassignedCoaches
                 .map((u) => `${u.name} (${u.job})`)
                 .join(" · ")}{" "}
-              — assign as secondary coaches on heavy categories to keep workload Light without lowering lead stars.
+              — assign alongside lead coaches on busy categories to keep workload Light.
             </div>
           )}
 

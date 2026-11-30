@@ -76,10 +76,9 @@ export default function Fm27StaffCalculatorPage() {
   const seoFooter = (
     <Fm27SeoGuide
       faqGroupId="backroom"
-      kicker="Recruitment, Academy & Medical Reference"
-      heading="FM27 Non-Coaching Staff Highlighted Key Attributes"
+      heading="Reference & Common Questions"
       table={{
-        caption: "Exact In-Game Highlighted Key Attributes by FM27 Backroom Job",
+        caption: "In-Game Highlighted Key Attributes by FM27 Non-Coaching Job",
         headers: ["Backroom Job", "FM27 Highlighted Key Attributes", "Secondary Tie-Breaker / Extra Rule"],
         rows: [
           ["Scout / Chief Scout (Foreign)", "Judging Ability + Judging Potential + Adaptability", "Tactical Knowledge + Determination"],
@@ -93,26 +92,6 @@ export default function Fm27StaffCalculatorPage() {
         ]
       }}
       faqs={FAQS}
-      clusterLinks={[
-        {
-          href: "/fm27-personality-calculator",
-          badge: "Hidden Stats",
-          title: "FM27 Personality & Intake Decoder",
-          desc: "Check any HoYD or youth intake prospect's exact hidden Professionalism and Ambition."
-        },
-        {
-          href: "/",
-          badge: "9 Pitch Roles",
-          title: "FM27 Coach Star Calculator",
-          desc: "Evaluate first-team tactical, technical, GK, fitness, and set-piece coaches."
-        },
-        {
-          href: "/fm27-research-lab",
-          badge: "4-Bar Tactics",
-          title: "FM27 Meta & Training Guide",
-          desc: "See how opposition scouting & analysis reports fill Next Match Info."
-        }
-      ]}
     />
   );
 
