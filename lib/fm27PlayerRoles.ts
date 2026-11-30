@@ -524,46 +524,109 @@ export function parsePastedPlayerAttributes(raw: string): {
     }
   }
 
-  // 2. Line / OCR / Free-text parser (supports 1–20 integers and fuzzy OCR!)
+  // 2. Multi-column Line / OCR / Free-text parser (supports 3-column FM screenshots, 1–20 integers, and word bands)
+  const ocrPhrases: { key: PlayerAttrKey; phrase: string }[] = [];
+  const pushPhrase = (key: PlayerAttrKey, rawPhrase: string) => {
+    const p = rawPhrase.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+    if (p.length >= 4 && !ocrPhrases.some((x) => x.key === key && x.phrase === p)) {
+      ocrPhrases.push({ key, phrase: p });
+    }
+  };
+  for (const [key, label] of entries) {
+    pushPhrase(key, label);
+    const strippedParen = label.replace(/\([^)]*\)/g, "").trim();
+    if (strippedParen !== label) pushPhrase(key, strippedParen);
+  }
+  pushPhrase("freeKick", "free kicks");
+  pushPhrase("freeKick", "free kick");
+  pushPhrase("jumpingReach", "jumping");
+  ocrPhrases.sort((a, b) => b.phrase.length - a.phrase.length);
+
   const lines = raw.split(/\r?\n|\t{2,}|;/).map((l) => l.trim()).filter(Boolean);
   let matched = 0;
+
+  const recordVal = (key: PlayerAttrKey, v: number, lIdx: number) => {
+    patch[key] = v;
+    levelsPatch[key] = lIdx >= 0 ? lIdx : 7;
+    matched++;
+  };
+
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const low = line.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
-    for (const [key, label] of entries) {
-      if (patch[key] !== undefined) continue;
-      const lblLow = label.toLowerCase();
-      let foundPos = low.indexOf(lblLow);
-      let usedLen = lblLow.length;
+    if (!low) continue;
 
-      if (foundPos < 0 && lblLow.length >= 6) {
-        const firstTokens = low.split(" ").slice(0, lblLow.split(" ").length).join(" ");
-        if (firstTokens.length >= 5) {
-          const sim = 1 - levenshtein(firstTokens, lblLow) / Math.max(firstTokens.length, lblLow.length);
-          if (sim >= 0.75) {
-            foundPos = 0;
-            usedLen = firstTokens.length;
-          }
-        }
+    let working = low;
+    const hits: { key: PlayerAttrKey; start: number; end: number }[] = [];
+    for (const { key, phrase } of ocrPhrases) {
+      const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const m = new RegExp(`\\b${escaped}\\b`).exec(working);
+      if (m && m.index !== undefined) {
+        const start = m.index;
+        const end = start + m[0].length;
+        hits.push({ key, start, end });
+        working = working.slice(0, start) + "#".repeat(m[0].length) + working.slice(end);
       }
+    }
 
-      if (foundPos >= 0) {
-        const after = low.slice(foundPos + usedLen).trim();
-        const mNum = after.match(/\b(20|1[0-9]|[1-9])\b/);
-        if (mNum && after.replace(/[^a-z]/g, "").length <= 3) {
+    if (hits.length > 0) {
+      hits.sort((a, b) => a.start - b.start);
+      for (let h = 0; h < hits.length; h++) {
+        const cur = hits[h];
+        if (patch[cur.key] !== undefined) continue;
+        const nextStart = h + 1 < hits.length ? hits[h + 1].start : low.length;
+        const segTail = low.slice(cur.end, nextStart).trim();
+
+        const mNum = segTail.match(/\b(20|1[0-9]|[1-9])\b/);
+        if (mNum && segTail.replace(/[^a-z]/g, "").length <= 3) {
           const v = Number(mNum[1]);
           const lIdx = attributeLevels.findIndex((l) => v <= l.maxValue);
-          patch[key] = v;
-          levelsPatch[key] = lIdx >= 0 ? lIdx : 7;
-          matched++;
-          break;
+          recordVal(cur.key, v, lIdx);
+          continue;
         }
-        const wb = matchFuzzyWordBand(after) || (lines[i + 1] ? matchFuzzyWordBand(lines[i + 1]) : null);
+        const wb =
+          matchFuzzyWordBand(segTail) ||
+          (hits.length === 1 && !segTail && lines[i + 1] ? matchFuzzyWordBand(lines[i + 1]) : null);
         if (wb) {
-          patch[key] = wb.mid;
-          levelsPatch[key] = wb.idx;
-          matched++;
-          break;
+          recordVal(cur.key, wb.mid, wb.idx);
+        }
+      }
+      continue;
+    }
+
+    // Fallback for single-column lines with noisy OCR spelling in the attribute label or 3-letter abbreviations
+    const firstTok = low.split(" ")[0] || "";
+    const abbrKey = PLAYER_ABBR_ALIASES[firstTok];
+    if (abbrKey && patch[abbrKey] === undefined) {
+      const after = low.slice(firstTok.length).trim();
+      const mNum = after.match(/\b(20|1[0-9]|[1-9])\b/);
+      if (mNum && after.replace(/[^a-z]/g, "").length <= 3) {
+        const v = Number(mNum[1]);
+        const lIdx = attributeLevels.findIndex((l) => v <= l.maxValue);
+        recordVal(abbrKey, v, lIdx);
+        continue;
+      }
+    }
+
+    for (const { key, phrase } of ocrPhrases) {
+      if (patch[key] !== undefined || phrase.length < 6) continue;
+      const firstTokens = low.split(" ").slice(0, phrase.split(" ").length).join(" ");
+      if (firstTokens.length >= 5) {
+        const sim = 1 - levenshtein(firstTokens, phrase) / Math.max(firstTokens.length, phrase.length);
+        if (sim >= 0.75) {
+          const after = low.slice(firstTokens.length).trim();
+          const mNum = after.match(/\b(20|1[0-9]|[1-9])\b/);
+          if (mNum && after.replace(/[^a-z]/g, "").length <= 3) {
+            const v = Number(mNum[1]);
+            const lIdx = attributeLevels.findIndex((l) => v <= l.maxValue);
+            recordVal(key, v, lIdx);
+            break;
+          }
+          const wb = matchFuzzyWordBand(after) || (lines[i + 1] ? matchFuzzyWordBand(lines[i + 1]) : null);
+          if (wb) {
+            recordVal(key, wb.mid, wb.idx);
+            break;
+          }
         }
       }
     }

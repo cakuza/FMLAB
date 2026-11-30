@@ -315,35 +315,60 @@ export function parseBackroomOcrText(raw: string): {
   const nums: Partial<Record<BackroomAttrKey, number>> = {};
   const lines = raw
     .split(/\r?\n/)
-    .map((l) => l.replace(/[|•·—–\-:]/g, " ").replace(/\s+/g, " ").trim())
+    .map((l) => l.replace(/[^a-zA-Z0-9\s]/g, " ").replace(/\s+/g, " ").trim())
     .filter((l) => l.length >= 3);
+
+  const sortedPhrases: { key: BackroomAttrKey; phrase: string }[] = [];
+  for (const item of BACKROOM_OCR_ALIASES) {
+    for (const phrase of item.phrases) {
+      sortedPhrases.push({ key: item.key, phrase });
+    }
+  }
+  sortedPhrases.sort((a, b) => b.phrase.length - a.phrase.length);
 
   let matchedCount = 0;
   for (let i = 0; i < lines.length; i++) {
     const low = lines[i].toLowerCase();
-    for (const item of BACKROOM_OCR_ALIASES) {
-      if (levels[item.key] !== undefined) continue;
-      const phrase = item.phrases.find((p) => low.includes(p));
-      if (!phrase) continue;
-      const idx = low.indexOf(phrase);
-      const after = low.slice(idx + phrase.length).trim();
+    let working = low;
+    const hits: { key: BackroomAttrKey; start: number; end: number }[] = [];
 
-      const numMatch = after.match(/\b(20|1[0-9]|[1-9])\b/);
-      if (numMatch && after.replace(/[^a-z]/g, "").length <= 3) {
-        const n = parseInt(numMatch[1], 10);
-        nums[item.key] = n;
-        const lIdx = attributeLevels.findIndex((l) => n <= l.maxValue);
-        levels[item.key] = lIdx >= 0 ? lIdx : 7;
-        matchedCount++;
-        break;
+    for (const { key, phrase } of sortedPhrases) {
+      const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const m = new RegExp(`\\b${escaped}\\b`).exec(working);
+      if (m && m.index !== undefined) {
+        const start = m.index;
+        const end = start + m[0].length;
+        hits.push({ key, start, end });
+        working = working.slice(0, start) + "#".repeat(m[0].length) + working.slice(end);
       }
+    }
 
-      const wb = matchFuzzyWordBand(after) || (i + 1 < lines.length ? matchFuzzyWordBand(lines[i + 1]) : null);
-      if (wb) {
-        levels[item.key] = wb.idx;
-        nums[item.key] = wb.mid;
-        matchedCount++;
-        break;
+    if (hits.length > 0) {
+      hits.sort((a, b) => a.start - b.start);
+      for (let h = 0; h < hits.length; h++) {
+        const cur = hits[h];
+        if (levels[cur.key] !== undefined) continue;
+        const nextStart = h + 1 < hits.length ? hits[h + 1].start : low.length;
+        const after = low.slice(cur.end, nextStart).trim();
+
+        const numMatch = after.match(/\b(20|1[0-9]|[1-9])\b/);
+        if (numMatch && after.replace(/[^a-z]/g, "").length <= 3) {
+          const n = parseInt(numMatch[1], 10);
+          nums[cur.key] = n;
+          const lIdx = attributeLevels.findIndex((l) => n <= l.maxValue);
+          levels[cur.key] = lIdx >= 0 ? lIdx : 7;
+          matchedCount++;
+          continue;
+        }
+
+        const wb =
+          matchFuzzyWordBand(after) ||
+          (hits.length === 1 && !after && i + 1 < lines.length ? matchFuzzyWordBand(lines[i + 1]) : null);
+        if (wb) {
+          levels[cur.key] = wb.idx;
+          nums[cur.key] = wb.mid;
+          matchedCount++;
+        }
       }
     }
   }

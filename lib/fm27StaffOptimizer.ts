@@ -280,6 +280,14 @@ export function parseCoachOcrText(rawText: string): OcrParseResult {
   const levels: Partial<Record<AttributeKey, number>> = {};
   const matchedLabels: string[] = [];
 
+  const longPhrases: { key: AttributeKey; phrase: string }[] = [];
+  for (const entry of ATTR_ALIASES) {
+    for (const al of entry.aliases) {
+      if (al.length >= 5) longPhrases.push({ key: entry.key, phrase: al });
+    }
+  }
+  longPhrases.sort((a, b) => b.phrase.length - a.phrase.length);
+
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const lowerClean = line
@@ -287,6 +295,49 @@ export function parseCoachOcrText(rawText: string): OcrParseResult {
       .replace(/[^a-z0-9\s]/g, " ")
       .replace(/\s+/g, " ")
       .trim();
+
+    let working = lowerClean;
+    const hits: { key: AttributeKey; start: number; end: number }[] = [];
+    for (const { key, phrase } of longPhrases) {
+      const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const m = new RegExp(`\\b${escaped}\\b`).exec(working);
+      if (m && m.index !== undefined) {
+        const start = m.index;
+        const end = start + m[0].length;
+        hits.push({ key, start, end });
+        working = working.slice(0, start) + "#".repeat(m[0].length) + working.slice(end);
+      }
+    }
+
+    if (hits.length > 0) {
+      hits.sort((a, b) => a.start - b.start);
+      for (let h = 0; h < hits.length; h++) {
+        const cur = hits[h];
+        if (nums[cur.key] !== undefined) continue;
+        const nextStart = h + 1 < hits.length ? hits[h + 1].start : lowerClean.length;
+        const segTail = lowerClean.slice(cur.end, nextStart).trim();
+
+        const numTail = segTail.match(/\b(20|1[0-9]|[1-9])\b/);
+        if (numTail && segTail.replace(/[^a-z]/g, "").length <= 3) {
+          const v = Number(numTail[1]);
+          const lIdx = attributeLevels.findIndex((l) => v <= l.maxValue);
+          nums[cur.key] = v;
+          levels[cur.key] = lIdx >= 0 ? lIdx : 7;
+          matchedLabels.push(cur.key);
+          continue;
+        }
+
+        const wb =
+          matchFuzzyWordBand(segTail) ||
+          (hits.length === 1 && !segTail && lines[i + 1] ? matchFuzzyWordBand(lines[i + 1]) : null);
+        if (wb) {
+          nums[cur.key] = wb.mid;
+          levels[cur.key] = wb.idx;
+          matchedLabels.push(cur.key);
+        }
+      }
+      continue;
+    }
 
     let foundKey: AttributeKey | null = null;
     let aliasUsed = "";
