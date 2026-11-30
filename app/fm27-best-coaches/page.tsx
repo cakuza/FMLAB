@@ -61,7 +61,7 @@ export default function Fm27BestCoachesPage() {
           <Link href="/fm27-staff-calculator">Scout &amp; HoYD</Link>
           <Link href="/fm27-personality-calculator">Personality Decoder</Link>
           <Link href="/fm27-role-calculator">79-Role Fit</Link>
-          <Link href="/fm27-football-legends">Football Legends (92)</Link>
+          <Link href="/fm27-football-legends">Football Legends (32)</Link>
           <Link href="/methodology">Methodology</Link>
           <Link href="/privacy">Privacy</Link>
         </nav>

@@ -22,13 +22,13 @@ import { Fm27Flag } from "./Fm27Flag";
 
 const TOOL_ITEMS = [
   { href: "/", title: "FM27 Coach Star Calculator", keywords: "coach calculator star rating words ocr", meta: "9 Roles + OCR", icon: Calculator },
-  { href: "/fm27-staff-optimizer", title: "Auto-Assign Squad Optimizer (.html)", keywords: "auto assign squad html ctrl+p optimizer free agents", meta: "HTML", icon: Wand2 },
-  { href: "/fm27-staff-calculator", title: "Scout, Physio & HoYD Evaluator", keywords: "scout physio hoyd head of youth development analyst sports scientist", meta: "6 Specialists", icon: Users },
+  { href: "/fm27-staff-optimizer", title: "Auto-Assign Club Coaches", keywords: "auto assign squad table optimizer free agents", meta: "9-Slot DP", icon: Wand2 },
+  { href: "/fm27-staff-calculator", title: "Scout, Physio & HoYD Checker", keywords: "scout physio hoyd head of youth development analyst sports scientist loan manager", meta: "6 Specialists", icon: Users },
   { href: "/fm27-personality-calculator", title: "Personality & Hidden Attributes Decoder", keywords: "personality decoder media handling professionalism ambition youth intake", meta: "40 Personalities", icon: Brain },
   { href: "/fm27-role-calculator", title: "Dual-Phase Player Role Fit Calculator", keywords: "dual phase player role fit in possession out of possession 79 roles", meta: "79 Roles", icon: Compass },
-  { href: "/fm27-research-lab", title: "FM27 Match Engine Research Lab", keywords: "engine research lab meta attributes pace acceleration training 4 bar", meta: "446k Sims", icon: FlaskConical },
+  { href: "/fm27-research-lab", title: "FM27 Meta Attributes & Training Guide", keywords: "meta attributes pace acceleration training intensity 4 gauge", meta: "220k+ Sims", icon: FlaskConical },
   { href: "/fm27-best-coaches", title: "FM27 Best Coaches Database", keywords: "best coaches database 321 5 star free agents", meta: "321 Staff", icon: Sparkles },
-  { href: "/fm27-football-legends", title: "FM27 Signable Football Legends", keywords: "football legends ex players icons coaches", meta: "92 Icons", icon: Award },
+  { href: "/fm27-football-legends", title: "FM27 Signable Football Legends", keywords: "football legends ex players icons coaches", meta: "32 Icons", icon: Award },
   { href: "/methodology", title: "Methodology & Reference Guides", keywords: "methodology reference attributes star ratings guide", meta: "Docs", icon: BookOpen }
 ];
 
@@ -84,7 +84,7 @@ export function Fm27CommandPalette({
   }, [qNorm]);
 
   const matchedCoaches = useMemo(() => {
-    if (!qNorm) return QUICK_COACH_INDEX.slice(0, 10);
+    if (!qNorm) return QUICK_COACH_INDEX.filter((c) => c.a12 !== null).slice(0, 10);
     return QUICK_COACH_INDEX.filter(
       (c) => c.normName.includes(qNorm) || stripAccents(c.club).includes(qNorm)
     )
@@ -118,6 +118,11 @@ export function Fm27CommandPalette({
   const totalMatches =
     matchedTools.length + matchedCoaches.length + matchedPersonalities.length + matchedRoles.length;
 
+  const buildCoachHref = (c: (typeof QUICK_COACH_INDEX)[number]) =>
+    c.a12
+      ? `/#attrs=${ATTR_ORDER_12.map((_, i) => c.a12![i] ?? 10).join(",")}&role=${c.bestRole}&name=${encodeURIComponent(c.name)}`
+      : `/fm27-best-coaches#q=${encodeURIComponent(c.name)}`;
+
   return (
     <dialog
       ref={dialogRef}
@@ -138,7 +143,7 @@ export function Fm27CommandPalette({
               autoFocus
               value={search}
               onValueChange={setSearch}
-              placeholder="Search tools, 390 coaches & legends, 40 personalities, or 79 roles..."
+              placeholder={`Search tools, ${QUICK_COACH_INDEX.length} coaches & legends, 40 personalities, or 79 roles...`}
               className="iw-cmdk-input"
             />
             <button
@@ -158,27 +163,23 @@ export function Fm27CommandPalette({
               </div>
             )}
 
-            {/* When searching a specific coach/role/personality, show exact entity matches FIRST! */}
             {qNorm && matchedCoaches.length > 0 && (
               <Command.Group heading={`Coaches & Legends (${matchedCoaches.length})`} className="iw-cmdk-group">
-                {matchedCoaches.map((c) => {
-                  const href = `/#attrs=${ATTR_ORDER_12.map((_, i) => c.a12[i] ?? 12).join(",")}&role=${c.bestRole}&name=${encodeURIComponent(c.name)}`;
-                  return (
-                    <Command.Item
-                      key={c.id}
-                      value={`coach-${c.id}`}
-                      onSelect={() => navigateTo(href)}
-                      className="iw-cmdk-item"
-                    >
-                      <span className="iw-cmdk-item-left">
-                        <Fm27Flag code={c.natCode} />
-                        <span>{c.name}</span>
-                        <span style={{ fontSize: 11, color: "var(--ink-4)" }}>· {c.club}</span>
-                      </span>
-                      <span className="iw-cmdk-meta tabular">{c.maxStars.toFixed(1)}★</span>
-                    </Command.Item>
-                  );
-                })}
+                {matchedCoaches.map((c) => (
+                  <Command.Item
+                    key={c.id}
+                    value={`coach-${c.id}`}
+                    onSelect={() => navigateTo(buildCoachHref(c))}
+                    className="iw-cmdk-item"
+                  >
+                    <span className="iw-cmdk-item-left">
+                      <Fm27Flag code={c.natCode} />
+                      <span>{c.name}</span>
+                      <span style={{ fontSize: 11, color: "var(--ink-4)" }}>· {c.club}</span>
+                    </span>
+                    <span className="iw-cmdk-meta tabular">{c.maxStars.toFixed(1)}★</span>
+                  </Command.Item>
+                ))}
               </Command.Group>
             )}
 
@@ -205,25 +206,22 @@ export function Fm27CommandPalette({
             )}
 
             {!qNorm && matchedCoaches.length > 0 && (
-              <Command.Group heading="Featured Coaches & Legends (390 Unique Profiles)" className="iw-cmdk-group">
-                {matchedCoaches.map((c) => {
-                  const href = `/#attrs=${ATTR_ORDER_12.map((_, i) => c.a12[i] ?? 12).join(",")}&role=${c.bestRole}&name=${encodeURIComponent(c.name)}`;
-                  return (
-                    <Command.Item
-                      key={c.id}
-                      value={`coach-def-${c.id}`}
-                      onSelect={() => navigateTo(href)}
-                      className="iw-cmdk-item"
-                    >
-                      <span className="iw-cmdk-item-left">
-                        <Fm27Flag code={c.natCode} />
-                        <span>{c.name}</span>
-                        <span style={{ fontSize: 11, color: "var(--ink-4)" }}>· {c.club}</span>
-                      </span>
-                      <span className="iw-cmdk-meta tabular">{c.maxStars.toFixed(1)}★</span>
-                    </Command.Item>
-                  );
-                })}
+              <Command.Group heading="Featured Coaches with Full 1–20 Profiles" className="iw-cmdk-group">
+                {matchedCoaches.map((c) => (
+                  <Command.Item
+                    key={c.id}
+                    value={`coach-def-${c.id}`}
+                    onSelect={() => navigateTo(buildCoachHref(c))}
+                    className="iw-cmdk-item"
+                  >
+                    <span className="iw-cmdk-item-left">
+                      <Fm27Flag code={c.natCode} />
+                      <span>{c.name}</span>
+                      <span style={{ fontSize: 11, color: "var(--ink-4)" }}>· {c.club}</span>
+                    </span>
+                    <span className="iw-cmdk-meta tabular">{c.maxStars.toFixed(1)}★</span>
+                  </Command.Item>
+                ))}
               </Command.Group>
             )}
 
@@ -259,7 +257,7 @@ export function Fm27CommandPalette({
                       <Compass size={13} style={{ color: "#60a5fa" }} />
                       <span>{r.label}</span>
                     </span>
-                    <span className="iw-cmdk-meta">Role Fit</span>
+                    <span className="iw-cmdk-meta">1–20 Fit</span>
                   </Command.Item>
                 ))}
               </Command.Group>

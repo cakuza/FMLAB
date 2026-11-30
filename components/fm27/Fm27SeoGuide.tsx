@@ -2,12 +2,6 @@ import React from "react";
 import Link from "next/link";
 import { ArrowUpRight, CheckCircle2, Sparkles } from "lucide-react";
 
-export interface SeoStepCard {
-  step: string;
-  title: string;
-  detail: string;
-}
-
 export interface SeoTableSpec {
   caption: string;
   headers: string[];
@@ -29,10 +23,6 @@ export interface SeoClusterLink {
 export interface Fm27SeoGuideProps {
   kicker: string;
   heading: string;
-  lead?: string;
-  whyItMattersTitle?: string;
-  whyItMattersParagraphs?: string[];
-  steps?: SeoStepCard[];
   table: SeoTableSpec;
   faqs: SeoFaqItem[];
   faqGroupId: string;

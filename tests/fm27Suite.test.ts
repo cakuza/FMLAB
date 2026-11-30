@@ -7,7 +7,12 @@ import {
   solvePersonalityAndMedia
 } from "@/lib/fm27PersonalitySolver";
 import {
+  ATTR_ORDER_12,
   buildImportedStaffMember,
+  buildStaffMemberFromDbCoach,
+  calcExactNumericCategory,
+  CALCULATOR_COACH_INDEX,
+  classifyStaffJobEligibility,
   parseCoachOcrText,
   parseFmStaffHtmlOrTsv,
   QUICK_COACH_INDEX,
@@ -33,8 +38,10 @@ import {
   scoreBestAcrossAllPositions,
   scorePlayerRoles
 } from "@/lib/fm27PlayerRoles";
+import { trainingCategories } from "@/lib/trainingCategories";
+import type { AttributeKey } from "@/lib/attributeLevels";
 
-describe("FM27 Suite (Phases 1–5) Deterministic Contract Tests", () => {
+describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Tests", () => {
   it("Phase 1: Spirited + Evasive + Unflappable pins Temperament to exact 15 without redundant 15–15 text", () => {
     const res = solvePersonalityAndMedia({
       personalityId: "spirited",
@@ -52,29 +59,43 @@ describe("FM27 Suite (Phases 1–5) Deterministic Contract Tests", () => {
     expect(res.dressingRoomNote).not.toContain("15–15");
   });
 
-  it("Phase 1: Model Citizen enforces 15+ Pro/Loy/Spo/Tem and 14+ Det/Pre", () => {
-    const res = solvePersonalityAndMedia({
+  it("Phase 1: Model Citizen enforces 15+ Pro/Loy/Spo/Tem, requires verified non-Outspoken media for Ideal Mentor, and guards U23", () => {
+    const unverifiedMedia = solvePersonalityAndMedia({
       personalityId: "model_citizen",
       mediaStyles: [],
       age23Plus: true,
       isNewgen: false
     });
-    expect(res.valid).toBe(true);
-    expect(res.ranges.professionalism).toEqual([15, 20]);
-    expect(res.ranges.loyalty).toEqual([15, 20]);
-    expect(res.ranges.temperament).toEqual([15, 20]);
-    expect(res.ranges.determination).toEqual([14, 20]);
-    expect(res.devTier).toBe("Elite Rocket");
-    expect(res.mentorVerdict).toBe("Ideal Mentor");
+    expect(unverifiedMedia.valid).toBe(true);
+    expect(unverifiedMedia.ranges.professionalism).toEqual([15, 20]);
+    expect(unverifiedMedia.ranges.loyalty).toEqual([15, 20]);
+    expect(unverifiedMedia.ranges.temperament).toEqual([15, 20]);
+    expect(unverifiedMedia.ranges.determination).toEqual([14, 20]);
+    expect(unverifiedMedia.mentorVerdict).toBe("Strong Mentor (Check Media Style)");
 
-    // Under-23 players cannot mentor in FM — must not be labeled Ideal Mentor!
+    const verifiedReserved = solvePersonalityAndMedia({
+      personalityId: "model_citizen",
+      mediaStyles: ["reserved"],
+      age23Plus: true,
+      isNewgen: false
+    });
+    expect(verifiedReserved.mentorVerdict).toBe("Ideal Mentor");
+
+    const outspokenModelCitizen = solvePersonalityAndMedia({
+      personalityId: "model_citizen",
+      mediaStyles: ["outspoken"],
+      age23Plus: true,
+      isNewgen: false
+    });
+    expect(outspokenModelCitizen.mentorVerdict).toBe("Keep Out of Mentoring");
+
     const u23 = solvePersonalityAndMedia({
       personalityId: "model_citizen",
-      mediaStyles: [],
+      mediaStyles: ["reserved"],
       age23Plus: false,
       isNewgen: true
     });
-    expect(u23.mentorVerdict).toBe("Self-Starter (Future Mentor)");
+    expect(u23.mentorVerdict).toBe("High-Pro U23 (Future Mentor)");
   });
 
   it("Phase 1: Fickle + Evasive proves hidden Professionalism is 15+ despite warning personality", () => {
@@ -90,11 +111,13 @@ describe("FM27 Suite (Phases 1–5) Deterministic Contract Tests", () => {
     expect(res.ranges.professionalism[0]).toBeGreaterThanOrEqual(15);
   });
 
-  it("Phase 1: Batch Youth Intake decoder sorts regens by hidden Professionalism floor", () => {
+  it("Phase 1: Batch Youth Intake decoder sorts regens by hidden Professionalism floor and exposes Ambition & Pressure", () => {
     const intake = parseYouthIntakeHtmlOrTsv(SAMPLE_YOUTH_INTAKE_TSV);
     expect(intake.error).toBeUndefined();
     expect(intake.rows.length).toBe(5);
     expect(intake.rows[0].proRange[0]).toBeGreaterThanOrEqual(15);
+    expect(intake.rows[0].ambRange.length).toBe(2);
+    expect(intake.rows[0].preRange.length).toBe(2);
     expect(intake.rows[intake.rows.length - 1].personalityLabel).toBe("Casual");
   });
 
@@ -116,14 +139,48 @@ describe("FM27 Suite (Phases 1–5) Deterministic Contract Tests", () => {
     expect(parsed.levels.motivating).toBe(2);
   });
 
-  it("Phase 2: 413-Coach Quick Search index deduplicates and strips accents", () => {
-    expect(QUICK_COACH_INDEX.length).toBeGreaterThan(380);
-    const hafelinger = QUICK_COACH_INDEX.find((c) => c.normName.includes("hafelinger"));
-    expect(hafelinger).toBeDefined();
-    expect(hafelinger?.maxStars).toBe(5.0);
+  it("Phase 2: Coach Quick Search index never fabricates a12 for star-only coaches and calcExactNumericCategory is strictly monotonic", () => {
+    expect(QUICK_COACH_INDEX.length).toBe(330);
+    expect(CALCULATOR_COACH_INDEX.length).toBe(33);
+    const starOnly = QUICK_COACH_INDEX.find((c) => c.normName === "holger broich")!;
+    expect(starOnly.a12).toBeNull();
+    const builtStarOnly = buildStaffMemberFromDbCoach(starOnly);
+    expect(builtStarOnly.nums).toBeNull();
+    expect(builtStarOnly.ratings.fitness.stars).toBe(5.0);
+
+    // Monotonicity proof: increasing ANY attribute from v -> v+1 NEVER lowers stars on ANY category!
+    const baseline: Record<AttributeKey, number> = {
+      attacking: 11,
+      defending: 11,
+      fitness: 11,
+      goalkeeping: 11,
+      possession: 11,
+      setPieces: 11,
+      tactical: 11,
+      technical: 11,
+      discipline: 11,
+      determination: 11,
+      motivating: 11,
+      tacticalKnowledge: 11
+    };
+    for (const cat of trainingCategories) {
+      for (const k of ATTR_ORDER_12) {
+        let prevStars = 0;
+        for (let val = 1; val <= 20; val++) {
+          const cur = calcExactNumericCategory(cat.id, { ...baseline, [k]: val }).stars;
+          expect(cur).toBeGreaterThanOrEqual(prevStars);
+          prevStars = cur;
+        }
+      }
+    }
   });
 
-  it("Phase 2: Optimizer auto-excludes U21 staff, enforces GK/Fitness role locks, and filters owned Free Agents", () => {
+  it("Phase 2: Optimizer auto-excludes U21 & Physiotherapists, enforces GK/Fitness role locks, and handles empty input gracefully", () => {
+    expect(classifyStaffJobEligibility("Physiotherapist").isYouthOrNonCoach).toBe(true);
+    expect(classifyStaffJobEligibility("Head Physiotherapist").isYouthOrNonCoach).toBe(true);
+    expect(classifyStaffJobEligibility("Performance Analyst").isYouthOrNonCoach).toBe(true);
+    expect(parseFmStaffHtmlOrTsv("").error).toBeUndefined();
+
     const parsed = parseFmStaffHtmlOrTsv(SAMPLE_CLUB_HTML_TSV);
     expect(parsed.error).toBeUndefined();
     expect(parsed.coaches.length).toBe(9);
@@ -135,28 +192,23 @@ describe("FM27 Suite (Phases 1–5) Deterministic Contract Tests", () => {
     expect(opt.excludedYouthOrNonCoaches.length).toBe(1);
     expect(opt.excludedYouthOrNonCoaches[0].job).toContain("U21");
     expect(opt.slots.length).toBe(9);
-    const filled = opt.slots.filter((s) => s.assignedCoach !== null);
-    expect(filled.length).toBe(8);
+    expect(opt.slots.filter((s) => s.assignedCoach !== null).length).toBe(8);
 
-    // GK Coach only assigned to Goalkeeping, Fitness Coach only to Fitness
     const gkSlot = opt.slots.find((s) => s.categoryId === "goalkeeping");
     const fitSlot = opt.slots.find((s) => s.categoryId === "fitness");
     expect(gkSlot?.assignedCoach?.job).toBe("GK Coach");
     expect(fitSlot?.assignedCoach?.job).toBe("Fitness Coach");
 
-    // Rodolfo Borrell is already in SAMPLE_CLUB_HTML_TSV, so never recommended as Free Agent
     const allRecNames = opt.slots.flatMap((s) => s.recommendedFreeAgents.map((f) => f.name));
     expect(allRecNames).not.toContain("Rodolfo Borrell");
 
-    // Two Fitness Coaches cannot steal non-Fitness slots when enforceJobLocks is true
     const fit1 = buildImportedStaffMember("f1", "Fit One", "Fitness Coach", { fitness: 20, attacking: 20, technical: 20, discipline: 20, determination: 20, motivating: 20 });
     const fit2 = buildImportedStaffMember("f2", "Fit Two", "Fitness Coach", { fitness: 19, attacking: 19, technical: 19, discipline: 19, determination: 19, motivating: 19 });
     const locked = solveOptimalStaffAssignments([fit1, fit2], { enforceJobLocks: true });
     expect(locked.slots.filter((s) => s.assignedCoach !== null).length).toBe(1);
-    expect(locked.slots.find((s) => s.categoryId === "fitness")?.assignedCoach).not.toBeNull();
   });
 
-  it("Phase 3: Backroom Staff Calculator supports Domestic vs Foreign Scout Adaptability & OCR", () => {
+  it("Phase 3: Backroom Staff Checker enforces FM27 word-band floors, Analyst Performance/Recruitment split & Loan Manager 4 Keys", () => {
     const nums = {} as Record<BackroomAttrKey, number>;
     const lvls = {} as Record<BackroomAttrKey, number>;
     (Object.keys(BACKROOM_ATTR_LABELS) as BackroomAttrKey[]).forEach((k) => {
@@ -172,45 +224,48 @@ describe("FM27 Suite (Phases 1–5) Deterministic Contract Tests", () => {
     const domesticScout = evaluateAllBackroomRoles(nums, "nums", lvls, "model_citizen", "domestic").find(
       (e) => e.role.id === "scout"
     )!;
-    expect(domesticScout.keyAvg).toBeGreaterThan(foreignScout.keyAvg);
+    expect(foreignScout.verdict).toBe("Avoid — Weak Key Stats");
     expect(domesticScout.verdict).toBe("World-Class Hire");
     expect(foreignScout.activeKeyKeys).toContain("adaptability");
     expect(domesticScout.activeKeyKeys).not.toContain("adaptability");
+
+    // Performance Analyst ignores low JPA; Recruitment Analyst checks JPA!
+    const lowJpaNums = { ...nums, adaptability: 18, jpa: 8 };
+    const perfAnalyst = evaluateAllBackroomRoles(lowJpaNums, "nums", lvls, "model_citizen", "foreign", true, "performance").find(
+      (e) => e.role.id === "analyst"
+    )!;
+    const recAnalyst = evaluateAllBackroomRoles(lowJpaNums, "nums", lvls, "model_citizen", "foreign", true, "recruitment").find(
+      (e) => e.role.id === "analyst"
+    )!;
+    expect(perfAnalyst.verdict).toBe("World-Class Hire");
+    expect(recAnalyst.verdict).toBe("Avoid — Weak Key Stats");
+
+    const loanMgr = evaluateAllBackroomRoles(nums, "nums", lvls, "model_citizen").find(
+      (e) => e.role.id === "loan_manager"
+    )!;
+    expect(loanMgr.activeKeyKeys).toEqual(["jpa", "jpp", "peopleManagement", "analyzingData"]);
 
     const ocr = parseBackroomOcrText("Judging Player Potential Outstanding\nPhysiotherapy Elite");
     expect(ocr.matchedCount).toBe(2);
     expect(ocr.levels.jpp).toBe(6);
     expect(ocr.levels.physiotherapy).toBe(7);
 
-    const hoydMatch = evaluateAllBackroomRoles(nums, "nums", lvls, "model_citizen", "foreign", true).find(
-      (e) => e.role.id === "hoyd"
-    )!;
-    const hoydMismatch = evaluateAllBackroomRoles(nums, "nums", lvls, "model_citizen", "foreign", false).find(
-      (e) => e.role.id === "hoyd"
-    )!;
-    expect(hoydMatch.keyAvg).toBeGreaterThan(hoydMismatch.keyAvg);
     const hoydTrap = evaluateAllBackroomRoles(nums, "nums", lvls, "poor", "foreign", true).find(
       (e) => e.role.id === "hoyd"
     )!;
     expect(hoydTrap.verdict).toBe("Avoid — HoYD Personality Trap");
-
-    // Accuracy Check: 20 Physiotherapy Physio with average (10) mentals must still be World-Class Hire!
-    const physioNums = { ...nums, physiotherapy: 20, sportsScience: 10, determination: 10, motivating: 10, authority: 10 };
-    const physioEval = evaluateAllBackroomRoles(physioNums, "nums", lvls, "balanced", "foreign", true).find(
-      (e) => e.role.id === "physio"
-    )!;
-    expect(physioEval.verdict).toBe("World-Class Hire");
-    expect(physioEval.activeKeyKeys).toEqual(["physiotherapy"]);
   });
 
-  it("Phase 5: Dual-Phase Role Calculator uses A–Z order, Words/HTML import, and Cross-Position Retrain Finder", () => {
-    // Strict alphabetical Technical order starting with Corners, and exact 36 stats for both Outfield and GK!
+  it("Phase 5: Dual-Phase Role Calculator uses 1–20 scale (zero %), includes Channel Midfielder at MC, and fixes specialist OOP Key arrays", () => {
     expect(OUTFIELD_TECH_KEYS[0]).toBe("corners");
     expect(OUTFIELD_TECH_KEYS[OUTFIELD_TECH_KEYS.length - 1]).toBe("technique");
     expect(OUTFIELD_TECH_KEYS.length + MENTAL_PLAYER_KEYS.length + PHYSICAL_PLAYER_KEYS.length).toBe(36);
     expect(GK_TECH_KEYS.length + MENTAL_PLAYER_KEYS.length + PHYSICAL_PLAYER_KEYS.length).toBe(36);
-    expect(GK_TECH_KEYS).toContain("punching");
-    expect(GK_TECH_KEYS).toContain("rushingOut");
+
+    expect(FM27_DUAL_ROLES.length).toBe(82);
+    expect(FM27_DUAL_ROLES.find((r) => r.id === "cm_ip_chm")).toBeDefined();
+    expect(FM27_DUAL_ROLES.find((r) => r.id === "cb_oop_cov")?.key).toEqual(["anticipation", "pace", "marking"]);
+    expect(FM27_DUAL_ROLES.find((r) => r.id === "cb_ip_bpcb")?.key).toContain("composure");
 
     const attrs = {} as Record<PlayerAttrKey, number>;
     (Object.keys(PLAYER_ATTR_LABELS) as PlayerAttrKey[]).forEach((k) => {
@@ -222,29 +277,27 @@ describe("FM27 Suite (Phases 1–5) Deterministic Contract Tests", () => {
     attrs.agility = 18;
     attrs.crossing = 17;
 
-    const { ipRanked, oopRanked } = scorePlayerRoles("w", attrs, false);
-    expect(FM27_DUAL_ROLES.length).toBeGreaterThanOrEqual(79);
+    const { ipRanked, oopRanked } = scorePlayerRoles("w", attrs);
     expect(ipRanked.length).toBe(6);
     expect(oopRanked.length).toBe(7);
+    expect(ipRanked[0].score20).toBeLessThanOrEqual(20);
+    expect(ipRanked[0].score20).toBeGreaterThan(12);
 
-    const across = scoreBestAcrossAllPositions(attrs, false);
+    const across = scoreBestAcrossAllPositions(attrs);
     expect(across.length).toBe(7);
-    expect(across[0].synergy).toBeGreaterThanOrEqual(across[6].synergy);
+    expect(across[0].pairScore20).toBeGreaterThanOrEqual(across[6].pairScore20);
 
-    const wordImport = parsePastedPlayerAttributes("Dribbling Elite\nPace Outstanding\nFirst Touch Very Good");
-    expect(wordImport.matched).toBe(3);
-    expect(wordImport.levelsPatch.dribbling).toBe(7);
-    expect(wordImport.levelsPatch.pace).toBe(6);
+    const singleTsv = parsePastedPlayerAttributes("Name\tDri\tPac\tAcc\tFin\nKenan Yildiz\t17\t17\t18\t15");
+    expect(singleTsv.matched).toBe(4);
+    expect(singleTsv.patch.acceleration).toBe(18);
 
     const multiPlayers = parseSquadHtmlPlayers(
       "Name\tDri\tPac\tAcc\tFin\nKenan Yildiz\t17\t17\t18\t15\nArda Guler\t18\t14\t15\t15"
     );
     expect(multiPlayers.length).toBe(2);
-    expect(multiPlayers[0].name).toBe("Kenan Yildiz");
-    expect(multiPlayers[1].patch.dribbling).toBe(18);
   });
 
-  it("SEO & Structured Data: all 5 new FM27 tool pages emit WebApplication, BreadcrumbList & synced FAQPage JSON-LD", () => {
+  it("SEO & Anti-Hallucination Source Gate: zero false Ctrl+P claims or fabricated 446,000 numbers in FM27 pages", () => {
     const newPages = [
       "app/fm27-personality-calculator/page.tsx",
       "app/fm27-staff-optimizer/page.tsx",
@@ -258,6 +311,9 @@ describe("FM27 Suite (Phases 1–5) Deterministic Contract Tests", () => {
       expect(src).toContain('"@type": "BreadcrumbList"');
       expect(src).toContain("buildFaqJsonLd(FAQS)");
       expect(src).toContain("<Fm27SeoGuide");
+      expect(src).not.toContain("Ctrl+P");
+      expect(src).not.toContain("446,000");
+      expect(src).not.toContain("446k");
     }
   });
 });

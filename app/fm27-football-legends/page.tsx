@@ -5,7 +5,7 @@ import { siteName, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Football Legends — Signable Ex-Player Coaches | FM Workbench";
 const pageDescription =
-  "Hire 92 iconic former players in Football Manager 27, including 56 signable first-team coaches and 34 free agents like Pepe, Dennis Bergkamp, and Taffarel.";
+  "Hire 32 verified former football stars as first-team coaches in Football Manager 27, including 17 free agents such as Pepe, Ruud van Nistelrooij, Pablo Aimar, and Ashley Cole.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
@@ -50,7 +50,7 @@ export default function Fm27FootballLegendsPage() {
   const seoFooter = (
     <footer className="iw-micro-foot">
       <p className="iw-micro-summary">
-        Football Manager 27 directory of 92 iconic former players (56 signable pitch coaches &amp; 34 free agents) — open any profile in the{" "}
+        Football Manager 27 directory of 32 verified, signable former players (including 17 free-agent coaches) — open verified profiles in the{" "}
         <Link href="/">FM27 Coach Calculator</Link> or browse{" "}
         <Link href="/fm27-best-coaches">321 Best Coaches</Link>.
       </p>

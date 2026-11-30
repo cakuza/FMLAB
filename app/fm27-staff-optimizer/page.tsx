@@ -3,9 +3,9 @@ import { Fm27OptimizerClient } from "@/components/fm27/Fm27OptimizerClient";
 import { buildFaqJsonLd, Fm27SeoGuide, type SeoFaqItem } from "@/components/fm27/Fm27SeoGuide";
 import { siteName, siteUrl } from "@/lib/siteMetadata";
 
-const pageTitle = "FM27 Staff Optimizer — Auto-Assign 9 Training Roles (.html) | FM Workbench";
+const pageTitle = "FM27 Staff Optimizer — Auto-Assign 9 Training Roles | FM Workbench";
 const pageDescription =
-  "Drop your Football Manager 27 Ctrl+P (.html) staff export to automatically assign the highest-star lead coach to all 9 training categories and spot free-agent upgrades.";
+  "Build or import your Football Manager 27 coaching squad to automatically assign the highest-star lead coach to all 9 training categories and spot free-agent upgrades.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
@@ -27,20 +27,20 @@ export const metadata: Metadata = {
 
 const FAQS: SeoFaqItem[] = [
   {
-    q: "How do I export my coaching staff from Football Manager 27 for auto-assignment?",
-    a: "Open Staff → Overview in FM27, ensure Coaching and Mental attribute columns are visible in your view, press Ctrl+P (or Cmd+P on macOS), select Web Page (.html), and drop that saved file directly into the optimizer. Everything runs locally in your browser with zero server uploads."
+    q: "How do I load my club's coaching staff into the FM27 Auto-Assign Optimizer?",
+    a: "Search and add coaches directly from our 330-coach verified database, paste a tab-separated or CSV staff table, or import an exported .html / .csv file (from FM View Exporter or FM24). Everything runs 100% locally in your browser."
   },
   {
     q: "Why does the optimizer exclude U21 Coaches, Scouts, and Physios by default?",
-    a: "In Football Manager, Youth/U21/U19 coaches, Heads of Youth Development, Scouts, Analysts, and Medical staff cannot be assigned to First-Team training categories. Filtering them automatically prevents illegal assignments that you cannot replicate inside the game."
+    a: "In Football Manager, Youth/U21/U19 coaches, Heads of Youth Development, Scouts, Analysts, and Physiotherapists cannot be assigned to First-Team training categories. Filtering them automatically prevents assignments you cannot make inside the game."
   },
   {
     q: "Does assigning two coaches to one category increase its star rating?",
-    a: "No. Each training category's star ceiling is set strictly by the single best lead coach assigned to that category. Assign your top 9 specialists 1-to-1 first, then place remaining general coaches onto heavy-workload categories to keep Coaching Workload at Light."
+    a: "No. Each training category's star ceiling is set strictly by the single best lead coach assigned to that category. Assign your top 9 specialists 1-to-1 first, then place extra general coaches onto heavy-workload categories to keep Coaching Workload at Light."
   },
   {
-    q: "Does the importer work with both FM27 word bands and 1–20 custom numeric skins?",
-    a: "Yes. If your exported HTML table contains FM27's default words (Elite, Outstanding, Very Good, Good), it evaluates word-band ratings; if your skin exports 1–20 integers, it automatically switches to exact numeric calculation."
+    q: "Does the table importer work with both FM27 word bands and 1–20 numbers?",
+    a: "Yes. If your table contains FM27's default words (Elite, Outstanding, Very Good, Good), it evaluates word-band ratings; if it contains 1–20 integers, it evaluates exact 300-point coaching stars."
   }
 ];
 
@@ -77,30 +77,7 @@ export default function Fm27StaffOptimizerPage() {
     <Fm27SeoGuide
       faqGroupId="opt"
       kicker="Backroom Lineup Solver"
-      heading="Solve Your Club's Best 9-Role Coaching Setup in One Click"
-      lead="When two coaches compete for the same training slot — for example, both your Assistant Manager and First Team Coach peak at 4.5★ in Attacking Tactical while Defending Technical drops to 3.0★ — greedy manual picking leaves avoidable star gaps. Our exact dynamic-programming solver evaluates every legal 9-slot permutation simultaneously."
-      whyItMattersTitle="Built Around Real FM27 Contract & Workload Rules"
-      whyItMattersParagraphs={[
-        "Generic spreadsheet calculators ignore Football Manager's contracted role locks: a Goalkeeping Coach can only coach Goalkeeping, a Fitness Coach is restricted to Fitness, and a Set Piece Coach only covers Set Pieces, whereas general Coaches, First Team Coaches, and Assistant Managers can cover any of the nine categories.",
-        "Whenever any category in your club lineup falls below 4.0★, the optimizer cross-checks our verified 321-coach database (excluding coaches already at your club) and surfaces 1-click Free-Agent specialists you can copy straight into your in-game staff search bar."
-      ]}
-      steps={[
-        {
-          step: "01",
-          title: "Export Staff → Overview (.html)",
-          detail: "Press Ctrl+P (Cmd+P on Mac) in FM27 Staff Overview — or add coaches directly from our 390-coach search box."
-        },
-        {
-          step: "02",
-          title: "Verify Senior & Role Locks",
-          detail: "U21 staff are excluded automatically and GK, Fitness, and Set Piece coaches stay locked to legal slots."
-        },
-        {
-          step: "03",
-          title: "Plug Weak Slots with Free Agents",
-          detail: "Click any green Free-Agent pill next to sub-4.0★ slots to copy the coach's name for instant in-game signing."
-        }
-      ]}
+      heading="All 9 FM27 Senior Training Categories & Contract Rules"
       table={{
         caption: "All 9 FM27 Senior Training Categories & Specialist Focus",
         headers: ["Training Category", "Eligible Contract Types", "Primary Coaching Attributes"],
@@ -113,7 +90,7 @@ export default function Fm27StaffOptimizerPage() {
           ["Attacking · Technical", "Coach / Asst. Manager / Manager", "Attacking + Technical + Authority/Det/Mot"],
           ["Goalkeeping", "GK Coach / Coach / Asst. Manager", "Goalkeeping + Authority/Det/Mot"],
           ["Fitness", "Fitness Coach / Coach / Asst. Manager", "Fitness + Authority/Det/Mot"],
-          ["Set Pieces", "Set Piece Coach / Coach / Asst. Manager", "Set Pieces + Tactical Knowledge + Mental"]
+          ["Set Pieces", "Set Piece Coach / Coach / Asst. Manager", "Set Pieces + Tactical Knowledge + Authority/Det/Mot"]
         ]
       }}
       faqs={FAQS}

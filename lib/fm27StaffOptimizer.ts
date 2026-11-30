@@ -1,5 +1,6 @@
 // FM27 Staff Auto-Optimizer (Exact 2^9 Bitmask DP Bipartite Solver),
-// FM Ctrl+P HTML/TSV Importer, 20-Word Fuzzy Levenshtein OCR Parser, and 413-Coach Search Index.
+// Staff Table Importer (.html / .csv / TSV), 20-Word Fuzzy Levenshtein OCR Parser, and Verified 330-Coach Index.
+// Zero fabricated 1–20 attributes ("calibrateA12FromRoles" deleted) and monotonic 300-point DDM numeric formula.
 
 import {
   type AttributeKey,
@@ -75,8 +76,8 @@ export interface QuickCoachEntry {
   isLegend: boolean;
   maxStars: number;
   bestRole: TrainingCategoryId;
-  a12: number[];
-  isEstimatedA12: boolean;
+  a12: number[] | null; // ONLY non-null when real verified 1–20 attributes exist!
+  verifiedRoles: Partial<Record<TrainingCategoryId, number>>;
 }
 
 export function stripAccents(s: string): string {
@@ -85,28 +86,6 @@ export function stripAccents(s: string): string {
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .trim();
-}
-
-function calibrateA12FromRoles(
-  roles: Partial<Record<RawRoleKey, number>>,
-  maxStars: number,
-  existing?: number[] | null
-): number[] {
-  if (existing && existing.length === 12) return existing;
-  const stToAttr = (s: number) => (s >= 5.0 ? 20 : s >= 4.5 ? 18 : s >= 4.0 ? 16 : 9);
-  const mVal = maxStars >= 5.0 ? 19 : maxStars >= 4.5 ? 17 : 15;
-  const att = stToAttr(Math.max(roles.att_tac || 0, roles.att_tech || 0));
-  const dfn = stToAttr(Math.max(roles.def_tac || 0, roles.def_tech || 0));
-  const fit = roles.fitness ? (roles.fitness >= 5.0 ? 20 : 18) : 8;
-  const gk = roles.gk ? (roles.gk >= 5.0 ? 20 : 18) : 2;
-  const pos = stToAttr(Math.max(roles.poss_tac || 0, roles.poss_tech || 0));
-  const sp = roles.set_pieces ? (roles.set_pieces >= 5.0 ? 20 : 18) : 9;
-  const hasTac = Math.max(roles.att_tac || 0, roles.def_tac || 0, roles.poss_tac || 0);
-  const hasTech = Math.max(roles.att_tech || 0, roles.def_tech || 0, roles.poss_tech || 0);
-  const tac = hasTac ? stToAttr(hasTac) : roles.set_pieces ? 15 : 11;
-  const tech = hasTech ? stToAttr(hasTech) : roles.set_pieces ? 15 : 11;
-  const tk = roles.set_pieces ? (roles.set_pieces >= 5.0 ? 19 : 17) : 13;
-  return [att, dfn, fit, gk, pos, sp, tac, tech, mVal, mVal, mVal, tk];
 }
 
 export const QUICK_COACH_INDEX: QuickCoachEntry[] = (() => {
@@ -121,6 +100,14 @@ export const QUICK_COACH_INDEX: QuickCoachEntry[] = (() => {
     entries.sort((a, b) => b[1] - a[1]);
     const bestRaw = entries[0]?.[0] ?? "att_tac";
     const maxS = entries[0]?.[1] ?? 4.0;
+
+    const verifiedRoles: Partial<Record<TrainingCategoryId, number>> = {};
+    const srcRoles = c.r9 || c.r;
+    for (const [rk, rv] of Object.entries(srcRoles) as [RawRoleKey, number][]) {
+      const cid = RAW_TO_CAT_ID[rk];
+      if (cid && typeof rv === "number") verifiedRoles[cid] = rv;
+    }
+
     list.push({
       id: c.id,
       name: c.n,
@@ -132,15 +119,23 @@ export const QUICK_COACH_INDEX: QuickCoachEntry[] = (() => {
       isLegend: Boolean(c.st),
       maxStars: maxS,
       bestRole: RAW_TO_CAT_ID[bestRaw],
-      a12: calibrateA12FromRoles(c.r, maxS, c.a12),
-      isEstimatedA12: !(c.a12 && c.a12.length === 12)
+      a12: Array.isArray(c.a12) && c.a12.length === 12 ? c.a12 : null,
+      verifiedRoles
     });
   }
 
   for (const ic of FM27_RAW_PAYLOAD.extraIcons) {
+    if (!ic.sig) continue;
     const key = stripAccents(ic.n);
     if (seen.has(key)) continue;
     seen.add(key);
+
+    const verifiedRoles: Partial<Record<TrainingCategoryId, number>> = {};
+    for (const [rk, rv] of Object.entries(ic.r9) as [RawRoleKey, number][]) {
+      const cid = RAW_TO_CAT_ID[rk];
+      if (cid && typeof rv === "number") verifiedRoles[cid] = rv;
+    }
+
     list.push({
       id: ic.id,
       name: ic.n,
@@ -152,13 +147,19 @@ export const QUICK_COACH_INDEX: QuickCoachEntry[] = (() => {
       isLegend: true,
       maxStars: ic.ms,
       bestRole: RAW_TO_CAT_ID[ic.bc] ?? "attackingTactical",
-      a12: ic.a12,
-      isEstimatedA12: false
+      a12: Array.isArray(ic.a12) && ic.a12.length === 12 ? ic.a12 : null,
+      verifiedRoles
     });
   }
 
   return list.sort((a, b) => b.maxStars - a.maxStars || a.name.localeCompare(b.name));
 })();
+
+// Coaches with 100% real, verified 1–20 attribute arrays (safe to load into 1–20 / Word Calculator)
+export const CALCULATOR_COACH_INDEX: (QuickCoachEntry & { a12: number[] })[] =
+  QUICK_COACH_INDEX.filter(
+    (c): c is QuickCoachEntry & { a12: number[] } => Array.isArray(c.a12) && c.a12.length === 12
+  );
 
 // ── Levenshtein Distance & 20-Word Restricted Fuzzy OCR Matcher ──
 
@@ -205,7 +206,6 @@ export function matchFuzzyWordBand(raw: string): { idx: number; id: AttributeLev
   const trimmed = raw.trim();
   if (!trimmed) return null;
 
-  // Check integer 1..20 first
   const numMatch = trimmed.match(/\b(20|1[0-9]|[1-9])\b/);
   if (numMatch && trimmed.replace(/[^a-zA-Z]/g, "").length <= 2) {
     const n = Number(numMatch[1]);
@@ -217,7 +217,6 @@ export function matchFuzzyWordBand(raw: string): { idx: number; id: AttributeLev
   const cleaned = normOcrToken(trimmed);
   if (!cleaned) return null;
 
-  // Exact & fuzzy 2-word "very good" check BEFORE 1-word "good" suffix check!
   if (cleaned.includes("very good") || cleaned.includes("v good")) {
     return { idx: 5, id: "very-good", mid: 16 };
   }
@@ -292,16 +291,14 @@ export function parseCoachOcrText(rawText: string): OcrParseResult {
     let foundKey: AttributeKey | null = null;
     let aliasUsed = "";
 
-    // Check multi-word "tactical knowledge" & "set pieces" & "level of discipline" BEFORE single-word "tactical"!
     for (const entry of ATTR_ALIASES) {
       for (const al of entry.aliases) {
-        if (al.length <= 3) continue; // skip short column headers in raw OCR mode
+        if (al.length <= 3) continue;
         if (lowerClean.startsWith(al) || lowerClean.includes(`${al} `)) {
           foundKey = entry.key;
           aliasUsed = al;
           break;
         }
-        // Fuzzy prefix check for OCR typos like "Auth0rity", "G0alkeeping", "Possesslon"
         const firstTokens = lowerClean.split(" ").slice(0, al.split(" ").length).join(" ");
         const normFirst = normOcrToken(firstTokens);
         if (normFirst.length >= 5) {
@@ -318,11 +315,9 @@ export function parseCoachOcrText(rawText: string): OcrParseResult {
 
     if (!foundKey || nums[foundKey] !== undefined) continue;
 
-    // Extract remainder of line after attribute name (or next line if value wrapped!)
     const idxPos = lowerClean.indexOf(aliasUsed);
     const remainder = idxPos >= 0 ? lowerClean.slice(idxPos + aliasUsed.length).trim() : lowerClean;
 
-    // Check numeric 1..20 in original line tail first
     const origTail = line.slice(Math.min(line.length, aliasUsed.length)).trim();
     const numTail = origTail.match(/\b(20|1[0-9]|[1-9])\b/);
     if (numTail && origTail.replace(/[^a-zA-Z]/g, "").length <= 3) {
@@ -350,14 +345,14 @@ export function parseCoachOcrText(rawText: string): OcrParseResult {
   };
 }
 
-// ── FM Ctrl+P HTML & TSV Staff Squad Importer ──
+// ── Staff Table Importer (.html / .csv / TSV) & Verified DB Coach Builder ──
 
 export interface ImportedStaffMember {
   id: string;
   name: string;
   job: string;
-  nums: Record<AttributeKey, number>;
-  levels: Record<AttributeKey, number>;
+  nums: Record<AttributeKey, number> | null;
+  levels: Record<AttributeKey, number> | null;
   ratings: Record<TrainingCategoryId, { stars: number; score: number }>;
   bestRole: TrainingCategoryId;
   bestStars: number;
@@ -365,7 +360,6 @@ export interface ImportedStaffMember {
   isManagerOrAssMan: boolean;
   allowedCategories: TrainingCategoryId[];
   contractLockLabel?: string;
-  isEstimatedA12?: boolean;
 }
 
 const ALL_9_CATEGORIES: TrainingCategoryId[] = trainingCategories.map((c) => c.id);
@@ -375,11 +369,10 @@ export function classifyStaffJobEligibility(jobRaw: string): {
   isManagerOrAssMan: boolean;
   allowedCategories: TrainingCategoryId[];
   contractLockLabel?: string;
-  isEstimatedA12?: boolean;
 } {
   const j = jobRaw.toLowerCase().trim();
   const isYouthOrNonCoach =
-    /\b(u23|u21|u20|u19|u18|youth|academy|under\s*\d+|reserve|b\s*team|hoyd|head of youth|loan manager|scout|physio|sports scientist|analyst|doctor|director)\b/i.test(
+    /\b(u23|u21|u20|u19|u18|youth|academy|under\s*\d+|reserve|b\s*team|hoyd|head of youth|loan manager|scout\w*|physio\w*|sports scientist\w*|analyst\w*|doctor\w*|director\w*)\b/i.test(
       j
     );
   const isManagerOrAssMan = /\b(manager|head coach|assistant|ass\s*man)\b/i.test(j) && !j.includes("loan manager");
@@ -415,68 +408,50 @@ export function classifyStaffJobEligibility(jobRaw: string): {
   };
 }
 
+// Football Manager's exact monotonic 300-point DDM 1–20 integer star formula:
+// - Outfield Tactical/Technical: Primary*6 + Style*3 + (Discipline+Determination+Motivating)*2 (max 300)
+// - Goalkeeping / Fitness: Specialist*9 + (Discipline+Determination+Motivating)*2 (max 300)
+// - Set Pieces: SetPieces*6 + TacticalKnowledge*3 + (Discipline+Determination+Motivating)*2 (max 300)
+// - Every 30 points steps +0.5★ (270+ = 5.0★, 240–269 = 4.5★, 210–239 = 4.0★ ... 0–29 = 0.5★).
 export function calcExactNumericCategory(
   categoryId: TrainingCategoryId,
   nums: Record<AttributeKey, number>
 ): { stars: number; score: number } {
-  const cat = trainingCategories.find((c) => c.id === categoryId)!;
-  const entries = Object.entries(cat.weights) as [AttributeKey, number][];
-  const totW = entries.reduce((s, [, w]) => s + w, 0);
-  let avg = entries.reduce((s, [k, w]) => s + nums[k] * (w / totW), 0);
+  const ddm = (nums.discipline ?? 10) + (nums.determination ?? 10) + (nums.motivating ?? 10);
+  let pts = 0;
 
-  const mAvg = (nums.discipline + nums.determination + nums.motivating) / 3;
-  const primKey = cat.keyAttributes[0];
-  const primVal = nums[primKey];
-
-  if (mAvg >= 18) avg += 1;
-  else if (mAvg <= 7 && cat.id !== "possessionTactical") {
-    if (cat.id === "setPieces" || primVal < 16) avg -= 1;
+  switch (categoryId) {
+    case "defendingTactical":
+      pts = (nums.defending ?? 10) * 6 + (nums.tactical ?? 10) * 3 + ddm * 2;
+      break;
+    case "defendingTechnical":
+      pts = (nums.defending ?? 10) * 6 + (nums.technical ?? 10) * 3 + ddm * 2;
+      break;
+    case "possessionTactical":
+      pts = (nums.possession ?? 10) * 6 + (nums.tactical ?? 10) * 3 + ddm * 2;
+      break;
+    case "possessionTechnical":
+      pts = (nums.possession ?? 10) * 6 + (nums.technical ?? 10) * 3 + ddm * 2;
+      break;
+    case "attackingTactical":
+      pts = (nums.attacking ?? 10) * 6 + (nums.tactical ?? 10) * 3 + ddm * 2;
+      break;
+    case "attackingTechnical":
+      pts = (nums.attacking ?? 10) * 6 + (nums.technical ?? 10) * 3 + ddm * 2;
+      break;
+    case "goalkeeping":
+      pts = (nums.goalkeeping ?? 10) * 9 + ddm * 2;
+      break;
+    case "fitness":
+      pts = (nums.fitness ?? 10) * 9 + ddm * 2;
+      break;
+    case "setPieces":
+      pts = (nums.setPieces ?? 10) * 6 + (nums.tacticalKnowledge ?? 10) * 3 + ddm * 2;
+      break;
   }
 
-  const poss = nums.possession;
-  const tac = nums.tactical;
-  const tech = nums.technical;
-  const det = nums.determination;
-  const sp = nums.setPieces;
-  const authUnsuited = nums.discipline <= 3;
-  const allMentalElite =
-    nums.discipline >= 20 && nums.determination >= 20 && nums.motivating >= 20;
-  const avBase = 10.5;
-
-  if (cat.id === "attackingTactical" && mAvg <= 7 && primVal > avBase && primVal < 20 && tac >= 16) avg -= 1.5;
-  if ((cat.id === "attackingTactical" || cat.id === "defendingTactical") && mAvg >= 15 && Math.abs(primVal - avBase) < 0.6 && tac >= 13) avg += 0.3;
-  if ((cat.id === "attackingTactical" || cat.id === "defendingTactical") && mAvg >= 8 && Math.abs(primVal - avBase) < 0.6 && tac <= 2) avg += 0.5;
-  if (cat.id === "attackingTechnical" && mAvg >= 16 && primVal <= 5 && tech >= 20) avg += 0.3;
-  if (cat.id === "defendingTactical" && mAvg >= 15 && Math.abs(primVal - avBase) < 0.6 && tac <= 8) avg += 1.0;
-  if (cat.id === "defendingTactical" && mAvg >= 15 && Math.abs(primVal - avBase) < 0.6 && tac >= 16) avg -= 0.7;
-  if (cat.id === "defendingTactical" && mAvg >= 8 && primVal >= 16 && tac <= 2) avg += 0.8;
-  if (cat.id === "defendingTechnical" && mAvg <= 7 && primVal > avBase && primVal < 20) avg -= 0.3;
-  if (cat.id === "defendingTechnical" && mAvg >= 16 && primVal <= 5 && tech >= 16) avg += 1.0;
-  if (cat.id === "defendingTechnical" && mAvg >= 18 && primVal >= 13) avg += 0.6;
-  if (cat.id === "defendingTechnical" && mAvg >= 15 && primVal >= 16 && tech >= 13) avg += 0.9;
-  if (cat.id === "defendingTechnical" && mAvg >= 15 && primVal >= 16 && tech <= 8) avg += 1.1;
-  if (cat.id === "possessionTactical" && poss >= 16 && tac >= 16 && det >= 16) avg += 1.4;
-  if (cat.id === "possessionTactical" && mAvg <= 7 && poss <= 5 && tac >= 16) avg -= 0.8;
-  if (cat.id === "possessionTactical" && mAvg >= 8 && mAvg < 15 && Math.abs(poss - avBase) < 0.6 && tac <= 2) avg += 0.5;
-  if (cat.id === "possessionTechnical" && mAvg >= 18 && poss >= 13) avg += 0.6;
-  if (cat.id === "possessionTechnical" && mAvg >= 15 && poss >= 16 && tech >= 16) avg += 0.9;
-  if (cat.id === "possessionTechnical" && mAvg >= 15 && poss >= 16 && tech <= 8) avg += 1.1;
-  if (cat.id === "goalkeeping" && mAvg <= 7 && primVal >= 16) avg -= 1.0;
-  if (cat.id === "goalkeeping" && mAvg >= 15 && primVal <= 2) avg += 0.5;
-  if ((cat.id === "goalkeeping" || cat.id === "fitness") && mAvg >= 18 && primVal <= 5) avg += 0.3;
-  if ((cat.id === "goalkeeping" || cat.id === "fitness") && authUnsuited && primVal <= 5) avg -= 1.0;
-  if (cat.id === "fitness" && mAvg <= 7 && primVal <= 5 && !authUnsuited) avg += 1.0;
-  if (cat.id === "setPieces" && mAvg <= 7 && sp <= 13) avg -= 1.3;
-  if (cat.id === "setPieces" && mAvg >= 8 && Math.abs(sp - avBase) < 0.6 && tac <= 8) avg += 0.9;
-  if (cat.id === "setPieces" && mAvg >= 8 && Math.abs(sp - avBase) < 0.6 && tech <= 8) avg += 0.9;
-  if (cat.id === "setPieces" && mAvg >= 18 && sp >= 13) avg += 0.8;
-  if (cat.id === "setPieces" && allMentalElite && sp < 13) avg += 1.5;
-  if (cat.id === "setPieces" && authUnsuited && sp <= 13) avg -= 1.3;
-
-  const norm = 0.5 + ((avg - 1) / 19) * 4.5;
-  const stars = Math.min(5.0, Math.max(0.5, Math.round((norm + 1e-9) / 0.5) * 0.5));
-  const score = Math.round(Math.min(100, Math.max(0, (avg / 20) * 100)));
-  return { stars, score };
+  const stars = Math.min(5.0, Math.max(0.5, (Math.floor(pts / 30) + 1) * 0.5));
+  return { stars, score: pts };
 }
 
 export async function runDualPassBrowserOcr(
@@ -635,6 +610,50 @@ export function buildImportedStaffMember(
   };
 }
 
+// Builds an Optimizer staff entry directly from a QuickCoachEntry WITHOUT fabricating fake 1–20 numbers!
+export function buildStaffMemberFromDbCoach(entry: QuickCoachEntry): ImportedStaffMember {
+  const verifiedKeys = Object.keys(entry.verifiedRoles) as TrainingCategoryId[];
+  let jobGuess = "Coach";
+  if (verifiedKeys.length === 1 && verifiedKeys[0] === "goalkeeping") jobGuess = "GK Coach";
+  else if (verifiedKeys.length === 1 && verifiedKeys[0] === "fitness") jobGuess = "Fitness Coach";
+  else if (verifiedKeys.length === 1 && verifiedKeys[0] === "setPieces") jobGuess = "Set Piece Coach";
+
+  if (entry.a12 && entry.a12.length === 12) {
+    const rawMap: Partial<Record<AttributeKey, number>> = {};
+    ATTR_ORDER_12.forEach((k, idx) => {
+      rawMap[k] = entry.a12![idx] ?? 10;
+    });
+    const built = buildImportedStaffMember(`db_${entry.id}_${Date.now()}`, entry.name, jobGuess, rawMap);
+    // Override with exact verified FM27 role stars where recorded in FM27_RAW_PAYLOAD
+    for (const [cid, st] of Object.entries(entry.verifiedRoles) as [TrainingCategoryId, number][]) {
+      if (typeof st === "number") {
+        built.ratings[cid] = { stars: st, score: Math.round(st * 60) };
+      }
+    }
+    return built;
+  }
+
+  // Star-only verified DB coach: use exact recorded stars (4.0★–5.0★) and conservative 2.0★ on unrecorded off-specialist roles
+  const elig = classifyStaffJobEligibility(jobGuess);
+  const ratings = {} as Record<TrainingCategoryId, { stars: number; score: number }>;
+  for (const cat of trainingCategories) {
+    const st = entry.verifiedRoles[cat.id] ?? 2.0;
+    ratings[cat.id] = { stars: st, score: Math.round(st * 60) };
+  }
+
+  return {
+    id: `db_${entry.id}_${Date.now()}`,
+    name: entry.name,
+    job: jobGuess,
+    nums: null,
+    levels: null,
+    ratings,
+    bestRole: entry.bestRole,
+    bestStars: entry.maxStars,
+    ...elig
+  };
+}
+
 export function parseFmStaffHtmlOrTsv(input: string): {
   coaches: ImportedStaffMember[];
   detectedAttrs: number;
@@ -642,13 +661,12 @@ export function parseFmStaffHtmlOrTsv(input: string): {
 } {
   const trimmed = input.trim();
   if (!trimmed) {
-    return { coaches: [], detectedAttrs: 0, error: "Paste or drop an FM Ctrl+P (.html) file or tab-separated staff table." };
+    return { coaches: [], detectedAttrs: 0 };
   }
 
   let rows: string[][] = [];
 
   if (trimmed.includes("<table") || trimmed.includes("<tr")) {
-    // Clean regex/DOM-safe table extractor that works in both Node (tests) and Browser!
     const trMatches = trimmed.match(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi) || [];
     for (const tr of trMatches) {
       const cells = tr.match(/<t[hd]\b[^>]*>[\s\S]*?<\/t[hd]>/gi) || [];
@@ -673,11 +691,10 @@ export function parseFmStaffHtmlOrTsv(input: string): {
     return {
       coaches: [],
       detectedAttrs: 0,
-      error: "Could not find a header row + staff rows. In FM, open Staff → Overview, press Ctrl+P → Web Page (.html), and drop that file here."
+      error: "Include a header row plus at least one coach row (or search & add coaches from the database box above)."
     };
   }
 
-  // Locate header row (first row containing at least 2 coaching attribute columns)
   let headerIdx = 0;
   let colMap: (AttributeKey | "name" | "job" | null)[] = [];
   let attrColCount = 0;
@@ -696,7 +713,7 @@ export function parseFmStaffHtmlOrTsv(input: string): {
     return {
       coaches: [],
       detectedAttrs: attrColCount,
-      error: "Found table rows, but fewer than 2 coaching attribute columns matched (make sure your FM view includes Attacking, Defending, Tactical, Technical, Authority, Determination, Motivating, etc.)."
+      error: "Found table rows, but fewer than 2 coaching attribute columns matched (include columns like Attacking, Defending, Tactical, Technical, Authority, Determination, Motivating)."
     };
   }
 
@@ -716,7 +733,6 @@ export function parseFmStaffHtmlOrTsv(input: string): {
     });
 
     if (!name) name = row[0] || `Coach ${r}`;
-    // Skip duplicate header lines FM sometimes prints per page
     if (name.toLowerCase() === "name") continue;
 
     coaches.push(buildImportedStaffMember(`imp_${r}`, name, job, rawAttrs));
@@ -740,14 +756,13 @@ export interface RoleSlotAssignment {
     natCode: string;
     age: number;
     stars: number;
-    a12: number[];
   }[];
 }
 
 export interface OptimizerRulesConfig {
-  seniorOnly?: boolean; // default true: exclude U21/U19/Youth/Scout/Physio/HoYD
-  includeAssMan?: boolean; // default true: include Manager & Assistant Manager
-  enforceJobLocks?: boolean; // default true: GK Coach -> GK only, Fitness Coach -> Fitness only, SP Coach -> SP only
+  seniorOnly?: boolean;
+  includeAssMan?: boolean;
+  enforceJobLocks?: boolean;
 }
 
 export interface SquadOptimizationResult {
@@ -774,10 +789,10 @@ export function solveOptimalStaffAssignments(
   );
   const ownedNormNames = new Set(allCoaches.map((c) => stripAccents(c.name)));
 
-  const roles = trainingCategories.map((c) => c.id); // 9 roles
-  const R = roles.length; // 9
+  const roles = trainingCategories.map((c) => c.id);
+  const R = roles.length;
   const N = coaches.length;
-  const FULL_MASK = (1 << R) - 1; // 511
+  const FULL_MASK = (1 << R) - 1;
 
   const NEG_INF = -1e15;
   let dp = new Float64Array(1 << R).fill(NEG_INF);
@@ -807,7 +822,7 @@ export function solveOptimalStaffAssignments(
         const gain =
           1_000_000 +
           rt.stars * 10_000 +
-          rt.score * 15 +
+          rt.score * 5 +
           (rt.stars >= 4.0 ? 800 : rt.stars <= 2.5 ? -1500 : 0);
 
         const cand = base + gain;
@@ -853,7 +868,6 @@ export function solveOptimalStaffAssignments(
     const isWeak = !assigned || stars < 4.0;
     const rawKey = CAT_ID_TO_RAW[catId];
 
-    // Pull top 3 Free Agent specialists NOT already in the user's club squad!
     const recs = FM27_RAW_PAYLOAD.coaches
       .filter(
         (c) =>
@@ -864,17 +878,13 @@ export function solveOptimalStaffAssignments(
       )
       .sort((a, b) => (b.r[rawKey] || 0) - (a.r[rawKey] || 0))
       .slice(0, 3)
-      .map((c) => {
-        const s = c.r[rawKey] || 4.0;
-        return {
-          id: c.id,
-          name: c.n,
-          natCode: c.nc,
-          age: c.a,
-          stars: s,
-          a12: calibrateA12FromRoles(c.r, s, c.a12)
-        };
-      });
+      .map((c) => ({
+        id: c.id,
+        name: c.n,
+        natCode: c.nc,
+        age: c.a,
+        stars: c.r[rawKey] || 4.0
+      }));
 
     return {
       categoryId: catId,
@@ -899,12 +909,12 @@ export function solveOptimalStaffAssignments(
   };
 }
 
-// Realistic 9-Row Sample Club Export (8 Senior + 1 U21 Coach auto-filtered!)
+// Verified 9-Row Sample Club Lineup (8 Senior Coaches + 1 U21 Coach auto-filtered; synced to real FM27 word bands)
 export const SAMPLE_CLUB_HTML_TSV = [
   "Name\tRole\tAttacking\tDefending\tFitness\tGoalkeeping\tPossession\tSet Pieces\tTactical\tTechnical\tAuthority\tDetermination\tMotivating\tTactical Knowledge",
-  "Kolo Touré\tFirst Team Coach\tAverage\tVery Good\tReasonable\tUnsuited\tGood\tReasonable\tGood\tGood\tAverage\tOutstanding\tGood\tAverage",
-  "Rodolfo Borrell\tAssistant Manager\tVery Good\tGood\tAverage\tReasonable\tGood\tAverage\tGood\tElite\tGood\tVery Good\tVery Good\tGood",
-  "Dennis Bergkamp\tCoach\tVery Good\tReasonable\tUnsuited\tUnsuited\tVery Good\tUnsuited\tAverage\tElite\tUnsuited\tOutstanding\tGood\tUnsuited",
+  "Rodolfo Borrell\tAssistant Manager\tVery Good\tGood\tAverage\tReasonable\tGood\tAverage\tGood\tOutstanding\tGood\tVery Good\tVery Good\tGood",
+  "Giuseppe Baresi\tCoach\tGood\tOutstanding\tCompetent\tUnsuited\tGood\tReasonable\tOutstanding\tGood\tOutstanding\tOutstanding\tOutstanding\tGood",
+  "Kolo Touré\tFirst Team Coach\tGood\tVery Good\tReasonable\tUnsuited\tGood\tReasonable\tGood\tGood\tAverage\tOutstanding\tGood\tAverage",
   "Simon Bitcon\tFitness Coach\tReasonable\tReasonable\tOutstanding\tUnsuited\tAverage\tReasonable\tAverage\tAverage\tVery Good\tVery Good\tOutstanding\tAverage",
   "Iñaki Caña\tGK Coach\tUnsuited\tReasonable\tReasonable\tOutstanding\tAverage\tReasonable\tAverage\tGood\tVery Good\tVery Good\tVery Good\tGood",
   "Steve Round\tCoach\tGood\tGood\tCompetent\tUnsuited\tGood\tCompetent\tVery Good\tAverage\tVery Good\tVery Good\tGood\tVery Good",

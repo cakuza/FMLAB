@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { attributeLevels } from "@/lib/attributeLevels";
 import {
   GK_TECH_KEYS,
   type ImportedSquadPlayer,
@@ -78,17 +77,12 @@ const ARCHETYPES: {
     label: "Modern Sweeper GK",
     pos: "gk",
     patch: {
-      aerialReach: 16, commandOfArea: 16, communication: 15, handling: 16, kicking: 17, oneOnOnes: 17, reflexes: 18, passing: 15, firstTouch: 14,
+      aerialReach: 16, commandOfArea: 16, communication: 15, handling: 16, kicking: 17, oneOnOnes: 17, reflexes: 18, rushingOut: 16, passing: 15, firstTouch: 14,
       anticipation: 16, composure: 16, concentration: 16, decisions: 16, positioning: 16,
       acceleration: 15, agility: 18, pace: 14
     }
   }
 ];
-
-function numToLevelIdx(n: number): number {
-  const idx = attributeLevels.findIndex((l) => n <= l.maxValue);
-  return idx >= 0 ? idx : 7;
-}
 
 function buildPlayerAttrs(patch?: Partial<Record<PlayerAttrKey, number>>): Record<PlayerAttrKey, number> {
   const out = {} as Record<PlayerAttrKey, number>;
@@ -98,25 +92,12 @@ function buildPlayerAttrs(patch?: Partial<Record<PlayerAttrKey, number>>): Recor
   return out;
 }
 
-function buildPlayerLevels(nums: Record<PlayerAttrKey, number>): Record<PlayerAttrKey, number> {
-  const out = {} as Record<PlayerAttrKey, number>;
-  (Object.keys(PLAYER_ATTR_LABELS) as PlayerAttrKey[]).forEach((k) => {
-    out[k] = numToLevelIdx(nums[k]);
-  });
-  return out;
-}
-
 export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode }) {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
-  const scale = "nums" as "nums" | "words";
   const [pos, setPos] = useState<PlayerPosGroup>("w");
   const [attrs, setAttrs] = useState<Record<PlayerAttrKey, number>>(() =>
     buildPlayerAttrs(ARCHETYPES[0].patch)
   );
-  const [levels, setLevels] = useState<Record<PlayerAttrKey, number>>(() =>
-    buildPlayerLevels(buildPlayerAttrs(ARCHETYPES[0].patch))
-  );
-  const [useMeta, setUseMeta] = useState<boolean>(false);
   const [selectedIpId, setSelectedIpId] = useState<string | null>(null);
   const [selectedOopId, setSelectedOopId] = useState<string | null>(null);
   const [inspectPhase, setInspectPhase] = useState<"ip" | "oop">("ip");
@@ -167,7 +148,6 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
 
   const applySquadPlayer = (sp: ImportedSquadPlayer, label: string) => {
     setAttrs((prev) => ({ ...prev, ...(sp.patch as Record<PlayerAttrKey, number>) }));
-    setLevels((prev) => ({ ...prev, ...(sp.levelsPatch as Record<PlayerAttrKey, number>) }));
     setActivePreset(null);
     setSelectedSquadId(sp.id);
     showToast(`Loaded ${sp.name} (${sp.matched} attributes · ${label})`);
@@ -185,12 +165,11 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
     }
     const res = parsePastedPlayerAttributes(raw);
     if (res.matched === 0) {
-      setScanStatus("Could not match player attributes yet. Crop around Technical/Mental/Physical columns or drop an FM Ctrl+P (.html) file.");
+      setScanStatus("Could not match player attributes yet. Crop around Technical/Mental/Physical columns or paste attribute lines.");
       return false;
     }
     setSquadPlayers([]);
     setAttrs((prev) => ({ ...prev, ...(res.patch as Record<PlayerAttrKey, number>) }));
-    setLevels((prev) => ({ ...prev, ...(res.levelsPatch as Record<PlayerAttrKey, number>) }));
     setActivePreset(null);
     setImportOpen(false);
     setPasteRaw("");
@@ -201,7 +180,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
 
   const runPlayerImageOcr = async (file: File) => {
     setScanBusy(true);
-    setScanStatus("Scanning player screenshot locally in browser ($0 dual-pass OCR)...");
+    setScanStatus("Scanning player screenshot locally in browser...");
     try {
       const { invertedText, rawText } = await runDualPassBrowserOcr(file, (msg) => setScanStatus(msg));
       const invCnt = parsePastedPlayerAttributes(invertedText).matched;
@@ -209,10 +188,20 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
       const bestText = rawCnt > invCnt ? rawText : invertedText;
       applyParsedAttributes(bestText, "Screenshot OCR");
     } catch {
-      setScanStatus("OCR script unavailable offline — paste text or drop an FM .html export below.");
+      setScanStatus("OCR script unavailable offline — paste text or upload a table file below.");
     } finally {
       setScanBusy(false);
     }
+  };
+
+  const handleDroppedFile = (file: File) => {
+    if (file.type.startsWith("image/")) {
+      runPlayerImageOcr(file);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => applyParsedAttributes(String(reader.result || ""), file.name);
+    reader.readAsText(file);
   };
 
   useEffect(() => {
@@ -236,23 +225,14 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const effectiveAttrs = useMemo(() => {
-    if (scale === "nums") return attrs;
-    const out = {} as Record<PlayerAttrKey, number>;
-    (Object.keys(PLAYER_ATTR_LABELS) as PlayerAttrKey[]).forEach((k) => {
-      out[k] = Math.round(attributeLevels[levels[k]]?.estimatedValue ?? 12);
-    });
-    return out;
-  }, [scale, attrs, levels]);
-
   const { ipRanked, oopRanked } = useMemo(
-    () => scorePlayerRoles(pos, effectiveAttrs, useMeta),
-    [pos, effectiveAttrs, useMeta]
+    () => scorePlayerRoles(pos, attrs),
+    [pos, attrs]
   );
 
   const crossPitchRanked = useMemo(
-    () => scoreBestAcrossAllPositions(effectiveAttrs, useMeta, pos === "gk"),
-    [effectiveAttrs, useMeta, pos]
+    () => scoreBestAcrossAllPositions(attrs, pos === "gk"),
+    [attrs, pos]
   );
 
   const activeIp = useMemo(
@@ -265,43 +245,24 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
   );
 
   const inspected = inspectPhase === "ip" ? activeIp : activeOop;
-  const dualSynergy = useMemo(() => {
-    if (!activeIp || !activeOop) return 0;
-    return Math.round(((activeIp.activeFit + activeOop.activeFit) / 2) * 10) / 10;
-  }, [activeIp, activeOop]);
-
   const topPitchPos = crossPitchRanked[0];
 
   const stepAttr = (k: PlayerAttrKey, dir: -1 | 1) => {
     setActivePreset(null);
-    if (scale === "nums") {
-      const next = Math.min(20, Math.max(1, (attrs[k] ?? 12) + dir));
-      setAttrs((prev) => ({ ...prev, [k]: next }));
-      setLevels((prev) => ({ ...prev, [k]: numToLevelIdx(next) }));
-    } else {
-      const next = Math.min(7, Math.max(0, (levels[k] ?? 3) + dir));
-      setLevels((prev) => ({ ...prev, [k]: next }));
-      setAttrs((prev) => ({
-        ...prev,
-        [k]: Math.round(attributeLevels[next].estimatedValue)
-      }));
-    }
+    const next = Math.min(20, Math.max(1, (attrs[k] ?? 12) + dir));
+    setAttrs((prev) => ({ ...prev, [k]: next }));
   };
 
   const applyPreset = (a: (typeof ARCHETYPES)[number]) => {
     setPos(a.pos);
-    const built = buildPlayerAttrs(a.patch);
-    setAttrs(built);
-    setLevels(buildPlayerLevels(built));
+    setAttrs(buildPlayerAttrs(a.patch));
     setSelectedIpId(null);
     setSelectedOopId(null);
     setActivePreset(a.id);
   };
 
   const resetAll12 = () => {
-    const built = buildPlayerAttrs();
-    setAttrs(built);
-    setLevels(buildPlayerLevels(built));
+    setAttrs(buildPlayerAttrs());
     setActivePreset(null);
   };
 
@@ -334,15 +295,10 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
   const totalPosCoreCount = visibleTechKeys.length + visibleMentalKeys.length + visiblePhysicalKeys.length;
   const totalAllCount = techKeys.length + MENTAL_PLAYER_KEYS.length + PHYSICAL_PLAYER_KEYS.length;
 
-  // In Words (FM27) mode, use spacious 2-column grid so "Outstanding" + "First Touch KEY" never truncate!
-  const gridClass = scale === "nums" ? "iw-attr-grid iw-attr-grid-3" : "iw-attr-grid";
-
   const renderAttr = (k: PlayerAttrKey) => {
     const isKey = inspected?.role.key.includes(k) ?? false;
     const isPref = !isKey && (inspected?.role.pref.includes(k) ?? false);
-    const v = effectiveAttrs[k] ?? 12;
-    const lvlIdx = scale === "nums" ? numToLevelIdx(attrs[k]) : levels[k];
-    const wordLbl = attributeLevels[lvlIdx]?.label ?? "Average";
+    const v = attrs[k] ?? 12;
 
     return (
       <div
@@ -354,11 +310,11 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
           {isKey && <span className="iw-wgt-pill is-primary">KEY</span>}
           {isPref && <span className="iw-wgt-pill is-support">PREF</span>}
         </div>
-        <div className={`iw-stepper ${scale === "nums" ? "is-num" : "is-word-compact"}`}>
+        <div className="iw-stepper is-num">
           <button
             type="button"
             className="iw-step-btn"
-            disabled={scale === "nums" ? attrs[k] <= 1 : levels[k] <= 0}
+            disabled={v <= 1}
             onClick={() => stepAttr(k, -1)}
             aria-label={`Decrease ${PLAYER_ATTR_LABELS[k]}`}
           >
@@ -371,12 +327,12 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
               color: v >= 16 ? "var(--accent-ink)" : v <= 7 ? "var(--ink-3)" : "var(--ink-1)"
             }}
           >
-            {scale === "nums" ? attrs[k] : wordLbl}
+            {v}
           </span>
           <button
             type="button"
             className="iw-step-btn"
-            disabled={scale === "nums" ? attrs[k] >= 20 : levels[k] >= 7}
+            disabled={v >= 20}
             onClick={() => stepAttr(k, 1)}
             aria-label={`Increase ${PLAYER_ATTR_LABELS[k]}`}
           >
@@ -393,7 +349,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
         <div className="iw-h1-wrap">
           <h1 className="iw-h1">FM27 Dual-Phase Role Fit</h1>
           <span className="iw-h1-sub">
-            40 In-Possession + 39 Out-of-Possession roles
+            40 In-Possession + 39 Out-of-Possession roles (1–20 Key &amp; Preferable scale)
           </span>
         </div>
 
@@ -405,31 +361,14 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
               setImportOpen((v) => !v);
               setScanStatus("");
             }}
-            title="Press Ctrl+V with a player screenshot, or drop an FM Ctrl+P .html export"
+            title="Press Ctrl+V with a player screenshot, paste attributes, or import a squad table"
           >
-            <span>Scan Screenshot / .html</span>
+            <span>Scan Screenshot / Import</span>
           </button>
 
-          <div className="iw-soft-seg" role="group" aria-label="Scoring formula">
-            <button
-              type="button"
-              className={!useMeta ? "is-active" : ""}
-              onClick={() => setUseMeta(false)}
-              title="Standard 3x Key / 1x Preferable attribute fit"
-            >
-              Role Fit
-            </button>
-            <button
-              type="button"
-              className={useMeta ? "is-active" : ""}
-              onClick={() => setUseMeta(true)}
-            >
-              + Pace &amp; Physical
-            </button>
-          </div>
           <Fm27InfoTip
-            content="Role Fit scores FM27's highlighted Key (3x) and Preferable (1x) attributes for each role. + Pace & Physical blends Role Fit with match-engine Pace, Acceleration, Jumping Reach & Stamina."
-            label="About Role Fit vs Pace and Physical"
+            content="Scores every FM27 role directly on Football Manager's 1–20 attribute scale using FM's highlighted Key (3x weight) and Preferable (1x weight) attributes — no invented percentages."
+            label="How 1–20 Role Fit works"
           />
 
           <div className="iw-soft-seg" role="group" aria-label="Theme">
@@ -460,18 +399,18 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
       <Fm27QuickStart
         steps={[
           "Click your player's Pitch Position below (GK to ST)",
-          "Adjust core stats (or press Ctrl+V with a player screenshot)",
-          "Read their #1 In-Possession + Out-of-Possession role pair"
+          "Adjust 1–20 stats (or press Ctrl+V with a player screenshot)",
+          "Compare In-Possession & Out-of-Possession 1–20 role averages"
         ]}
         rightAction={
           squadPlayers.length > 1 ? (
             <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--ink-2)" }}>
-              <span>Squad (.html):</span>
+              <span>Imported Squad:</span>
               <select
                 value={selectedSquadId}
                 onChange={(e) => {
                   const sp = squadPlayers.find((p) => p.id === e.target.value);
-                  if (sp) applySquadPlayer(sp, "Squad HTML");
+                  if (sp) applySquadPlayer(sp, "Squad Table");
                 }}
                 style={{
                   height: 26,
@@ -495,13 +434,22 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
       />
 
       {importOpen && (
-        <div className="iw-dropzone" style={{ marginBottom: 14 }}>
+        <div
+          className="iw-dropzone"
+          style={{ marginBottom: 14 }}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            const f = e.dataTransfer?.files?.[0];
+            if (f) handleDroppedFile(f);
+          }}
+        >
           <div style={{ flex: "1 1 300px", minWidth: 0 }}>
             <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--ink-1)" }}>
-              1-Click Player Import: Screenshot OCR (<code>Ctrl+V</code>) or FM <code>Ctrl+P</code> (<code>.html</code>)
+              Player Import: Screenshot OCR (<code>Ctrl+V</code>), Paste Stats, or Table File (<code>.html</code> / <code>.csv</code>)
             </div>
             <p style={{ fontSize: 12, color: "var(--ink-3)", margin: "3px 0 0", lineHeight: 1.45 }}>
-              Press <strong>Ctrl+V</strong> anywhere after snipping a player&apos;s <code>1–20</code> attribute screen, upload a screenshot, or drop an FM <code>.html</code> squad/player export.
+              Press <strong>Ctrl+V</strong> anywhere after snipping a player&apos;s <code>1–20</code> attribute screen, drag &amp; drop an image or exported squad table (from FM View Exporter / FM24), or paste text below.
             </p>
             {scanStatus && (
               <div style={{ fontSize: 12, color: "var(--accent-ink)", marginTop: 4 }}>{scanStatus}</div>
@@ -525,10 +473,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
               style={{ display: "none" }}
               onChange={(e) => {
                 const f = e.target.files?.[0];
-                if (!f) return;
-                const reader = new FileReader();
-                reader.onload = () => applyParsedAttributes(String(reader.result || ""), f.name);
-                reader.readAsText(f);
+                if (f) handleDroppedFile(f);
               }}
             />
             <button
@@ -544,7 +489,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
               className="iw-chip"
               onClick={() => htmlFileRef.current?.click()}
             >
-              <span>Choose .html Export</span>
+              <span>Import Table (.html / .csv)</span>
             </button>
           </div>
           <div style={{ width: "100%" }}>
@@ -627,7 +572,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
                   type="button"
                   className={attrFilter === "pos" ? "is-active" : ""}
                   onClick={() => setAttrFilter("pos")}
-                  title="Show only attributes weighted by at least one role at this pitch position"
+                  title="Show only attributes highlighted by at least one role at this pitch position"
                 >
                   Position Stats ({attrFilter === "pos" ? totalPosCoreCount : posRelevantSet.size})
                 </button>
@@ -658,7 +603,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
               </div>
             </div>
           </div>
-          <div className={gridClass}>{visibleTechKeys.map((k) => renderAttr(k))}</div>
+          <div className="iw-attr-grid iw-attr-grid-3">{visibleTechKeys.map((k) => renderAttr(k))}</div>
 
           <div className="iw-sec-head">
             <h2 className="iw-sec-title">Mental Attributes ({visibleMentalKeys.length} · A–Z)</h2>
@@ -666,12 +611,12 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
               Highlighting: <strong style={{ color: "var(--ink-2)" }}>{inspected?.role.name}</strong>
             </span>
           </div>
-          <div className={gridClass}>{visibleMentalKeys.map((k) => renderAttr(k))}</div>
+          <div className="iw-attr-grid iw-attr-grid-3">{visibleMentalKeys.map((k) => renderAttr(k))}</div>
 
           <div className="iw-sec-head">
             <h2 className="iw-sec-title">Physical Attributes ({visiblePhysicalKeys.length} · A–Z)</h2>
           </div>
-          <div className={gridClass}>{visiblePhysicalKeys.map((k) => renderAttr(k))}</div>
+          <div className="iw-attr-grid iw-attr-grid-3">{visiblePhysicalKeys.map((k) => renderAttr(k))}</div>
 
           {/* Sticky Mobile Live Bar */}
           <div
@@ -697,13 +642,13 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
               <strong className="tabular" style={{ fontSize: 13.5, color: "var(--accent-ink)" }}>
-                {dualSynergy.toFixed(1)}% Fit ↓
+                {activeIp?.score20.toFixed(1)} / 20 ↓
               </strong>
             </span>
           </div>
         </div>
 
-        {/* Sticky Dual-Phase Role Result Panel */}
+        {/* Sticky Dual-Phase Role Result Panel — Authentic 1.0–20.0 FM Scale (Zero Fake Percentages) */}
         <aside ref={resultPanelRef} className="iw-result-panel" aria-label="Dual-phase role suitability results">
           <div>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
@@ -715,7 +660,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
                 className="iw-reset-btn"
                 onClick={() => {
                   copyPlainText(
-                    `FM27 Dual-Phase Role Fit (${pos.toUpperCase()}): IP ${activeIp?.role.name} (${activeIp?.activeFit}%) + OOP ${activeOop?.role.name} (${activeOop?.activeFit}%) · Synergy ${dualSynergy}%`
+                    `FM27 Dual-Phase Role Fit (${pos.toUpperCase()}): IP ${activeIp?.role.name} (${activeIp?.score20.toFixed(1)}/20, Key Avg ${activeIp?.keyAvg.toFixed(1)}) + OOP ${activeOop?.role.name} (${activeOop?.score20.toFixed(1)}/20)`
                   );
                   showToast("Copied dual-phase role pairing");
                 }}
@@ -737,10 +682,19 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
                 <div>
                   <div style={{ fontSize: 10.5, color: "var(--accent-ink)", fontWeight: 700 }}>IN POSSESSION</div>
                   <div style={{ fontSize: 15, fontWeight: 600 }}>{activeIp?.role.name}</div>
+                  <div style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 2 }}>
+                    Key Avg: <strong className="tabular">{activeIp?.keyAvg.toFixed(1)}</strong>
+                    {activeIp?.prefAvg !== null && activeIp?.prefAvg !== undefined && (
+                      <> · Pref Avg: <span className="tabular">{activeIp.prefAvg.toFixed(1)}</span></>
+                    )}
+                  </div>
                 </div>
-                <strong className="tabular" style={{ fontSize: 19, color: "var(--accent-ink)" }}>
-                  {activeIp?.activeFit.toFixed(1)}%
-                </strong>
+                <div style={{ textAlign: "right" }}>
+                  <strong className="tabular" style={{ fontSize: 19, color: "var(--accent-ink)" }}>
+                    {activeIp?.score20.toFixed(1)}
+                  </strong>
+                  <span style={{ fontSize: 11.5, color: "var(--ink-3)", marginLeft: 3 }}>/ 20</span>
+                </div>
               </div>
 
               <div style={{ height: 1, background: "var(--line)", margin: "9px 0" }} />
@@ -749,17 +703,16 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
                 <div>
                   <div style={{ fontSize: 10.5, color: "#60a5fa", fontWeight: 700 }}>OUT OF POSSESSION</div>
                   <div style={{ fontSize: 15, fontWeight: 600 }}>{activeOop?.role.name}</div>
+                  <div style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 2 }}>
+                    Key Avg ({activeOop?.role.key.length} stats): <strong className="tabular">{activeOop?.keyAvg.toFixed(1)}</strong>
+                  </div>
                 </div>
-                <strong className="tabular" style={{ fontSize: 19, color: "#93c5fd" }}>
-                  {activeOop?.activeFit.toFixed(1)}%
-                </strong>
-              </div>
-
-              <div style={{ marginTop: 9, fontSize: 11.5, color: "var(--ink-3)", display: "flex", justifyContent: "space-between" }}>
-                <span>Average Role Fit</span>
-                <strong className="tabular" style={{ color: "var(--ink-1)" }}>
-                  {dualSynergy.toFixed(1)}%
-                </strong>
+                <div style={{ textAlign: "right" }}>
+                  <strong className="tabular" style={{ fontSize: 19, color: "#93c5fd" }}>
+                    {activeOop?.score20.toFixed(1)}
+                  </strong>
+                  <span style={{ fontSize: 11.5, color: "var(--ink-3)", marginLeft: 3 }}>/ 20</span>
+                </div>
               </div>
             </div>
 
@@ -770,11 +723,11 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
                   <span style={{ fontSize: 11.5, color: "var(--ink-2)" }}>
                     {topPitchPos.pos !== pos ? (
                       <>
-                        Retrain alert: scores <strong style={{ color: "var(--accent-ink)" }}>{topPitchPos.synergy.toFixed(1)}%</strong> at{" "}
-                        <strong>{topPitchPos.posShort}</strong>!
+                        Retrain check: averages <strong className="tabular" style={{ color: "var(--accent-ink)" }}>{topPitchPos.pairScore20.toFixed(1)}/20</strong> at{" "}
+                        <strong>{topPitchPos.posShort}</strong>
                       </>
                     ) : (
-                      <>Natural best fit across all 7 outfield positions ({topPitchPos.posShort})</>
+                      <>Highest role average across all 7 outfield positions ({topPitchPos.posShort})</>
                     )}
                   </span>
                   <button
@@ -803,7 +756,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
                           <strong>{cp.posShort}:</strong> {cp.bestIp.role.name} + {cp.bestOop.role.name}
                         </span>
                         <strong className="tabular" style={{ fontSize: 12, color: "var(--accent-ink)", flexShrink: 0 }}>
-                          {cp.synergy.toFixed(1)}%
+                          {cp.pairScore20.toFixed(1)} / 20
                         </strong>
                       </button>
                     ))}
@@ -824,7 +777,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
                   marginBottom: 6
                 }}
               >
-                In Possession Roles ({ipRanked.length})
+                In Possession Roles ({ipRanked.length}) · 3× Key + 1× Pref
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
                 {ipRanked.map((r, idx) => {
@@ -858,7 +811,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
                         {r.role.shapeLock && <span className="iw-pers-tag">{r.role.shapeLock}</span>}
                       </span>
                       <strong className="tabular" style={{ fontSize: 12.5, color: idx === 0 ? "var(--accent-ink)" : "var(--ink-2)" }}>
-                        {r.activeFit.toFixed(1)}%
+                        {r.score20.toFixed(1)}
                       </strong>
                     </button>
                   );
@@ -878,7 +831,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
                   marginBottom: 6
                 }}
               >
-                Out of Possession Roles ({oopRanked.length})
+                Out of Possession Roles ({oopRanked.length}) · Key Avg
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
                 {oopRanked.map((r, idx) => {
@@ -912,7 +865,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
                         {r.role.shapeLock && <span className="iw-pers-tag">{r.role.shapeLock}</span>}
                       </span>
                       <strong className="tabular" style={{ fontSize: 12.5, color: idx === 0 ? "var(--accent-ink)" : "var(--ink-2)" }}>
-                        {r.activeFit.toFixed(1)}%
+                        {r.score20.toFixed(1)}
                       </strong>
                     </button>
                   );

@@ -1,7 +1,7 @@
 // Authentic FM27 & FM26 Backroom Staff Hiring Checker
-// Verified against Football Manager's in-game "Highlight key attributes for role" system:
+// Verified against Football Manager 27's in-game "Highlight key attributes for role" system:
 // Non-coaching staff (Scouts, Physios, Sports Scientists, Analysts, HoYD, Loan Managers) DO NOT have star ratings
-// or percentage formulas in FM's code. FM evaluates them strictly by Key Attributes + Tie-Breakers (+ Personality/Formation for HoYD).
+// or percentage formulas in FM's code. FM evaluates them strictly by highlighted Key Attributes (+ Personality/Formation for HoYD).
 
 import { attributeLevels } from "./attributeLevels";
 import { matchFuzzyWordBand } from "./fm27StaffOptimizer";
@@ -15,10 +15,7 @@ export type BackroomAttrKey =
   | "sportsScience"
   | "analyzingData"
   | "peopleManagement"
-  | "negotiating"
   | "tacticalKnowledge"
-  | "fitness"
-  | "authority"
   | "determination"
   | "motivating";
 
@@ -37,12 +34,9 @@ export const BACKROOM_ATTR_LABELS: Record<BackroomAttrKey, string> = {
   wwy: "Working With Youngsters",
   physiotherapy: "Physiotherapy",
   sportsScience: "Sports Science",
-  analyzingData: "Analyzing Data",
+  analyzingData: "Analysing Data",
   peopleManagement: "People Management",
-  negotiating: "Negotiating",
   tacticalKnowledge: "Tactical Knowledge",
-  fitness: "Fitness Coaching",
-  authority: "Authority",
   determination: "Determination",
   motivating: "Motivating"
 };
@@ -62,7 +56,7 @@ export const BACKROOM_ROLES: BackroomRoleDef[] = [
     shortName: "Scout",
     fullName: "Scout / Chief Scout",
     inGameTruth:
-      "FM highlights Judging Player Ability & Judging Player Potential. Adaptability is only highlighted when sending a scout to unfamiliar foreign countries.",
+      "FM27 highlights Judging Player Ability, Judging Player Potential & Adaptability for foreign scouting and Chief Scouts. Adaptability is not needed if scouting your domestic league only.",
     keyKeys: ["jpa", "jpp", "adaptability"],
     tieBreakerKeys: ["tacticalKnowledge", "determination"]
   },
@@ -71,7 +65,7 @@ export const BACKROOM_ROLES: BackroomRoleDef[] = [
     shortName: "HoYD",
     fullName: "Head of Youth Development",
     inGameTruth:
-      "FM highlights Working With Youngsters, Judging Potential & Judging Ability — AND his Personality & Preferred Formation directly shape your annual Youth Intake.",
+      "FM27 highlights Working With Youngsters, Judging Potential & Judging Ability — AND his Personality & Preferred Formation directly shape your annual Youth Intake.",
     keyKeys: ["wwy", "jpp", "jpa"],
     tieBreakerKeys: ["determination"]
   },
@@ -80,7 +74,7 @@ export const BACKROOM_ROLES: BackroomRoleDef[] = [
     shortName: "Physio",
     fullName: "Physio / Head Physio",
     inGameTruth:
-      "FM highlights ONLY Physiotherapy for rehab speed. People Management, Determination & Motivating are minor tie-breakers only if appointing a Head Physio.",
+      "FM27 highlights ONLY Physiotherapy for injury rehabilitation speed. People Management, Determination & Motivating act only as minor tie-breakers if appointing a Head Physio.",
     keyKeys: ["physiotherapy"],
     tieBreakerKeys: ["peopleManagement", "determination", "motivating"]
   },
@@ -89,17 +83,17 @@ export const BACKROOM_ROLES: BackroomRoleDef[] = [
     shortName: "Sports Scientist",
     fullName: "Sports Scientist",
     inGameTruth:
-      "FM highlights Sports Science to reduce fatigue and muscular injury risk. Fitness & Determination act only as minor tie-breakers.",
+      "FM27 highlights ONLY Sports Science to manage training load, fatigue & muscular injury risk (Medical staff do not have a Fitness Coaching attribute).",
     keyKeys: ["sportsScience"],
-    tieBreakerKeys: ["fitness", "determination"]
+    tieBreakerKeys: ["determination"]
   },
   {
     id: "analyst",
     shortName: "Analyst",
     fullName: "Performance / Recruitment Analyst",
     inGameTruth:
-      "FM highlights Analyzing Data alongside Tactical Knowledge (for Match/Performance Analysts) and Judging Player Ability (for Recruitment Analysts).",
-    keyKeys: ["analyzingData", "tacticalKnowledge", "jpa"],
+      "FM27 separates Performance Analysts (Analysing Data + Tactical Knowledge for Next Match Info) from Recruitment Analysts (Analysing Data + Judging Player Ability).",
+    keyKeys: ["analyzingData", "tacticalKnowledge"],
     tieBreakerKeys: ["determination"]
   },
   {
@@ -107,9 +101,9 @@ export const BACKROOM_ROLES: BackroomRoleDef[] = [
     shortName: "Loan Manager",
     fullName: "Loan Manager",
     inGameTruth:
-      "FM highlights Working With Youngsters, People Management, Judging Potential, Judging Ability & Negotiating to arrange loan clubs and playing time.",
-    keyKeys: ["wwy", "peopleManagement", "jpp", "jpa", "negotiating"],
-    tieBreakerKeys: ["determination"]
+      "FM27 highlights 4 Key attributes on Loan Managers: Judging Player Ability, Judging Player Potential, People Management & Analysing Data.",
+    keyKeys: ["jpa", "jpp", "peopleManagement", "analyzingData"],
+    tieBreakerKeys: ["wwy", "determination"]
   }
 ];
 
@@ -128,7 +122,7 @@ export const HOYD_PERSONALITIES: {
   {
     id: "model_citizen",
     label: "Model Citizen / Model Pro",
-    note: "Best in FM: passes elite 15–20 hidden Professionalism (and 10–20 Temperament) to academy intakes."
+    note: "Best in FM: passes 15–20 hidden Professionalism (and 10–20 Temperament) to academy intakes."
   },
   {
     id: "professional",
@@ -142,8 +136,8 @@ export const HOYD_PERSONALITIES: {
   },
   {
     id: "balanced",
-    label: "Balanced / Driven",
-    note: "Neutral professionalism: won't contaminate intakes, though hidden Professionalism isn't guaranteed 15+."
+    label: "Balanced",
+    note: "Neutral baseline (hidden Professionalism ≤14). Caution: Driven or Ambitious without Evasive/Reserved media style can hide low Professionalism!"
   },
   {
     id: "poor",
@@ -164,12 +158,18 @@ export interface BackroomEvalResult {
   verdict: HiringVerdict;
   tone: "elite" | "good" | "warn" | "bad";
   activeKeyKeys: BackroomAttrKey[];
-  keyAvg: number; // internal sort helper (1-20), NOT shown as a fake % or star!
+  activeTieKeys: BackroomAttrKey[];
   summaryLine: string;
   actionTip: string;
 }
 
 export type ScoutAssignmentMode = "foreign" | "domestic";
+export type AnalystAssignmentMode = "performance" | "recruitment";
+
+function valToLevelIdx(n: number): number {
+  const idx = attributeLevels.findIndex((l) => n <= l.maxValue);
+  return idx >= 0 ? idx : 7;
+}
 
 export function evaluateAllBackroomRoles(
   nums: Record<BackroomAttrKey, number>,
@@ -177,27 +177,46 @@ export function evaluateAllBackroomRoles(
   levelIdxMap: Record<BackroomAttrKey, number>,
   hoydPers: HoydPersonalityTier,
   scoutMode: ScoutAssignmentMode = "foreign",
-  hoydFormationMatch = true
+  hoydFormationMatch = true,
+  analystMode: AnalystAssignmentMode = "performance"
 ): BackroomEvalResult[] {
+  const effectiveLevels = {} as Record<BackroomAttrKey, number>;
   const effectiveNums = {} as Record<BackroomAttrKey, number>;
+
   (Object.keys(BACKROOM_ATTR_LABELS) as BackroomAttrKey[]).forEach((k) => {
-    effectiveNums[k] =
-      scale === "nums"
-        ? nums[k]
-        : Math.round(attributeLevels[levelIdxMap[k]]?.estimatedValue ?? 10);
+    if (scale === "nums") {
+      const n = nums[k] ?? 13;
+      effectiveNums[k] = n;
+      effectiveLevels[k] = valToLevelIdx(n);
+    } else {
+      const lIdx = levelIdxMap[k] ?? 4;
+      effectiveLevels[k] = lIdx;
+      effectiveNums[k] = Math.round(attributeLevels[lIdx]?.estimatedValue ?? 13);
+    }
   });
 
   return BACKROOM_ROLES.map((role) => {
-    const activeKeyKeys =
-      role.id === "scout" && scoutMode === "domestic"
-        ? role.keyKeys.filter((k) => k !== "adaptability")
-        : role.keyKeys;
+    let activeKeyKeys = role.keyKeys;
+    let activeTieKeys = role.tieBreakerKeys;
 
-    const keyVals = activeKeyKeys.map((k) => effectiveNums[k] ?? 10);
-    const minKey = Math.min(...keyVals);
-    const avgKey = keyVals.reduce((s, v) => s + v, 0) / keyVals.length;
-    const tieVals = role.tieBreakerKeys.map((k) => effectiveNums[k] ?? 10);
-    const avgTie = tieVals.length ? tieVals.reduce((s, v) => s + v, 0) / tieVals.length : 10;
+    if (role.id === "scout" && scoutMode === "domestic") {
+      activeKeyKeys = ["jpa", "jpp"];
+    } else if (role.id === "analyst") {
+      if (analystMode === "recruitment") {
+        activeKeyKeys = ["analyzingData", "jpa"];
+        activeTieKeys = ["jpp", "determination"];
+      } else {
+        activeKeyKeys = ["analyzingData", "tacticalKnowledge"];
+        activeTieKeys = ["determination"];
+      }
+    }
+
+    // Transparent FM27 Word-Band Floor Rule (Zero invented weights or arbitrary decimal cutoffs):
+    // - Level 6+ (Outstanding 18–19 / Elite 20) on EVERY Key attribute -> World-Class Hire
+    // - Level 5+ (Very Good 15–17+) on EVERY Key attribute -> Strong First-Team Staff
+    // - Level 4+ (Good 12–14+) on EVERY Key attribute -> Solid Lower-League / Backup
+    // - Level 3 or lower (Average 9–11 or worse) on ANY Key attribute -> Avoid — Weak Key Stats
+    const minLevelIdx = Math.min(...activeKeyKeys.map((k) => effectiveLevels[k] ?? 3));
 
     let verdict: HiringVerdict;
     let tone: "elite" | "good" | "warn" | "bad";
@@ -205,13 +224,13 @@ export function evaluateAllBackroomRoles(
     if (role.id === "hoyd" && hoydPers === "poor") {
       verdict = "Avoid — HoYD Personality Trap";
       tone = "bad";
-    } else if (avgKey >= 17.5 && minKey >= 15) {
+    } else if (minLevelIdx >= 6) {
       verdict = "World-Class Hire";
       tone = "elite";
-    } else if (avgKey >= 14.5 && minKey >= 12) {
+    } else if (minLevelIdx >= 5) {
       verdict = "Strong First-Team Staff";
       tone = "good";
-    } else if (avgKey >= 11.5) {
+    } else if (minLevelIdx >= 4) {
       verdict = "Solid Lower-League / Backup";
       tone = "warn";
     } else {
@@ -224,13 +243,13 @@ export function evaluateAllBackroomRoles(
       tone = "good";
     }
 
-    // Weakest key attribute check for plain-English advice
     let weakestKey = activeKeyKeys[0];
     for (const k of activeKeyKeys) {
-      if ((effectiveNums[k] ?? 10) < (effectiveNums[weakestKey] ?? 10)) {
+      if ((effectiveNums[k] ?? 13) < (effectiveNums[weakestKey] ?? 13)) {
         weakestKey = k;
       }
     }
+    const weakestWord = attributeLevels[effectiveLevels[weakestKey] ?? 3]?.label ?? "Average";
 
     let summaryLine = "";
     let actionTip = "";
@@ -239,33 +258,34 @@ export function evaluateAllBackroomRoles(
       summaryLine = "Do NOT hire as HoYD — negative personality contaminates youth intakes.";
       actionTip = "Pick a Model Citizen, Model Professional, Resolute, or Professional HoYD instead, even with slightly lower stats.";
     } else if (role.id === "hoyd" && !hoydFormationMatch) {
-      summaryLine = "Good attributes, but Preferred Formation differs from your first-team shape.";
-      actionTip = "A HoYD heavily favors spawning academy positions from his own Preferred Formation (e.g., 4-4-2 favors wide midfielders over AMCs).";
+      summaryLine = "Strong attributes, but Preferred Formation differs from your first-team shape.";
+      actionTip = "A HoYD favors spawning academy positions from his own Preferred Formation (e.g., 4-4-2 favors wide midfielders over AMCs).";
     } else if (tone === "elite") {
       summaryLine =
         activeKeyKeys.length === 1
-          ? `${BACKROOM_ATTR_LABELS[activeKeyKeys[0]]} is top-tier — hire immediately.`
-          : `All ${activeKeyKeys.length} FM key attributes for ${role.shortName} are top-tier.`;
+          ? `${BACKROOM_ATTR_LABELS[activeKeyKeys[0]]} is Outstanding / Elite (18–20) — hire immediately.`
+          : `Every FM27 Key attribute (${activeKeyKeys.length}/${activeKeyKeys.length}) is Outstanding or Elite (18–20).`;
       actionTip =
-        role.tieBreakerKeys.length > 0
-          ? `Only check ${BACKROOM_ATTR_LABELS[role.tieBreakerKeys[0]]} if choosing between two identical candidates.`
-          : "No other attributes needed for this role.";
+        activeTieKeys.length > 0
+          ? `Only compare ${BACKROOM_ATTR_LABELS[activeTieKeys[0]]} if choosing between two identical candidates.`
+          : "No other attributes are required for this role.";
+    } else if (tone === "good") {
+      summaryLine =
+        activeKeyKeys.length === 1
+          ? `${BACKROOM_ATTR_LABELS[activeKeyKeys[0]]} is Very Good (15–17) — reliable top-division hire.`
+          : `All ${activeKeyKeys.length} Key attributes are at least Very Good (15+) — weakest is ${BACKROOM_ATTR_LABELS[weakestKey]} (${weakestWord}).`;
+      actionTip = `Upgrading ${BACKROOM_ATTR_LABELS[weakestKey]} to Outstanding (18–19) or Elite (20) reaches World-Class tier.`;
     } else {
-      summaryLine = `${BACKROOM_ATTR_LABELS[weakestKey]} is holding this ${role.shortName} back.`;
-      actionTip = `Look for a candidate with Very Good (15+) or Elite (18–20) ${BACKROOM_ATTR_LABELS[weakestKey]}.`;
+      summaryLine = `${BACKROOM_ATTR_LABELS[weakestKey]} (${weakestWord}) is holding this candidate back.`;
+      actionTip = `Look for a candidate with Very Good (15–17), Outstanding (18–19), or Elite (20) ${BACKROOM_ATTR_LABELS[weakestKey]}.`;
     }
-
-    const sortScore =
-      role.id === "hoyd" && hoydPers === "poor"
-        ? avgKey - 8
-        : avgKey + avgTie * 0.05 - (role.id === "hoyd" && !hoydFormationMatch ? 1.5 : 0);
 
     return {
       role,
       verdict,
       tone,
       activeKeyKeys,
-      keyAvg: Math.round(sortScore * 10) / 10,
+      activeTieKeys,
       summaryLine,
       actionTip
     };
@@ -279,12 +299,9 @@ const BACKROOM_OCR_ALIASES: { key: BackroomAttrKey; phrases: string[] }[] = [
   { key: "wwy", phrases: ["working with youngsters", "youngsters"] },
   { key: "physiotherapy", phrases: ["physiotherapy"] },
   { key: "sportsScience", phrases: ["sports science"] },
-  { key: "analyzingData", phrases: ["analyzing data", "analysing data", "data analysis"] },
+  { key: "analyzingData", phrases: ["analysing data", "analyzing data", "data analysis"] },
   { key: "peopleManagement", phrases: ["people management", "man management"] },
-  { key: "negotiating", phrases: ["negotiating"] },
   { key: "tacticalKnowledge", phrases: ["tactical knowledge"] },
-  { key: "fitness", phrases: ["fitness"] },
-  { key: "authority", phrases: ["authority", "level of discipline"] },
   { key: "determination", phrases: ["determination"] },
   { key: "motivating", phrases: ["motivating"] }
 ];

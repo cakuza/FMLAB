@@ -100,26 +100,23 @@ const MOBILE_DRAWER_ITEMS: {
   desc: string;
 }[] = [
   { href: "/", nav: "calculator", title: "Coach Star Calculator", desc: "Check any coach's 0.5★–5★ rating from FM27 words or screenshot" },
-  { href: "/fm27-best-coaches", nav: "coaches", title: "Best Coaches (321)", desc: "Verified 4.5★ & 5★ FM27 coaches & 95 free agents" },
-  { href: "/fm27-football-legends", nav: "legends", title: "Football Legends (92)", desc: "Iconic ex-players signable for your backroom staff" },
-  { href: "/fm27-staff-optimizer", nav: "optimizer", title: "Auto-Assign Club Staff", desc: "Drop your FM27 Staff .html file to solve all 9 roles automatically" },
+  { href: "/fm27-best-coaches", nav: "coaches", title: "Best Coaches (321)", desc: "Verified 4.0★–5★ FM27 coaches & 95 free agents" },
+  { href: "/fm27-football-legends", nav: "legends", title: "Football Legends (32)", desc: "Iconic ex-players signable as first-team coaches" },
+  { href: "/fm27-staff-optimizer", nav: "optimizer", title: "Auto-Assign Club Staff", desc: "Add coaches or import a staff table to solve all 9 roles" },
   { href: "/fm27-staff-calculator", nav: "staffcalc", title: "Scout, Physio & HoYD", desc: "Check Scout, HoYD youth intake, Physio & Analyst key stats" },
   { href: "/fm27-personality-calculator", nav: "personality", title: "Personality Decoder", desc: "Pick Personality + Media Style to reveal hidden Professionalism" },
-  { href: "/fm27-role-calculator", nav: "rolecalc", title: "Player Role Fit", desc: "Best In-Possession + Out-of-Possession role pair for any player" },
-  { href: "/fm27-research-lab", nav: "research", title: "Meta & Training Guide", desc: "Which attributes win matches, best training schedule & 4-bar check" },
+  { href: "/fm27-role-calculator", nav: "rolecalc", title: "Player Role Fit", desc: "1–20 Key & Preferable averages across all 79 FM27 roles" },
+  { href: "/fm27-research-lab", nav: "research", title: "Meta & Training Guide", desc: "Published sim attribute gains, Training Intensity & 4-Gauge guide" },
   { href: "/fm27-best-coaches#shortlist", nav: "shortlist", title: "Saved Shortlist", desc: "Your bookmarked coaches & free-agent targets" }
 ];
 
 export function Fm27QuickStart({
   steps,
-  htmlHelpMode,
   rightAction
 }: {
   steps: [string, string, string];
-  htmlHelpMode?: "staff" | "players";
   rightAction?: React.ReactNode;
 }) {
-  const [helpOpen, setHelpOpen] = useState(false);
   return (
     <div className="iw-quickstart-wrap">
       <div className="iw-quickstart-bar">
@@ -134,41 +131,12 @@ export function Fm27QuickStart({
             </React.Fragment>
           ))}
         </div>
-        <div style={{ display: "inline-flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          {htmlHelpMode && (
-            <button
-              type="button"
-              className="iw-qs-help-btn"
-              onClick={() => setHelpOpen((v) => !v)}
-              aria-expanded={helpOpen}
-            >
-              {helpOpen ? "Hide .html guide ▴" : "How do I export .html in FM27?"}
-            </button>
-          )}
-          {rightAction}
-        </div>
+        {rightAction && (
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            {rightAction}
+          </div>
+        )}
       </div>
-
-      {htmlHelpMode && helpOpen && (
-        <div className="iw-qs-drawer">
-          <div className="iw-qs-drawer-step">
-            <strong>1. Open screen in FM27</strong>
-            <span>
-              {htmlHelpMode === "staff"
-                ? "Go to Staff → Overview (make sure Coaching & Mental columns are visible)."
-                : "Go to Youth Intake or Squad → Players list (with Personality & Media Handling columns)."}
-            </span>
-          </div>
-          <div className="iw-qs-drawer-step">
-            <strong>2. Press Ctrl + P (Cmd + P on Mac)</strong>
-            <span>FM&apos;s built-in Print dialog opens immediately — no external tools or mods needed.</span>
-          </div>
-          <div className="iw-qs-drawer-step">
-            <strong>3. Choose &ldquo;Web Page (.html)&rdquo; → Save</strong>
-            <span>Drop that saved .html file onto this page. Everything runs 100% locally in your browser.</span>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

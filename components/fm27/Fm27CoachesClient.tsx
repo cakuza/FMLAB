@@ -185,26 +185,6 @@ function wordBand(n: number): string {
   return "Unsuited";
 }
 
-function estimateA12ForCoach(item: StaffRecord): number[] {
-  if (item.a12) return item.a12;
-  const r = item.roles || {};
-  const stToAttr = (s: number) => (s >= 5.0 ? 20 : s >= 4.5 ? 18 : s >= 4.0 ? 16 : 9);
-  const maxS = item.maxStars || 4.5;
-  const mVal = maxS >= 5.0 ? 19 : maxS >= 4.5 ? 17 : 15;
-  const att = stToAttr(Math.max(r.att_tac || 0, r.att_tech || 0));
-  const dfn = stToAttr(Math.max(r.def_tac || 0, r.def_tech || 0));
-  const fit = r.fitness ? (r.fitness >= 5.0 ? 20 : 18) : 8;
-  const gk = r.gk ? (r.gk >= 5.0 ? 20 : 18) : 2;
-  const pos = stToAttr(Math.max(r.poss_tac || 0, r.poss_tech || 0));
-  const sp = r.set_pieces ? (r.set_pieces >= 5.0 ? 20 : 18) : 9;
-  const hasTac = Math.max(r.att_tac || 0, r.def_tac || 0, r.poss_tac || 0);
-  const hasTech = Math.max(r.att_tech || 0, r.def_tech || 0, r.poss_tech || 0);
-  const tac = hasTac ? stToAttr(hasTac) : r.set_pieces ? 15 : 11;
-  const tech = hasTech ? stToAttr(hasTech) : r.set_pieces ? 15 : 11;
-  const tk = r.set_pieces ? (r.set_pieces >= 5.0 ? 19 : 17) : 13;
-  return [att, dfn, fit, gk, pos, sp, tac, tech, mVal, mVal, mVal, tk];
-}
-
 function initials(name: string): string {
   const p = name.trim().split(/\s+/);
   return (p.length === 1 ? p[0].slice(0, 2) : p[0][0] + p[p.length - 1][0]).toUpperCase();
@@ -315,12 +295,14 @@ export function Fm27CoachesClient({
       const h = (window.location.hash || "").slice(1);
       if (h === "shortlist") {
         setViewTab("shortlist");
-      } else if (h.includes("zone=")) {
+      } else if (h.includes("zone=") || h.includes("q=")) {
         const hp = new URLSearchParams(h);
         const zp = hp.get("zone") as ZoneFilterId | null;
         const sp = hp.get("style");
+        const qp = hp.get("q");
         if (zp && ZONES.some((z) => z.id === zp)) setZone(zp);
         if (sp === "tac" || sp === "tech") setSubStyle(sp);
+        if (qp) setQ(qp);
       }
     } catch {
       // ignore
@@ -728,7 +710,9 @@ export function Fm27CoachesClient({
               onClick={() => setFreeOnly(!freeOnly)}
             >
               <span>Free Agents</span>
-              <span style={{ opacity: 0.65 }}>95</span>
+              <span className="tabular" style={{ opacity: 0.65 }}>
+                {COACHES.filter((c) => c.isFree).length}
+              </span>
             </button>
             <button
               type="button"
@@ -736,7 +720,9 @@ export function Fm27CoachesClient({
               onClick={() => setMultiOnly(!multiOnly)}
             >
               <span>Covers 3+ Roles</span>
-              <span style={{ opacity: 0.65 }}>40</span>
+              <span className="tabular" style={{ opacity: 0.65 }}>
+                {COACHES.filter((c) => c.roleCount >= 3).length}
+              </span>
             </button>
             <button
               type="button"
@@ -764,35 +750,23 @@ export function Fm27CoachesClient({
           <div className="iw-chips">
             <button
               type="button"
-              className={`iw-chip ${lsub === "pitch" ? "is-active" : ""}`}
+              className={`iw-chip ${lsub === "pitch" || lsub === "all" ? "is-active" : ""}`}
               onClick={() => setLsub("pitch")}
             >
-              <span>Signable Coaches</span>
-              <span style={{ opacity: 0.7 }}>56</span>
+              <span>Signable Legend Coaches</span>
+              <span className="tabular" style={{ opacity: 0.7 }}>
+                {LEGENDS.filter((l) => l.signable).length}
+              </span>
             </button>
             <button
               type="button"
               className={`iw-chip ${lsub === "free" ? "is-active" : ""}`}
               onClick={() => setLsub("free")}
             >
-              <span>Free Agent Coaches</span>
-              <span style={{ opacity: 0.7 }}>34</span>
-            </button>
-            <button
-              type="button"
-              className={`iw-chip ${lsub === "icons" ? "is-active" : ""}`}
-              onClick={() => setLsub("icons")}
-            >
-              <span>Managers &amp; Directors</span>
-              <span style={{ opacity: 0.7 }}>36</span>
-            </button>
-            <button
-              type="button"
-              className={`iw-chip ${lsub === "all" ? "is-active" : ""}`}
-              onClick={() => setLsub("all")}
-            >
-              <span>All Legends</span>
-              <span style={{ opacity: 0.7 }}>92</span>
+              <span>Free Agent Legends</span>
+              <span className="tabular" style={{ opacity: 0.7 }}>
+                {LEGENDS.filter((l) => l.signable && l.isFree).length}
+              </span>
             </button>
           </div>
         )}
@@ -1350,12 +1324,25 @@ export function Fm27CoachesClient({
                   Compare Side-by-Side
                 </button>
               </div>
-              <Link
-                href={`/#attrs=${estimateA12ForCoach(modalCoach).join(",")}&role=${CALC_MAP[modalCoach.bestCat] || "attackingTechnical"}&name=${encodeURIComponent(modalCoach.name)}${!modalCoach.a12 ? "&est=1" : ""}`}
-                className="iw-chip is-active"
-              >
-                <span>Open in Calculator →</span>
-              </Link>
+              {modalCoach.a12 ? (
+                <Link
+                  href={`/#attrs=${modalCoach.a12.join(",")}&role=${CALC_MAP[modalCoach.bestCat] || "attackingTechnical"}&name=${encodeURIComponent(modalCoach.name)}`}
+                  className="iw-chip is-active"
+                >
+                  <span>Open in Calculator →</span>
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  className="iw-chip is-active"
+                  onClick={() => {
+                    copyPlainText(modalCoach.name);
+                    showToast(`Copied "${modalCoach.name}" — paste into FM search`);
+                  }}
+                >
+                  <span>Copy Name for FM Search</span>
+                </button>
+              )}
             </div>
           </div>
         </div>

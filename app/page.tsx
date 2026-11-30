@@ -77,7 +77,7 @@ export default function HomePage() {
           <Link href="/fm27-role-calculator">79-Role Fit</Link>
           <Link href="/fm27-research-lab">Research Lab</Link>
           <Link href="/fm27-best-coaches">Best Coaches (321)</Link>
-          <Link href="/fm27-football-legends">Football Legends (92)</Link>
+          <Link href="/fm27-football-legends">Football Legends (32)</Link>
           <Link href="/methodology">Methodology</Link>
           <Link href="/privacy">Privacy</Link>
         </nav>

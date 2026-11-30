@@ -10,7 +10,6 @@ import {
   coachingAttributes
 } from "@/lib/attributeLevels";
 import { calculateRating } from "@/lib/ratingFormula";
-import { getRatingLabel } from "@/lib/ratingLabels";
 import {
   type TrainingCategory,
   type TrainingCategoryId,
@@ -20,8 +19,8 @@ import {
 import { Fm27Flag, Fm27Stars } from "./Fm27Flag";
 import {
   calcExactNumericCategory,
+  CALCULATOR_COACH_INDEX,
   parseCoachOcrText,
-  QUICK_COACH_INDEX,
   type QuickCoachEntry,
   runDualPassBrowserOcr,
   stripAccents
@@ -154,27 +153,28 @@ function ZoneIcon({ id }: { id: ZoneId }) {
   );
 }
 
+// 100% Clean Verified FM27 Coach Presets (Zero clamped 0->1 attributes!)
 const PRESETS: Record<
   string,
   { name: string; nc: string; role: TrainingCategoryId; a12: number[] }
 > = {
-  bergkamp: {
-    name: "Dennis Bergkamp",
-    nc: "NED",
+  borrell: {
+    name: "Rodolfo Borrell",
+    nc: "ESP",
     role: "attackingTechnical",
-    a12: [17, 5, 1, 1, 15, 1, 10, 20, 1, 19, 14, 1]
+    a12: [16, 13, 10, 5, 13, 10, 13, 19, 13, 16, 16, 13]
+  },
+  baresi: {
+    name: "Giuseppe Baresi",
+    nc: "ITA",
+    role: "defendingTactical",
+    a12: [12, 19, 7, 1, 14, 6, 18, 14, 18, 18, 19, 14]
   },
   pepe: {
     name: "Pepe",
     nc: "POR",
     role: "defendingTactical",
     a12: [5, 20, 11, 2, 16, 5, 19, 2, 20, 19, 16, 13]
-  },
-  borrell: {
-    name: "Rodolfo Borrell",
-    nc: "ESP",
-    role: "attackingTechnical",
-    a12: [16, 13, 10, 5, 13, 10, 13, 19, 13, 16, 16, 13]
   },
   hafelinger: {
     name: "Ulf Häfelinger",
@@ -226,19 +226,18 @@ export function Fm27CalculatorClient({
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [scale, setScale] = useState<"words" | "nums">("words");
   const [selectedCat, setSelectedCat] = useState<TrainingCategoryId>("attackingTechnical");
-  const [activePreset, setActivePreset] = useState<string | null>("bergkamp");
-  const [loadedName, setLoadedName] = useState<string | null>("Dennis Bergkamp");
+  const [activePreset, setActivePreset] = useState<string | null>("borrell");
+  const [loadedName, setLoadedName] = useState<string | null>("Rodolfo Borrell");
   const [loadedDbId, setLoadedDbId] = useState<string | null>(() => {
-    const found = QUICK_COACH_INDEX.find((c) => c.normName === "dennis bergkamp");
+    const found = CALCULATOR_COACH_INDEX.find((c) => c.normName === "rodolfo borrell");
     return found?.id ?? null;
   });
-  const [loadedIsEstimated, setLoadedIsEstimated] = useState<boolean>(false);
   const [shortlistIds, setShortlistIds] = useState<string[]>([]);
   const [nums, setNums] = useState<Record<AttributeKey, number>>(() =>
-    buildInitialNums(PRESETS.bergkamp.a12)
+    buildInitialNums(PRESETS.borrell.a12)
   );
   const [levels, setLevels] = useState<Record<AttributeKey, number>>(() =>
-    buildLevelsFromNums(buildInitialNums(PRESETS.bergkamp.a12))
+    buildLevelsFromNums(buildInitialNums(PRESETS.borrell.a12))
   );
   const [popover, setPopover] = useState<{
     key: AttributeKey;
@@ -282,7 +281,6 @@ export function Fm27CalculatorClient({
           }
           setActivePreset(null);
           setLoadedName(params.get("name") || "Imported Coach");
-          setLoadedIsEstimated(params.get("est") === "1");
         }
       }
     } catch {
@@ -313,12 +311,12 @@ export function Fm27CalculatorClient({
   const quickSearchMatches = useMemo(() => {
     const nq = stripAccents(coachQuery);
     if (!nq) return [];
-    return QUICK_COACH_INDEX.filter(
+    return CALCULATOR_COACH_INDEX.filter(
       (c) => c.normName.includes(nq) || stripAccents(c.club).includes(nq)
     ).slice(0, 7);
   }, [coachQuery]);
 
-  const loadQuickCoach = (entry: QuickCoachEntry) => {
+  const loadQuickCoach = (entry: QuickCoachEntry & { a12: number[] }) => {
     const nextNums = buildInitialNums(entry.a12);
     setNums(nextNums);
     setLevels(buildLevelsFromNums(nextNums));
@@ -326,7 +324,6 @@ export function Fm27CalculatorClient({
     setActivePreset(null);
     setLoadedName(entry.name);
     setLoadedDbId(entry.id);
-    setLoadedIsEstimated(entry.isEstimatedA12);
     setCoachQuery("");
     setSearchFocused(false);
     showToast(`Loaded ${entry.name} (${entry.maxStars.toFixed(1)}★)`);
@@ -356,7 +353,6 @@ export function Fm27CalculatorClient({
     setActivePreset(null);
     setLoadedName(sourceLabel);
     setLoadedDbId(null);
-    setLoadedIsEstimated(false);
     setScanOpen(false);
     setScanStatus("");
     setScanRawText("");
@@ -374,7 +370,7 @@ export function Fm27CalculatorClient({
       }
     } catch {
       setScanStatus(
-        "Browser OCR could not load (offline or blocked). You can paste attribute text below or use Ctrl+P (.html) in Auto-Assign Squad."
+        "Browser OCR could not load (offline or blocked). You can paste attribute lines directly into the text box below."
       );
     } finally {
       setScanBusy(false);
@@ -410,12 +406,14 @@ export function Fm27CalculatorClient({
         score = nr.score;
       }
 
-      // Compute exact next +0.5★ breakpoint tip
       let tip = `Maximum 5.0★ training ceiling reached for ${SHORT_ROLE_LABELS[cat.id]}.`;
       if (stars < 5.0) {
         const target = Math.min(5.0, stars + 0.5);
         let bestStep: { delta: number; weight: number; text: string } | null = null;
         for (const [k, w] of Object.entries(cat.weights) as [AttributeKey, number][]) {
+          if (scale === "nums" && cat.id === "setPieces" && (k === "tactical" || k === "technical")) {
+            continue;
+          }
           if (scale === "nums") {
             const orig = nums[k];
             for (let v = orig + 1; v <= 20; v++) {
@@ -471,7 +469,6 @@ export function Fm27CalculatorClient({
         minStars,
         maxStars,
         score,
-        qualityLabel: getRatingLabel(score),
         tip
       };
     });
@@ -500,9 +497,8 @@ export function Fm27CalculatorClient({
     setSelectedCat(p.role);
     setActivePreset(key);
     setLoadedName(p.name);
-    const dbMatch = QUICK_COACH_INDEX.find((c) => c.normName === stripAccents(p.name));
+    const dbMatch = CALCULATOR_COACH_INDEX.find((c) => c.normName === stripAccents(p.name));
     setLoadedDbId(dbMatch?.id ?? null);
-    setLoadedIsEstimated(false);
   };
 
   useEffect(() => {
@@ -542,7 +538,6 @@ export function Fm27CalculatorClient({
     setActivePreset(null);
     setLoadedName(null);
     setLoadedDbId(null);
-    setLoadedIsEstimated(false);
   };
 
   const resetToAverage = () => {
@@ -557,7 +552,6 @@ export function Fm27CalculatorClient({
     setActivePreset(null);
     setLoadedName(null);
     setLoadedDbId(null);
-    setLoadedIsEstimated(false);
   };
 
   const copyShareProfile = () => {
@@ -578,13 +572,19 @@ export function Fm27CalculatorClient({
   };
 
   const renderAttrCard = (item: { key: AttributeKey; label: string }) => {
-    const w = active.weights[item.key] || 0;
+    const rawW = active.weights[item.key] || 0;
+    // In 1–20 integer mode, Set Pieces uses Set Pieces (6x) + Tactical Knowledge (3x) + DDM (2x each); Tactical/Technical have 0 weight
+    const w =
+      scale === "nums" &&
+      active.id === "setPieces" &&
+      (item.key === "tactical" || item.key === "technical")
+        ? 0
+        : rawW;
     const isPrim =
       active.id === "setPieces"
         ? item.key === "setPieces" || item.key === "tacticalKnowledge"
         : active.keyAttributes.includes(item.key);
     const isSupp = !isPrim && w > 0;
-    const nVal = scale === "nums" ? nums[item.key] : attributeLevels[levels[item.key]].estimatedValue;
     const lvlIdx = scale === "nums" ? numToLevelIdx(nums[item.key]) : levels[item.key];
     const lvlLabel = attributeLevels[lvlIdx].label;
     const valColor =
@@ -648,10 +648,6 @@ export function Fm27CalculatorClient({
             </svg>
           </button>
         </div>
-        <div
-          className="iw-attr-mini-bar"
-          style={{ width: `${Math.round((nVal / 20) * 100)}%` }}
-        />
       </div>
     );
   };
@@ -672,14 +668,9 @@ export function Fm27CalculatorClient({
         <div className="iw-h1-wrap">
           <h1 className="iw-h1">FM27 Coach Calculator</h1>
           <span className="iw-h1-sub">
-            {loadedName ? (
-              <>
-                9-role star solver · Viewing {loadedName}
-                {loadedIsEstimated ? " (Est. stats from ★)" : ""}
-              </>
-            ) : (
-              "9-role star solver · Press Ctrl+V to scan any screenshot"
-            )}
+            {loadedName
+              ? `9-role star solver · Viewing ${loadedName}`
+              : "9-role star solver · Press Ctrl+V to scan any screenshot"}
           </span>
         </div>
 
@@ -759,7 +750,7 @@ export function Fm27CalculatorClient({
         steps={[
           "Open Staff → Coach Profile in FM27",
           "Pick their Words/1–20 stats below (or press Ctrl+V with a screenshot)",
-          "See exact 0.5★–5★ ratings & next +0.5★ tip"
+          "See 0.5★–5★ ratings across all 9 categories & next +0.5★ tip"
         ]}
         rightAction={
           <Link
@@ -850,7 +841,7 @@ export function Fm27CalculatorClient({
               <span className="iw-style-subbar-lbl">{active.displayLabel} specialist:</span>
               <span style={{ color: "var(--ink-3)", fontSize: 11.5 }}>
                 {active.id === "setPieces"
-                  ? "Specialist Set Pieces & Tactical Knowledge + Tactical/Technical & Mental support"
+                  ? "Set Pieces + Tactical Knowledge + Authority, Determination & Motivating"
                   : `Specialist ${active.displayLabel} attribute + Authority, Determination & Motivating`}
               </span>
             </>
@@ -906,10 +897,10 @@ export function Fm27CalculatorClient({
                 setCoachQuery(e.target.value);
                 setSearchFocused(true);
               }}
-              placeholder="Load from 390 coaches..."
-              aria-label="Quick search 390 real FM27 coaches and legends"
+              placeholder={`Load verified coach (${CALCULATOR_COACH_INDEX.length})...`}
+              aria-label="Quick search coaches with verified 1–20 attributes"
               className="iw-search-pill"
-              style={{ width: 218 }}
+              style={{ width: 222 }}
             />
             {searchFocused && quickSearchMatches.length > 0 && (
               <div className="iw-quick-dropdown" role="listbox">
@@ -1064,24 +1055,16 @@ export function Fm27CalculatorClient({
               <div style={{ textAlign: "right" }}>
                 <div
                   style={{
-                    fontSize: 13,
+                    fontSize: 12.5,
                     fontWeight: 600,
                     color: active.stars >= 4.0 ? "var(--accent-ink)" : "var(--ink-1)"
                   }}
                 >
-                  {active.stars >= 4.5
-                    ? "World-Class Coaching"
-                    : active.stars >= 4.0
-                    ? "Top-Flight Level"
-                    : active.stars >= 3.5
-                    ? "Solid First-Team"
-                    : active.stars >= 2.5
-                    ? "Lower-League / Backup"
-                    : "Light Support Only"}
+                  {active.stars.toFixed(1)} / 5.0 ★
                 </div>
                 <div className="tabular" style={{ fontSize: 11.5, color: "var(--ink-3)", marginTop: 2 }}>
                   {scale === "nums"
-                    ? "Exact 1–20 star rating"
+                    ? "Exact 1–20 star formula"
                     : active.minStars === active.maxStars
                     ? `Word-band lock: ${active.minStars.toFixed(1)} ★`
                     : `Word-band range: ${active.minStars.toFixed(1)} – ${active.maxStars.toFixed(1)} ★`}
@@ -1237,6 +1220,7 @@ export function Fm27CalculatorClient({
                       setLevels((prev) => ({ ...prev, [popover.key]: numToLevelIdx(n) }));
                       setActivePreset(null);
                       setLoadedName(null);
+                      setLoadedDbId(null);
                       setPopover(null);
                     }}
                   >
@@ -1274,6 +1258,7 @@ export function Fm27CalculatorClient({
                     }));
                     setActivePreset(null);
                     setLoadedName(null);
+                    setLoadedDbId(null);
                     setPopover(null);
                   }}
                 >
@@ -1288,106 +1273,101 @@ export function Fm27CalculatorClient({
       {scanOpen && (
         <div
           className="iw-backdrop"
-          onClick={() => !scanBusy && setScanOpen(false)}
-          onPaste={(e) => {
-            const items = e.clipboardData?.items;
-            if (!items) return;
-            for (let i = 0; i < items.length; i++) {
-              if (items[i].type.startsWith("image/")) {
-                const f = items[i].getAsFile();
-                if (f) {
-                  e.preventDefault();
-                  runBrowserFuzzyOcr(f);
-                  return;
-                }
-              }
-            }
-          }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Scan FM27 coach screenshot"
+          onClick={() => setScanOpen(false)}
         >
-          <div className="iw-sheet" onClick={(e) => e.stopPropagation()}>
+          <div className="iw-sheet" style={{ maxWidth: 520 }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>
-                Scan FM27 Coach Screenshot (Free Local OCR)
-              </h2>
+              <div>
+                <div style={{ fontSize: 16, fontWeight: 600 }}>Scan Coach Screenshot (Free Local OCR)</div>
+                <div style={{ fontSize: 12, color: "var(--ink-3)", marginTop: 2 }}>
+                  Press <strong>Ctrl+V</strong> anywhere with a snipped screenshot, upload a photo, or paste attribute text.
+                </div>
+              </div>
               <button
                 type="button"
-                className="iw-chip"
-                disabled={scanBusy}
+                className="iw-icon-act"
+                aria-label="Close scanner"
                 onClick={() => setScanOpen(false)}
               >
-                Close
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
               </button>
             </div>
-            <p style={{ fontSize: 13, color: "var(--ink-3)", margin: "8px 0 14px", lineHeight: 1.5 }}>
-              Take a crisp screenshot (<strong>Win+Shift+S</strong> or <strong>Cmd+Shift+4</strong>) around the coach&apos;s{" "}
-              <strong>Coaching &amp; Mental attributes</strong>, then press <strong>Ctrl+V</strong> right here or choose an image file. Runs 100% inside your browser using our 20-word FM Fuzzy Dictionary.
-            </p>
 
             <div
               className="iw-dropzone"
-              style={{ marginBottom: 12 }}
+              style={{ marginTop: 14 }}
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => {
                 e.preventDefault();
                 const f = e.dataTransfer.files?.[0];
-                if (f && f.type.startsWith("image/")) runBrowserFuzzyOcr(f);
+                if (f) runBrowserFuzzyOcr(f);
               }}
             >
-              <div>
-                <strong style={{ fontSize: 13.5, color: "var(--ink-1)" }}>
-                  {scanBusy ? "Scanning screenshot..." : "Press Ctrl+V to paste screenshot, or drop image"}
-                </strong>
-                <div style={{ fontSize: 12, color: "var(--ink-3)", marginTop: 2 }}>
-                  Supports both Words (Unsuited–Elite) and 1–20 Numbers
+              <div style={{ flex: "1 1 220px" }}>
+                <div style={{ fontSize: 13.5, fontWeight: 600 }}>Drop or Choose Coach Screenshot</div>
+                <div style={{ fontSize: 11.5, color: "var(--ink-3)", marginTop: 2 }}>
+                  Crop around the Coaching &amp; Mental columns for fastest accuracy ($0 API cost).
                 </div>
               </div>
-              <div>
-                <input
-                  ref={scanFileRef}
-                  type="file"
-                  accept="image/*"
-                  style={{ display: "none" }}
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) runBrowserFuzzyOcr(f);
-                  }}
-                />
-                <button
-                  type="button"
-                  className="iw-primary-btn"
-                  disabled={scanBusy}
-                  onClick={() => scanFileRef.current?.click()}
-                >
-                  {scanBusy ? "Scanning..." : "Select Screenshot"}
-                </button>
-              </div>
+              <input
+                ref={scanFileRef}
+                type="file"
+                accept="image/*"
+                style={{ display: "none" }}
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) runBrowserFuzzyOcr(f);
+                }}
+              />
+              <button
+                type="button"
+                className="iw-primary-btn"
+                disabled={scanBusy}
+                onClick={() => scanFileRef.current?.click()}
+              >
+                {scanBusy ? "Scanning..." : "Choose Image"}
+              </button>
             </div>
 
             {scanStatus && (
-              <div style={{ fontSize: 12.5, color: "var(--accent-ink)", marginBottom: 10 }}>
+              <div
+                style={{
+                  marginTop: 10,
+                  padding: "9px 12px",
+                  borderRadius: 9,
+                  background: "var(--accent-soft)",
+                  border: "1px solid var(--accent-line)",
+                  fontSize: 12,
+                  color: "var(--ink-1)"
+                }}
+              >
                 {scanStatus}
               </div>
             )}
 
-            <div style={{ borderTop: "1px solid var(--line)", paddingTop: 12, marginTop: 8 }}>
-              <div style={{ fontSize: 12, color: "var(--ink-3)", marginBottom: 6 }}>
-                Or paste copied attribute lines (e.g., <code>Attacking Very Good</code>) for instant 0ms parsing:
+            <div style={{ marginTop: 14 }}>
+              <div style={{ fontSize: 12, fontWeight: 600, color: "var(--ink-2)", marginBottom: 6 }}>
+                Or paste attribute lines directly (FM27 Words or 1–20):
               </div>
               <textarea
-                rows={4}
                 value={scanRawText}
                 onChange={(e) => setScanRawText(e.target.value)}
+                rows={4}
                 className="iw-paste-area"
-                placeholder={"Attacking Very Good\nTechnical Elite\nAuthority Good\nDetermination Outstanding\nMotivating Very Good"}
+                placeholder={"Attacking Very Good\nTechnical Elite\nAuthority Good\nDetermination Very Good\nMotivating Outstanding"}
               />
               <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 8 }}>
                 <button
                   type="button"
-                  className="iw-chip"
-                  disabled={!scanRawText.trim()}
+                  className="iw-chip is-active"
                   onClick={() => applyParsedOcrResult(scanRawText, "Pasted Coach")}
                 >
-                  Parse Pasted Lines
+                  Apply Pasted Attributes →
                 </button>
               </div>
             </div>

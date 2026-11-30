@@ -36,11 +36,11 @@ const FAQS: SeoFaqItem[] = [
   },
   {
     q: "Can a Fickle or Mercenary regen still develop into a world-class player?",
-    a: "Yes — if their Media Handling Style includes Evasive or Reserved. Fickle and Mercenary only prove high Ambition (16–20) paired with low Loyalty (1–6); adding Evasive proves hidden Professionalism is at least 15, meaning the player trains at elite speed despite transfer-request risk."
+    a: "Yes — if their Media Handling Style includes Evasive or Reserved. Fickle and Mercenary only prove high Ambition (16–20) paired with low Loyalty (1–6); adding Evasive proves hidden Professionalism is at least 15, meaning the player trains strongly despite transfer-request risk."
   },
   {
-    q: "How do I decode an entire Youth Intake class at once?",
-    a: "Click Youth Intake Batch (.html) at the top, add Personality, Media Handling Style, and Determination columns to your Youth Candidates view in FM27, press Ctrl+P (Cmd+P on Mac) to save as Web Page (.html), and drop the file into the decoder."
+    q: "Where do I find Personality and Media Handling Style in FM27?",
+    a: "Open any Player Profile → Personal Information in FM27 to read their exact Personality and Media Handling Style. To check multiple Youth Intake players at once, open Youth Intake Batch at the top to paste rows or import an exported .html / .csv table."
   }
 ];
 
@@ -78,43 +78,20 @@ export default function Fm27PersonalityPage() {
     <Fm27SeoGuide
       faqGroupId="pers"
       kicker="Wonderkid Scouting & Mentoring Reference"
-      heading="How FM27 Personality & Media Handling Reveal Hidden 1–20 Attributes"
-      lead="Football Manager hides seven psychological attributes — Professionalism, Ambition, Pressure, Temperament, Loyalty, Sportsmanship, and Controversy — behind a single Personality label and Media Handling Style line. Our exact constraint solver intersects all 40 priority rules with all 9 media visibility flags in under 1 millisecond."
-      whyItMattersTitle="Why Static Personality Spreadsheets Give Wrong Ranges"
-      whyItMattersParagraphs={[
-        "Traditional Football Manager personality tables list every personality rule in isolation. In the actual game engine, personalities evaluate top-to-bottom: if a 19-year-old newgen displays Spirited alongside Evasive and Unflappable, the fact that he did NOT trigger Professional (Pro 18+) or Light-Hearted (Sportsmanship 15+) mathematically caps Professionalism at 15–17, Sportsmanship at 5–14, Controversy at 6–14, and pins Temperament to exact 15.",
-        "Before signing a South American wonderkid or assigning a senior captain to a Mentoring group, check both Personality and Media Handling together. High-Professionalism veterans (Model Citizen, Model Professional, Resolute, Professional) pull young squadmates upward, while low-Temperament or Outspoken mentors can pass unwanted dressing-room traits downward."
-      ]}
-      steps={[
-        {
-          step: "01",
-          title: "Set Origin, Age & Determination",
-          detail: "Choose Newgen vs. Real Player and enter visible Determination (1–20 or FM27 word band) to lock cascade thresholds."
-        },
-        {
-          step: "02",
-          title: "Pick Personality + Media Tags",
-          detail: "Open the player's Information screen in FM27 and select their exact Personality and every displayed Media Handling tag."
-        },
-        {
-          step: "03",
-          title: "Read Exact Pro/Amb Bounds",
-          detail: "Check the narrowed Professionalism floor, Wonderkid Growth Index, Mentoring verdict, or batch-import all 16 Youth Intake kids via Ctrl+P."
-        }
-      ]}
+      heading="FM27 Personality & Media Handling Exact 1–20 Bounds"
       table={{
-        caption: "Quick Reference: Best & Riskiest FM27 Wonderkid Personalities",
-        headers: ["Personality", "Hidden Professionalism", "Key Secondary Lock", "Development Verdict"],
+        caption: "Quick Reference: Common FM27 Wonderkid & Mentor Personalities",
+        headers: ["Personality", "Hidden Professionalism", "Key Secondary Bound", "Mentoring / Scouting Note"],
         rows: [
-          ["Model Citizen", "15 – 20", "14+ Det/Pre, 12+ Amb, 15+ Loy/Spo/Tem", "Gold-standard wonderkid & mentor"],
-          ["Model Professional (23+)", "20 (Exact)", "10 – 20 Temperament", "Maximum training growth mentor"],
-          ["Professional", "18 – 20 (U23) / 18 – 19 (23+)", "10 – 20 Temperament", "Elite fast developer"],
-          ["Perfectionist", "14 – 20", "14+ Amb & Det, 1 – 9 Tem", "Elite growth, watch yellow/red cards"],
-          ["Resolute", "15 – 20", "15 – 17 Determination", "Top-tier academy & mentor target"],
-          ["Fairly Professional", "15 – 20", "1 – 14 Determination", "Sleeper bargain (high hidden Pro)"],
-          ["Spirited + Evasive", "15 – 17", "15+ Pressure, ≤15 Tem", "Big-match wonderkid"],
-          ["Fickle + Evasive (Regen)", "15 – 20", "16+ Ambition, 4 – 6 Loyalty", "Develops fast, lock long contract"],
-          ["Slack / Casual (Regen)", "1 – 4", "1 – 9 Determination", "Severe stagnation — avoid signing"]
+          ["Model Citizen", "15 – 20", "14+ Det/Pre, 12+ Amb, 15+ Loy/Spo/Tem", "Elite wonderkid & mentor (verify non-Outspoken media)"],
+          ["Model Professional (23+)", "20 (Exact)", "10 – 20 Temperament", "Maximum 20 Professionalism mentor"],
+          ["Professional", "18 – 20 (U23) / 18 – 19 (23+)", "10 – 20 Temperament", "Guaranteed 18+ Professionalism"],
+          ["Perfectionist", "14 – 20", "14+ Amb & Det, 1 – 9 Tem", "Strong training ethic; low Temperament (≤9)"],
+          ["Resolute", "15 – 20", "15 – 17 Determination", "Guaranteed 15+ Professionalism"],
+          ["Fairly Professional", "15 – 20", "1 – 14 Determination", "Underrated 15+ Professionalism bargain"],
+          ["Spirited + Evasive", "15 – 17", "15+ Pressure, 10 – 15 Tem, ≤14 Con", "Proven 15–17 Professionalism & big-match Pressure"],
+          ["Fickle + Evasive (Regen)", "15 – 20", "16+ Ambition, 4 – 6 Loyalty", "High Professionalism, but lock into a long contract"],
+          ["Slack / Casual (Regen)", "1 – 4", "1 – 9 Determination", "Severe training stagnation — avoid signing"]
         ]
       }}
       faqs={FAQS}
@@ -123,7 +100,7 @@ export default function Fm27PersonalityPage() {
           href: "/fm27-role-calculator",
           badge: "79 Dual-Phase Roles",
           title: "FM27 Player Role Fit Calculator",
-          desc: "Find your wonderkid's highest-scoring In-Possession + Out-of-Possession role pairing."
+          desc: "Compare your wonderkid's 1–20 Key averages across all In-Possession & Out-of-Possession roles."
         },
         {
           href: "/fm27-staff-calculator",
@@ -133,9 +110,9 @@ export default function Fm27PersonalityPage() {
         },
         {
           href: "/fm27-research-lab",
-          badge: "446k Match Study",
+          badge: "Sim Studies",
           title: "FM27 Meta & Training Guide",
-          desc: "See how weekly training schedules, Rest hearts, and hidden decimals govern attribute growth."
+          desc: "See published Fm-Match-Lab positional attribute impact and Training Intensity bands."
         }
       ]}
     />

@@ -1,5 +1,6 @@
 // Exact Constraint-Propagation Solver for FM27 & FM26 Player Personalities (40) & Media Handling Styles (9)
-// Computes provably exact [min, max] 1-20 bounds for hidden attributes in < 1ms.
+// Computes provably exact [min, max] 1–20 bounds for hidden attributes in < 1ms.
+// Zero invented "/100" velocity scores, zero made-up tier names, and zero unverified scout phrase heuristics.
 
 export type HiddenAttrKey =
   | "professionalism"
@@ -53,7 +54,7 @@ export const MEDIA_HANDLING_STYLES: {
 // Exact 40 Personalities in FM's First-Match-Wins Priority Evaluation Order
 export const PERSONALITIES: PersonalityDef[] = [
   { id: "model_citizen", label: "Model Citizen", tier: "elite", summary: "Gold standard across every mental and hidden attribute." },
-  { id: "perfectionist", label: "Perfectionist", tier: "elite", summary: "Elite Professionalism, Ambition & Determination, but lower Temperament (≤9)." },
+  { id: "perfectionist", label: "Perfectionist", tier: "elite", summary: "14–20 Professionalism, Ambition & Determination, with Temperament 1–9." },
   { id: "temperamental", label: "Temperamental", tier: "warning", newgenOnly: true, summary: "Very low Temperament (1–4) with weak Professionalism (≤10)." },
   { id: "born_leader", label: "Born Leader", tier: "elite", minAge23: true, summary: "20 Leadership and 20 Determination (age 23+)." },
   { id: "charismatic_leader", label: "Charismatic Leader", tier: "elite", minAge23: true, summary: "19+ Leadership with 18+ Temperament and Sportsmanship (age 23+)." },
@@ -62,10 +63,10 @@ export const PERSONALITIES: PersonalityDef[] = [
   { id: "professional", label: "Professional", tier: "elite", summary: "18+ Professionalism and composed Temperament (10+)." },
   { id: "slack", label: "Slack", tier: "warning", newgenOnly: true, summary: "1 Professionalism and low Determination — severe stagnation risk." },
   { id: "casual", label: "Casual", tier: "warning", newgenOnly: true, summary: "2–4 Professionalism and low Determination — poor training ethic." },
-  { id: "driven", label: "Driven", tier: "positive", summary: "18+ Determination paired with solid Ambition (12+)." },
-  { id: "determined", label: "Determined", tier: "positive", summary: "18+ Determination with modest Ambition (1–11)." },
+  { id: "driven", label: "Driven", tier: "positive", summary: "18+ Determination paired with 12+ Ambition (check Media Handling to verify Professionalism)." },
+  { id: "determined", label: "Determined", tier: "positive", summary: "18+ Determination with 1–11 Ambition (check Media Handling to verify Professionalism)." },
   { id: "mercenary", label: "Mercenary", tier: "warning", newgenOnly: true, summary: "16+ Ambition with 1–3 Loyalty — agitates for transfers quickly." },
-  { id: "fickle", label: "Fickle", tier: "warning", newgenOnly: true, summary: "16+ Ambition with 4–6 Loyalty — fast growth if Pro is good, but unsettled easily." },
+  { id: "fickle", label: "Fickle", tier: "warning", newgenOnly: true, summary: "16+ Ambition with 4–6 Loyalty — fast growth if Evasive/Reserved, but unsettled easily." },
   { id: "very_ambitious", label: "Very Ambitious", tier: "positive", summary: "20 Ambition and ≤9 Loyalty — strong drive to reach top clubs." },
   { id: "ambitious", label: "Ambitious", tier: "positive", summary: "16–19 Ambition and ≤9 Loyalty." },
   { id: "unambitious", label: "Unambitious", tier: "warning", summary: "1–5 Ambition with 11+ Loyalty — slower ceiling progression." },
@@ -85,18 +86,14 @@ export const PERSONALITIES: PersonalityDef[] = [
   { id: "light_hearted", label: "Light-Hearted", tier: "positive", summary: "15+ Pressure and 15+ Sportsmanship with 10+ Temperament." },
   { id: "spirited", label: "Spirited", tier: "positive", summary: "15+ Pressure, 11–17 Professionalism, and 10+ Temperament." },
   { id: "jovial", label: "Jovial", tier: "neutral", summary: "15+ Pressure and 10+ Temperament, but Professionalism ≤10." },
-  { id: "resolute", label: "Resolute", tier: "elite", summary: "15+ Professionalism and 15–17 Determination — elite wonderkid & mentor trait." },
-  { id: "fairly_professional", label: "Fairly Professional", tier: "positive", summary: "15+ Professionalism with ≤14 Determination — great hidden training ethic." },
+  { id: "resolute", label: "Resolute", tier: "elite", summary: "15+ Professionalism and 15–17 Determination — top wonderkid & mentor trait." },
+  { id: "fairly_professional", label: "Fairly Professional", tier: "positive", summary: "15+ Professionalism with ≤14 Determination — strong hidden training ethic." },
   { id: "fairly_determined", label: "Fairly Determined", tier: "positive", summary: "15–17 Determination with Professionalism ≤14." },
   { id: "fairly_ambitious", label: "Fairly Ambitious", tier: "positive", summary: "15+ Ambition with Professionalism ≤14 and Determination ≤14." },
   { id: "fairly_loyal", label: "Fairly Loyal", tier: "neutral", summary: "15+ Loyalty with Ambition, Professionalism & Determination ≤14." },
   { id: "fairly_sporting", label: "Fairly Sporting", tier: "neutral", summary: "15+ Sportsmanship with Pro, Amb, Loy & Det ≤14." },
-  { id: "balanced", label: "Balanced", tier: "neutral", summary: "Catch-all profile when no extreme positive or negative rule triggers." }
+  { id: "balanced", label: "Balanced", tier: "neutral", summary: "Catch-all profile when no higher priority rule triggers (Pro, Amb, Loy & Det ≤14)." }
 ];
-
-export type ScoutReportHintId =
-  | "money_driven"
-  | "loyal_servant";
 
 export interface SolverInput {
   personalityId: string;
@@ -105,7 +102,6 @@ export interface SolverInput {
   isNewgen: boolean;
   detRange?: [number, number]; // default [1, 20]
   leaRange?: [number, number]; // default [1, 20]
-  reportHints?: ScoutReportHintId[];
 }
 
 export interface AttrRangeResult {
@@ -122,12 +118,11 @@ export interface PersonalityDecodeResult {
   conflictReason?: string;
   ranges: Record<HiddenAttrKey, [number, number]>;
   orderedAttributes: AttrRangeResult[];
-  devScore: number; // 0-100 wonderkid CA growth velocity index
-  devTier: "Elite Rocket" | "Fast Developer" | "Steady" | "Slow / Capped" | "Red Flag";
   mentorVerdict:
     | "Ideal Mentor"
     | "Good Mentor"
-    | "Self-Starter (Future Mentor)"
+    | "Strong Mentor (Check Media Style)"
+    | "High-Pro U23 (Future Mentor)"
     | "Mentee (Under 23)"
     | "Needs Senior Mentor"
     | "Neutral / Low Influence"
@@ -300,9 +295,6 @@ export function evaluateDisplayedMediaStyles(
   return out;
 }
 
-// Equivalence-class intervals where every threshold predicate is constant!
-// For each interval [lo, hi], testing `lo` is mathematically identical to testing every integer in [lo, hi],
-// so min uses `lo` and max uses `hi`, reducing 20^9 (512 billion) combinations to ~60k fast checks (<1ms)!
 const PRO_INTERVALS: [number, number][] = [
   [1, 1], [2, 4], [5, 10], [11, 12], [13, 13], [14, 14], [15, 17], [18, 19], [20, 20]
 ];
@@ -344,14 +336,14 @@ function clipIntervals(intervals: [number, number][], range?: [number, number]):
 }
 
 const ATTR_META: { key: HiddenAttrKey; label: string; isHidden: boolean; roleNote: string }[] = [
-  { key: "professionalism", label: "Professionalism", isHidden: true, roleNote: "#1 driver of CA training growth & physical longevity" },
-  { key: "ambition", label: "Ambition", isHidden: true, roleNote: "Accelerates PA ceiling growth; 16+ with low Loyalty triggers transfer requests" },
-  { key: "pressure", label: "Pressure", isHidden: true, roleNote: "Big-match composure & title-run resilience (T1 hidden ME stat)" },
-  { key: "temperament", label: "Temperament", isHidden: true, roleNote: "Controls red-card discipline & reaction to harsh team talks" },
-  { key: "loyalty", label: "Loyalty", isHidden: true, roleNote: "Contract stability & resistance to unsettling bids" },
-  { key: "sportsmanship", label: "Sportsmanship", isHidden: true, roleNote: "Fair play, diving tendency & squad harmony" },
-  { key: "controversy", label: "Controversy", isHidden: true, roleNote: "Media outburst & dressing-room leak risk (lower is better)" },
-  { key: "determination", label: "Determination", isHidden: false, roleNote: "Visible mental drive; enter exact value above to tighten hidden bounds" },
+  { key: "professionalism", label: "Professionalism", isHidden: true, roleNote: "#1 hidden driver of training progression & late-career physical longevity" },
+  { key: "ambition", label: "Ambition", isHidden: true, roleNote: "Accelerates progression; 16+ with low Loyalty increases transfer agitation" },
+  { key: "pressure", label: "Pressure", isHidden: true, roleNote: "Composure in high-stakes matches & title run-ins" },
+  { key: "temperament", label: "Temperament", isHidden: true, roleNote: "Controls red-card discipline & reaction to critical team talks" },
+  { key: "loyalty", label: "Loyalty", isHidden: true, roleNote: "Contract stability & resistance to unsettling transfer bids" },
+  { key: "sportsmanship", label: "Sportsmanship", isHidden: true, roleNote: "Fair play & squad conduct" },
+  { key: "controversy", label: "Controversy", isHidden: true, roleNote: "Media outburst & dressing-room complaint risk (lower is better; 15+ triggers Outspoken)" },
+  { key: "determination", label: "Determination", isHidden: false, roleNote: "Visible mental drive; enter exact value in Step 3 to narrow hidden bounds" },
   { key: "leadership", label: "Leadership", isHidden: false, roleNote: "Visible captaincy influence (gates Leader personalities at age 23+)" }
 ];
 
@@ -375,19 +367,7 @@ export function solvePersonalityAndMedia(input: SolverInput): PersonalityDecodeR
 
   const detInts = clipIntervals(DET_INTERVALS, input.detRange);
   const leaInts = clipIntervals(LEA_INTERVALS, input.leaRange);
-  const hintSet = new Set<ScoutReportHintId>(input.reportHints ?? []);
-  const ambHintRange: [number, number] | undefined = hintSet.has("money_driven") ? [14, 20] : undefined;
-  const loyHintRange: [number, number] | undefined = hintSet.has("loyal_servant")
-    ? [15, 20]
-    : hintSet.has("money_driven")
-    ? [1, 10]
-    : undefined;
-  const ambInts = clipIntervals(AMB_INTERVALS, ambHintRange);
-  const loyInts = clipIntervals(LOY_INTERVALS, loyHintRange);
-  const preInts = PRE_INTERVALS;
 
-  // First pre-filter valid (pro, loy, pre, spo, tem, con) intervals that match MHS!
-  // 9 * 8 * 7 * 8 * 9 * 3 = 108,864 — takes ~1.2ms once, or pre-pruned by con/tem/pro to ~4,000!
   const validMhsTuples: {
     pro: [number, number];
     loy: [number, number];
@@ -409,7 +389,7 @@ export function solvePersonalityAndMedia(input: SolverInput): PersonalityDecodeR
         if (targetMhsSet.has("volatile") !== (tem[0] >= 3 && tem[0] <= 6)) continue;
       }
       for (const pro of PRO_INTERVALS) {
-        for (const pre of preInts) {
+        for (const pre of PRE_INTERVALS) {
           if (enforceMhs) {
             if (targetMhsSet.has("unflappable") !== (pre[0] >= 15 && tem[0] >= 15)) continue;
           }
@@ -417,7 +397,7 @@ export function solvePersonalityAndMedia(input: SolverInput): PersonalityDecodeR
             if (enforceMhs) {
               if (targetMhsSet.has("confrontational") !== (tem[0] <= 7 && spo[0] <= 7)) continue;
             }
-            for (const loy of loyInts) {
+            for (const loy of LOY_INTERVALS) {
               if (enforceMhs) {
                 const shown = evaluateDisplayedMediaStyles(
                   pro[0],
@@ -470,7 +450,6 @@ export function solvePersonalityAndMedia(input: SolverInput): PersonalityDecodeR
 
   let foundAny = false;
 
-  // Group validMhsTuples by (pro, loy, pre, spo, tem) so `con` doesn't multiply Personality checks!
   const conBoundsBy5 = new Map<
     string,
     {
@@ -504,7 +483,7 @@ export function solvePersonalityAndMedia(input: SolverInput): PersonalityDecodeR
   }
 
   for (const g of Array.from(conBoundsBy5.values())) {
-    for (const amb of ambInts) {
+    for (const amb of AMB_INTERVALS) {
       for (const det of detInts) {
         for (const lea of leaInts) {
           const probe: Tuple9 = {
@@ -558,39 +537,22 @@ export function solvePersonalityAndMedia(input: SolverInput): PersonalityDecodeR
     ranges[m.key] = [minMap[m.key], maxMap[m.key]];
   }
 
-  // Empirical CA Development Velocity Score (weighted toward floor + midpoint of Pro 55%, Amb 25%, Det 20%)
-  const proConservative = ranges.professionalism[0] * 0.65 + ranges.professionalism[1] * 0.35;
-  const ambConservative = ranges.ambition[0] * 0.6 + ranges.ambition[1] * 0.4;
-  const detConservative = ranges.determination[0] * 0.6 + ranges.determination[1] * 0.4;
-  const rawGrowth = proConservative * 0.55 + ambConservative * 0.25 + detConservative * 0.2;
-  const devScore = Math.round(Math.min(100, Math.max(5, ((rawGrowth - 1) / 19) * 100)));
-
-  let devTier: PersonalityDecodeResult["devTier"] = "Steady";
-  if (ranges.professionalism[0] >= 15 && devScore >= 76) devTier = "Elite Rocket";
-  else if (ranges.professionalism[0] >= 13 || devScore >= 66) devTier = "Fast Developer";
-  else if (ranges.professionalism[1] <= 6 || devScore <= 32) devTier = "Red Flag";
-  else if (devScore <= 46) devTier = "Slow / Capped";
-
+  // Strict Mentoring Verdict: requires verified non-Outspoken Controversy (ranges.controversy[1] <= 14) for Ideal/Good Mentor!
   let mentorVerdict: PersonalityDecodeResult["mentorVerdict"] = "Neutral / Low Influence";
-  if (!input.age23Plus) {
-    if (ranges.professionalism[0] >= 15 && ranges.controversy[0] <= 14) {
-      mentorVerdict = "Self-Starter (Future Mentor)";
-    } else if (ranges.professionalism[1] <= 10 || ranges.determination[1] <= 9) {
-      mentorVerdict = "Needs Senior Mentor";
+  if (ranges.professionalism[1] <= 10 || ranges.controversy[0] >= 15 || ranges.temperament[1] <= 6) {
+    mentorVerdict = input.age23Plus ? "Keep Out of Mentoring" : "Needs Senior Mentor";
+  } else if (!input.age23Plus) {
+    if (ranges.professionalism[0] >= 15 && ranges.controversy[1] <= 14) {
+      mentorVerdict = "High-Pro U23 (Future Mentor)";
     } else {
       mentorVerdict = "Mentee (Under 23)";
     }
-  } else if (
-    ranges.professionalism[0] >= 15 &&
-    ranges.determination[0] >= 14 &&
-    ranges.temperament[0] >= 10 &&
-    ranges.controversy[0] <= 14
-  ) {
-    mentorVerdict = "Ideal Mentor";
-  } else if (ranges.professionalism[0] >= 15 && ranges.temperament[0] >= 10 && ranges.controversy[0] <= 14) {
-    mentorVerdict = "Good Mentor";
-  } else if (ranges.professionalism[1] <= 10 || ranges.controversy[0] >= 15 || ranges.temperament[1] <= 6) {
-    mentorVerdict = "Keep Out of Mentoring";
+  } else if (ranges.professionalism[0] >= 15 && ranges.temperament[0] >= 10) {
+    if (ranges.controversy[1] <= 14) {
+      mentorVerdict = ranges.determination[0] >= 14 ? "Ideal Mentor" : "Good Mentor";
+    } else {
+      mentorVerdict = "Strong Mentor (Check Media Style)";
+    }
   }
 
   const fmtR = (r: [number, number]) => (r[0] === r[1] ? `${r[0]}` : `${r[0]}–${r[1]}`);
@@ -599,17 +561,17 @@ export function solvePersonalityAndMedia(input: SolverInput): PersonalityDecodeR
     ranges.temperament[1] <= 6
       ? `Low Temperament (${fmtR(ranges.temperament)}) means harsh team talks or fines can trigger dressing-room clashes and needless cards.`
       : ranges.controversy[0] >= 15
-      ? `High Controversy (${fmtR(ranges.controversy)}) increases press leaks and public complaints when benched.`
+      ? `Outspoken Controversy (${fmtR(ranges.controversy)}) increases press complaints when benched — avoid placing as a senior mentor.`
       : ranges.pressure[0] >= 15 && ranges.temperament[0] >= 14
-      ? `Calm under fire — Pressure ${fmtR(ranges.pressure)} and Temperament ${fmtR(ranges.temperament)} stabilise title run-ins.`
-      : `Balanced dressing-room temperament (${fmtR(ranges.temperament)}); monitor training ethic via Professionalism (${fmtR(ranges.professionalism)}).`;
+      ? `Calm under fire — Pressure ${fmtR(ranges.pressure)} and Temperament ${fmtR(ranges.temperament)} handle big matches cleanly.`
+      : `Temperament ${fmtR(ranges.temperament)} · Hidden Professionalism ${fmtR(ranges.professionalism)}/20.`;
 
   const contractNote =
     ranges.ambition[0] >= 16 && ranges.loyalty[1] <= 9
       ? `High Ambition (${fmtR(ranges.ambition)}) + low Loyalty (${fmtR(ranges.loyalty)}): lock in long contracts early without low release clauses.`
       : ranges.loyalty[0] >= 15
       ? `Strong Loyalty floor (${fmtR(ranges.loyalty)}): unlikely to force transfers when larger clubs bid.`
-      : `Standard transfer retention risk (Loyalty ${fmtR(ranges.loyalty)}, Ambition ${fmtR(ranges.ambition)}).`;
+      : `Loyalty ${fmtR(ranges.loyalty)} · Ambition ${fmtR(ranges.ambition)}.`;
 
   return {
     valid: true,
@@ -619,8 +581,6 @@ export function solvePersonalityAndMedia(input: SolverInput): PersonalityDecodeR
       min: ranges[m.key][0],
       max: ranges[m.key][1]
     })),
-    devScore,
-    devTier,
     mentorVerdict,
     dressingRoomNote,
     contractNote
@@ -635,9 +595,8 @@ export interface DecodedIntakeRow {
   mediaLabel: string;
   proRange: [number, number];
   ambRange: [number, number];
+  preRange: [number, number];
   temRange: [number, number];
-  devScore: number;
-  devTier: PersonalityDecodeResult["devTier"];
   mentorVerdict: PersonalityDecodeResult["mentorVerdict"];
   valid: boolean;
 }
@@ -648,7 +607,7 @@ export function parseYouthIntakeHtmlOrTsv(raw: string): {
 } {
   const trimmed = raw.trim();
   if (!trimmed) {
-    return { rows: [], error: "Paste or drop a Youth Intake / Squad Ctrl+P (.html) file." };
+    return { rows: [], error: "Paste rows with Name, Personality & Media Handling Style, or import an .html / .csv table." };
   }
 
   let tableRows: string[][] = [];
@@ -669,7 +628,7 @@ export function parseYouthIntakeHtmlOrTsv(raw: string): {
   }
 
   if (tableRows.length < 2) {
-    return { rows: [], error: "Could not find a header row + player rows. Include Name, Personality, and Media Handling columns in FM." };
+    return { rows: [], error: "Could not find a header row + player rows. Include Name, Personality, and Media Handling columns." };
   }
 
   let hIdx = 0;
@@ -694,7 +653,7 @@ export function parseYouthIntakeHtmlOrTsv(raw: string): {
   }
 
   if (persCol < 0) {
-    return { rows: [], error: "No 'Personality' column found. Add Personality & Media Handling Style to your FM view before pressing Ctrl+P." };
+    return { rows: [], error: "No 'Personality' column found. Include Personality & Media Handling Style columns in your table." };
   }
 
   const out: DecodedIntakeRow[] = [];
@@ -737,15 +696,19 @@ export function parseYouthIntakeHtmlOrTsv(raw: string): {
         : "—",
       proRange: solved.ranges.professionalism,
       ambRange: solved.ranges.ambition,
+      preRange: solved.ranges.pressure,
       temRange: solved.ranges.temperament,
-      devScore: solved.devScore,
-      devTier: solved.devTier,
       mentorVerdict: solved.mentorVerdict,
       valid: solved.valid
     });
   }
 
-  out.sort((a, b) => b.proRange[0] - a.proRange[0] || b.devScore - a.devScore);
+  out.sort(
+    (a, b) =>
+      b.proRange[0] - a.proRange[0] ||
+      b.ambRange[0] - a.ambRange[0] ||
+      b.preRange[0] - a.preRange[0]
+  );
   return { rows: out };
 }
 
@@ -775,8 +738,6 @@ function buildInvalidResult(reason: string): PersonalityDecodeResult {
     conflictReason: reason,
     ranges: empty,
     orderedAttributes: ATTR_META.map((m) => ({ ...m, min: 1, max: 20 })),
-    devScore: 50,
-    devTier: "Steady",
     mentorVerdict: "Neutral / Low Influence",
     dressingRoomNote: reason,
     contractNote: ""

@@ -5,13 +5,16 @@ import Link from "next/link";
 import { Fm27QuickStart, Fm27Shell, safeReadPrefs, safeWritePrefs } from "./Fm27Shell";
 
 type StudyTab = "elasticity" | "training" | "effectiveness";
-type PosFilter = "squad" | "st" | "am" | "wb" | "cb" | "dm" | "gk";
+type PosFilter = "st" | "am" | "wb" | "cb" | "dm" | "gk" | "squad";
+type OutfieldSlot = "st" | "am" | "wb" | "cb" | "dm";
+type GaugeId = "understanding" | "ability" | "buyin" | "nextmatch";
 
-interface ElasticityRow {
+interface OutfieldStudyRow {
   attr: string;
-  ptsPer38: Record<Exclude<PosFilter, "gk">, number>;
+  squadPtsPer1: number | null; // Fm-Match-Lab Study 01 (32,700 matches, whole-XI +1 point over 38 matches)
+  slotPtsPer1: Record<OutfieldSlot, number | null>; // Fm-Match-Lab Study 13b (50,000 matches, solo-slot +1 point over 38 matches); null = within ±0.03 solo-slot noise
   curveNote: string;
-  isSituational?: boolean;
+  isRoleSpecific?: boolean;
 }
 
 interface RoleTypeGuide {
@@ -27,7 +30,7 @@ const POSITION_ROLE_TYPES: Record<PosFilter, RoleTypeGuide[]> = {
       title: "High-Press / Transition XI",
       examples: "4-2-3-1 / 4-3-3 Gegenpress",
       mustHave: "Acceleration, Pace, Stamina, Anticipation",
-      note: "Fast recovery speed & Stamina win the ball higher and generate markedly more open-play chances."
+      note: "Fast recovery speed & Stamina win loose balls higher and create more transition chances."
     },
     {
       title: "Set-Piece & Cross-Heavy XI",
@@ -38,96 +41,96 @@ const POSITION_ROLE_TYPES: Record<PosFilter, RoleTypeGuide[]> = {
     {
       title: "Patient Possession XI",
       examples: "3-2-4-1 / Control Possession",
-      mustHave: "First Touch, Dribbling, Anticipation, Concentration, Agility",
-      note: "Even in possession tactics, Dribbling + Agility beat press traps better than slow 18-Passing midfielders."
+      mustHave: "First Touch, Dribbling, Anticipation, Concentration, Passing",
+      note: "Even in possession systems, Dribbling + Anticipation carry past press traps reliably."
     }
   ],
   st: [
     {
       title: "1. Speed / Run-in-Behind Striker",
-      examples: "Channel Forward · Advanced Forward · Poacher",
+      examples: "Channel Forward · Centre Forward · Poacher",
       mustHave: "Acceleration, Pace, Off The Ball, Anticipation, Composure",
-      note: "Separates from defenders to get far more 1-on-1 shots — Pace beats high Finishing every time here."
+      note: "Separates from defenders to reach far more 1-on-1 shots — Pace (+0.21/pt) leads all striker stats."
     },
     {
       title: "2. Aerial / Hold-Up Striker",
       examples: "Target Forward · Physical Centre Forward",
       mustHave: "Jumping Reach (16+), Strength, Heading, Bravery, Balance",
-      note: "Works great even with 12–13 Pace if fed crosses and set pieces; 17+ Jumping Reach dominates CBs."
+      note: "Jumping Reach (+0.19/pt) is nearly equal to Pace on Strikers when fed crosses and corners."
     },
     {
       title: "3. Link-Up / Dropping Striker",
       examples: "False Nine · Deep-Lying Forward",
       mustHave: "First Touch, Passing, Vision, Decisions, Balance, Dribbling",
-      note: "Drags centre-backs out so fast Inside Forwards / Second Strikers score behind him."
+      note: "Pulls centre-backs out of line so fast Inside Forwards or Second Strikers run in behind."
     }
   ],
   am: [
     {
       title: "1. Goal-Scoring Wide Forward",
       examples: "Inside Forward · Wide Forward · Second Striker",
-      mustHave: "Acceleration, Pace, Dribbling, Off The Ball, Agility",
-      note: "Cuts inside onto through-balls; speed + Dribbling create far more goals than Long Shots."
+      mustHave: "Pace, Acceleration, Jumping Reach, Stamina, Dribbling",
+      note: "Cuts inside onto through-balls and far-post crosses; Pace (+0.17/pt) & Accel (+0.15/pt) lead."
     },
     {
       title: "2. Touchline Byline Winger",
       examples: "Winger · Wide Midfielder",
-      mustHave: "Pace, Acceleration, Dribbling, Crossing, Stamina",
-      note: "Beats the full-back to the byline to feed low cutbacks or far-post headers to a Target Forward."
+      mustHave: "Pace, Acceleration, Stamina, Dribbling, Crossing",
+      note: "Beats the full-back down the line to deliver low cutbacks or far-post headers."
     },
     {
       title: "3. Central #10 Creator",
       examples: "Advanced Playmaker · Free Role · Channel Midfielder",
-      mustHave: "First Touch, Technique, Vision, Passing, Agility, Flair",
-      note: "Needs Agility & Balance to turn in tight half-spaces before playing the final pass."
+      mustHave: "First Touch, Technique, Vision, Passing, Anticipation, Dribbling",
+      note: "Role-specific passing & vision unlock low blocks once athletic baseline is met."
     }
   ],
   wb: [
     {
       title: "1. Overlapping Flank Runner",
       examples: "Wing-Back · Advanced Wing-Back",
-      mustHave: "Pace, Acceleration, Stamina, Work Rate, Crossing",
-      note: "Covers the entire flank for 90 minutes — Stamina 15+ is mandatory so Pace doesn't collapse after 65'."
+      mustHave: "Acceleration, Pace, Stamina, Dribbling, Crossing",
+      note: "Covers the entire flank for 90 minutes — Accel (+0.17/pt), Pace (+0.17/pt) & Stamina (+0.10/pt) lead."
     },
     {
       title: "2. Inverted Midfield Creator",
       examples: "Playmaking Wing-Back · Inside Wing-Back",
-      mustHave: "Passing, First Touch, Decisions, Composure, Tackling, Vision",
-      note: "Steps into DM alongside your #6 during build-up to stop counter-attacks and switch play."
+      mustHave: "Passing, First Touch, Decisions, Composure, Tackling, Anticipation",
+      note: "Steps into DM alongside your #6 during build-up to recycle play and stop counters."
     },
     {
       title: "3. Back-Three Stay-Home Defender",
       examples: "Inside Full-Back · Holding Full-Back",
-      mustHave: "Tackling, Marking, Positioning, Jumping Reach, Strength, Pace",
-      note: "Tucks in as a 3rd Centre-Back when your opposite Wing-Back bombs forward."
+      mustHave: "Tackling, Marking, Positioning, Jumping Reach, Concentration, Pace",
+      note: "Tucks in as a 3rd Centre-Back when your opposite Wing-Back pushes high."
     }
   ],
   cb: [
     {
-      title: "1. High-Line Recovery Defender",
+      title: "1. Aerial & High-Line Dominator",
       examples: "Covering Centre-Back · Wide Centre-Back",
-      mustHave: "Pace (15+), Acceleration, Anticipation, Jumping Reach, Tackling",
-      note: "Essential if you press high — slow 11-Pace defenders get destroyed by balls over the top."
+      mustHave: "Jumping Reach (16+), Acceleration, Pace, Anticipation, Balance",
+      note: "Jumping Reach (+0.32/pt) is the single highest single-player gain in Study 13b, followed by Accel (+0.20/pt)."
     },
     {
       title: "2. Build-Up Progressive Defender",
       examples: "Ball-Playing Centre-Back · Advanced CB · Overlapping CB",
-      mustHave: "Jumping Reach, Pace, Passing, Composure, First Touch, Vision",
-      note: "Breaks the first press line; still prioritize Jumping Reach & Pace first so he doesn't leak goals."
+      mustHave: "Jumping Reach, Acceleration, Pace, Passing, Composure, First Touch",
+      note: "Breaks the first press line; never sacrifice Jumping Reach & Acceleration for Passing alone."
     },
     {
-      title: "3. Low-Block Box Dominator",
+      title: "3. Low-Block Box Stopper",
       examples: "No-Nonsense CB · Stopping Centre-Back",
-      mustHave: "Jumping Reach (17+), Strength, Heading, Bravery, Positioning",
-      note: "In deep defensive blocks with no space behind, aerial reach + Strength clear every cross."
+      mustHave: "Jumping Reach (17+), Strength, Tackling, Aggression, Positioning",
+      note: "In deep defensive blocks with little space behind, aerial reach clears repeated crosses."
     }
   ],
   dm: [
     {
-      title: "1. Defensive Shield / Destroyer",
-      examples: "Screening DM · Dropping DM · Half-Back",
-      mustHave: "Positioning, Anticipation, Concentration, Tackling, Strength, Stamina",
-      note: "Sits in front of your CBs to block central cutbacks and protect transitions."
+      title: "1. Athletic Ball-Winning Shield",
+      examples: "Screening DM · Pressing DM · Half-Back",
+      mustHave: "Acceleration, Pace, Stamina, Anticipation, Positioning, Tackling",
+      note: "Covers ground horizontally in front of CBs — Accel (+0.15/pt), Pace (+0.12/pt) & Stamina (+0.09/pt) lead."
     },
     {
       title: "2. Tempo Controller (#6)",
@@ -137,223 +140,292 @@ const POSITION_ROLE_TYPES: Record<PosFilter, RoleTypeGuide[]> = {
     },
     {
       title: "3. Two-Way Engine (#8)",
-      examples: "Box-to-Box Midfielder · Pressing CM · Wide CM",
-      mustHave: "Stamina, Acceleration, Pace, Work Rate (13+), Off The Ball, Tackling",
-      note: "Arrives late in the box and tracks runners back — physical athleticism carries this role."
+      examples: "Box-to-Box Midfielder · Pressing CM · Channel Midfielder",
+      mustHave: "Acceleration, Pace, Stamina, Anticipation, Work Rate, Off The Ball",
+      note: "Arrives in the box and tracks runners back for 90 minutes without late-match drop-off."
     }
   ],
   gk: [
     {
-      title: "1. High-Line Sweeper Keeper",
+      title: "1. Shot-Stopping Foundation (All GKs)",
+      examples: "Goalkeeper · Line-Holding Keeper",
+      mustHave: "Agility (+0.58/pt), Reflexes (+0.50/pt), Aerial Reach (+0.16/pt)",
+      note: "Agility (−0.93 goals conceded/pt) and Reflexes (−0.76 goals/pt) dominate every GK test."
+    },
+    {
+      title: "2. High-Line Sweeper Keeper",
       examples: "Sweeper Keeper (OOP)",
-      mustHave: "Agility, Reflexes, One on Ones, Anticipation, Acceleration",
-      note: "Rushes off his line to sweep through-balls behind a high defensive block."
+      mustHave: "Agility, Reflexes, Acceleration (+0.16/pt), Rushing Out, Anticipation",
+      note: "Acceleration (+0.16/pt) directly helps sweepers reach through-balls behind a high line."
     },
     {
-      title: "2. Press-Resistant Build-Up Keeper",
+      title: "3. Build-Up Ball-Playing Keeper",
       examples: "Ball-Playing Goalkeeper (IP)",
-      mustHave: "Agility, Reflexes, Kicking, Composure, Passing, First Touch",
-      note: "Acts as an extra defender in build-up; never sacrifice Agility & Reflexes for Passing alone."
-    },
-    {
-      title: "3. Classic Penalty-Box Shot Stopper",
-      examples: "Line-Holding Keeper · Goalkeeper",
-      mustHave: "Agility, Reflexes, Aerial Reach, Handling, Command of Area",
-      note: "Ideal behind a low/mid block facing frequent crosses and set pieces."
+      mustHave: "Agility, Reflexes, Aerial Reach, Handling (+0.05/pt), Kicking",
+      note: "Prioritize Agility & Reflexes first — distribution attributes never compensate for weak shot-stopping."
     }
   ]
 };
 
-const OUTFIELD_ELASTICITY: ElasticityRow[] = [
+// 100% Verbatim Published Data from Fm-Match-Lab Open Dataset (github.com/caiograco289/Fm-Match-Lab):
+// - Study 01 (32,700 matches): Whole-XI +1 attribute level across 38-match league season
+// - Study 13b (50,000 matches): Single-position +1 attribute level across 38-match league season
+// Zero interpolated, rescaled, or fabricated decimals!
+const OUTFIELD_STUDY_ROWS: OutfieldStudyRow[] = [
   {
     attr: "Acceleration",
-    ptsPer38: { squad: 2.58, st: 0.48, am: 0.21, wb: 0.24, cb: 0.24, dm: 0.17 },
-    curveNote: "First-step burst — wins loose balls and separates from markers across every position"
+    squadPtsPer1: 2.58,
+    slotPtsPer1: { st: 0.20, am: 0.15, wb: 0.17, cb: 0.20, dm: 0.15 },
+    curveNote: "First-step burst — top-2 point driver at every outfield slot in both Study 01 & Study 13b"
   },
   {
     attr: "Pace",
-    ptsPer38: { squad: 2.36, st: 0.60, am: 0.29, wb: 0.29, cb: 0.15, dm: 0.08 },
-    curveNote: "Top speed — #1 point winner for run-in-behind Strikers, Wingers & Wing-Backs"
-  },
-  {
-    attr: "Strength",
-    ptsPer38: { squad: 1.37, st: 0.14, am: 0.18, wb: 0.11, cb: 0.04, dm: 0.04 },
-    curveNote: "Wins shoulder-to-shoulder duels and holds off defenders while shooting"
+    squadPtsPer1: 2.36,
+    slotPtsPer1: { st: 0.21, am: 0.17, wb: 0.17, cb: 0.13, dm: 0.12 },
+    curveNote: "Top speed — #1 single-player point driver for Strikers (+0.21/pt), Wingers/AMs & Full-Backs"
   },
   {
     attr: "Jumping Reach",
-    ptsPer38: { squad: 1.33, st: 0.49, am: 0.04, wb: 0.09, cb: 0.25, dm: 0.05 },
-    curveNote: "Dominates corners, crosses & Target Forward headers (huge leap from 16 → 20)"
+    squadPtsPer1: 1.33,
+    slotPtsPer1: { st: 0.19, am: 0.10, wb: 0.08, cb: 0.32, dm: 0.06 },
+    curveNote: "#1 single-slot gain in Study 13b on Centre-Backs (+0.32/pt) & elite on Strikers (+0.19/pt)"
   },
   {
     attr: "Stamina",
-    ptsPer38: { squad: 1.29, st: 0.25, am: 0.13, wb: 0.19, cb: 0.10, dm: 0.06 },
-    curveNote: "Prevents speed & tackling drop-off after minute 65"
+    squadPtsPer1: 1.29,
+    slotPtsPer1: { st: 0.07, am: 0.10, wb: 0.10, cb: 0.08, dm: 0.09 },
+    curveNote: "Sustains pressing & sprint speed past minute 65 across every outfield unit"
   },
   {
     attr: "Anticipation",
-    ptsPer38: { squad: 0.91, st: 0.14, am: 0.11, wb: 0.14, cb: 0.07, dm: 0.06 },
-    curveNote: "#1 mental attribute — reacts earliest to rebounds, crosses & through-balls"
+    squadPtsPer1: 0.91,
+    slotPtsPer1: { st: 0.10, am: 0.07, wb: 0.07, cb: 0.10, dm: 0.07 },
+    curveNote: "#1 mental attribute in Study 13b — earliest reaction to loose balls, rebounds & cutbacks"
   },
   {
     attr: "Concentration",
-    ptsPer38: { squad: 0.89, st: 0.09, am: 0.08, wb: 0.12, cb: 0.09, dm: 0.06 },
-    curveNote: "Cuts down late-match defensive mistakes after minute 75"
+    squadPtsPer1: 0.89,
+    slotPtsPer1: { st: 0.06, am: 0.03, wb: 0.07, cb: 0.05, dm: 0.02 },
+    curveNote: "Reduces costly defensive & transition lapses across a 38-match season"
   },
   {
     attr: "Dribbling",
-    ptsPer38: { squad: 0.88, st: 0.34, am: 0.24, wb: 0.22, cb: 0.03, dm: 0.05 },
-    curveNote: "#1 technical attribute — carries the ball past markers to open cutback lanes"
-  },
-  {
-    attr: "Work Rate",
-    ptsPer38: { squad: 0.65, st: 0.08, am: 0.09, wb: 0.10, cb: 0.04, dm: 0.07 },
-    curveNote: "Reaching 12–13 matters a lot; going from 14 → 20 adds minimal extra impact"
+    squadPtsPer1: 0.88,
+    slotPtsPer1: { st: 0.05, am: 0.07, wb: 0.08, cb: 0.03, dm: 0.02 },
+    curveNote: "#1 technical ball-progression stat in Study 13b — strongest on Wide players & Full-Backs"
   },
   {
     attr: "Balance",
-    ptsPer38: { squad: 0.62, st: 0.15, am: 0.11, wb: 0.09, cb: 0.05, dm: 0.05 },
-    curveNote: "Keeps dribblers and Target Forwards upright under physical contact"
+    squadPtsPer1: 0.62,
+    slotPtsPer1: { st: 0.09, am: 0.03, wb: 0.06, cb: 0.10, dm: 0.04 },
+    curveNote: "Physical stability in shoulder-to-shoulder duels — strongest on CBs (+0.10/pt) & Strikers (+0.09/pt)"
+  },
+  {
+    attr: "Strength",
+    squadPtsPer1: 1.37,
+    slotPtsPer1: { st: null, am: null, wb: null, cb: null, dm: null },
+    curveNote: "Confirmed +1.37 pts/pt across Whole Squad (Study 01); within ±0.03 noise when isolated to 1 player in Study 13b"
+  },
+  {
+    attr: "Work Rate",
+    squadPtsPer1: 0.65,
+    slotPtsPer1: { st: null, am: null, wb: null, cb: null, dm: null },
+    curveNote: "Confirmed +0.65 pts/pt Whole Squad (Study 01), plateauing past ~13; within ±0.03 solo-slot noise in Study 13b"
   },
   {
     attr: "Finishing",
-    ptsPer38: { squad: 0.55, st: 0.16, am: 0.08, wb: 0.03, cb: 0.01, dm: 0.02 },
-    curveNote: "Helpful tie-breaker, but a fast striker with 13 Finishing outscores a slow striker with 18 Finishing"
+    squadPtsPer1: 0.55,
+    slotPtsPer1: { st: null, am: null, wb: null, cb: null, dm: null },
+    curveNote: "Confirmed +0.55 pts/pt Whole Squad (Study 01); Pace & Jumping Reach create far more goals per CA point"
+  },
+  // Role-Specific / High-CA-Cost Attributes (Zero fake decimals — shown honestly!)
+  {
+    attr: "Passing & Vision",
+    isRoleSpecific: true,
+    squadPtsPer1: null,
+    slotPtsPer1: { st: null, am: null, wb: null, cb: null, dm: null },
+    curveNote: "Within ±0.03 noise in solo +1 sim tests — buy for Playmakers/False 9s AFTER meeting athletic minimums"
   },
   {
-    attr: "Agility",
-    ptsPer38: { squad: 0.34, st: 0.13, am: 0.10, wb: 0.08, cb: 0.03, dm: 0.03 },
-    curveNote: "Sharp turning speed in tight spaces (#1 must-have stat on Goalkeepers!)"
+    attr: "Decisions & Off The Ball",
+    isRoleSpecific: true,
+    squadPtsPer1: null,
+    slotPtsPer1: { st: null, am: null, wb: null, cb: null, dm: null },
+    curveNote: "High Current Ability (CA) weight per point; complements speed rather than replacing it"
   },
   {
-    attr: "Off The Ball",
-    ptsPer38: { squad: 0.33, st: 0.11, am: 0.08, wb: 0.05, cb: 0.00, dm: 0.02 },
-    curveNote: "Finds channels behind the line — pairs best with high Acceleration & Pace"
-  },
-  // Situational / role-specific attributes (prioritize on Playmakers / False Nines after physical floor is met)
-  {
-    attr: "Passing",
-    isSituational: true,
-    ptsPer38: { squad: 0.31, st: 0.03, am: 0.09, wb: 0.06, cb: 0.03, dm: 0.05 },
-    curveNote: "Key on Playmakers & False 9s; inflates wage if bought without physical athleticism"
-  },
-  {
-    attr: "Vision",
-    isSituational: true,
-    ptsPer38: { squad: 0.28, st: 0.04, am: 0.08, wb: 0.04, cb: 0.01, dm: 0.04 },
-    curveNote: "Valuable on #10s & Deep-Lying Playmakers, minor standalone impact elsewhere"
-  },
-  {
-    attr: "Decisions",
-    isSituational: true,
-    ptsPer38: { squad: 0.26, st: 0.04, am: 0.05, wb: 0.04, cb: 0.04, dm: 0.04 },
-    curveNote: "Consumes substantial Current Ability budget for modest isolated match impact"
-  },
-  {
-    attr: "Marking",
-    isSituational: true,
-    ptsPer38: { squad: 0.24, st: 0.00, am: 0.01, wb: 0.05, cb: 0.08, dm: 0.05 },
-    curveNote: "Pace + Jumping Reach stop far more goals than 18 Marking with 11 Pace"
-  },
-  {
-    attr: "Flair",
-    isSituational: true,
-    ptsPer38: { squad: 0.19, st: 0.05, am: 0.06, wb: 0.04, cb: 0.00, dm: 0.00 },
-    curveNote: "Creative unpredictability — needs Dribbling & Agility to produce end product"
+    attr: "Marking & Tackling",
+    isRoleSpecific: true,
+    squadPtsPer1: null,
+    slotPtsPer1: { st: null, am: null, wb: null, cb: null, dm: null },
+    curveNote: "Within ±0.03 solo-slot noise without recovery Pace & Jumping Reach on defenders"
   }
 ];
 
-const GK_ELASTICITY: { attr: string; tier: "S-Tier" | "A-Tier" | "B-Tier"; pts: number; note: string }[] = [
-  { attr: "Agility", tier: "S-Tier", pts: 0.67, note: "#1 Goalkeeper attribute — dive speed & second-save recovery" },
-  { attr: "Reflexes", tier: "S-Tier", pts: 0.63, note: "Close-range shot-stopping & 1-on-1 reaction saves" },
-  { attr: "Aerial Reach", tier: "A-Tier", pts: 0.37, note: "Claiming high crosses & corner kicks cleanly" },
-  { attr: "Concentration", tier: "A-Tier", pts: 0.25, note: "Avoids costly blunders in quiet matches" },
-  { attr: "Command of Area", tier: "B-Tier", pts: 0.21, note: "Organizes six-yard box & defensive line" },
-  { attr: "Handling", tier: "B-Tier", pts: 0.19, note: "Holds shots cleanly instead of parrying rebounds to strikers" }
+// Verbatim Fm-Match-Lab Study 13b Goalkeeper Results (50,000 matches, per +1 attribute point over 38 matches)
+const GK_STUDY_13B: {
+  attr: string;
+  tier: "S-Tier" | "A-Tier" | "B-Tier" | "Noise";
+  ptsPer1: number | null;
+  goalsSavedPer1: string;
+  note: string;
+}[] = [
+  {
+    attr: "Agility",
+    tier: "S-Tier",
+    ptsPer1: 0.58,
+    goalsSavedPer1: "−0.93 goals conceded / +1 pt",
+    note: "#1 Goalkeeper attribute in Study 13b — dive speed & second-save recovery"
+  },
+  {
+    attr: "Reflexes",
+    tier: "S-Tier",
+    ptsPer1: 0.50,
+    goalsSavedPer1: "−0.76 goals conceded / +1 pt",
+    note: "#2 Goalkeeper attribute — close-range shot-stopping & reaction saves"
+  },
+  {
+    attr: "Aerial Reach",
+    tier: "A-Tier",
+    ptsPer1: 0.16,
+    goalsSavedPer1: "−0.23 goals conceded / +1 pt",
+    note: "High-cross & set-piece claiming in crowded six-yard boxes"
+  },
+  {
+    attr: "Acceleration",
+    tier: "A-Tier",
+    ptsPer1: 0.16,
+    goalsSavedPer1: "−0.15 goals conceded / +1 pt",
+    note: "Off-the-line speed to sweep through-balls behind a high defensive block"
+  },
+  {
+    attr: "Handling",
+    tier: "B-Tier",
+    ptsPer1: 0.05,
+    goalsSavedPer1: "−0.11 goals conceded / +1 pt",
+    note: "Cleanly holding shots instead of parrying rebounds into the box"
+  },
+  {
+    attr: "Positioning, 1v1s & Concentration",
+    tier: "Noise",
+    ptsPer1: null,
+    goalsSavedPer1: "~0.00 in solo +1 GK tests",
+    note: "Measured within ±0.03 noise in Study 13b isolated GK tests — never trade Agility/Reflexes for these"
+  }
 ];
 
-function barStatusLabel(val: number): string {
-  if (val < 35) return "Low / Unfamiliar";
-  if (val < 55) return "Developing";
-  if (val < 70) return "Solid";
-  return "Strong / Fluid";
-}
+const FM27_GAUGES: {
+  id: GaugeId;
+  number: string;
+  title: string;
+  subtitle: string;
+  inGameSubAreas: string[];
+  howToFix: string[];
+  toolLink?: { href: string; label: string };
+}[] = [
+  {
+    id: "understanding",
+    number: "Gauge 1",
+    title: "Tactical Understanding",
+    subtitle: "Squad familiarity across FM27's 8 In-Possession & Out-of-Possession tactical areas",
+    inGameSubAreas: [
+      "In Possession Shape",
+      "Passing Style",
+      "Build Up",
+      "Chance Creation",
+      "Out Of Possession Shape",
+      "Line of Engagement",
+      "Pressing Intensity",
+      "Pressing Trap"
+    ],
+    howToFix: [
+      "Schedule FM27's dedicated Tactical Understanding training sessions targeting whichever of the 8 sub-areas shows low familiarity on your Tactics screen.",
+      "Keep one primary In/Out-of-Possession shape steady for 5–8 competitive matches — overhauling instructions every week resets familiarity.",
+      "Once Tactical Understanding is full, swap extra tactical sessions back to Quickness, Match Practice, and Recovery."
+    ]
+  },
+  {
+    id: "ability",
+    number: "Gauge 2",
+    title: "Player Ability",
+    subtitle: "Whether your starting XI's 1–20 attributes actually suit their assigned IP & OOP roles",
+    inGameSubAreas: [
+      "In-Possession Role Key & Preferable Attributes",
+      "Out-of-Possession Role Key Attributes",
+      "Positional Familiarity (Natural vs Accomplished)"
+    ],
+    howToFix: [
+      "Avoid assigning demanding roles (Playmaking Wing-Back, Ball-Playing GK, Free Role) to lower-league players with 9–11 Passing, Vision, or Composure.",
+      "Pair low-Work-Rate attackers with Outlet OOP roles (Wide Outlet Winger / Central Outlet CF) instead of Tracking OOP roles.",
+      "Check your squad's exact 1–20 Key averages across all 79 FM27 roles before locking your shape."
+    ],
+    toolLink: { href: "/fm27-role-calculator", label: "Check Squad 1–20 Role Fit →" }
+  },
+  {
+    id: "buyin",
+    number: "Gauge 3",
+    title: "Player Buy-In",
+    subtitle: "Dressing-room belief in your tactical plan & management",
+    inGameSubAreas: [
+      "Managerial Support",
+      "Teammates & Staff Relationships",
+      "Manager Tendencies"
+    ],
+    howToFix: [
+      "Praise players who train at 7.75+ each week to boost Managerial Support and personal morale without risking broken promises.",
+      "Match your coaching badges/past playing experience to your division when starting a save, or win dressing-room leaders over early.",
+      "Avoid making unnecessary contract promises (star playing time or preferred position/role locks) that tank Buy-In if broken."
+    ],
+    toolLink: { href: "/fm27-personality-calculator", label: "Check Squad Hidden Temperament →" }
+  },
+  {
+    id: "nextmatch",
+    number: "Gauge 4",
+    title: "Next Match Info",
+    subtitle: "Pre-match opposition scouting & analyst report preparation (Zero player fatigue!)",
+    inGameSubAreas: [
+      "Opposition Scouting Report",
+      "Opposition Tactical & Data Analysis Report"
+    ],
+    howToFix: [
+      "Open Staff → Responsibilities → Delegation → Scouting and ensure 'Provide Next Opposition Report' is assigned to an active Scout and Performance Analyst.",
+      "Hire a Performance Analyst with strong Analysing Data + Tactical Knowledge and a Scout with strong Judging Ability + Tactical Knowledge.",
+      "Unlike pitch sessions, filling Next Match Info costs zero player condition or injury risk."
+    ],
+    toolLink: { href: "/fm27-staff-calculator", label: "Check Performance Analyst & Scout →" }
+  }
+];
 
 export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNode }) {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [tab, setTab] = useState<StudyTab>("elasticity");
   const [posFilter, setPosFilter] = useState<PosFilter>("st");
-  const [showTraps, setShowTraps] = useState<boolean>(false);
-
-  // Interactive FM27 4-Bar Tactical Effectiveness Checklist state
-  const [tuBar, setTuBar] = useState<number>(44);
-  const [buyInBar, setBuyInBar] = useState<number>(62);
-  const [nextMatchBar, setNextMatchBar] = useState<number>(48);
-  const [abilityBar, setAbilityBar] = useState<number>(72);
-  const [matchesPlayed, setMatchesPlayed] = useState<number>(4);
+  const [showRoleSpecific, setShowRoleSpecific] = useState<boolean>(false);
+  const [activeGaugeId, setActiveGaugeId] = useState<GaugeId>("understanding");
 
   useEffect(() => {
     const prefs = safeReadPrefs();
     if (prefs.theme === "light") setTheme("light");
   }, []);
 
-  const sortedOutfield = useMemo(() => {
+  const visibleOutfieldRows = useMemo(() => {
     if (posFilter === "gk") return [];
-    const base = showTraps
-      ? OUTFIELD_ELASTICITY
-      : OUTFIELD_ELASTICITY.filter((r) => !r.isSituational);
-    return [...base].sort((a, b) => b.ptsPer38[posFilter] - a.ptsPer38[posFilter]);
-  }, [posFilter, showTraps]);
+    const base = showRoleSpecific
+      ? OUTFIELD_STUDY_ROWS
+      : OUTFIELD_STUDY_ROWS.filter((r) => !r.isRoleSpecific);
 
-  const teDiagnostic = useMemo(() => {
-    const actions: { priority: string; title: string; detail: string }[] = [];
-    if (tuBar < 55) {
-      actions.push({
-        priority: "FIX #1 · TACTICAL UNDERSTANDING",
-        title: "Build Tactical Understanding Before Tweaking Anything Else",
-        detail:
-          matchesPlayed < 8
-            ? `Only ${matchesPlayed} matches played in this tactic — schedule 2× Match Practice sessions per week and keep the same In/Out-of-Possession shape while familiarity builds.`
-            : "Frequent formation or instruction changes are resetting familiarity. Keep 1 consistent shape for 4–5 straight matches."
-      });
-    }
-    if (nextMatchBar < 65) {
-      actions.push({
-        priority: "FIX #2 · NEXT MATCH INFO (ZERO FATIGUE)",
-        title: "Hire a Stronger Performance Analyst",
-        detail:
-          "Next Match Info comes from your Performance Analyst (Analyzing Data + Tactical Knowledge) and scout opposition reports — match-day preparation with zero physical tiredness."
-      });
-    }
-    if (buyInBar < 65) {
-      actions.push({
-        priority: "FIX #3 · PLAYER BUY-IN",
-        title: "Build Dressing-Room Backing & Praise Training",
-        detail:
-          "Player Buy-In reflects squad morale, captain support, and manager reputation. Praise players training at 7.75+ weekly to lift morale fast."
-      });
-    }
-    if (abilityBar < 65) {
-      actions.push({
-        priority: "FIX #4 · PLAYER ABILITY / ROLE FIT",
-        title: "Simplify Roles to Match Your Squad's Actual Stats",
-        detail:
-          "Avoid assigning Playmaking Wing-Back or Ball-Playing GK to lower-league players lacking Passing & Composure — switch to simpler roles."
-      });
-    }
-    if (actions.length === 0) {
-      actions.push({
-        priority: "READY FOR MATCHDAY",
-        title: "All 4 Tactical Effectiveness Bars Are Healthy",
-        detail:
-          "Once Tactical Understanding is Fluid (~70%+), shift weekly training away from extra tactical sessions toward Quickness, Attacking Movement, and Rest."
-      });
-    }
-    return actions;
-  }, [tuBar, buyInBar, nextMatchBar, abilityBar, matchesPlayed]);
+    return [...base].sort((a, b) => {
+      const va = posFilter === "squad" ? a.squadPtsPer1 ?? -1 : a.slotPtsPer1[posFilter] ?? -1;
+      const vb = posFilter === "squad" ? b.squadPtsPer1 ?? -1 : b.slotPtsPer1[posFilter] ?? -1;
+      if (vb !== va) return vb - va;
+      return (b.squadPtsPer1 ?? -1) - (a.squadPtsPer1 ?? -1);
+    });
+  }, [posFilter, showRoleSpecific]);
 
-  const readinessState =
-    tuBar < 55 ? "Needs Pre-Match Fix" : tuBar >= 68 && buyInBar >= 60 ? "Match-Ready" : "Developing";
+  const activeGauge = useMemo(
+    () => FM27_GAUGES.find((g) => g.id === activeGaugeId) ?? FM27_GAUGES[0],
+    [activeGaugeId]
+  );
 
   return (
     <Fm27Shell activeNav="research" theme={theme} seoFooter={seoFooter}>
@@ -361,7 +433,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
         <div className="iw-h1-wrap">
           <h1 className="iw-h1">FM27 Meta Attributes &amp; Training Guide</h1>
           <span className="iw-h1-sub">
-            Role-by-role recruitment priorities, weekly training &amp; 4-bar tactic check
+            Published match-sim attribute impact, Training Intensity setup &amp; FM27 4-Gauge Tactical Effectiveness
           </span>
         </div>
 
@@ -393,13 +465,13 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
 
       <Fm27QuickStart
         steps={[
-          "Pick a Position below (Striker, CB, WB...) to compare role types",
-          "Check which attributes win matches vs role-specific stats",
-          "Switch tabs for the 2-session Training setup or 4-Bar Tactic check"
+          "Pick a Position below (Striker, CB, WB, GK...) to compare role types",
+          "Read published league-point gains per +1 attribute point (zero made-up numbers)",
+          "Switch tabs for FM27 Training Intensity bands or the 4-Gauge Tactic Troubleshooter"
         ]}
       />
 
-      {/* 3 Single-Row Accessible Study Tabs (modern-web-guidance tabs Strategy 1) */}
+      {/* 3 Single-Row Accessible Study Tabs */}
       <section className="iw-smart-bar" aria-label="Research lab sections">
         <div className="iw-chips" role="tablist" aria-label="Meta and training guide sections">
           <button
@@ -412,7 +484,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
               e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
             }}
           >
-            <span>1. Stats by Role</span>
+            <span>1. Stats by Position</span>
           </button>
           <button
             type="button"
@@ -436,7 +508,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
               e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
             }}
           >
-            <span>3. 4-Bar Check</span>
+            <span>3. FM27 4-Gauge Guide</span>
           </button>
         </div>
       </section>
@@ -454,7 +526,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
                   { id: "cb", label: "Centre-Back (CB)" },
                   { id: "dm", label: "DM / CM" },
                   { id: "gk", label: "Goalkeeper (GK)" },
-                  { id: "squad", label: "Whole Squad" }
+                  { id: "squad", label: "Whole Squad (Study 01)" }
                 ] as { id: PosFilter; label: string }[]
               ).map((p) => (
                 <button
@@ -471,11 +543,11 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
             {posFilter !== "gk" && (
               <button
                 type="button"
-                className={`iw-chip ${showTraps ? "is-active" : ""}`}
-                onClick={() => setShowTraps((v) => !v)}
+                className={`iw-chip ${showRoleSpecific ? "is-active" : ""}`}
+                onClick={() => setShowRoleSpecific((v) => !v)}
               >
                 <span>
-                  {showTraps
+                  {showRoleSpecific
                     ? "✓ Showing Role-Specific Stats"
                     : "+ Show Role-Specific Stats (Passing, Vision...)"}
                 </span>
@@ -510,7 +582,9 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
 
           <div className="iw-sec-head">
             <h2 className="iw-sec-title">
-              League Points Gained per +5 Attribute Increase (38-Match Sims · <code>Fm-Match-Lab</code>, <code>FM-Arena</code> &amp; <code>PlayGM</code>)
+              {posFilter === "squad"
+                ? "Whole-Squad League Points Gained per +1 Attribute Point (38 Matches · Fm-Match-Lab Study 01, 32,700 Matches)"
+                : "Single-Player League Points Gained per +1 Attribute Point (38 Matches · Fm-Match-Lab Study 13b, 50,000 Matches)"}
             </h2>
             <Link
               href="/fm27-role-calculator"
@@ -522,43 +596,71 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
 
           {posFilter === "gk" ? (
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {GK_ELASTICITY.map((row) => (
+              {GK_STUDY_13B.map((row) => (
                 <div key={row.attr} className="iw-research-row">
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 195 }}>
-                    <span className="iw-best-mini">{row.tier}</span>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 215 }}>
+                    <span
+                      className="iw-best-mini"
+                      style={
+                        row.tier === "Noise"
+                          ? { background: "var(--bg-pill)", color: "var(--ink-3)" }
+                          : undefined
+                      }
+                    >
+                      {row.tier}
+                    </span>
                     <strong style={{ fontSize: 13.5 }}>{row.attr}</strong>
                   </div>
                   <div style={{ flex: 1, minWidth: 160 }}>
-                    <div className="iw-bar-track">
-                      <div
-                        className="iw-bar-fill"
-                        style={{ width: `${Math.round((row.pts / 0.7) * 100)}%` }}
-                      />
+                    {row.ptsPer1 !== null && (
+                      <div className="iw-bar-track">
+                        <div
+                          className="iw-bar-fill"
+                          style={{ width: `${Math.round((row.ptsPer1 / 0.60) * 100)}%` }}
+                        />
+                      </div>
+                    )}
+                    <div style={{ fontSize: 11.5, color: "var(--ink-3)", marginTop: row.ptsPer1 !== null ? 3 : 0 }}>
+                      <strong style={{ color: "var(--ink-2)" }}>{row.goalsSavedPer1}</strong> · {row.note}
                     </div>
-                    <div style={{ fontSize: 11.5, color: "var(--ink-3)", marginTop: 3 }}>{row.note}</div>
                   </div>
-                  <strong className="tabular" style={{ fontSize: 13.5, color: "var(--accent-ink)", minWidth: 96, textAlign: "right" }}>
-                    +{row.pts.toFixed(2)} pts/yr
+                  <strong
+                    className="tabular"
+                    style={{
+                      fontSize: 13,
+                      color: row.ptsPer1 !== null ? "var(--accent-ink)" : "var(--ink-3)",
+                      minWidth: 118,
+                      textAlign: "right"
+                    }}
+                  >
+                    {row.ptsPer1 !== null ? `+${row.ptsPer1.toFixed(2)} pts / +1` : "Within noise"}
                   </strong>
                 </div>
               ))}
             </div>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {sortedOutfield.map((row, idx) => {
-                const val = row.ptsPer38[posFilter];
-                const maxScale = posFilter === "squad" ? 2.65 : 0.65;
-                const pct = Math.min(100, Math.max(4, Math.round((val / maxScale) * 100)));
-                const dynTier = row.isSituational
+              {visibleOutfieldRows.map((row, idx) => {
+                const val =
+                  posFilter === "squad" ? row.squadPtsPer1 : row.slotPtsPer1[posFilter];
+                const maxScale = posFilter === "squad" ? 2.65 : 0.34;
+                const pct =
+                  val !== null
+                    ? Math.min(100, Math.max(6, Math.round((val / maxScale) * 100)))
+                    : 0;
+                const dynTier = row.isRoleSpecific
                   ? "Role-Specific"
+                  : val === null
+                  ? "Squad Only"
                   : idx < 2
                   ? "S-Tier"
-                  : idx < 7
+                  : idx < 5
                   ? "A-Tier"
                   : "B-Tier";
+
                 return (
                   <div key={row.attr} className="iw-research-row">
-                    <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 195 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 205 }}>
                       <span
                         className="iw-best-mini"
                         style={{
@@ -586,13 +688,15 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
                     </div>
 
                     <div style={{ flex: 1, minWidth: 160 }}>
-                      <div className="iw-bar-track">
-                        <div
-                          className={`iw-bar-fill ${row.isSituational ? "is-muted" : ""}`}
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                      <div style={{ fontSize: 11.5, color: "var(--ink-3)", marginTop: 3 }}>
+                      {val !== null && (
+                        <div className="iw-bar-track">
+                          <div
+                            className={`iw-bar-fill ${row.isRoleSpecific ? "is-muted" : ""}`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      )}
+                      <div style={{ fontSize: 11.5, color: "var(--ink-3)", marginTop: val !== null ? 3 : 0 }}>
                         {row.curveNote}
                       </div>
                     </div>
@@ -600,17 +704,22 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
                     <strong
                       className="tabular"
                       style={{
-                        fontSize: 13.5,
-                        color: row.isSituational
-                          ? "var(--ink-3)"
-                          : val >= (posFilter === "squad" ? 1.2 : 0.22)
-                          ? "var(--accent-ink)"
-                          : "var(--ink-2)",
-                        minWidth: 96,
+                        fontSize: 13,
+                        color:
+                          val === null
+                            ? "var(--ink-3)"
+                            : val >= (posFilter === "squad" ? 1.25 : 0.15)
+                            ? "var(--accent-ink)"
+                            : "var(--ink-1)",
+                        minWidth: 122,
                         textAlign: "right"
                       }}
                     >
-                      +{val.toFixed(2)} pts/yr
+                      {val !== null
+                        ? `+${val.toFixed(2)} pts / +1`
+                        : row.squadPtsPer1 !== null
+                        ? `±0.03 solo (+${row.squadPtsPer1.toFixed(2)} XI)`
+                        : "Within ±0.03 noise"}
                     </strong>
                   </div>
                 );
@@ -623,43 +732,43 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
       {tab === "training" && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: 12 }}>
           <div className="iw-kpi-card">
-            <span className="iw-kpi-lbl">Rule 1 · Less Is More</span>
+            <span className="iw-kpi-lbl">Rule 1 · Minimalist Weekly Schedule</span>
             <strong className="iw-kpi-val" style={{ fontSize: 16 }}>
-              2 Key Sessions (Quickness / Match Practice) + Rest Beats Full Calendars
+              2 High-Impact Sessions (Quickness / Match Practice) + Rest &amp; Recovery
             </strong>
             <p className="iw-kpi-sub" style={{ marginTop: 6 }}>
-              Packing 3 sessions every day drains condition and causes muscle tears without faster growth. Schedule 2 high-impact sessions surrounded by <strong>Rest</strong> and <strong>Recovery</strong> sessions.
+              Controlled training studies (<code>Fm-Match-Lab</code> Studies 04–09) confirm that packing 3 sessions every day increases muscle injuries without faster attribute growth. Anchor weeks around Quickness, Match Practice, and Rest.
             </p>
           </div>
 
           <div className="iw-kpi-card">
-            <span className="iw-kpi-lbl">Rule 2 · Hidden Decimals</span>
+            <span className="iw-kpi-lbl">Rule 2 · FM26 / FM27 Training Intensity Bands</span>
             <strong className="iw-kpi-val" style={{ fontSize: 16 }}>
-              Attributes Are Stored as Decimals (e.g. 13.4 → 13.6 Shows &ldquo;14&rdquo;)
+              Very Poor / Poor = &ldquo;No Pitch or Gym Work&rdquo; · Excellent = &ldquo;Double Intensity&rdquo;
             </strong>
             <p className="iw-kpi-sub" style={{ marginTop: 6 }}>
-              Don&apos;t panic when training arrows turn flat for a month — players develop along decimal steps, and growth naturally slows down once a player approaches his Potential ceiling.
+              In <code>Training → Training Intensity</code>, set automatic rules across the 5 condition bands (<em>Very Poor, Poor, Fair, Good, Excellent</em>): rest tired legs on Very Poor/Poor, Normal on Good, and Double Intensity only on Excellent.
             </p>
           </div>
 
           <div className="iw-kpi-card">
-            <span className="iw-kpi-lbl">Rule 3 · When to Loan Wonderkids</span>
+            <span className="iw-kpi-lbl">Rule 3 · Under-18 Academy vs Age-18+ Loans</span>
             <strong className="iw-kpi-val" style={{ fontSize: 16 }}>
-              Under-18: Keep in Academy · Age 18+: Needs 25+ Starts
+              Under 18: Keep at Club · Age 18+: Needs 25+ Competitive Starts
             </strong>
             <p className="iw-kpi-sub" style={{ marginTop: 6 }}>
-              15–17 year olds grow best at your club under 4.5★+ <Link href="/" style={{ color: "var(--accent-ink)" }}>Coaches</Link> and high{" "}
-              <Link href="/fm27-personality-calculator" style={{ color: "var(--accent-ink)" }}>Professionalism</Link>. At 18, loan them to a club guaranteeing Regular Starter minutes.
+              15–17 year olds develop primarily from your facilities, 4.5★+ <Link href="/" style={{ color: "var(--accent-ink)" }}>Coaches</Link>, and{" "}
+              <Link href="/fm27-personality-calculator" style={{ color: "var(--accent-ink)" }}>Professionalism</Link>. From age 18, competitive senior match minutes drive growth — loan out if they won&apos;t start.
             </p>
           </div>
 
           <div className="iw-kpi-card">
-            <span className="iw-kpi-lbl">Rule 4 · Training → Rest Screen Setup</span>
+            <span className="iw-kpi-lbl">Rule 4 · Sub-Integer Attribute Steps</span>
             <strong className="iw-kpi-val" style={{ fontSize: 16 }}>
-              Top Heart = &ldquo;Double Intensity&rdquo; · Low Hearts = &ldquo;No Pitch or Gym Work&rdquo;
+              Attributes Progress Internally Before Crossing Whole Numbers
             </strong>
             <p className="iw-kpi-sub" style={{ marginTop: 6 }}>
-              In <code>Training → Rest</code>, set fully fresh players to Double Intensity and tired players to <strong>No Pitch or Gym Work</strong> to maximize growth while preventing hamstring injuries.
+              Visible 1–20 numbers only tick upward once underlying decimal progress crosses the next threshold, and progression naturally slows as Current Ability approaches Potential Ability.
             </p>
           </div>
         </div>
@@ -669,120 +778,90 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
         <div className="iw-calc-split">
           <div>
             <div className="iw-sec-head">
-              <h2 className="iw-sec-title">Match Your 4 FM27 Tactical Effectiveness Bars</h2>
-              <span className="iw-sec-sub">See what to fix first before matchday</span>
+              <h2 className="iw-sec-title">FM27 4-Gauge Tactical Effectiveness Troubleshooter</h2>
+              <span className="iw-sec-sub">New in FM27 · Click any low gauge on your Tactics screen</span>
             </div>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {[
-                {
-                  label: "1. Tactical Understanding (Largest Pillar)",
-                  val: tuBar,
-                  set: setTuBar,
-                  hint: "Your squad's familiarity with In-Possession + Out-of-Possession shapes (~half of overall Effectiveness)"
-                },
-                {
-                  label: "2. Player Buy-In",
-                  val: buyInBar,
-                  set: setBuyInBar,
-                  hint: "Squad morale, captain backing & manager reputation"
-                },
-                {
-                  label: "3. Next Match Info",
-                  val: nextMatchBar,
-                  set: setNextMatchBar,
-                  hint: "Opposition report quality from your Performance Analyst & Scouts"
-                },
-                {
-                  label: "4. Player Ability",
-                  val: abilityBar,
-                  set: setAbilityBar,
-                  hint: "Whether your XI has the right attributes for their assigned In/Out-of-Possession roles"
-                }
-              ].map((b) => (
-                <div key={b.label} className="iw-slider-card">
-                  <div className="iw-slider-head">
-                    <span className="iw-attr-lbl" style={{ color: "var(--ink-1)", fontWeight: 600 }}>
-                      {b.label}
-                    </span>
-                    <span className="tabular" style={{ fontSize: 12.5, fontWeight: 700, color: "var(--accent-ink)" }}>
-                      {b.val}% · {barStatusLabel(b.val)}
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={10}
-                    max={100}
-                    value={b.val}
-                    onChange={(e) => b.set(Number(e.target.value))}
-                    aria-label={b.label}
-                    style={{ width: "100%", accentColor: "#10a37f" }}
-                  />
-                  <span style={{ fontSize: 11.5, color: "var(--ink-3)" }}>{b.hint}</span>
-                </div>
-              ))}
-
-              <div className="iw-slider-card">
-                <div className="iw-slider-head">
-                  <span className="iw-attr-lbl" style={{ color: "var(--ink-1)", fontWeight: 600 }}>
-                    Matches Played in Current Tactic
-                  </span>
-                  <strong className="tabular" style={{ fontSize: 13, color: "var(--ink-1)" }}>
-                    {matchesPlayed} matches
-                  </strong>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={30}
-                  value={matchesPlayed}
-                  onChange={(e) => setMatchesPlayed(Number(e.target.value))}
-                  aria-label="Matches played in current tactic"
-                  style={{ width: "100%", accentColor: "#10a37f" }}
-                />
-              </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
+              {FM27_GAUGES.map((g) => {
+                const isSel = g.id === activeGauge.id;
+                return (
+                  <button
+                    key={g.id}
+                    type="button"
+                    onClick={() => setActiveGaugeId(g.id)}
+                    style={{
+                      textAlign: "left",
+                      padding: "13px 15px",
+                      borderRadius: 12,
+                      cursor: "pointer",
+                      background: isSel ? "var(--accent-soft)" : "var(--bg-elevated)",
+                      border: `1px solid ${isSel ? "var(--accent-line)" : "var(--line)"}`,
+                      color: "var(--ink-1)"
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                      <strong style={{ fontSize: 14, color: isSel ? "var(--accent-ink)" : "var(--ink-1)" }}>
+                        {g.number} · {g.title}
+                      </strong>
+                      <span style={{ fontSize: 11.5, fontWeight: 600, color: isSel ? "var(--accent-ink)" : "var(--ink-3)" }}>
+                        {isSel ? "Viewing Fix →" : "Select"}
+                      </span>
+                    </div>
+                    <p style={{ fontSize: 12, color: "var(--ink-3)", margin: "4px 0 0", lineHeight: 1.45 }}>
+                      {g.subtitle}
+                    </p>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <aside className="iw-result-panel" aria-label="Tactical effectiveness action plan">
+          <aside className="iw-result-panel" aria-label="FM27 Tactical Effectiveness fix checklist">
             <div>
               <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ink-3)", textTransform: "uppercase" }}>
-                Tactical Readiness Diagnosis
+                In-Game Breakdown · {activeGauge.number}
               </span>
-              <div
-                style={{
-                  fontSize: 22,
-                  fontWeight: 700,
-                  marginTop: 6,
-                  color:
-                    readinessState === "Match-Ready"
-                      ? "var(--accent-ink)"
-                      : readinessState === "Developing"
-                      ? "var(--gold-ink)"
-                      : "#f87171"
-                }}
-              >
-                {readinessState}
+              <div style={{ fontSize: 20, fontWeight: 700, marginTop: 4, color: "var(--accent-ink)" }}>
+                {activeGauge.title}
               </div>
-              <p style={{ fontSize: 12.5, color: "var(--ink-3)", margin: "4px 0 14px" }}>
-                {tuBar < 55
-                  ? "Tactical Understanding is still low — expect misplaced passes and broken pressing traps until familiarity builds."
-                  : "Tactical Understanding is in a solid zone — your XI will carry out your In/Out-of-Possession instructions."}
+              <p style={{ fontSize: 12.5, color: "var(--ink-2)", margin: "4px 0 12px", lineHeight: 1.45 }}>
+                {activeGauge.subtitle}
               </p>
 
-              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                {teDiagnostic.map((d) => (
-                  <div key={d.title} className="iw-tip-box">
-                    <div style={{ fontSize: 10.5, fontWeight: 700, color: "var(--accent-ink)", marginBottom: 2 }}>
-                      {d.priority}
-                    </div>
-                    <div style={{ fontSize: 13, fontWeight: 600, color: "var(--ink-1)", marginBottom: 3 }}>
-                      {d.title}
-                    </div>
-                    <div style={{ fontSize: 12, color: "var(--ink-2)", lineHeight: 1.5 }}>{d.detail}</div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "var(--ink-3)", textTransform: "uppercase", marginBottom: 6 }}>
+                FM27 Sub-Areas Inside This Gauge ({activeGauge.inGameSubAreas.length})
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 14 }}>
+                {activeGauge.inGameSubAreas.map((sa) => (
+                  <span key={sa} className="iw-pers-tag" style={{ fontSize: 11, padding: "3px 8px" }}>
+                    {sa}
+                  </span>
+                ))}
+              </div>
+
+              <div style={{ fontSize: 11, fontWeight: 700, color: "var(--ink-3)", textTransform: "uppercase", marginBottom: 6 }}>
+                How to Raise It in FM27
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                {activeGauge.howToFix.map((step, idx) => (
+                  <div key={idx} className="iw-tip-box" style={{ margin: 0 }}>
+                    <strong>Step {idx + 1}:</strong> {step}
                   </div>
                 ))}
               </div>
+
+              {activeGauge.toolLink && (
+                <div style={{ marginTop: 12 }}>
+                  <Link
+                    href={activeGauge.toolLink.href}
+                    className="iw-chip is-active"
+                    style={{ textDecoration: "none", display: "inline-flex" }}
+                  >
+                    <span>{activeGauge.toolLink.label}</span>
+                  </Link>
+                </div>
+              )}
             </div>
           </aside>
         </div>

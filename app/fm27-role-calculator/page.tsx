@@ -5,7 +5,7 @@ import { siteName, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Role Calculator — Dual-Phase In & Out of Possession Fit | FM Workbench";
 const pageDescription =
-  "Calculate player suitability across all 40 In-Possession and 39 Out-of-Possession roles in Football Manager 27 and FM26, with screenshot OCR, .html squad import, and cross-position retraining.";
+  "Compare player attributes across all 40 In-Possession and 39 Out-of-Possession roles in Football Manager 27 and FM26 on FM's authentic 1–20 scale, with screenshot OCR and cross-position retraining.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
@@ -28,19 +28,19 @@ export const metadata: Metadata = {
 const FAQS: SeoFaqItem[] = [
   {
     q: "How do In-Possession and Out-of-Possession roles work in FM27?",
-    a: "Introduced in FM26 and refined in FM27, tactics split every player's assignment into two phases: an In-Possession (IP) role governing movement and ball progression when your team has the ball (40 roles), and an Out-of-Possession (OOP) role governing pressing, screening, or counter-outlet positioning without the ball (39 roles)."
+    a: "Introduced in FM26 and carried into FM27, tactics split every player's assignment into two phases: an In-Possession (IP) role governing movement and ball progression with the ball (40 unique roles), and an Out-of-Possession (OOP) role governing pressing, screening, or counter-outlet positioning without the ball (39 unique roles)."
   },
   {
-    q: "What is the difference between Role Fit and + Pace & Physical mode?",
-    a: "Role Fit calculates suitability using FM27's highlighted Key (3× weight) and Preferable (1× weight) attributes for each role. Switching to + Pace & Physical blends Role Fit with empirical match-engine athleticism (Pace, Acceleration, Jumping Reach, Stamina, and GK Agility/Reflexes) so slow technical players aren't overrated in high-tempo tactics."
+    q: "How are the 1–20 role scores calculated on this page?",
+    a: "Football Manager does not use role percentages. Instead, each In-Possession role highlights Key attributes and Preferable attributes on FM's 1–20 scale (ranked by exact Key Avg and 3× Key + 1× Preferable weighted average), while specialist Out-of-Possession roles highlight focused 2–8 Key defensive or outlet attributes."
   },
   {
-    q: "Can I paste a player screenshot or squad .html file instead of typing 36 numbers?",
-    a: "Yes. Click Scan Screenshot / .html (or press Ctrl+V anywhere on the page) to read a player's 1–20 Technical, Mental, and Physical columns automatically in your browser, or drop a multi-player Ctrl+P (.html) squad export."
+    q: "Can I scan a player screenshot instead of typing 36 numbers?",
+    a: "Yes. Click Scan Screenshot / Import (or press Ctrl+V anywhere on the page after snipping a player's 1–20 attribute columns) to read Technical, Mental, and Physical numbers locally in your browser, or import an exported squad table (.html / .csv from FM View Exporter or FM24)."
   },
   {
-    q: "How do I check if a wonderkid should be retrained to a new position?",
-    a: "Inside the right-hand Dual-Phase Pairing panel, click All 7 Pos ▾ to open the Cross-Position Retrain Finder. It scores your player across every outfield slot (DC, FB/WB, DM, MC, AMC, W/MLR, ST) simultaneously and alerts you whenever another position yields a higher dual-phase synergy."
+    q: "How do I check if a wonderkid fits better at another pitch position?",
+    a: "Inside the right-hand Dual-Phase Pairing panel, click All 7 Pos ▾ to compare your player's best In-Possession + Out-of-Possession 1–20 averages across all seven outfield slots (DC, FB/WB, DM, MC, AMC, W/MLR, ST)."
   }
 ];
 
@@ -76,42 +76,19 @@ export default function Fm27RoleCalculatorPage() {
   const seoFooter = (
     <Fm27SeoGuide
       faqGroupId="roles"
-      kicker="Dual-Phase Tactical Architecture (40 IP + 39 OOP)"
-      heading="Find Every Player's Best In-Possession & Out-of-Possession Role Pairing in FM27"
-      lead="Legacy Football Manager role calculators still score discontinued FM24 roles with Attack/Support/Defend duties. FM Workbench evaluates all 79 modern FM26/FM27 Dual-Phase roles across all 8 pitch slots — including formation-locked roles such as Overlapping CB (Back-3), Box-to-Box Playmaker (2 DMs), and Splitting Outlet Striker (2 STs)."
-      whyItMattersTitle="Why Dual-Phase Pairing & Wonderkid Retraining Win Titles"
-      whyItMattersParagraphs={[
-        "A winger with 18 Pace, 17 Off The Ball, and 9 Work Rate thrives as a Wide Forward in possession (82%+) yet tanks pressing cohesion if assigned as a Tracking Winger out of possession. Pairing Wide Forward (IP) with Wide Outlet Winger (OOP) turns his low defensive work rate into a lethal transition weapon.",
-        "Equally powerful is positional retraining: central midfielders with 15+ Tackling, Passing, Vision, and Acceleration frequently score 6–9% higher retrained as an Inside or Playmaking Wing-Back — a hidden edge our 7-Position Retrain Finder surfaces automatically."
-      ]}
-      steps={[
-        {
-          step: "01",
-          title: "Scan Screenshot, Drop .html, or Pick Words",
-          detail: "Press Ctrl+V with a player screenshot, import an FM Ctrl+P (.html) export, or toggle Words (FM27) vs. 1–20 Numbers."
-        },
-        {
-          step: "02",
-          title: "Compare Official vs. + Engine Meta",
-          detail: "Inspect Key (green) and Preferred (slate) highlights for both In-Possession and Out-of-Possession phases."
-        },
-        {
-          step: "03",
-          title: "Check All 7 Outfield Positions",
-          detail: "Expand All 7 Pos ▾ to spot versatile wonderkids who jump a full tier when retrained to WB, DM, or AMC."
-        }
-      ]}
+      kicker="Dual-Phase Tactical Reference (40 IP + 39 OOP)"
+      heading="FM27 Dual-Phase Roles & Common Pairings by Pitch Slot"
       table={{
-        caption: "FM27 Dual-Phase Role Count & High-Impact Pairings by Pitch Slot",
-        headers: ["Pitch Slot", "Roles", "Meta In-Possession Role", "Complementary Out-of-Possession Role"],
+        caption: "FM27 In-Possession & Out-of-Possession Role Counts by Pitch Slot",
+        headers: ["Pitch Slot", "Available Roles", "Example In-Possession Role", "Complementary Out-of-Possession Role"],
         rows: [
-          ["GK", "3 IP · 3 OOP", "Ball-Playing Goalkeeper", "Sweeper Keeper (High Line)"],
-          ["DC", "6 IP · 6 OOP", "Ball-Playing CB / Wide CB (Back-3)", "Covering CB (Pace 15+) or Stopping CB"],
-          ["FB / WB", "6 IP · 6 OOP", "Playmaking WB / Advanced WB", "Pressing Wing-Back or Holding FB"],
-          ["DM", "5 IP · 5 OOP", "Deep-Lying Playmaker / Box-to-Box (2 DMs)", "Screening DM or Pressing DM"],
-          ["MC", "5 IP · 4 OOP", "Midfield Playmaker / Attacking Mid", "Pressing Central Midfielder"],
-          ["AMC", "5 IP · 4 OOP", "Second Striker / Channel Midfielder", "Central Outlet AM or Tracking AM"],
-          ["W / MLR", "6 IP · 7 OOP", "Inside Forward / Wide Forward", "Wide Outlet Winger or Tracking Winger"],
+          ["GK", "3 IP · 3 OOP", "Ball-Playing Goalkeeper", "Sweeper Keeper (Rushing Out + Anticipation + Decisions)"],
+          ["DC", "6 IP · 6 OOP", "Ball-Playing CB / Wide CB (Back-3)", "Covering CB (Pace + Anticipation + Marking) or Stopping CB"],
+          ["FB / WB", "6 IP · 6 OOP", "Playmaking WB / Advanced WB", "Pressing WB (Work Rate + Aggression) or Holding FB"],
+          ["DM", "5 IP · 5 OOP", "Deep-Lying Playmaker / Box-to-Box (2 DMs)", "Screening DM (Positioning + Concentration + Marking) or Pressing DM"],
+          ["MC", "6 IP · 4 OOP", "Midfield Playmaker / Channel Midfielder", "Pressing CM or Wide Covering CM"],
+          ["AMC", "5 IP · 4 OOP", "Second Striker / Channel Midfielder", "Central Outlet AM (Off The Ball + Decisions) or Tracking AM"],
+          ["W / MLR", "6 IP · 7 OOP", "Inside Forward / Wide Forward", "Wide Outlet Winger (Off The Ball + Pace) or Tracking Winger"],
           ["ST", "6 IP · 4 OOP", "Channel Forward / Centre Forward", "Splitting Outlet CF (2 STs) or Tracking CF"]
         ]
       }}
@@ -119,21 +96,21 @@ export default function Fm27RoleCalculatorPage() {
       clusterLinks={[
         {
           href: "/fm27-research-lab",
-          badge: "446k Match Data",
-          title: "FM27 Match Engine Research Lab",
-          desc: "See the exact league-point value of Pace, Acceleration, Jumping Reach, and Dribbling by position."
+          badge: "Sim Studies",
+          title: "FM27 Meta & Training Guide",
+          desc: "Check published Fm-Match-Lab positional attribute impact and weekly training setup."
         },
         {
           href: "/fm27-personality-calculator",
           badge: "Wonderkid Vet",
           title: "Personality & Hidden Pro Decoder",
-          desc: "Confirm hidden Professionalism & Ambition before spending 6 months retraining a player's position."
+          desc: "Confirm hidden Professionalism & Ambition before retraining a player's position."
         },
         {
           href: "/",
           badge: "Training Stars",
           title: "FM27 Coach Star Calculator",
-          desc: "Build 4.5★–5.0★ coaching assignments to develop your retrained player's key attributes faster."
+          desc: "Check 0.5★–5.0★ coaching assignments to develop your player's key attributes."
         }
       ]}
     />

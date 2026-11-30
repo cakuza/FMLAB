@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { attributeLevels } from "@/lib/attributeLevels";
 import {
+  type AnalystAssignmentMode,
   BACKROOM_ATTR_LABELS,
   type BackroomAttrKey,
   type BackroomRoleId,
@@ -21,22 +22,20 @@ function numToLevelIdx(n: number): number {
   return idx >= 0 ? idx : 7;
 }
 
+// Neutral Good (13) defaults across unedited roles, with Physio (selected default) at Outstanding (18)
 function buildDefaultNums(): Record<BackroomAttrKey, number> {
   return {
-    jpa: 16,
-    jpp: 18,
-    adaptability: 16,
-    wwy: 16,
+    jpa: 13,
+    jpp: 13,
+    adaptability: 13,
+    wwy: 13,
     physiotherapy: 18,
-    sportsScience: 16,
-    analyzingData: 16,
-    peopleManagement: 14,
-    negotiating: 14,
-    tacticalKnowledge: 15,
-    fitness: 14,
-    authority: 14,
-    determination: 16,
-    motivating: 14
+    sportsScience: 13,
+    analyzingData: 13,
+    peopleManagement: 13,
+    tacticalKnowledge: 13,
+    determination: 13,
+    motivating: 13
   };
 }
 
@@ -53,6 +52,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
   const [scale, setScale] = useState<"words" | "nums">("words");
   const [selectedRole, setSelectedRole] = useState<BackroomRoleId>("physio");
   const [scoutMode, setScoutMode] = useState<ScoutAssignmentMode>("foreign");
+  const [analystMode, setAnalystMode] = useState<AnalystAssignmentMode>("performance");
   const [nums, setNums] = useState<Record<BackroomAttrKey, number>>(() => buildDefaultNums());
   const [levels, setLevels] = useState<Record<BackroomAttrKey, number>>(() =>
     buildDefaultLevels(buildDefaultNums())
@@ -76,8 +76,18 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
 
   useEffect(() => {
     const closePop = () => setPopover(null);
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setPopover(null);
+        setScanOpen(false);
+      }
+    };
     window.addEventListener("click", closePop);
-    return () => window.removeEventListener("click", closePop);
+    window.addEventListener("keydown", onEsc);
+    return () => {
+      window.removeEventListener("click", closePop);
+      window.removeEventListener("keydown", onEsc);
+    };
   }, []);
 
   const applyScanned = (raw: string) => {
@@ -130,8 +140,17 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
   }, []);
 
   const evaluated = useMemo(
-    () => evaluateAllBackroomRoles(nums, scale, levels, hoydPers, scoutMode, hoydFormationMatch),
-    [nums, scale, levels, hoydPers, scoutMode, hoydFormationMatch]
+    () =>
+      evaluateAllBackroomRoles(
+        nums,
+        scale,
+        levels,
+        hoydPers,
+        scoutMode,
+        hoydFormationMatch,
+        analystMode
+      ),
+    [nums, scale, levels, hoydPers, scoutMode, hoydFormationMatch, analystMode]
   );
 
   const active = useMemo(
@@ -158,7 +177,6 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
     const isPrim = tier === "key";
     const lvlIdx = scale === "nums" ? numToLevelIdx(nums[key]) : levels[key];
     const lvlLabel = attributeLevels[lvlIdx]?.label ?? "Average";
-    const nVal = scale === "nums" ? nums[key] : attributeLevels[lvlIdx]?.estimatedValue ?? 10;
     const valColor =
       lvlIdx >= 5 ? "var(--accent-ink)" : lvlIdx <= 1 ? "var(--ink-3)" : "var(--ink-1)";
 
@@ -170,7 +188,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
         <div className="iw-attr-lbl-wrap">
           <span className="iw-attr-lbl">{BACKROOM_ATTR_LABELS[key]}</span>
           <span className={`iw-wgt-pill ${isPrim ? "is-primary" : "is-support"}`}>
-            {isPrim ? "KEY" : "BONUS"}
+            {isPrim ? "KEY" : "TIE"}
           </span>
         </div>
         <div className="iw-stepper">
@@ -193,7 +211,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
               setPopover({
                 key,
                 top: Math.min(window.innerHeight - 250, r.bottom + 5),
-                left: Math.min(window.innerWidth - 200, Math.max(10, r.left - 12))
+                left: Math.min(window.innerWidth - 210, Math.max(10, r.left - 12))
               });
             }}
           >
@@ -210,10 +228,6 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
             +
           </button>
         </div>
-        <div
-          className="iw-attr-mini-bar"
-          style={{ width: `${Math.round((nVal / 20) * 100)}%` }}
-        />
       </div>
     );
   };
@@ -236,7 +250,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
         <div className="iw-h1-wrap">
           <h1 className="iw-h1">Scout, Physio &amp; Head of Youth Checker</h1>
           <span className="iw-h1-sub">
-            Real FM Key attributes (non-coaches don&apos;t use star ratings)
+            Exact FM27 highlighted Key attributes (non-coaches have no star or percentage formula)
           </span>
         </div>
 
@@ -303,12 +317,12 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
       <Fm27QuickStart
         steps={[
           "Pick the staff job you are hiring for below",
-          "Set ONLY the Key attribute(s) FM highlights on their profile",
-          "Read the instant Hire / Avoid verdict on the right"
+          "Set ONLY the Key attribute(s) FM27 highlights on their profile",
+          "Read the word-band Hire / Avoid verdict on the right"
         ]}
       />
 
-      {/* 6 Backroom Specialist Tiles — ZERO fake numbers or invented percentages! */}
+      {/* 6 Backroom Specialist Tiles — 100% Word-Band Floors, ZERO Fake Numbers or Percentages */}
       <section aria-label="Backroom specialist roles">
         <div className="iw-zones-6">
           {evaluated.map((ev) => {
@@ -344,14 +358,32 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
               className={`iw-style-pill ${scoutMode === "foreign" ? "is-active" : ""}`}
               onClick={() => setScoutMode("foreign")}
             >
-              Scouting Foreign Countries (Needs Adaptability)
+              Foreign Regions / Chief Scout (Needs Adaptability)
             </button>
             <button
               type="button"
               className={`iw-style-pill ${scoutMode === "domestic" ? "is-active" : ""}`}
               onClick={() => setScoutMode("domestic")}
             >
-              Domestic / Chief Scout (Adaptability Not Needed)
+              Scouting Domestic League Only (Adaptability Not Needed)
+            </button>
+          </div>
+        ) : selectedRole === "analyst" ? (
+          <div className="iw-style-subbar">
+            <span className="iw-style-subbar-lbl">Analyst Role:</span>
+            <button
+              type="button"
+              className={`iw-style-pill ${analystMode === "performance" ? "is-active" : ""}`}
+              onClick={() => setAnalystMode("performance")}
+            >
+              Performance Analyst (Analysing Data + Tactical Knowledge)
+            </button>
+            <button
+              type="button"
+              className={`iw-style-pill ${analystMode === "recruitment" ? "is-active" : ""}`}
+              onClick={() => setAnalystMode("recruitment")}
+            >
+              Recruitment Analyst (Analysing Data + Judging Ability)
             </button>
           </div>
         ) : (
@@ -420,7 +452,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
             </div>
           )}
 
-          {active.role.tieBreakerKeys.length > 0 && (
+          {active.activeTieKeys.length > 0 && (
             <>
               <div className="iw-sec-head" style={{ marginTop: 16 }}>
                 <h2 className="iw-sec-title">
@@ -428,7 +460,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
                 </h2>
               </div>
               <div className="iw-attr-grid" style={{ marginBottom: 14 }}>
-                {active.role.tieBreakerKeys.map((k) => renderCard(k, "tie"))}
+                {active.activeTieKeys.map((k) => renderCard(k, "tie"))}
               </div>
             </>
           )}
@@ -451,7 +483,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
           </div>
         </div>
 
-        {/* Right Sticky Hiring Verdict Panel — 100% Honest, Zero Fake Percentages */}
+        {/* Right Sticky Hiring Verdict Panel — Transparent FM Word-Band Floor Rule */}
         <aside ref={resultPanelRef} className="iw-result-panel" aria-label="Backroom staff hiring verdict">
           <div>
             <span
@@ -463,7 +495,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
                 letterSpacing: "0.04em"
               }}
             >
-              Hiring Verdict · {active.role.fullName}
+              Hiring Verdict · {selectedRole === "analyst" ? (analystMode === "performance" ? "Performance Analyst" : "Recruitment Analyst") : active.role.fullName}
             </span>
 
             <div
@@ -485,6 +517,10 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
 
             <div className="iw-tip-box" style={{ marginTop: 12 }}>
               <strong>What to check in FM27:</strong> {active.actionTip}
+            </div>
+
+            <div style={{ marginTop: 12, fontSize: 11.5, color: "var(--ink-3)", lineHeight: 1.45 }}>
+              <strong>How verdicts work:</strong> Every Key stat <em>Outstanding/Elite (18–20)</em> = World-Class · Every Key stat <em>Very Good+ (15+)</em> = Strong · Every Key stat <em>Good+ (12+)</em> = Backup · Any Key stat <em>Average or below (≤11)</em> = Avoid.
             </div>
 
             <div style={{ marginTop: 16 }}>
@@ -577,27 +613,77 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
 
       {popover && (
         <div
-          className="iw-popover is-open"
+          className="iw-popover"
           style={{ top: popover.top, left: popover.left }}
           onClick={(e) => e.stopPropagation()}
         >
-          {attributeLevels.map((lvl, idx) => (
-            <button
-              key={lvl.id}
-              type="button"
-              className={`iw-pop-opt ${levels[popover.key] === idx ? "is-sel" : ""}`}
-              onClick={() => {
-                setLevels((prev) => ({ ...prev, [popover.key]: idx }));
-                setNums((prev) => ({ ...prev, [popover.key]: Math.round(lvl.estimatedValue) }));
-                setPopover(null);
-              }}
-            >
-              <span>{lvl.label}</span>
-              <span className="tabular" style={{ fontSize: 11, color: "var(--ink-3)" }}>
-                {lvl.minValue}–{lvl.maxValue}
-              </span>
-            </button>
-          ))}
+          {scale === "nums" ? (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 4 }}>
+              {Array.from({ length: 20 }, (_, i) => i + 1).map((n) => {
+                const on = nums[popover.key] === n;
+                return (
+                  <button
+                    key={n}
+                    type="button"
+                    className="tabular"
+                    style={{
+                      height: 28,
+                      width: 32,
+                      borderRadius: 6,
+                      border: "none",
+                      cursor: "pointer",
+                      fontSize: 12,
+                      fontWeight: 600,
+                      background: on ? "var(--accent)" : "transparent",
+                      color: on ? "#fff" : "var(--ink-1)"
+                    }}
+                    onClick={() => {
+                      setNums((prev) => ({ ...prev, [popover.key]: n }));
+                      setLevels((prev) => ({ ...prev, [popover.key]: numToLevelIdx(n) }));
+                      setPopover(null);
+                    }}
+                  >
+                    {n}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            attributeLevels.map((lvl, idx) => {
+              const on = levels[popover.key] === idx;
+              return (
+                <button
+                  key={lvl.id}
+                  type="button"
+                  style={{
+                    width: "100%",
+                    padding: "6px 9px",
+                    borderRadius: 8,
+                    border: "none",
+                    cursor: "pointer",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    gap: 12,
+                    fontSize: 12,
+                    fontWeight: on ? 600 : 500,
+                    background: on ? "var(--accent-soft)" : "transparent",
+                    color: on ? "var(--accent-ink)" : "var(--ink-1)"
+                  }}
+                  onClick={() => {
+                    setLevels((prev) => ({ ...prev, [popover.key]: idx }));
+                    setNums((prev) => ({ ...prev, [popover.key]: Math.round(lvl.estimatedValue) }));
+                    setPopover(null);
+                  }}
+                >
+                  <span>{lvl.label}</span>
+                  <span className="tabular" style={{ fontSize: 11, color: "var(--ink-3)" }}>
+                    {lvl.minValue === lvl.maxValue ? `${lvl.minValue}` : `${lvl.minValue}–${lvl.maxValue}`}
+                  </span>
+                </button>
+              );
+            })
+          )}
         </div>
       )}
     </Fm27Shell>

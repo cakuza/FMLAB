@@ -2,10 +2,9 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { attributeLevels } from "@/lib/attributeLevels";
 import {
   ATTR_ORDER_12,
-  buildImportedStaffMember,
+  buildStaffMemberFromDbCoach,
   type ImportedStaffMember,
   parseFmStaffHtmlOrTsv,
   QUICK_COACH_INDEX,
@@ -45,6 +44,12 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
     if (prefs.theme === "light") setTheme("light");
   }, []);
 
+  useEffect(() => {
+    const closeDropdown = () => setDbFocused(false);
+    window.addEventListener("click", closeDropdown);
+    return () => window.removeEventListener("click", closeDropdown);
+  }, []);
+
   const showToast = (msg: string) => {
     setToastMsg(msg);
     window.setTimeout(() => setToastMsg(null), 2200);
@@ -75,31 +80,11 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
   }, [dbQuery]);
 
   const addCoachFromDb = (entry: QuickCoachEntry) => {
-    const rawMap: Record<string, number> = {};
-    ATTR_ORDER_12.forEach((k, idx) => {
-      rawMap[k] = entry.a12[idx] ?? 12;
-    });
-    const jobGuess =
-      entry.bestRole === "goalkeeping"
-        ? "GK Coach"
-        : entry.bestRole === "fitness"
-        ? "Fitness Coach"
-        : entry.bestRole === "setPieces"
-        ? "Set Piece Coach"
-        : "Coach";
-    const built: ImportedStaffMember = {
-      ...buildImportedStaffMember(
-        `db_${entry.id}_${Date.now()}`,
-        entry.name,
-        jobGuess,
-        rawMap
-      ),
-      isEstimatedA12: entry.isEstimatedA12
-    };
+    const built = buildStaffMemberFromDbCoach(entry);
     setExtraCoaches((prev) => [...prev, built]);
     setDbQuery("");
     setDbFocused(false);
-    showToast(`Added ${entry.name} (${jobGuess}) to squad`);
+    showToast(`Added ${entry.name} (${built.job}) to squad`);
   };
 
   const handleFile = (file: File) => {
@@ -134,7 +119,7 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
         <div className="iw-h1-wrap">
           <h1 className="iw-h1">FM27 Auto-Assign Coaches</h1>
           <span className="iw-h1-sub">
-            Best 9-role senior coach setup + 1-click Free-Agent upgrades (100% browser-local)
+            Optimal 9-role senior coach solver + Free-Agent gap finder (100% browser-local)
           </span>
         </div>
 
@@ -181,13 +166,13 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
 
       <Fm27QuickStart
         steps={[
-          "Open Staff → Overview in FM27",
-          "Press Ctrl+P → Web Page (.html) & drop file below (or add coaches by name)",
-          "Copy your best 9-coach setup + free-agent upgrades"
+          `Search & add your club's coaches below (from ${QUICK_COACH_INDEX.length} verified profiles) or paste a staff table`,
+          "Automatic DP solver assigns the highest-star lead coach to each of the 9 categories",
+          "Click any green Free-Agent pill next to sub-4.0★ slots to copy upgrades"
         ]}
       />
 
-      {/* Drag & Drop + Quick-Add Coach Bar */}
+      {/* Quick-Add Coach + Table Import Bar */}
       <section
         className={`iw-dropzone ${isDragging ? "is-drag" : ""}`}
         onDragOver={(e) => {
@@ -201,15 +186,14 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
           const f = e.dataTransfer.files?.[0];
           if (f) handleFile(f);
         }}
-        aria-label="Import Football Manager Ctrl+P HTML staff export"
+        aria-label="Add coaches by name or import staff table"
       >
-        <div style={{ flex: "1 1 320px", minWidth: 0 }}>
+        <div style={{ flex: "1 1 310px", minWidth: 0 }}>
           <div style={{ fontSize: 14, fontWeight: 600, color: "var(--ink-1)" }}>
-            Drop your FM27 Staff Export (<code>.html</code>) — or add coaches directly below
+            Add Coaches by Name — or Import a Staff Table (<code>.html</code> / <code>.csv</code> / TSV)
           </div>
           <p style={{ fontSize: 12.5, color: "var(--ink-3)", margin: "4px 0 0", lineHeight: 1.45 }}>
-            On PC/Mac: open <strong>Staff → Overview</strong> → press <strong>Ctrl+P</strong> (<strong>Cmd+P</strong>) →{" "}
-            <strong>Web Page (.html)</strong>.{" "}
+            Add coaches straight from our {QUICK_COACH_INDEX.length}-coach database, paste rows, or drop an exported staff table (from FM View Exporter or FM24).{" "}
             <button
               type="button"
               onClick={() => setHelpOpen((v) => !v)}
@@ -223,37 +207,15 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
                 cursor: "pointer"
               }}
             >
-              {helpOpen ? "Hide column setup ▴" : "Which columns do I need? ▾"}
+              {helpOpen ? "Hide table columns ▴" : "Supported table columns ▾"}
             </button>
           </p>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <input
-            ref={fileRef}
-            type="file"
-            accept=".html,.htm,.txt,.csv,.tsv"
-            style={{ display: "none" }}
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) handleFile(f);
-            }}
-          />
-          <button
-            type="button"
-            className="iw-primary-btn"
-            onClick={() => fileRef.current?.click()}
-          >
-            Choose .html File
-          </button>
-          <button
-            type="button"
-            className="iw-chip"
-            onClick={() => setPasteOpen((v) => !v)}
-          >
-            <span>{pasteOpen ? "Hide Paste Box" : "Paste Table"}</span>
-          </button>
-
+        <div
+          style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}
+          onClick={(e) => e.stopPropagation()}
+        >
           <div style={{ position: "relative" }}>
             <input
               type="search"
@@ -263,10 +225,10 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
                 setDbQuery(e.target.value);
                 setDbFocused(true);
               }}
-              placeholder="+ Add from 390 coaches..."
-              aria-label="Add real coach from 390 database to your squad"
+              placeholder={`+ Add coach (${QUICK_COACH_INDEX.length})...`}
+              aria-label="Add real coach from verified database to your squad"
               className="iw-search-pill"
-              style={{ width: 196, paddingLeft: 12 }}
+              style={{ width: 204, paddingLeft: 12 }}
             />
             {dbFocused && dbMatches.length > 0 && (
               <div className="iw-quick-dropdown" role="listbox">
@@ -299,14 +261,38 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
               </div>
             )}
           </div>
+
+          <button
+            type="button"
+            className="iw-chip"
+            onClick={() => setPasteOpen((v) => !v)}
+          >
+            <span>{pasteOpen ? "Hide Paste Box" : "Paste Table"}</span>
+          </button>
+
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".html,.htm,.txt,.csv,.tsv"
+            style={{ display: "none" }}
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) handleFile(f);
+            }}
+          />
+          <button
+            type="button"
+            className="iw-primary-btn"
+            onClick={() => fileRef.current?.click()}
+          >
+            Import Table (.html / .csv)
+          </button>
         </div>
       </section>
 
       {helpOpen && (
         <div className="iw-tip-box" style={{ marginBottom: 12 }}>
-          <strong>20-Second FM27 Custom View Setup:</strong> In <code>Staff → Overview</code>, right-click any column header →{" "}
-          <code>Insert Column</code> → add the 8 <strong>Coaching</strong> attributes (Attacking, Defending, Fitness, Goalkeeping, Possession, Set Pieces, Tactical, Technical) +{" "}
-          <strong>Mental</strong> (Authority, Determination, Motivating) + <strong>Knowledge</strong> (Tactical Knowledge). Both FM27 Words (<em>Elite, Very Good</em>) and <code>1–20</code> custom skins work automatically!
+          <strong>Supported Staff Table Columns:</strong> Include <code>Name</code>, <code>Role</code> (e.g. Coach, Assistant Manager, GK Coach, Fitness Coach), plus Coaching columns (Attacking, Defending, Fitness, Goalkeeping, Possession, Set Pieces, Tactical, Technical) and Mental/Knowledge columns (Authority, Determination, Motivating, Tactical Knowledge). Both FM27 Word bands (<em>Elite, Outstanding, Very Good</em>) and <code>1–20</code> integers parse automatically.
         </div>
       )}
 
@@ -320,12 +306,12 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
             }}
             rows={5}
             className="iw-paste-area"
-            placeholder="Paste raw HTML table or tab-separated staff rows here..."
+            placeholder="Paste tab-separated, CSV, or HTML staff rows here..."
           />
         </div>
       )}
 
-      {/* Real-FM Eligibility & Contract Lock Controls (Calm Progressive Disclosure) */}
+      {/* Real-FM Eligibility & Contract Lock Controls */}
       <section className="iw-smart-bar" aria-label="FM27 coaching eligibility rules">
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <span style={{ fontSize: 12, color: "var(--ink-3)" }}>
@@ -396,16 +382,15 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
           }}
         >
           <span style={{ fontSize: 12.5, color: "var(--ink-1)" }}>
-            <strong style={{ color: "var(--gold-ink)" }}>EXAMPLE DEMO SQUAD SHOWN BELOW:</strong> Upload your own FM27{" "}
-            <code>.html</code> file above — or start empty and add your coaches from the search box!
+            <strong style={{ color: "var(--gold-ink)" }}>SAMPLE DEMO LINEUP SHOWN BELOW:</strong> Search &amp; add your own coaches above, or clear the demo to start from scratch.
           </span>
           <button
             type="button"
             className="iw-chip"
             onClick={() => {
-              setRawText("Name\tJob\tAtt\tDef\tFit\tGk\tPoss\tSet\tTac\tTech\tAut\tDet\tMot\tTac Knw");
+              setRawText("");
               setSourceLabel("My Custom Club Staff");
-              showToast("Cleared demo staff — add your coaches using '+ Add from 390 coaches' above!");
+              showToast("Cleared demo staff — add your coaches using '+ Add coach' above!");
             }}
           >
             <span>Clear Demo &amp; Start Empty</span>
@@ -426,6 +411,33 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
         >
           {parsed.error}
         </div>
+      ) : combinedCoaches.length === 0 ? (
+        <div
+          style={{
+            padding: "22px 20px",
+            borderRadius: 14,
+            background: "var(--bg-elevated)",
+            border: "1px dashed var(--accent-line)",
+            textAlign: "center"
+          }}
+        >
+          <strong style={{ fontSize: 15, color: "var(--ink-1)", display: "block", marginBottom: 6 }}>
+            Ready for Your Custom Club Coaching Lineup
+          </strong>
+          <p style={{ fontSize: 13, color: "var(--ink-3)", margin: "0 auto 12px", maxWidth: 520, lineHeight: 1.5 }}>
+            Type a coach&apos;s name into <strong>+ Add coach</strong> above, click <strong>Paste Table</strong> to enter custom coaches, or load the sample squad to see the 9-slot solver in action.
+          </p>
+          <button
+            type="button"
+            className="iw-chip is-active"
+            onClick={() => {
+              setRawText(SAMPLE_CLUB_HTML_TSV);
+              setSourceLabel("Sample Club Staff (8 Senior + 1 U21)");
+            }}
+          >
+            <span>Restore Sample Lineup</span>
+          </button>
+        </div>
       ) : (
         <>
           {/* Summary KPI Strip */}
@@ -436,7 +448,7 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
               <span className="iw-kpi-sub">
                 {combinedCoaches.length - opt.excludedYouthOrNonCoaches.length} eligible senior coaches
                 {opt.excludedYouthOrNonCoaches.length > 0
-                  ? ` · ${opt.excludedYouthOrNonCoaches.length} U21/other filtered`
+                  ? ` · ${opt.excludedYouthOrNonCoaches.length} U21/non-coaching filtered`
                   : ""}
               </span>
             </div>
@@ -469,7 +481,7 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
           <section id="best-9-lineup" style={{ marginTop: 16 }}>
             <div className="iw-sec-head">
               <h2 className="iw-sec-title">Best 9-Role Coach Setup</h2>
-              <span className="iw-sec-sub">Click any coach to inspect in Calculator</span>
+              <span className="iw-sec-sub">Click any coach to inspect profile</span>
             </div>
 
             <div className="iw-opt-table-wrap" role="region" aria-label="Best 9-role coaching assignments">
@@ -486,7 +498,9 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
                   {opt.slots.map((slot) => {
                     const c = slot.assignedCoach;
                     const calcHref = c
-                      ? `/#attrs=${ATTR_ORDER_12.map((k) => c.nums[k]).join(",")}&role=${slot.categoryId}&name=${encodeURIComponent(c.name)}${c.isEstimatedA12 ? "&est=1" : ""}`
+                      ? c.nums
+                        ? `/#attrs=${ATTR_ORDER_12.map((k) => c.nums![k]).join(",")}&role=${slot.categoryId}&name=${encodeURIComponent(c.name)}`
+                        : `/fm27-best-coaches#q=${encodeURIComponent(c.name)}`
                       : "/";
                     return (
                       <tr key={slot.categoryId}>

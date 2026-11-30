@@ -1,5 +1,6 @@
-// Verified FM26 & FM27 Dual-Phase Player Roles Engine (40 In-Possession + 39 Out-of-Possession = 79 Roles)
-// Uses exact in-game Key (3x) and Preferred/Supporting (1x) attributes across all 8 pitch slots.
+// Verified FM26 & FM27 Dual-Phase Player Roles Engine (40 In-Possession + 39 Out-of-Possession = 79 Unique Roles, 82 Slot Mappings)
+// Uses exact in-game highlighted Key (3x) and Preferable (1x) attributes on FM's authentic 1.0–20.0 scale.
+// Zero invented percentages, zero "/100" numbers, and zero made-up meta blends.
 
 import { attributeLevels } from "./attributeLevels";
 import { levenshtein, matchFuzzyWordBand } from "./fm27StaffOptimizer";
@@ -147,35 +148,35 @@ export const POSITION_GROUPS: { id: PlayerPosGroup; short: string; name: string;
   { id: "cb", short: "DC", name: "Centre-Back", sub: "6 In · 6 Out" },
   { id: "fb", short: "FB / WB", name: "Full-Back / WB", sub: "6 In · 6 Out" },
   { id: "dm", short: "DM", name: "Defensive Mid", sub: "5 In · 5 Out" },
-  { id: "cm", short: "MC", name: "Central Mid", sub: "5 In · 4 Out" },
+  { id: "cm", short: "MC", name: "Central Mid", sub: "6 In · 4 Out" },
   { id: "am", short: "AMC", name: "Attacking Mid", sub: "5 In · 4 Out" },
   { id: "w", short: "W / MLR", name: "Winger / Wide", sub: "6 In · 7 Out" },
   { id: "st", short: "ST", name: "Striker", sub: "6 In · 4 Out" }
 ];
 
-// All 40 In-Possession + 39 Out-of-Possession FM27 Roles (81 slot mappings including shared MC/AMC roles)
+// All 40 In-Possession + 39 Out-of-Possession FM27 Roles (82 slot mappings including shared MC/AMC roles)
 export const FM27_DUAL_ROLES: DualRoleDef[] = [
   // 1. GK (3 IP / 3 OOP)
   { id: "gk_ip_gk", name: "Goalkeeper", pos: "gk", phase: "ip", key: ["aerialReach", "commandOfArea", "communication", "handling", "reflexes", "agility", "concentration", "positioning"], pref: ["kicking", "oneOnOnes", "throwing", "anticipation", "decisions"] },
   { id: "gk_ip_bpg", name: "Ball-Playing Goalkeeper", pos: "gk", phase: "ip", key: ["aerialReach", "commandOfArea", "communication", "handling", "kicking", "reflexes", "agility", "concentration", "positioning"], pref: ["eccentricity", "oneOnOnes", "throwing", "anticipation", "composure", "decisions", "passing"] },
   { id: "gk_ip_nng", name: "No-Nonsense Goalkeeper", pos: "gk", phase: "ip", key: ["aerialReach", "commandOfArea", "communication", "handling", "reflexes", "agility", "concentration", "positioning"], pref: ["oneOnOnes", "anticipation", "decisions"] },
   { id: "gk_oop_gk", name: "Goalkeeper", pos: "gk", phase: "oop", key: ["aerialReach", "commandOfArea", "communication", "handling", "reflexes", "agility", "concentration", "positioning"], pref: [] },
-  { id: "gk_oop_lhk", name: "Line-Holding Keeper", pos: "gk", phase: "oop", key: ["aerialReach", "commandOfArea", "communication", "handling", "reflexes", "agility", "concentration", "positioning"], pref: [] },
-  { id: "gk_oop_sk", name: "Sweeper Keeper", pos: "gk", phase: "oop", key: ["aerialReach", "commandOfArea", "communication", "handling", "oneOnOnes", "reflexes", "rushingOut", "anticipation", "decisions"], pref: ["acceleration", "pace"] },
+  { id: "gk_oop_lhk", name: "Line-Holding Keeper", pos: "gk", phase: "oop", key: ["positioning", "concentration"], pref: [] },
+  { id: "gk_oop_sk", name: "Sweeper Keeper", pos: "gk", phase: "oop", key: ["rushingOut", "anticipation", "decisions"], pref: [] },
 
   // 2. DC (6 IP / 6 OOP)
   { id: "cb_ip_cb", name: "Centre-Back", pos: "cb", phase: "ip", key: ["heading", "marking", "tackling", "anticipation", "positioning", "jumpingReach", "strength"], pref: ["aggression", "bravery", "composure", "concentration", "decisions", "pace"] },
-  { id: "cb_ip_bpcb", name: "Ball-Playing Centre-Back", pos: "cb", phase: "ip", key: ["heading", "marking", "passing", "tackling", "anticipation", "positioning", "jumpingReach", "strength"], pref: ["firstTouch", "technique", "aggression", "bravery", "composure", "concentration", "decisions", "vision", "pace"] },
+  { id: "cb_ip_bpcb", name: "Ball-Playing Centre-Back", pos: "cb", phase: "ip", key: ["heading", "marking", "passing", "tackling", "anticipation", "composure", "positioning", "jumpingReach", "strength"], pref: ["firstTouch", "technique", "aggression", "bravery", "concentration", "decisions", "vision", "pace"] },
   { id: "cb_ip_nncb", name: "No-Nonsense Centre-Back", pos: "cb", phase: "ip", key: ["heading", "marking", "tackling", "anticipation", "positioning", "jumpingReach", "strength"], pref: ["aggression", "bravery", "concentration", "pace"] },
   { id: "cb_ip_wcb", name: "Wide Centre-Back", pos: "cb", phase: "ip", shapeLock: "Back-3", key: ["heading", "marking", "tackling", "anticipation", "positioning", "jumpingReach", "strength"], pref: ["dribbling", "aggression", "bravery", "composure", "concentration", "decisions", "workRate", "acceleration", "agility", "pace", "stamina"] },
   { id: "cb_ip_acb", name: "Advanced Centre-Back", pos: "cb", phase: "ip", key: ["heading", "marking", "passing", "tackling", "technique", "anticipation", "composure", "decisions", "positioning", "teamwork", "jumpingReach", "strength"], pref: ["dribbling", "firstTouch", "aggression", "bravery", "concentration", "vision", "pace", "stamina"] },
   { id: "cb_ip_ocb", name: "Overlapping Centre-Back", pos: "cb", phase: "ip", shapeLock: "Back-3", key: ["crossing", "heading", "marking", "tackling", "anticipation", "workRate", "jumpingReach", "pace", "stamina", "strength"], pref: ["dribbling", "technique", "aggression", "bravery", "composure", "concentration", "decisions", "offTheBall", "positioning", "acceleration", "agility"] },
   { id: "cb_oop_cb", name: "Centre-Back", pos: "cb", phase: "oop", key: ["heading", "marking", "tackling", "anticipation", "positioning", "jumpingReach", "strength"], pref: [] },
-  { id: "cb_oop_cov", name: "Covering Centre-Back", pos: "cb", phase: "oop", key: ["heading", "marking", "tackling", "anticipation", "decisions", "positioning", "pace", "strength"], pref: ["acceleration"] },
-  { id: "cb_oop_stop", name: "Stopping Centre-Back", pos: "cb", phase: "oop", key: ["heading", "marking", "tackling", "aggression", "anticipation", "bravery", "positioning", "jumpingReach", "strength"], pref: [] },
+  { id: "cb_oop_cov", name: "Covering Centre-Back", pos: "cb", phase: "oop", key: ["anticipation", "pace", "marking"], pref: [] },
+  { id: "cb_oop_stop", name: "Stopping Centre-Back", pos: "cb", phase: "oop", key: ["aggression", "tackling", "strength"], pref: [] },
   { id: "cb_oop_wcb", name: "Wide Centre-Back", pos: "cb", phase: "oop", shapeLock: "Back-3", key: ["heading", "marking", "tackling", "anticipation", "positioning", "jumpingReach", "strength"], pref: [] },
-  { id: "cb_oop_covw", name: "Covering Wide Centre-Back", pos: "cb", phase: "oop", shapeLock: "Back-3", key: ["heading", "marking", "tackling", "anticipation", "decisions", "positioning", "pace", "strength"], pref: ["acceleration"] },
-  { id: "cb_oop_stopw", name: "Stopping Wide Centre-Back", pos: "cb", phase: "oop", shapeLock: "Back-3", key: ["heading", "marking", "tackling", "aggression", "anticipation", "bravery", "positioning", "jumpingReach", "strength"], pref: [] },
+  { id: "cb_oop_covw", name: "Covering Wide Centre-Back", pos: "cb", phase: "oop", shapeLock: "Back-3", key: ["anticipation", "pace", "marking"], pref: [] },
+  { id: "cb_oop_stopw", name: "Stopping Wide Centre-Back", pos: "cb", phase: "oop", shapeLock: "Back-3", key: ["aggression", "tackling", "strength"], pref: [] },
 
   // 3. FB / WB (6 IP / 6 OOP)
   { id: "fb_ip_fb", name: "Full-Back", pos: "fb", phase: "ip", key: ["marking", "tackling", "anticipation", "concentration", "positioning", "teamwork", "acceleration"], pref: ["crossing", "dribbling", "passing", "technique", "decisions", "workRate", "agility", "pace", "stamina"] },
@@ -185,11 +186,11 @@ export const FM27_DUAL_ROLES: DualRoleDef[] = [
   { id: "fb_ip_wb", name: "Wing-Back", pos: "fb", phase: "ip", key: ["crossing", "marking", "tackling", "teamwork", "workRate", "acceleration", "pace", "stamina"], pref: ["dribbling", "firstTouch", "passing", "technique", "anticipation", "concentration", "decisions", "offTheBall", "positioning", "agility", "balance"] },
   { id: "fb_ip_awb", name: "Advanced Wing-Back", pos: "fb", phase: "ip", key: ["crossing", "dribbling", "technique", "offTheBall", "teamwork", "workRate", "acceleration", "agility", "pace", "stamina"], pref: ["firstTouch", "marking", "passing", "tackling", "anticipation", "decisions", "flair", "positioning", "balance"] },
   { id: "fb_oop_fb", name: "Full-Back", pos: "fb", phase: "oop", key: ["marking", "tackling", "anticipation", "positioning", "teamwork", "acceleration"], pref: [] },
-  { id: "fb_oop_hfb", name: "Holding Full-Back", pos: "fb", phase: "oop", key: ["marking", "tackling", "anticipation", "concentration", "decisions", "positioning", "acceleration"], pref: [] },
-  { id: "fb_oop_pfb", name: "Pressing Full-Back", pos: "fb", phase: "oop", key: ["marking", "tackling", "aggression", "anticipation", "positioning", "teamwork", "workRate", "acceleration"], pref: [] },
+  { id: "fb_oop_hfb", name: "Holding Full-Back", pos: "fb", phase: "oop", key: ["positioning", "concentration", "marking"], pref: [] },
+  { id: "fb_oop_pfb", name: "Pressing Full-Back", pos: "fb", phase: "oop", key: ["aggression", "workRate", "anticipation"], pref: [] },
   { id: "fb_oop_wb", name: "Wing-Back", pos: "fb", phase: "oop", key: ["marking", "tackling", "anticipation", "positioning", "teamwork", "acceleration", "stamina"], pref: [] },
-  { id: "fb_oop_hwb", name: "Holding Wing-Back", pos: "fb", phase: "oop", key: ["marking", "tackling", "anticipation", "concentration", "decisions", "positioning", "acceleration"], pref: [] },
-  { id: "fb_oop_pwb", name: "Pressing Wing-Back", pos: "fb", phase: "oop", key: ["marking", "tackling", "aggression", "anticipation", "positioning", "teamwork", "workRate", "acceleration", "stamina"], pref: [] },
+  { id: "fb_oop_hwb", name: "Holding Wing-Back", pos: "fb", phase: "oop", key: ["positioning", "concentration", "marking"], pref: [] },
+  { id: "fb_oop_pwb", name: "Pressing Wing-Back", pos: "fb", phase: "oop", key: ["aggression", "workRate", "anticipation"], pref: [] },
 
   // 4. DM (5 IP / 5 OOP)
   { id: "dm_ip_dm", name: "Defensive Midfielder", pos: "dm", phase: "ip", key: ["tackling", "anticipation", "concentration", "positioning", "teamwork"], pref: ["firstTouch", "marking", "passing", "aggression", "composure", "decisions", "workRate", "stamina", "strength"] },
@@ -198,21 +199,22 @@ export const FM27_DUAL_ROLES: DualRoleDef[] = [
   { id: "dm_ip_dlp", name: "Deep-Lying Playmaker", pos: "dm", phase: "ip", key: ["firstTouch", "passing", "technique", "composure", "decisions", "offTheBall", "teamwork", "vision"], pref: ["marking", "tackling", "anticipation", "concentration", "positioning", "workRate", "balance", "stamina"] },
   { id: "dm_ip_hb", name: "Half-Back", pos: "dm", phase: "ip", key: ["heading", "marking", "tackling", "anticipation", "concentration", "positioning", "teamwork", "jumpingReach", "strength"], pref: ["firstTouch", "passing", "aggression", "bravery", "composure", "decisions", "workRate", "stamina"] },
   { id: "dm_oop_dm", name: "Defensive Midfielder", pos: "dm", phase: "oop", key: ["tackling", "anticipation", "decisions", "positioning", "teamwork", "workRate"], pref: [] },
-  { id: "dm_oop_ddm", name: "Dropping Defensive Midfielder", pos: "dm", phase: "oop", key: ["marking", "tackling", "anticipation", "decisions", "positioning", "teamwork", "workRate", "strength"], pref: [] },
-  { id: "dm_oop_pdm", name: "Pressing Defensive Midfielder", pos: "dm", phase: "oop", shapeLock: "2 DMs", key: ["tackling", "aggression", "anticipation", "decisions", "positioning", "teamwork", "workRate", "stamina"], pref: [] },
-  { id: "dm_oop_sdm", name: "Screening Defensive Midfielder", pos: "dm", phase: "oop", key: ["marking", "tackling", "anticipation", "concentration", "decisions", "positioning"], pref: [] },
-  { id: "dm_oop_wcdm", name: "Wide Covering Defensive Midfielder", pos: "dm", phase: "oop", shapeLock: "2 DMs", key: ["marking", "tackling", "anticipation", "decisions", "positioning", "teamwork", "workRate", "stamina"], pref: ["pace"] },
+  { id: "dm_oop_ddm", name: "Dropping Defensive Midfielder", pos: "dm", phase: "oop", key: ["positioning", "decisions", "anticipation"], pref: [] },
+  { id: "dm_oop_pdm", name: "Pressing Defensive Midfielder", pos: "dm", phase: "oop", shapeLock: "2 DMs", key: ["aggression", "workRate", "anticipation"], pref: [] },
+  { id: "dm_oop_sdm", name: "Screening Defensive Midfielder", pos: "dm", phase: "oop", key: ["positioning", "concentration", "marking"], pref: [] },
+  { id: "dm_oop_wcdm", name: "Wide Covering Defensive Midfielder", pos: "dm", phase: "oop", shapeLock: "2 DMs", key: ["anticipation", "pace", "workRate"], pref: [] },
 
-  // 5. MC (5 IP / 4 OOP)
+  // 5. MC (6 IP / 4 OOP — includes Channel Midfielder shared with AMC)
   { id: "cm_ip_cm", name: "Central Midfielder", pos: "cm", phase: "ip", key: ["firstTouch", "passing", "tackling", "decisions", "teamwork"], pref: ["technique", "anticipation", "composure", "concentration", "offTheBall", "positioning", "vision", "workRate", "stamina"] },
   { id: "cm_ip_mp", name: "Midfield Playmaker", pos: "cm", phase: "ip", key: ["firstTouch", "passing", "technique", "composure", "decisions", "offTheBall", "teamwork", "vision"], pref: ["dribbling", "tackling", "anticipation", "flair", "positioning", "workRate", "agility", "stamina"] },
   { id: "cm_ip_wcm", name: "Wide Central Midfielder", pos: "cm", phase: "ip", key: ["firstTouch", "passing", "tackling", "decisions", "teamwork"], pref: ["crossing", "dribbling", "technique", "anticipation", "composure", "concentration", "offTheBall", "positioning", "vision", "workRate", "agility", "stamina"] },
+  { id: "cm_ip_chm", name: "Channel Midfielder", pos: "cm", phase: "ip", key: ["crossing", "firstTouch", "passing", "technique", "composure", "offTheBall", "workRate", "acceleration"], pref: ["dribbling", "longShots", "anticipation", "decisions", "flair", "vision", "agility", "pace", "stamina"] },
   { id: "cm_ip_ap", name: "Advanced Playmaker", pos: "cm", phase: "ip", key: ["firstTouch", "passing", "technique", "composure", "decisions", "offTheBall", "teamwork", "vision"], pref: ["crossing", "dribbling", "anticipation", "flair", "acceleration", "agility"] },
   { id: "cm_ip_am", name: "Attacking Midfielder", pos: "cm", phase: "ip", key: ["firstTouch", "longShots", "passing", "technique", "composure", "flair", "offTheBall"], pref: ["crossing", "dribbling", "finishing", "anticipation", "decisions", "vision", "acceleration", "agility"] },
   { id: "cm_oop_cm", name: "Central Midfielder", pos: "cm", phase: "oop", key: ["tackling", "decisions", "teamwork", "workRate"], pref: [] },
-  { id: "cm_oop_pcm", name: "Pressing Central Midfielder", pos: "cm", phase: "oop", key: ["tackling", "aggression", "anticipation", "decisions", "teamwork", "workRate", "stamina"], pref: [] },
-  { id: "cm_oop_scm", name: "Screening Central Midfielder", pos: "cm", phase: "oop", key: ["marking", "tackling", "concentration", "decisions", "positioning"], pref: [] },
-  { id: "cm_oop_wccm", name: "Wide Covering Central Midfielder", pos: "cm", phase: "oop", key: ["marking", "tackling", "decisions", "teamwork", "workRate", "agility", "stamina"], pref: ["pace"] },
+  { id: "cm_oop_pcm", name: "Pressing Central Midfielder", pos: "cm", phase: "oop", key: ["aggression", "workRate", "anticipation"], pref: [] },
+  { id: "cm_oop_scm", name: "Screening Central Midfielder", pos: "cm", phase: "oop", key: ["positioning", "concentration", "marking"], pref: [] },
+  { id: "cm_oop_wccm", name: "Wide Covering Central Midfielder", pos: "cm", phase: "oop", key: ["anticipation", "pace", "workRate"], pref: [] },
 
   // 6. AMC (5 IP / 4 OOP)
   { id: "am_ip_am", name: "Attacking Midfielder", pos: "am", phase: "ip", key: ["firstTouch", "longShots", "passing", "technique", "composure", "flair", "offTheBall"], pref: ["crossing", "dribbling", "finishing", "anticipation", "decisions", "vision", "acceleration", "agility"] },
@@ -221,9 +223,9 @@ export const FM27_DUAL_ROLES: DualRoleDef[] = [
   { id: "am_ip_free", name: "Free Role", pos: "am", phase: "ip", key: ["dribbling", "firstTouch", "longShots", "passing", "technique", "composure", "flair", "offTheBall", "vision"], pref: ["crossing", "finishing", "anticipation", "decisions", "acceleration", "agility"] },
   { id: "am_ip_ss", name: "Second Striker", pos: "am", phase: "ip", key: ["finishing", "firstTouch", "anticipation", "composure", "offTheBall", "acceleration"], pref: ["dribbling", "longShots", "passing", "technique", "concentration", "decisions", "workRate", "agility", "pace", "stamina"] },
   { id: "am_oop_am", name: "Attacking Midfielder", pos: "am", phase: "oop", key: ["anticipation", "decisions", "workRate"], pref: [] },
-  { id: "am_oop_coam", name: "Central Outlet Attacking Mid", pos: "am", phase: "oop", key: ["anticipation", "concentration", "decisions", "offTheBall", "teamwork", "balance"], pref: [] },
-  { id: "am_oop_soam", name: "Splitting Outlet Attacking Mid", pos: "am", phase: "oop", shapeLock: "2 AMCs", key: ["anticipation", "concentration", "decisions", "offTheBall", "teamwork", "pace"], pref: [] },
-  { id: "am_oop_tam", name: "Tracking Attacking Midfielder", pos: "am", phase: "oop", key: ["aggression", "anticipation", "decisions", "teamwork", "workRate", "stamina"], pref: ["marking"] },
+  { id: "am_oop_coam", name: "Central Outlet Attacking Mid", pos: "am", phase: "oop", key: ["offTheBall", "decisions", "anticipation"], pref: [] },
+  { id: "am_oop_soam", name: "Splitting Outlet Attacking Mid", pos: "am", phase: "oop", shapeLock: "2 AMCs", key: ["offTheBall", "pace", "anticipation"], pref: [] },
+  { id: "am_oop_tam", name: "Tracking Attacking Midfielder", pos: "am", phase: "oop", key: ["marking", "workRate", "stamina"], pref: [] },
 
   // 7. Winger & Wide Mid (6 IP / 7 OOP)
   { id: "w_ip_wm", name: "Wide Midfielder", pos: "w", phase: "ip", key: ["crossing", "passing", "technique", "teamwork", "workRate", "pace", "stamina"], pref: ["dribbling", "firstTouch", "anticipation", "composure", "offTheBall", "vision", "acceleration", "agility"] },
@@ -233,12 +235,12 @@ export const FM27_DUAL_ROLES: DualRoleDef[] = [
   { id: "w_ip_wf", name: "Wide Forward", pos: "w", phase: "ip", key: ["dribbling", "firstTouch", "technique", "anticipation", "offTheBall", "acceleration", "agility", "pace"], pref: ["crossing", "finishing", "passing", "composure", "flair", "workRate", "balance", "stamina"] },
   { id: "w_ip_if", name: "Inside Forward", pos: "w", phase: "ip", key: ["dribbling", "firstTouch", "technique", "anticipation", "composure", "offTheBall", "acceleration", "agility"], pref: ["crossing", "finishing", "longShots", "passing", "flair", "vision", "workRate", "balance", "pace", "stamina"] },
   { id: "w_oop_wm", name: "Wide Midfielder", pos: "w", phase: "oop", key: ["decisions", "teamwork", "workRate", "acceleration"], pref: [] },
-  { id: "w_oop_twm", name: "Tracking Wide Midfielder", pos: "w", phase: "oop", key: ["aggression", "anticipation", "decisions", "teamwork", "workRate", "acceleration", "stamina"], pref: ["marking"] },
-  { id: "w_oop_wowm", name: "Wide Outlet Wide Midfielder", pos: "w", phase: "oop", key: ["anticipation", "concentration", "decisions", "offTheBall", "teamwork", "pace"], pref: [] },
+  { id: "w_oop_twm", name: "Tracking Wide Midfielder", pos: "w", phase: "oop", key: ["marking", "workRate", "stamina"], pref: [] },
+  { id: "w_oop_wowm", name: "Wide Outlet Wide Midfielder", pos: "w", phase: "oop", key: ["offTheBall", "pace", "anticipation"], pref: [] },
   { id: "w_oop_w", name: "Winger", pos: "w", phase: "oop", key: ["anticipation", "decisions", "teamwork", "workRate", "acceleration"], pref: [] },
-  { id: "w_oop_tw", name: "Tracking Winger", pos: "w", phase: "oop", key: ["aggression", "anticipation", "decisions", "teamwork", "workRate", "acceleration", "stamina"], pref: ["marking"] },
-  { id: "w_oop_wow", name: "Wide Outlet Winger", pos: "w", phase: "oop", key: ["anticipation", "concentration", "decisions", "offTheBall", "teamwork", "pace"], pref: [] },
-  { id: "w_oop_iow", name: "Inside Outlet Winger", pos: "w", phase: "oop", key: ["anticipation", "concentration", "decisions", "offTheBall", "teamwork", "balance"], pref: [] },
+  { id: "w_oop_tw", name: "Tracking Winger", pos: "w", phase: "oop", key: ["marking", "workRate", "stamina"], pref: [] },
+  { id: "w_oop_wow", name: "Wide Outlet Winger", pos: "w", phase: "oop", key: ["offTheBall", "pace", "anticipation"], pref: [] },
+  { id: "w_oop_iow", name: "Inside Outlet Winger", pos: "w", phase: "oop", key: ["offTheBall", "decisions", "anticipation"], pref: [] },
 
   // 8. Striker (6 IP / 4 OOP)
   { id: "st_ip_cf", name: "Centre Forward", pos: "st", phase: "ip", key: ["finishing", "firstTouch", "heading", "technique", "composure", "offTheBall", "acceleration", "strength"], pref: ["dribbling", "passing", "anticipation", "decisions", "agility", "balance", "jumpingReach", "pace"] },
@@ -248,60 +250,55 @@ export const FM27_DUAL_ROLES: DualRoleDef[] = [
   { id: "st_ip_poa", name: "Poacher", pos: "st", phase: "ip", key: ["finishing", "heading", "anticipation", "composure", "concentration", "offTheBall", "acceleration"], pref: ["firstTouch", "technique", "decisions", "balance"] },
   { id: "st_ip_tf", name: "Target Forward", pos: "st", phase: "ip", key: ["finishing", "heading", "aggression", "bravery", "composure", "offTheBall", "balance", "jumpingReach", "strength"], pref: ["firstTouch", "anticipation", "decisions", "teamwork"] },
   { id: "st_oop_cf", name: "Centre Forward", pos: "st", phase: "oop", key: ["anticipation", "decisions", "workRate"], pref: [] },
-  { id: "st_oop_cocf", name: "Central Outlet Centre Forward", pos: "st", phase: "oop", key: ["anticipation", "concentration", "decisions", "offTheBall", "teamwork", "balance"], pref: [] },
-  { id: "st_oop_socf", name: "Splitting Outlet Centre Forward", pos: "st", phase: "oop", shapeLock: "2 STs", key: ["anticipation", "concentration", "decisions", "offTheBall", "teamwork", "pace"], pref: [] },
-  { id: "st_oop_tcf", name: "Tracking Centre Forward", pos: "st", phase: "oop", key: ["aggression", "anticipation", "decisions", "teamwork", "workRate", "stamina"], pref: ["marking"] }
+  { id: "st_oop_cocf", name: "Central Outlet Centre Forward", pos: "st", phase: "oop", key: ["offTheBall", "decisions", "anticipation"], pref: [] },
+  { id: "st_oop_socf", name: "Splitting Outlet Centre Forward", pos: "st", phase: "oop", shapeLock: "2 STs", key: ["offTheBall", "pace", "anticipation"], pref: [] },
+  { id: "st_oop_tcf", name: "Tracking Centre Forward", pos: "st", phase: "oop", key: ["marking", "workRate", "stamina"], pref: [] }
 ];
 
 export interface ScoredPlayerRole {
   role: DualRoleDef;
-  officialFit: number; // 0-100 exact 3x Key / 1x Preferred score
-  metaFit: number;     // 0-100 blended with FM27 empirical ME elasticity (Pace/Accel/Jumping/Stamina/Agility-GK)
-  activeFit: number;
+  keyAvg: number;        // 1.0–20.0 mean of highlighted Key attributes
+  prefAvg: number | null; // 1.0–20.0 mean of Preferable attributes (null if OOP has none)
+  score20: number;       // 1.0–20.0 weighted average (3x Key + 1x Preferable)
 }
 
 export function scorePlayerRoles(
   pos: PlayerPosGroup,
-  attrs: Record<PlayerAttrKey, number>,
-  useMetaWeighting: boolean
+  attrs: Record<PlayerAttrKey, number>
 ): { ipRanked: ScoredPlayerRole[]; oopRanked: ScoredPlayerRole[] } {
   const relevant = FM27_DUAL_ROLES.filter((r) => r.pos === pos);
 
-  const metaBonus =
-    pos === "gk"
-      ? (attrs.agility * 0.36 + attrs.reflexes * 0.34 + attrs.aerialReach * 0.18 + attrs.concentration * 0.12) / 20
-      : pos === "cb" || pos === "st"
-      ? (attrs.pace * 0.28 + attrs.acceleration * 0.26 + attrs.jumpingReach * 0.24 + attrs.stamina * 0.12 + attrs.anticipation * 0.1) / 20
-      : (attrs.pace * 0.3 + attrs.acceleration * 0.3 + attrs.stamina * 0.18 + attrs.anticipation * 0.12 + attrs.dribbling * 0.1) / 20;
-
   const scored: ScoredPlayerRole[] = relevant.map((role) => {
-    let wSum = 0;
-    let wMax = 0;
+    let keySum = 0;
     for (const k of role.key) {
-      wSum += (attrs[k] ?? 10) * 3;
-      wMax += 20 * 3;
+      keySum += attrs[k] ?? 12;
     }
+    const keyAvg = role.key.length > 0 ? Math.round((keySum / role.key.length) * 10) / 10 : 12;
+
+    let prefSum = 0;
     for (const p of role.pref) {
-      wSum += (attrs[p] ?? 10) * 1;
-      wMax += 20 * 1;
+      prefSum += attrs[p] ?? 12;
     }
-    const officialPct = wMax > 0 ? Math.round((wSum / wMax) * 1000) / 10 : 50;
-    const blended = Math.round((officialPct * 0.72 + metaBonus * 100 * 0.28) * 10) / 10;
+    const prefAvg = role.pref.length > 0 ? Math.round((prefSum / role.pref.length) * 10) / 10 : null;
+
+    const totalWeight = role.key.length * 3 + role.pref.length * 1;
+    const weightedSum = keySum * 3 + prefSum * 1;
+    const score20 = totalWeight > 0 ? Math.round((weightedSum / totalWeight) * 10) / 10 : 12;
 
     return {
       role,
-      officialFit: officialPct,
-      metaFit: blended,
-      activeFit: useMetaWeighting ? blended : officialPct
+      keyAvg,
+      prefAvg,
+      score20
     };
   });
 
   const ipRanked = scored
     .filter((s) => s.role.phase === "ip")
-    .sort((a, b) => b.activeFit - a.activeFit);
+    .sort((a, b) => b.score20 - a.score20 || b.keyAvg - a.keyAvg);
   const oopRanked = scored
     .filter((s) => s.role.phase === "oop")
-    .sort((a, b) => b.activeFit - a.activeFit);
+    .sort((a, b) => b.score20 - a.score20 || b.keyAvg - a.keyAvg);
 
   return { ipRanked, oopRanked };
 }
@@ -312,30 +309,29 @@ export interface CrossPositionFit {
   posName: string;
   bestIp: ScoredPlayerRole;
   bestOop: ScoredPlayerRole;
-  synergy: number;
+  pairScore20: number; // 1.0–20.0 combined attribute average (weighted 2/3 IP + 1/3 OOP since IP defines primary positional kit)
 }
 
 export function scoreBestAcrossAllPositions(
   attrs: Record<PlayerAttrKey, number>,
-  useMetaWeighting: boolean,
   includeGk = false
 ): CrossPositionFit[] {
   const groups = includeGk ? POSITION_GROUPS : POSITION_GROUPS.filter((g) => g.id !== "gk");
   const out: CrossPositionFit[] = groups.map((g) => {
-    const { ipRanked, oopRanked } = scorePlayerRoles(g.id, attrs, useMetaWeighting);
+    const { ipRanked, oopRanked } = scorePlayerRoles(g.id, attrs);
     const bestIp = ipRanked[0];
     const bestOop = oopRanked[0];
-    const synergy = Math.round(((bestIp.activeFit + bestOop.activeFit) / 2) * 10) / 10;
+    const pairScore20 = Math.round(((bestIp.score20 * 2 + bestOop.score20) / 3) * 10) / 10;
     return {
       pos: g.id,
       posShort: g.short,
       posName: g.name,
       bestIp,
       bestOop,
-      synergy
+      pairScore20
     };
   });
-  return out.sort((a, b) => b.synergy - a.synergy);
+  return out.sort((a, b) => b.pairScore20 - a.pairScore20);
 }
 
 const PLAYER_ABBR_ALIASES: Record<string, PlayerAttrKey> = {
@@ -476,7 +472,7 @@ export function parsePastedPlayerAttributes(raw: string): {
   const entries = Object.entries(PLAYER_ATTR_LABELS) as [PlayerAttrKey, string][];
   entries.sort((a, b) => b[1].length - a[1].length);
 
-  // 1. Support FM Ctrl+P (.html) or TSV table row with short/long column headers!
+  // 1. Support HTML / TSV table row with short or full column headers (1–20 integers or words)
   if (raw.includes("<table") || raw.includes("<tr") || raw.includes("\t")) {
     let tableRows: string[][] = [];
     if (raw.includes("<table") || raw.includes("<tr")) {
@@ -506,11 +502,19 @@ export function parsePastedPlayerAttributes(raw: string): {
           entries.find(([, lbl]) => lbl.toLowerCase() === h)?.[0] ??
           null;
         if (mappedKey && cellVal) {
-          const wb = matchFuzzyWordBand(cellVal);
-          if (wb) {
-            patch[mappedKey] = wb.mid;
-            levelsPatch[mappedKey] = wb.idx;
+          const num = parseInt(cellVal, 10);
+          if (!Number.isNaN(num) && num >= 1 && num <= 20 && String(num) === cellVal.trim()) {
+            patch[mappedKey] = num;
+            const lIdx = attributeLevels.findIndex((l) => num <= l.maxValue);
+            levelsPatch[mappedKey] = lIdx >= 0 ? lIdx : 7;
             hMatched++;
+          } else {
+            const wb = matchFuzzyWordBand(cellVal);
+            if (wb) {
+              patch[mappedKey] = wb.mid;
+              levelsPatch[mappedKey] = wb.idx;
+              hMatched++;
+            }
           }
         }
       });
@@ -520,7 +524,7 @@ export function parsePastedPlayerAttributes(raw: string): {
     }
   }
 
-  // 2. Line / OCR / Free-text parser (supports BOTH 1-20 integers AND FM27 8-word bands + fuzzy OCR!)
+  // 2. Line / OCR / Free-text parser (supports 1–20 integers and fuzzy OCR!)
   const lines = raw.split(/\r?\n|\t{2,}|;/).map((l) => l.trim()).filter(Boolean);
   let matched = 0;
   for (let i = 0; i < lines.length; i++) {
