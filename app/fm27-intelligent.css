@@ -593,9 +593,10 @@ html {
 .iw-attr-grid-3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-@media (max-width: 1240px) { .iw-attr-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 860px) { .iw-attr-grid { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 520px) { .iw-attr-grid-3 { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1420px) { .iw-attr-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1120px) { .iw-attr-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1040px) { .iw-attr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .iw-attr-grid, .iw-attr-grid-3 { grid-template-columns: minmax(0, 1fr); } }
 
 .iw-attr-card {
   position: relative;
@@ -632,7 +633,7 @@ html {
 }
 
 .iw-attr-lbl-wrap { display: flex; align-items: center; gap: 5px; min-width: 0; }
-.iw-attr-lbl { font-size: 0.78125rem; font-weight: 500; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iw-attr-lbl { font-size: 0.78125rem; font-weight: 500; color: var(--ink-2); line-height: 1.2; white-space: normal; overflow-wrap: break-word; }
 .iw-attr-card.is-primary .iw-attr-lbl { color: var(--ink-1); font-weight: 600; }
 .iw-attr-card.is-support .iw-attr-lbl { color: var(--ink-1); font-weight: 500; }
 

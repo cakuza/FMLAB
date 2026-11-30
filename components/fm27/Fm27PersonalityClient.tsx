@@ -45,7 +45,7 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [batchOpen, setBatchOpen] = useState<boolean>(false);
   const [personalityId, setPersonalityId] = useState<string>("spirited");
-  const [mediaStyles, setMediaStyles] = useState<MediaHandlingId[]>(["evasive", "unflappable"]);
+  const [mediaStyles, setMediaStyles] = useState<MediaHandlingId[]>(["evasive"]);
   const [age23Plus, setAge23Plus] = useState<boolean>(false);
   const [isNewgen, setIsNewgen] = useState<boolean>(true);
   const [detEnabled, setDetEnabled] = useState<boolean>(false);

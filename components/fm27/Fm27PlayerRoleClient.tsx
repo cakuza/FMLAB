@@ -264,6 +264,13 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
 
   const inspected = inspectPhase === "ip" ? activeIp : activeOop;
   const topPitchPos = crossPitchRanked[0];
+  const curPitchPos = crossPitchRanked.find((x) => x.pos === pos);
+  const hasStrongerOtherPos = Boolean(
+    topPitchPos &&
+      curPitchPos &&
+      topPitchPos.pos !== pos &&
+      topPitchPos.pairScore20 > curPitchPos.pairScore20 + 0.05
+  );
 
   const stepAttr = (k: PlayerAttrKey, dir: -1 | 1) => {
     setActivePreset(null);
@@ -741,7 +748,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
               <div style={{ marginTop: 10 }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
                   <span style={{ fontSize: "0.75rem", color: "var(--ink-2)" }}>
-                    {topPitchPos.pos !== pos ? (
+                    {hasStrongerOtherPos ? (
                       <>
                         Stronger fit at <strong>{topPitchPos.posShort}</strong>:{" "}
                         <strong className="tabular" style={{ color: "var(--accent-ink)" }}>
@@ -750,7 +757,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
                       </>
                     ) : (
                       <>
-                        Best outfield slot: <strong style={{ whiteSpace: "nowrap" }}>{topPitchPos.posShort}</strong>
+                        Best outfield slot: <strong style={{ whiteSpace: "nowrap" }}>{(curPitchPos ?? topPitchPos).posShort}</strong>
                       </>
                     )}
                   </span>
