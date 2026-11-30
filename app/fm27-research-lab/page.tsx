@@ -5,11 +5,12 @@ import { siteName, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Meta Attributes, Weekly Training & 4-Gauge Guide | FM Workbench";
 const pageDescription =
-  "Published Football Manager match-engine attribute findings across 220,000+ simulated matches, FM27 Training Intensity setup, and the 4-Gauge Tactical Effectiveness guide.";
+  "Published Football Manager match-engine attribute findings (220,000+ simulated matches), FM27 Training Intensity setup, and 4-Gauge Tactical guide.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
   description: pageDescription,
+  robots: { index: false, follow: true },
   alternates: { canonical: "/fm27-research-lab" },
   openGraph: {
     type: "website",

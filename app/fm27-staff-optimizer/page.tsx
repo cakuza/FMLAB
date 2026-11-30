@@ -5,11 +5,12 @@ import { siteName, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Staff Optimizer — Auto-Assign 9 Training Roles | FM Workbench";
 const pageDescription =
-  "Build or import your Football Manager 27 coaching squad to automatically assign the highest-star lead coach to all 9 training categories and spot free-agent upgrades.";
+  "Import or add your Football Manager 27 coaches to auto-assign the highest-star lead across all 9 training slots and find free-agent upgrades.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
   description: pageDescription,
+  robots: { index: false, follow: true },
   alternates: { canonical: "/fm27-staff-optimizer" },
   openGraph: {
     type: "website",

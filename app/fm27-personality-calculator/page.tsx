@@ -3,13 +3,14 @@ import { Fm27PersonalityClient } from "@/components/fm27/Fm27PersonalityClient";
 import { buildFaqJsonLd, Fm27SeoGuide, type SeoFaqItem } from "@/components/fm27/Fm27SeoGuide";
 import { siteName, siteUrl } from "@/lib/siteMetadata";
 
-const pageTitle = "FM27 Personality & Media Handling Calculator — Hidden Attributes | FM Workbench";
+const pageTitle = "FM27 Personality & Media Handling Calculator | FM Workbench";
 const pageDescription =
-  "Decode exact hidden Professionalism, Ambition, Pressure, Temperament, Loyalty, and Controversy ranges (1–20) from any FM27 or FM26 player personality and media handling style.";
+  "Decode hidden Professionalism, Ambition, Pressure, Temperament, Loyalty, and Controversy (1–20) from any FM27 or FM26 personality and media style.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
   description: pageDescription,
+  robots: { index: false, follow: true },
   alternates: { canonical: "/fm27-personality-calculator" },
   openGraph: {
     type: "website",

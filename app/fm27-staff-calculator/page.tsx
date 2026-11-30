@@ -5,11 +5,12 @@ import { siteName, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Scout, Physio, Analyst & HoYD Hiring Checker | FM Workbench";
 const pageDescription =
-  "Check Football Manager 27 Scouts, Heads of Youth Development (HoYD), Physios, Sports Scientists, Performance/Recruitment Analysts, and Loan Managers using exact in-game highlighted Key attributes.";
+  "Evaluate Football Manager 27 Scouts, HoYDs, Physios, Sports Scientists, Analysts, and Loan Managers using exact in-game highlighted Key attributes.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
   description: pageDescription,
+  robots: { index: false, follow: true },
   alternates: { canonical: "/fm27-staff-calculator" },
   openGraph: {
     type: "website",

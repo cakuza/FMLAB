@@ -5,11 +5,12 @@ import { siteName, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Role Calculator — Dual-Phase In & Out of Possession Fit | FM Workbench";
 const pageDescription =
-  "Compare player attributes across all 40 In-Possession and 39 Out-of-Possession roles in Football Manager 27 and FM26 on FM's authentic 1–20 scale, with screenshot scan and cross-position retraining.";
+  "Compare player stats across all 40 In-Possession and 39 Out-of-Possession roles in FM27 & FM26 on FM's 1–20 scale with screenshot scan.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
   description: pageDescription,
+  robots: { index: false, follow: true },
   alternates: { canonical: "/fm27-role-calculator" },
   openGraph: {
     type: "website",
