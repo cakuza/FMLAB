@@ -40,7 +40,7 @@ const FAQS: SeoFaqItem[] = [
   },
   {
     q: "Does the table importer work with both FM27 word bands and 1–20 numbers?",
-    a: "Yes. If your table contains FM27's default words (Elite, Outstanding, Very Good, Good), it evaluates word-band ratings; if it contains 1–20 integers, it evaluates 300-point 1–20 coaching star estimates."
+    a: "Yes. If your table contains FM27's default words (Elite, Outstanding, Very Good, Good), it evaluates FM27 word ratings; if it contains 1–20 integers, it evaluates 1–20 coaching star estimates."
   }
 ];
 

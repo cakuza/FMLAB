@@ -204,9 +204,9 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
       const invCnt = parsePastedPlayerAttributes(invertedText).matched;
       const rawCnt = parsePastedPlayerAttributes(rawText).matched;
       const bestText = rawCnt > invCnt ? rawText : invertedText;
-      applyParsedAttributes(bestText, "Screenshot OCR");
+      applyParsedAttributes(bestText, "Screenshot Scan");
     } catch {
-      setScanStatus("OCR script unavailable offline — paste text or upload a table file below.");
+      setScanStatus("Screenshot scanner unavailable offline — paste text or upload a table file below.");
     } finally {
       setScanBusy(false);
     }
@@ -395,7 +395,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
           </button>
 
           <Fm27InfoTip
-            content="Scores every FM27 role directly on Football Manager's 1–20 attribute scale using FM's highlighted Key (3x weight) and Preferable (1x weight) attributes — no invented percentages."
+            content="Rates every FM27 role directly on Football Manager's 1–20 attribute scale using FM's highlighted Key and Preferable attributes — no invented percentages."
             label="How 1–20 Role Fit works"
           />
 
@@ -474,7 +474,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
         >
           <div style={{ flex: "1 1 300px", minWidth: 0 }}>
             <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--ink-1)" }}>
-              Player Import: Screenshot OCR (<code>Ctrl+V</code>), Paste Stats, or Table File (<code>.html</code> / <code>.csv</code>)
+              Player Import: Scan Screenshot (<code>Ctrl+V</code>), Paste Stats, or Table File (<code>.html</code> / <code>.csv</code>)
             </div>
             <p style={{ fontSize: "0.75rem", color: "var(--ink-3)", margin: "3px 0 0", lineHeight: 1.5 }}>
               Press <strong>Ctrl+V</strong> anywhere after snipping a player&apos;s <code>1–20</code> attribute screen, drag &amp; drop an image or exported <code>.html</code> / <code>.csv</code> squad table, or paste text below.
@@ -801,7 +801,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
                   marginBottom: 6
                 }}
               >
-                In Possession Roles ({ipRanked.length}) · 3× Key + 1× Pref
+                In Possession Roles ({ipRanked.length}) · Key &amp; Preferable Avg
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
                 {ipRanked.map((r, idx) => {
@@ -855,7 +855,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
                   marginBottom: 6
                 }}
               >
-                Out of Possession Roles ({oopRanked.length}) · Key Avg
+                Out of Possession Roles ({oopRanked.length}) · Key Attributes Avg
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
                 {oopRanked.map((r, idx) => {

@@ -110,7 +110,7 @@ const POSITION_ROLE_TYPES: Record<PosFilter, RoleTypeGuide[]> = {
       title: "1. Aerial & High-Line Dominator",
       examples: "Covering Centre-Back · Wide Centre-Back",
       mustHave: "Jumping Reach (16+), Acceleration, Pace, Anticipation, Balance",
-      note: "Jumping Reach (+0.32/pt) is the single highest single-player gain in Study 13b, followed by Accel (+0.20/pt)."
+      note: "Jumping Reach (+0.32/pt) delivers the single largest single-player point gain on the pitch, followed by Acceleration (+0.20/pt)."
     },
     {
       title: "2. Build-Up Progressive Defender",
@@ -176,7 +176,7 @@ const OUTFIELD_STUDY_ROWS: OutfieldStudyRow[] = [
     attr: "Acceleration",
     squadPtsPer1: 2.58,
     slotPtsPer1: { st: 0.20, am: 0.15, wb: 0.17, cb: 0.20, dm: 0.15 },
-    curveNote: "First-step burst — top-2 point driver at every outfield slot in both Study 01 & Study 13b"
+    curveNote: "First-step burst — top-2 point driver at every outfield position"
   },
   {
     attr: "Pace",
@@ -188,7 +188,7 @@ const OUTFIELD_STUDY_ROWS: OutfieldStudyRow[] = [
     attr: "Jumping Reach",
     squadPtsPer1: 1.33,
     slotPtsPer1: { st: 0.19, am: 0.10, wb: 0.08, cb: 0.32, dm: 0.06 },
-    curveNote: "#1 single-slot gain in Study 13b on Centre-Backs (+0.32/pt) & elite on Strikers (+0.19/pt)"
+    curveNote: "#1 single-player gain on Centre-Backs (+0.32/pt) & elite on Strikers (+0.19/pt)"
   },
   {
     attr: "Stamina",
@@ -200,7 +200,7 @@ const OUTFIELD_STUDY_ROWS: OutfieldStudyRow[] = [
     attr: "Anticipation",
     squadPtsPer1: 0.91,
     slotPtsPer1: { st: 0.10, am: 0.07, wb: 0.07, cb: 0.10, dm: 0.07 },
-    curveNote: "#1 mental attribute in Study 13b — earliest reaction to loose balls, rebounds & cutbacks"
+    curveNote: "#1 mental attribute — earliest reaction to loose balls, rebounds & cutbacks"
   },
   {
     attr: "Concentration",
@@ -212,7 +212,7 @@ const OUTFIELD_STUDY_ROWS: OutfieldStudyRow[] = [
     attr: "Dribbling",
     squadPtsPer1: 0.88,
     slotPtsPer1: { st: 0.05, am: 0.07, wb: 0.08, cb: 0.03, dm: 0.02 },
-    curveNote: "#1 technical ball-progression stat in Study 13b — strongest on Wide players & Full-Backs"
+    curveNote: "#1 technical ball-progression stat — strongest on Wide players & Full-Backs"
   },
   {
     attr: "Balance",
@@ -224,19 +224,19 @@ const OUTFIELD_STUDY_ROWS: OutfieldStudyRow[] = [
     attr: "Strength",
     squadPtsPer1: 1.37,
     slotPtsPer1: { st: null, am: null, wb: null, cb: null, dm: null },
-    curveNote: "Confirmed +1.37 pts/pt across Whole Squad (Study 01); within ±0.03 noise when isolated to 1 player in Study 13b"
+    curveNote: "Strong team-wide impact (+1.37 pts across Full XI); minimal gain when upgraded on just one player"
   },
   {
     attr: "Work Rate",
     squadPtsPer1: 0.65,
     slotPtsPer1: { st: null, am: null, wb: null, cb: null, dm: null },
-    curveNote: "Confirmed +0.65 pts/pt Whole Squad (Study 01), plateauing past ~13; within ±0.03 solo-slot noise in Study 13b"
+    curveNote: "Helps across the Full XI (+0.65 pts), tapering off past ~13; minimal gain on one player alone"
   },
   {
     attr: "Finishing",
     squadPtsPer1: 0.55,
     slotPtsPer1: { st: null, am: null, wb: null, cb: null, dm: null },
-    curveNote: "Confirmed +0.55 pts/pt Whole Squad (Study 01); Pace & Jumping Reach create far more goals per CA point"
+    curveNote: "Adds +0.55 pts across the Full XI, but Pace & Jumping Reach create far more goals per ability point"
   },
   // Role-Specific / High-CA-Cost Attributes (Zero fake decimals — shown honestly!)
   {
@@ -244,28 +244,28 @@ const OUTFIELD_STUDY_ROWS: OutfieldStudyRow[] = [
     isRoleSpecific: true,
     squadPtsPer1: null,
     slotPtsPer1: { st: null, am: null, wb: null, cb: null, dm: null },
-    curveNote: "Within ±0.03 noise in solo +1 sim tests — buy for Playmakers/False 9s AFTER meeting athletic minimums"
+    curveNote: "Role-dependent — target on Playmakers & False 9s once athletic minimums are met"
   },
   {
     attr: "Decisions & Off The Ball",
     isRoleSpecific: true,
     squadPtsPer1: null,
     slotPtsPer1: { st: null, am: null, wb: null, cb: null, dm: null },
-    curveNote: "High Current Ability (CA) weight per point; complements speed rather than replacing it"
+    curveNote: "Expensive in Current Ability (CA); complements speed rather than replacing it"
   },
   {
     attr: "Marking & Tackling",
     isRoleSpecific: true,
     squadPtsPer1: null,
     slotPtsPer1: { st: null, am: null, wb: null, cb: null, dm: null },
-    curveNote: "Within ±0.03 solo-slot noise without recovery Pace & Jumping Reach on defenders"
+    curveNote: "Role-dependent — defenders still need recovery Pace & Jumping Reach first"
   }
 ];
 
 // Verbatim Fm-Match-Lab Study 13b Goalkeeper Results (50,000 matches, per +1 attribute point over 38 matches)
 const GK_STUDY_13B: {
   attr: string;
-  tier: "S-Tier" | "A-Tier" | "B-Tier" | "Noise";
+  tier: "S-Tier" | "A-Tier" | "B-Tier" | "Low Solo";
   ptsPer1: number | null;
   goalsSavedPer1: string;
   note: string;
@@ -275,7 +275,7 @@ const GK_STUDY_13B: {
     tier: "S-Tier",
     ptsPer1: 0.58,
     goalsSavedPer1: "−0.93 goals conceded / +1 pt",
-    note: "#1 Goalkeeper attribute in Study 13b — dive speed & second-save recovery"
+    note: "#1 Goalkeeper attribute — dive speed & second-save recovery"
   },
   {
     attr: "Reflexes",
@@ -307,10 +307,10 @@ const GK_STUDY_13B: {
   },
   {
     attr: "Positioning, 1v1s & Concentration",
-    tier: "Noise",
+    tier: "Low Solo",
     ptsPer1: null,
     goalsSavedPer1: "~0.00 in solo +1 GK tests",
-    note: "Measured within ±0.03 noise in Study 13b isolated GK tests — never trade Agility/Reflexes for these"
+    note: "No measurable solo point gain in isolated GK tests — never trade Agility or Reflexes for these"
   }
 ];
 
@@ -526,7 +526,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
                   { id: "cb", label: "Centre-Back (CB)" },
                   { id: "dm", label: "DM / CM" },
                   { id: "gk", label: "Goalkeeper (GK)" },
-                  { id: "squad", label: "Whole Squad (Study 01)" }
+                  { id: "squad", label: "Full Starting XI" }
                 ] as { id: PosFilter; label: string }[]
               ).map((p) => (
                 <button
@@ -583,8 +583,8 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
           <div className="iw-sec-head">
             <h2 className="iw-sec-title">
               {posFilter === "squad"
-                ? "Whole-Squad League Points Gained per +1 Attribute Point (38 Matches · Fm-Match-Lab Study 01, 32,700 Matches)"
-                : "Single-Player League Points Gained per +1 Attribute Point (38 Matches · Fm-Match-Lab Study 13b, 50,000 Matches)"}
+                ? "Full Starting XI: League Points Gained per +1 Attribute (38 Matches · 32,700-Match Sim)"
+                : "Single Position: League Points Gained per +1 Attribute (38 Matches · 50,000-Match Sim)"}
             </h2>
             <Link
               href="/fm27-role-calculator"
@@ -602,7 +602,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
                     <span
                       className="iw-best-mini"
                       style={
-                        row.tier === "Noise"
+                        row.tier === "Low Solo"
                           ? { background: "var(--bg-pill)", color: "var(--ink-3)" }
                           : undefined
                       }
@@ -633,7 +633,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
                       textAlign: "right"
                     }}
                   >
-                    {row.ptsPer1 !== null ? `+${row.ptsPer1.toFixed(2)} pts / +1` : "Within noise"}
+                    {row.ptsPer1 !== null ? `+${row.ptsPer1.toFixed(2)} pts / +1` : "Minimal solo"}
                   </strong>
                 </div>
               ))}
@@ -711,19 +711,22 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
                             : val >= (posFilter === "squad" ? 1.25 : 0.15)
                             ? "var(--accent-ink)"
                             : "var(--ink-1)",
-                        minWidth: 122,
+                        minWidth: 132,
                         textAlign: "right"
                       }}
                     >
                       {val !== null
                         ? `+${val.toFixed(2)} pts / +1`
                         : row.squadPtsPer1 !== null
-                        ? `±0.03 solo (+${row.squadPtsPer1.toFixed(2)} XI)`
-                        : "Within ±0.03 noise"}
+                        ? `Team stat (+${row.squadPtsPer1.toFixed(2)} XI)`
+                        : "Role-dependent"}
                     </strong>
                   </div>
                 );
               })}
+              <div style={{ fontSize: "0.75rem", color: "var(--ink-4)", marginTop: 4 }}>
+                Data source: Open <code>Fm-Match-Lab</code> controlled Football Manager match-engine dataset (82,700+ simulated league matches).
+              </div>
             </div>
           )}
         </div>
@@ -737,7 +740,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
               2 High-Impact Sessions (Quickness / Match Practice) + Rest &amp; Recovery
             </strong>
             <p className="iw-kpi-sub" style={{ marginTop: 6 }}>
-              Controlled training studies (<code>Fm-Match-Lab</code> Studies 04–09) confirm that packing 3 sessions every day increases muscle injuries without faster attribute growth. Anchor weeks around Quickness, Match Practice, and Rest.
+              Published FM training tests confirm that packing 3 sessions every day increases muscle injuries without faster attribute growth. Anchor weeks around Quickness, Match Practice, and Rest.
             </p>
           </div>
 

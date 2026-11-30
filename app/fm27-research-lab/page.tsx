@@ -5,7 +5,7 @@ import { siteName, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Meta Attributes, Weekly Training & 4-Gauge Guide | FM Workbench";
 const pageDescription =
-  "Verbatim match-engine attribute findings from Fm-Match-Lab's 220,000+ controlled Football Manager simulations (Studies 01–14), FM27 Training Intensity setup, and the 4-Gauge Tactical Effectiveness guide.";
+  "Published Football Manager match-engine attribute findings across 220,000+ simulated matches, FM27 Training Intensity setup, and the 4-Gauge Tactical Effectiveness guide.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
@@ -28,11 +28,11 @@ export const metadata: Metadata = {
 const FAQS: SeoFaqItem[] = [
   {
     q: "Which player attributes gain the most league points in controlled Football Manager simulations?",
-    a: "In Fm-Match-Lab's open dataset (Study 01 across 32,700 whole-squad matches and Study 13b across 50,000 single-position matches), Acceleration, Pace, Jumping Reach, and Stamina generate the largest league-point gains per +1 attribute point, followed by Anticipation, Concentration, Balance, and Dribbling. On Goalkeepers, Agility (+0.58 pts / +1) and Reflexes (+0.50 pts / +1) dominate."
+    a: "Across Fm-Match-Lab's open match-engine simulations (32,700 full-squad matches and 50,000 single-position matches), Acceleration, Pace, Jumping Reach, and Stamina generate the largest league-point gains per +1 attribute point, followed by Anticipation, Concentration, Balance, and Dribbling. On Goalkeepers, Agility (+0.58 pts / +1) and Reflexes (+0.50 pts / +1) lead."
   },
   {
-    q: "Why does Pace outperform Finishing on Strikers in single-slot tests?",
-    a: "In Study 13b (50,000 matches), +1 Pace on a Striker adds +0.21 league points per 38-match season and +1 Acceleration adds +0.20 points because speed creates extra 1-on-1 shots and cutbacks, whereas isolated +1 Finishing on a single striker falls within ±0.03 simulation noise."
+    q: "Why does Pace outperform Finishing on Strikers in single-player tests?",
+    a: "Across 50,000 simulated matches, +1 Pace on a Striker adds +0.21 league points per 38-match season and +1 Acceleration adds +0.20 points because speed creates extra 1-on-1 shots and cutbacks, whereas upgrading Finishing alone on a slow striker produces minimal solo difference."
   },
   {
     q: "How should I set up Training → Training Intensity in FM26 and FM27?",
@@ -78,13 +78,13 @@ export default function Fm27ResearchLabPage() {
       faqGroupId="research"
       heading="Reference & Common Questions"
       table={{
-        caption: "Published Attribute Impact Summary (Fm-Match-Lab Studies 01 & 13b)",
+        caption: "Published Attribute Impact Summary (Full XI & Single-Position Match Sims)",
         headers: ["Tier", "Attributes", "Published Finding (per +1 Attribute Point)", "Recruitment Rule"],
         rows: [
           ["S-Tier", "Acceleration, Pace, Jumping Reach (GK: Agility, Reflexes)", "CB Jumping +0.32 · ST Pace +0.21 · GK Agility +0.58", "Prioritize first on Strikers, Wingers, Full-Backs & High-Line CBs"],
-          ["A-Tier", "Stamina, Anticipation, Concentration, Balance, Dribbling, Strength", "Whole-XI Strength +1.37 · Stamina +1.29 · Anticipation +0.91", "Core 90-minute engine & ball-winning foundation"],
-          ["Whole-XI Confirmed", "Work Rate (+0.65 XI), Finishing (+0.55 XI)", "Measurable across all 11 starters; within ±0.03 solo-slot noise", "12–13 Work Rate suffices; never overpay for 19 Finishing on a slow ST"],
-          ["Role-Specific", "Passing, Vision, Decisions, Off The Ball, Marking", "Within ±0.03 noise in isolated +1 tests; high CA weight", "Add on Playmakers & False 9s after physical floor is met"]
+          ["A-Tier", "Stamina, Anticipation, Concentration, Balance, Dribbling, Strength", "Full-XI Strength +1.37 · Stamina +1.29 · Anticipation +0.91", "Core 90-minute engine & ball-winning foundation"],
+          ["Team-Wide", "Work Rate (+0.65 XI), Finishing (+0.55 XI)", "Helps across all 11 starters; minimal gain on 1 player alone", "12–13 Work Rate suffices; never overpay for 19 Finishing on a slow ST"],
+          ["Role-Dependent", "Passing, Vision, Decisions, Off The Ball, Marking", "Role-specific impact; high Current Ability (CA) cost", "Target on Playmakers & False 9s once athletic minimums are met"]
         ]
       }}
       faqs={FAQS}

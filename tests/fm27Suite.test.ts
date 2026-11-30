@@ -357,6 +357,16 @@ describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Te
       expect(src).not.toContain("Automatic DP solver");
       expect(src).not.toContain("$0 API cost");
       expect(src).not.toContain("Exact 1–20 star formula");
+      expect(src).not.toContain("Classic 300-pt");
+      expect(src).not.toContain("3× Key + 1× Pref");
+      expect(src).not.toContain("9 Roles + OCR");
+      expect(src).not.toContain("Whole Squad (Study 01)");
+      expect(src).not.toContain("Within ±0.03 noise");
+      expect(src).not.toContain("Fuzzy FM Dictionary");
     }
+
+    const persPageSrc = readFileSync(resolve(process.cwd(), "app/fm27-personality-calculator/page.tsx"), "utf8");
+    expect(persPageSrc).not.toContain("priority cascade");
+    expect(persPageSrc).not.toContain("boolean thresholds");
   });
 });

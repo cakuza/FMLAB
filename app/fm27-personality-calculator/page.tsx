@@ -32,7 +32,7 @@ const FAQS: SeoFaqItem[] = [
   },
   {
     q: "Why does combining Personality with Media Handling Style narrow hidden stats so sharply?",
-    a: "Personality labels follow a strict first-match-wins priority cascade across 40 rules, whereas Media Handling tags (such as Evasive, Unflappable, Reserved, or Volatile) evaluate independent boolean thresholds on Professionalism, Pressure, Temperament, Loyalty, Sportsmanship, and Controversy. Intersecting both systems eliminates impossible 1–20 combinations."
+    a: "Each FM27 Personality requires specific hidden attribute minimums and maximums across 40 rules, while Media Handling tags (such as Evasive, Unflappable, Reserved, or Volatile) independently check Professionalism, Pressure, Temperament, Loyalty, Sportsmanship, and Controversy. Combining both rules out impossible 1–20 values."
   },
   {
     q: "Can a Fickle or Mercenary regen still develop into a world-class player?",

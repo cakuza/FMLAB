@@ -363,7 +363,7 @@ export function Fm27CalculatorClient({
     setScanOpen(false);
     setScanStatus("");
     setScanRawText("");
-    showToast(`Matched ${res.matchedCount}/12 attributes via Fuzzy FM Dictionary`);
+    showToast(`Matched ${res.matchedCount}/12 attributes from screenshot`);
     return true;
   };
 
@@ -377,7 +377,7 @@ export function Fm27CalculatorClient({
       }
     } catch {
       setScanStatus(
-        "Browser OCR could not load (offline or blocked). You can paste attribute lines directly into the text box below."
+        "Screenshot scanner could not load offline. You can paste attribute lines directly into the text box below."
       );
     } finally {
       setScanBusy(false);
@@ -1060,7 +1060,7 @@ export function Fm27CalculatorClient({
                 </div>
                 <div className="tabular" style={{ fontSize: "0.75rem", color: "var(--ink-3)", marginTop: 2 }}>
                   {scale === "nums"
-                    ? "Classic 300-pt 1–20 model"
+                    ? "1–20 attribute estimate"
                     : active.minStars === active.maxStars
                     ? `Possible range: ${active.minStars.toFixed(1)} ★`
                     : `Possible range: ${active.minStars.toFixed(1)} – ${active.maxStars.toFixed(1)} ★`}

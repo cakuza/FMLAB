@@ -21,7 +21,7 @@ import { ATTR_ORDER_12, QUICK_COACH_INDEX, stripAccents } from "@/lib/fm27StaffO
 import { Fm27Flag } from "./Fm27Flag";
 
 const TOOL_ITEMS = [
-  { href: "/", title: "FM27 Coach Star Calculator", keywords: "coach calculator star rating words ocr", meta: "9 Roles + OCR", icon: Calculator },
+  { href: "/", title: "FM27 Coach Star Calculator", keywords: "coach calculator star rating words scan screenshot", meta: "9 Roles + Scan", icon: Calculator },
   { href: "/fm27-staff-optimizer", title: "Auto-Assign Club Coaches", keywords: "auto assign squad table optimizer free agents", meta: "9-Role Lineup", icon: Wand2 },
   { href: "/fm27-staff-calculator", title: "Scout, Physio & HoYD Checker", keywords: "scout physio hoyd head of youth development analyst sports scientist loan manager", meta: "6 Specialists", icon: Users },
   { href: "/fm27-personality-calculator", title: "Personality & Hidden Attributes Decoder", keywords: "personality decoder media handling professionalism ambition youth intake", meta: "40 Personalities", icon: Brain },

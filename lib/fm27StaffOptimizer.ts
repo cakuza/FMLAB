@@ -492,17 +492,17 @@ export async function runDualPassBrowserOcr(
     };
   };
   if (!w.Tesseract) {
-    onStatus?.("Loading free browser OCR engine (one-time)...");
+    onStatus?.("Loading screenshot scanner...");
     await new Promise<void>((resolve, reject) => {
       const sc = document.createElement("script");
       sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
       sc.async = true;
       sc.onload = () => resolve();
-      sc.onerror = () => reject(new Error("OCR CDN offline"));
+      sc.onerror = () => reject(new Error("Scanner offline"));
       document.head.appendChild(sc);
     });
   }
-  onStatus?.("Reading FM27 attributes with Fuzzy Dictionary...");
+  onStatus?.("Reading FM27 attributes from screenshot...");
   const firstPass = await w.Tesseract!.recognize(canvas, "eng");
   const invertedText = firstPass.data.text || "";
   const secondPass = await w.Tesseract!.recognize(file, "eng");

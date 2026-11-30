@@ -112,7 +112,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
       const rawCnt = parseBackroomOcrText(rawText).matchedCount;
       applyScanned(rawCnt > invCnt ? rawText : invertedText);
     } catch {
-      setScanStatus("OCR unavailable offline — paste text below.");
+      setScanStatus("Screenshot scanner unavailable offline — paste text below.");
     } finally {
       setScanBusy(false);
     }
@@ -318,7 +318,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
         steps={[
           "Pick the staff job you are hiring for below",
           "Set ONLY the Key attribute(s) FM27 highlights on their profile",
-          "Read the word-band Hire / Avoid verdict on the right"
+          "Read the Hire / Avoid verdict on the right"
         ]}
       />
 

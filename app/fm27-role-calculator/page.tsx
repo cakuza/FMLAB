@@ -5,7 +5,7 @@ import { siteName, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Role Calculator — Dual-Phase In & Out of Possession Fit | FM Workbench";
 const pageDescription =
-  "Compare player attributes across all 40 In-Possession and 39 Out-of-Possession roles in Football Manager 27 and FM26 on FM's authentic 1–20 scale, with screenshot OCR and cross-position retraining.";
+  "Compare player attributes across all 40 In-Possession and 39 Out-of-Possession roles in Football Manager 27 and FM26 on FM's authentic 1–20 scale, with screenshot scan and cross-position retraining.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
@@ -32,7 +32,7 @@ const FAQS: SeoFaqItem[] = [
   },
   {
     q: "How are the 1–20 role scores calculated on this page?",
-    a: "Football Manager does not use role percentages. Instead, each In-Possession role highlights Key attributes and Preferable attributes on FM's 1–20 scale (ranked by exact Key Avg and 3× Key + 1× Preferable weighted average), while specialist Out-of-Possession roles highlight focused 2–8 Key defensive or outlet attributes."
+    a: "Football Manager does not use role percentages. Instead, each In-Possession role highlights Key attributes and Preferable attributes on FM's 1–20 scale (giving primary weight to Key attributes alongside Preferable attributes), while specialist Out-of-Possession roles average their highlighted Key defensive or outlet attributes."
   },
   {
     q: "Can I scan a player screenshot instead of typing 36 numbers?",
