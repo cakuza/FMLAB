@@ -108,7 +108,7 @@ function buildPlayerLevels(nums: Record<PlayerAttrKey, number>): Record<PlayerAt
 
 export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode }) {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
-  const [scale, setScale] = useState<"nums" | "words">("nums");
+  const scale = "nums" as "nums" | "words";
   const [pos, setPos] = useState<PlayerPosGroup>("w");
   const [attrs, setAttrs] = useState<Record<PlayerAttrKey, number>>(() =>
     buildPlayerAttrs(ARCHETYPES[0].patch)
@@ -139,7 +139,6 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
   useEffect(() => {
     const prefs = safeReadPrefs();
     if (prefs.theme === "light") setTheme("light");
-    if (prefs.calcScale === "words") setScale("words");
     try {
       const h = window.location.hash || "";
       if (h.includes("pos=")) {
@@ -268,7 +267,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
   const inspected = inspectPhase === "ip" ? activeIp : activeOop;
   const dualSynergy = useMemo(() => {
     if (!activeIp || !activeOop) return 0;
-    return Math.round((activeIp.activeFit * 0.58 + activeOop.activeFit * 0.42) * 10) / 10;
+    return Math.round(((activeIp.activeFit + activeOop.activeFit) / 2) * 10) / 10;
   }, [activeIp, activeOop]);
 
   const topPitchPos = crossPitchRanked[0];
@@ -394,7 +393,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
         <div className="iw-h1-wrap">
           <h1 className="iw-h1">FM27 Dual-Phase Role Fit</h1>
           <span className="iw-h1-sub">
-            40 IP + 39 OOP roles
+            40 In-Possession + 39 Out-of-Possession roles
           </span>
         </div>
 
@@ -411,49 +410,26 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
             <span>Scan Screenshot / .html</span>
           </button>
 
-          <div className="iw-soft-seg" role="group" aria-label="Attribute input scale">
-            <button
-              type="button"
-              className={scale === "words" ? "is-active" : ""}
-              onClick={() => {
-                setScale("words");
-                safeWritePrefs({ calcScale: "words" });
-              }}
-            >
-              Words (FM27)
-            </button>
-            <button
-              type="button"
-              className={scale === "nums" ? "is-active" : ""}
-              onClick={() => {
-                setScale("nums");
-                safeWritePrefs({ calcScale: "nums" });
-              }}
-            >
-              1–20 Numbers
-            </button>
-          </div>
-
           <div className="iw-soft-seg" role="group" aria-label="Scoring formula">
             <button
               type="button"
               className={!useMeta ? "is-active" : ""}
               onClick={() => setUseMeta(false)}
-              title="Pure Sports Interactive 3x Key / 1x Preferred attribute formula"
+              title="Standard 3x Key / 1x Preferable attribute fit"
             >
-              Official Fit
+              Role Fit
             </button>
             <button
               type="button"
               className={useMeta ? "is-active" : ""}
               onClick={() => setUseMeta(true)}
             >
-              + Engine Meta
+              + Pace &amp; Physical
             </button>
           </div>
           <Fm27InfoTip
-            content="Official Fit uses Sports Interactive's exact 3x Key / 1x Preferred weights. + Engine Meta blends 72% Official Fit with 28% FM27 match-engine Pace, Acceleration, Jumping Reach & Stamina impact."
-            label="About Official Fit vs Engine Meta"
+            content="Role Fit scores FM27's highlighted Key (3x) and Preferable (1x) attributes for each role. + Pace & Physical blends Role Fit with match-engine Pace, Acceleration, Jumping Reach & Stamina."
+            label="About Role Fit vs Pace and Physical"
           />
 
           <div className="iw-soft-seg" role="group" aria-label="Theme">
@@ -487,7 +463,6 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
           "Adjust core stats (or press Ctrl+V with a player screenshot)",
           "Read their #1 In-Possession + Out-of-Possession role pair"
         ]}
-        htmlHelpMode="players"
         rightAction={
           squadPlayers.length > 1 ? (
             <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--ink-2)" }}>
@@ -526,7 +501,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
               1-Click Player Import: Screenshot OCR (<code>Ctrl+V</code>) or FM <code>Ctrl+P</code> (<code>.html</code>)
             </div>
             <p style={{ fontSize: 12, color: "var(--ink-3)", margin: "3px 0 0", lineHeight: 1.45 }}>
-              Press <strong>Ctrl+V</strong> anywhere after snipping a player&apos;s attribute screen, upload a screenshot, or drop an FM <code>.html</code> player export. Works with both <code>1–20</code> numbers and FM27 Words!
+              Press <strong>Ctrl+V</strong> anywhere after snipping a player&apos;s <code>1–20</code> attribute screen, upload a screenshot, or drop an FM <code>.html</code> squad/player export.
             </p>
             {scanStatus && (
               <div style={{ fontSize: 12, color: "var(--accent-ink)", marginTop: 4 }}>{scanStatus}</div>
@@ -578,7 +553,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
               onChange={(e) => setPasteRaw(e.target.value)}
               rows={2}
               className="iw-paste-area"
-              placeholder="Or paste attribute text (e.g. Dribbling 18, Pace Outstanding, Off The Ball 17)..."
+              placeholder="Or paste 1–20 attribute text (e.g. Dribbling 18, Pace 17, Off The Ball 17)..."
             />
             {pasteRaw.trim() && (
               <button
@@ -654,7 +629,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
                   onClick={() => setAttrFilter("pos")}
                   title="Show only attributes weighted by at least one role at this pitch position"
                 >
-                  Positional Core ({attrFilter === "pos" ? totalPosCoreCount : posRelevantSet.size})
+                  Position Stats ({attrFilter === "pos" ? totalPosCoreCount : posRelevantSet.size})
                 </button>
                 <button
                   type="button"
@@ -671,14 +646,14 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
                   className={inspectPhase === "ip" ? "is-active" : ""}
                   onClick={() => setInspectPhase("ip")}
                 >
-                  IP Keys
+                  In-Poss. Keys
                 </button>
                 <button
                   type="button"
                   className={inspectPhase === "oop" ? "is-active" : ""}
                   onClick={() => setInspectPhase("oop")}
                 >
-                  OOP Keys
+                  Out-of-Poss. Keys
                 </button>
               </div>
             </div>
@@ -781,9 +756,9 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
               </div>
 
               <div style={{ marginTop: 9, fontSize: 11.5, color: "var(--ink-3)", display: "flex", justifyContent: "space-between" }}>
-                <span>Combined Dual-Phase Synergy</span>
+                <span>Average Role Fit</span>
                 <strong className="tabular" style={{ color: "var(--ink-1)" }}>
-                  {dualSynergy.toFixed(1)} / 100
+                  {dualSynergy.toFixed(1)}%
                 </strong>
               </div>
             </div>

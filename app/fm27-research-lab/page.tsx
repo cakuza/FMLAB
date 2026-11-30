@@ -32,15 +32,15 @@ const FAQS: SeoFaqItem[] = [
   },
   {
     q: "Why does Pace outperform Finishing on Strikers in controlled FM tests?",
-    a: "A faster striker separates from defenders to generate two to three times as many high-xG shots and cutbacks per 90 minutes, whereas Finishing marginally improves shot placement on chances already created. In Current Ability (CA) budget terms, Speed + Jumping Reach yields far higher goals per 90 than 19 Finishing with 11 Pace."
+    a: "A faster striker separates from defenders to generate far more high-quality shots and cutbacks per 90 minutes, whereas Finishing marginally improves shot placement on chances already created. Within a player's Current Ability (CA) budget, Speed + Jumping Reach yields higher goals per 90 than 19 Finishing with 11 Pace."
   },
   {
     q: "What is the best weekly training schedule for wonderkid growth and low injuries?",
-    a: "Empirical progression tracking shows that minimalist schedules built around 2 high-impact sessions per week (Quickness, Match Practice, or Attacking Movement) surrounded by Rest and Recovery grow key physical attributes faster while cutting muscle injuries by roughly 40% compared to packed 3-session-per-day calendars."
+    a: "Progression tracking shows that minimalist schedules built around 2 high-impact sessions per week (Quickness, Match Practice, or Attacking Movement) surrounded by Rest and Recovery sessions grow key physical attributes reliably while reducing muscle injuries compared to packed 3-session-per-day calendars."
   },
   {
-    q: "What is the 51% Tactical Understanding cliff in FM27?",
-    a: "In FM27's four-bar Tactical Effectiveness system (50% Tactical Understanding, 25% Player Buy-In, 15% Next Match Information, 10% Player Ability), Tactical Understanding carries half the total weight and exhibits a steep performance drop-off below 51%. Above ~70%, extra tactical sessions yield diminishing returns."
+    q: "How do the 4 Tactical Effectiveness bars work in FM27?",
+    a: "FM27 splits pre-match Tactical Effectiveness across four bars: Tactical Understanding (the largest pillar), Player Buy-In, Next Match Information (driven by your Performance Analyst and Scouts), and Player Ability. Once Tactical Understanding reaches Fluid (~70%+), extra tactical sessions yield diminishing returns."
   }
 ];
 
@@ -107,17 +107,17 @@ export default function Fm27ResearchLabPage() {
         rows: [
           ["S-Tier", "Acceleration, Pace (GK: Agility, Reflexes)", "Linear, zero dead zones", "Never compromise on wide players, STs & high-line CBs"],
           ["A-Tier", "Strength, Jumping Reach, Stamina, Anticipation, Concentration", "Jumping Reach snowballs 16 → 20", "Target 15+ Jumping Reach on ST/CB; 14+ Stamina for pressing"],
-          ["B-Tier", "Dribbling, Work Rate, Balance, Finishing, Agility", "Work Rate plateaus past ~12", "12–13 Work Rate is sufficient; Dribbling is #1 technical stat"],
-          ["CA Traps", "Passing, Vision, Decisions, Off The Ball, Marking, Flair", "High CA cost, modest solo ROI", "Treat as tie-breakers after athleticism & hidden Pro are met"]
+          ["B-Tier", "Dribbling, Work Rate, Balance, Finishing, Agility, Off The Ball", "Work Rate plateaus past ~13", "12–13 Work Rate is sufficient; Dribbling is #1 technical stat"],
+          ["Role-Specific", "Passing, Vision, Decisions, Marking, Flair", "High CA cost, role-dependent", "Prioritize on Playmakers & False 9s after physical floor is met"]
         ]
       }}
       faqs={FAQS}
       clusterLinks={[
         {
           href: "/fm27-role-calculator",
-          badge: "+ Engine Meta Mode",
+          badge: "+ Pace & Physical",
           title: "Dual-Phase 79-Role Fit Calculator",
-          desc: "Test any player with Official SI weights or toggle + Engine Meta speed/aerial blending."
+          desc: "Test any player across all 40 In-Possession and 39 Out-of-Possession roles."
         },
         {
           href: "/fm27-personality-calculator",

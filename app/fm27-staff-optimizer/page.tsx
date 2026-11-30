@@ -105,15 +105,15 @@ export default function Fm27StaffOptimizerPage() {
         caption: "All 9 FM27 Senior Training Categories & Specialist Focus",
         headers: ["Training Category", "Eligible Contract Types", "Primary Coaching Attributes"],
         rows: [
-          ["Defending · Tactical", "Coach / AssMan / Manager", "Defending + Tactical + Authority/Det/Mot"],
-          ["Defending · Technical", "Coach / AssMan / Manager", "Defending + Technical + Authority/Det/Mot"],
-          ["Possession · Tactical", "Coach / AssMan / Manager", "Possession + Tactical + Authority/Det/Mot"],
-          ["Possession · Technical", "Coach / AssMan / Manager", "Possession + Technical + Authority/Det/Mot"],
-          ["Attacking · Tactical", "Coach / AssMan / Manager", "Attacking + Tactical + Authority/Det/Mot"],
-          ["Attacking · Technical", "Coach / AssMan / Manager", "Attacking + Technical + Authority/Det/Mot"],
-          ["Goalkeeping", "GK Coach / Coach / AssMan", "Goalkeeping + Authority/Det/Mot"],
-          ["Fitness", "Fitness Coach / Coach / AssMan", "Fitness + Authority/Det/Mot"],
-          ["Set Pieces", "Set Piece Coach / Coach / AssMan", "Set Pieces + Tactical Knowledge + Mental"]
+          ["Defending · Tactical", "Coach / Asst. Manager / Manager", "Defending + Tactical + Authority/Det/Mot"],
+          ["Defending · Technical", "Coach / Asst. Manager / Manager", "Defending + Technical + Authority/Det/Mot"],
+          ["Possession · Tactical", "Coach / Asst. Manager / Manager", "Possession + Tactical + Authority/Det/Mot"],
+          ["Possession · Technical", "Coach / Asst. Manager / Manager", "Possession + Technical + Authority/Det/Mot"],
+          ["Attacking · Tactical", "Coach / Asst. Manager / Manager", "Attacking + Tactical + Authority/Det/Mot"],
+          ["Attacking · Technical", "Coach / Asst. Manager / Manager", "Attacking + Technical + Authority/Det/Mot"],
+          ["Goalkeeping", "GK Coach / Coach / Asst. Manager", "Goalkeeping + Authority/Det/Mot"],
+          ["Fitness", "Fitness Coach / Coach / Asst. Manager", "Fitness + Authority/Det/Mot"],
+          ["Set Pieces", "Set Piece Coach / Coach / Asst. Manager", "Set Pieces + Tactical Knowledge + Mental"]
         ]
       }}
       faqs={FAQS}
@@ -133,8 +133,8 @@ export default function Fm27StaffOptimizerPage() {
         {
           href: "/fm27-staff-calculator",
           badge: "Recruitment & Medical",
-          title: "Scout, Physio & HoYD Calculator",
-          desc: "Rate your Chief Scout, Head of Youth Development, Physios, and Performance Analysts."
+          title: "Scout, Physio & HoYD Checker",
+          desc: "Check your Chief Scout, Head of Youth Development, Physios, and Performance Analysts."
         }
       ]}
     />

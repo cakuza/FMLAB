@@ -282,6 +282,7 @@ export function Fm27CalculatorClient({
           }
           setActivePreset(null);
           setLoadedName(params.get("name") || "Imported Coach");
+          setLoadedIsEstimated(params.get("est") === "1");
         }
       }
     } catch {
@@ -597,8 +598,8 @@ export function Fm27CalculatorClient({
         <div className="iw-attr-lbl-wrap">
           <span className="iw-attr-lbl">{item.label}</span>
           {w > 0 && (
-            <span className={`iw-wgt-pill tabular ${isPrim ? "is-primary" : "is-support"}`}>
-              {Math.round(w * 100)}%
+            <span className={`iw-wgt-pill ${isPrim ? "is-primary" : "is-support"}`}>
+              {isPrim ? "KEY" : "SUPPORT"}
             </span>
           )}
         </div>
@@ -908,7 +909,7 @@ export function Fm27CalculatorClient({
               placeholder="Load from 390 coaches..."
               aria-label="Quick search 390 real FM27 coaches and legends"
               className="iw-search-pill"
-              style={{ width: 196 }}
+              style={{ width: 218 }}
             />
             {searchFocused && quickSearchMatches.length > 0 && (
               <div className="iw-quick-dropdown" role="listbox">
@@ -1065,14 +1066,24 @@ export function Fm27CalculatorClient({
                   style={{
                     fontSize: 13,
                     fontWeight: 600,
-                    color: active.score >= 70 ? "var(--accent-ink)" : "var(--ink-1)"
+                    color: active.stars >= 4.0 ? "var(--accent-ink)" : "var(--ink-1)"
                   }}
                 >
-                  {active.qualityLabel}
+                  {active.stars >= 4.5
+                    ? "World-Class Coaching"
+                    : active.stars >= 4.0
+                    ? "Top-Flight Level"
+                    : active.stars >= 3.5
+                    ? "Solid First-Team"
+                    : active.stars >= 2.5
+                    ? "Lower-League / Backup"
+                    : "Light Support Only"}
                 </div>
                 <div className="tabular" style={{ fontSize: 11.5, color: "var(--ink-3)", marginTop: 2 }}>
                   {scale === "nums"
-                    ? `Formula Score: ${active.score} / 100`
+                    ? "Exact 1–20 star rating"
+                    : active.minStars === active.maxStars
+                    ? `Word-band lock: ${active.minStars.toFixed(1)} ★`
                     : `Word-band range: ${active.minStars.toFixed(1)} – ${active.maxStars.toFixed(1)} ★`}
                 </div>
               </div>

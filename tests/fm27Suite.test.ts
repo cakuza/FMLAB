@@ -22,9 +22,12 @@ import {
 } from "@/lib/fm27BackroomRoles";
 import {
   FM27_DUAL_ROLES,
+  GK_TECH_KEYS,
+  MENTAL_PLAYER_KEYS,
   OUTFIELD_TECH_KEYS,
   parsePastedPlayerAttributes,
   parseSquadHtmlPlayers,
+  PHYSICAL_PLAYER_KEYS,
   PLAYER_ATTR_LABELS,
   type PlayerAttrKey,
   scoreBestAcrossAllPositions,
@@ -62,6 +65,16 @@ describe("FM27 Suite (Phases 1–5) Deterministic Contract Tests", () => {
     expect(res.ranges.temperament).toEqual([15, 20]);
     expect(res.ranges.determination).toEqual([14, 20]);
     expect(res.devTier).toBe("Elite Rocket");
+    expect(res.mentorVerdict).toBe("Ideal Mentor");
+
+    // Under-23 players cannot mentor in FM — must not be labeled Ideal Mentor!
+    const u23 = solvePersonalityAndMedia({
+      personalityId: "model_citizen",
+      mediaStyles: [],
+      age23Plus: false,
+      isNewgen: true
+    });
+    expect(u23.mentorVerdict).toBe("Self-Starter (Future Mentor)");
   });
 
   it("Phase 1: Fickle + Evasive proves hidden Professionalism is 15+ despite warning personality", () => {
@@ -159,7 +172,10 @@ describe("FM27 Suite (Phases 1–5) Deterministic Contract Tests", () => {
     const domesticScout = evaluateAllBackroomRoles(nums, "nums", lvls, "model_citizen", "domestic").find(
       (e) => e.role.id === "scout"
     )!;
-    expect(domesticScout.score).toBeGreaterThan(foreignScout.score);
+    expect(domesticScout.keyAvg).toBeGreaterThan(foreignScout.keyAvg);
+    expect(domesticScout.verdict).toBe("World-Class Hire");
+    expect(foreignScout.activeKeyKeys).toContain("adaptability");
+    expect(domesticScout.activeKeyKeys).not.toContain("adaptability");
 
     const ocr = parseBackroomOcrText("Judging Player Potential Outstanding\nPhysiotherapy Elite");
     expect(ocr.matchedCount).toBe(2);
@@ -172,20 +188,29 @@ describe("FM27 Suite (Phases 1–5) Deterministic Contract Tests", () => {
     const hoydMismatch = evaluateAllBackroomRoles(nums, "nums", lvls, "model_citizen", "foreign", false).find(
       (e) => e.role.id === "hoyd"
     )!;
-    expect(hoydMatch.score).toBeGreaterThanOrEqual(hoydMismatch.score);
+    expect(hoydMatch.keyAvg).toBeGreaterThan(hoydMismatch.keyAvg);
+    const hoydTrap = evaluateAllBackroomRoles(nums, "nums", lvls, "poor", "foreign", true).find(
+      (e) => e.role.id === "hoyd"
+    )!;
+    expect(hoydTrap.verdict).toBe("Avoid — HoYD Personality Trap");
 
-    // Accuracy Check: 20 Physiotherapy Physio with average (10) mentals must still score >= 94 Elite!
+    // Accuracy Check: 20 Physiotherapy Physio with average (10) mentals must still be World-Class Hire!
     const physioNums = { ...nums, physiotherapy: 20, sportsScience: 10, determination: 10, motivating: 10, authority: 10 };
     const physioEval = evaluateAllBackroomRoles(physioNums, "nums", lvls, "balanced", "foreign", true).find(
       (e) => e.role.id === "physio"
     )!;
-    expect(physioEval.score).toBeGreaterThanOrEqual(94);
+    expect(physioEval.verdict).toBe("World-Class Hire");
+    expect(physioEval.activeKeyKeys).toEqual(["physiotherapy"]);
   });
 
   it("Phase 5: Dual-Phase Role Calculator uses A–Z order, Words/HTML import, and Cross-Position Retrain Finder", () => {
-    // Strict alphabetical Technical order starting with Corners
+    // Strict alphabetical Technical order starting with Corners, and exact 36 stats for both Outfield and GK!
     expect(OUTFIELD_TECH_KEYS[0]).toBe("corners");
     expect(OUTFIELD_TECH_KEYS[OUTFIELD_TECH_KEYS.length - 1]).toBe("technique");
+    expect(OUTFIELD_TECH_KEYS.length + MENTAL_PLAYER_KEYS.length + PHYSICAL_PLAYER_KEYS.length).toBe(36);
+    expect(GK_TECH_KEYS.length + MENTAL_PLAYER_KEYS.length + PHYSICAL_PLAYER_KEYS.length).toBe(36);
+    expect(GK_TECH_KEYS).toContain("punching");
+    expect(GK_TECH_KEYS).toContain("rushingOut");
 
     const attrs = {} as Record<PlayerAttrKey, number>;
     (Object.keys(PLAYER_ATTR_LABELS) as PlayerAttrKey[]).forEach((k) => {

@@ -40,7 +40,7 @@ export const MEDIA_HANDLING_STYLES: {
   hint: string;
 }[] = [
   { id: "media_friendly", label: "Media-friendly", tone: "neutral", hint: "Controversy 1–14; not Evasive or Level-headed" },
-  { id: "level_headed", label: "Level-headed", tone: "positive", hint: "Loyalty 11+, Pro 13+ or Spo 12+, calm temperament" },
+  { id: "level_headed", label: "Level-headed", tone: "positive", hint: "Loyalty 11+, Professionalism 13+ or Sportsmanship 12+" },
   { id: "evasive", label: "Evasive", tone: "positive", hint: "Professionalism 15+, Pressure 15+, Temperament ≤15" },
   { id: "reserved", label: "Reserved", tone: "positive", hint: "Professionalism 15+, Controversy ≤5, Temperament 7+" },
   { id: "unflappable", label: "Unflappable", tone: "positive", hint: "Pressure 15+ and Temperament 15+" },
@@ -96,9 +96,7 @@ export const PERSONALITIES: PersonalityDef[] = [
 
 export type ScoutReportHintId =
   | "money_driven"
-  | "loyal_servant"
-  | "relishes_big"
-  | "uncomfortable_big";
+  | "loyal_servant";
 
 export interface SolverInput {
   personalityId: string;
@@ -126,7 +124,14 @@ export interface PersonalityDecodeResult {
   orderedAttributes: AttrRangeResult[];
   devScore: number; // 0-100 wonderkid CA growth velocity index
   devTier: "Elite Rocket" | "Fast Developer" | "Steady" | "Slow / Capped" | "Red Flag";
-  mentorVerdict: "Ideal Mentor" | "Good Mentor" | "Neutral / Mentee" | "Keep Out of Mentoring";
+  mentorVerdict:
+    | "Ideal Mentor"
+    | "Good Mentor"
+    | "Self-Starter (Future Mentor)"
+    | "Mentee (Under 23)"
+    | "Needs Senior Mentor"
+    | "Neutral / Low Influence"
+    | "Keep Out of Mentoring";
   dressingRoomNote: string;
   contractNote: string;
 }
@@ -377,14 +382,9 @@ export function solvePersonalityAndMedia(input: SolverInput): PersonalityDecodeR
     : hintSet.has("money_driven")
     ? [1, 10]
     : undefined;
-  const preHintRange: [number, number] | undefined = hintSet.has("relishes_big")
-    ? [13, 20]
-    : hintSet.has("uncomfortable_big")
-    ? [1, 11]
-    : undefined;
   const ambInts = clipIntervals(AMB_INTERVALS, ambHintRange);
   const loyInts = clipIntervals(LOY_INTERVALS, loyHintRange);
-  const preInts = clipIntervals(PRE_INTERVALS, preHintRange);
+  const preInts = PRE_INTERVALS;
 
   // First pre-filter valid (pro, loy, pre, spo, tem, con) intervals that match MHS!
   // 9 * 8 * 7 * 8 * 9 * 3 = 108,864 — takes ~1.2ms once, or pre-pruned by con/tem/pro to ~4,000!
@@ -571,10 +571,23 @@ export function solvePersonalityAndMedia(input: SolverInput): PersonalityDecodeR
   else if (ranges.professionalism[1] <= 6 || devScore <= 32) devTier = "Red Flag";
   else if (devScore <= 46) devTier = "Slow / Capped";
 
-  let mentorVerdict: PersonalityDecodeResult["mentorVerdict"] = "Neutral / Mentee";
-  if (ranges.professionalism[0] >= 15 && ranges.determination[0] >= 14 && ranges.controversy[1] <= 14) {
+  let mentorVerdict: PersonalityDecodeResult["mentorVerdict"] = "Neutral / Low Influence";
+  if (!input.age23Plus) {
+    if (ranges.professionalism[0] >= 15 && ranges.controversy[0] <= 14) {
+      mentorVerdict = "Self-Starter (Future Mentor)";
+    } else if (ranges.professionalism[1] <= 10 || ranges.determination[1] <= 9) {
+      mentorVerdict = "Needs Senior Mentor";
+    } else {
+      mentorVerdict = "Mentee (Under 23)";
+    }
+  } else if (
+    ranges.professionalism[0] >= 15 &&
+    ranges.determination[0] >= 14 &&
+    ranges.temperament[0] >= 10 &&
+    ranges.controversy[0] <= 14
+  ) {
     mentorVerdict = "Ideal Mentor";
-  } else if (ranges.professionalism[0] >= 15 && ranges.temperament[0] >= 10) {
+  } else if (ranges.professionalism[0] >= 15 && ranges.temperament[0] >= 10 && ranges.controversy[0] <= 14) {
     mentorVerdict = "Good Mentor";
   } else if (ranges.professionalism[1] <= 10 || ranges.controversy[0] >= 15 || ranges.temperament[1] <= 6) {
     mentorVerdict = "Keep Out of Mentoring";
@@ -764,7 +777,7 @@ function buildInvalidResult(reason: string): PersonalityDecodeResult {
     orderedAttributes: ATTR_META.map((m) => ({ ...m, min: 1, max: 20 })),
     devScore: 50,
     devTier: "Steady",
-    mentorVerdict: "Neutral / Mentee",
+    mentorVerdict: "Neutral / Low Influence",
     dressingRoomNote: reason,
     contractNote: ""
   };

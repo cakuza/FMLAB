@@ -32,15 +32,15 @@ const FAQS: SeoFaqItem[] = [
   },
   {
     q: "When does Adaptability matter for Scouts in Football Manager 27?",
-    a: "Adaptability is crucial when sending a scout abroad to unfamiliar continents (such as scouting South America or Eastern Europe) because it speeds up regional knowledge and assignment settling. For a Domestic Scout or Chief Scout evaluating your home league, switch Assignment to Domestic / Chief so low Adaptability does not unfairly penalize their star rating."
+    a: "Adaptability is crucial when sending a scout abroad to unfamiliar continents (such as scouting South America or Eastern Europe) because it speeds up regional knowledge and assignment settling. For a Domestic Scout or Chief Scout evaluating your home league, switch Assignment to Domestic / Chief so low Adaptability does not unfairly lower their hiring verdict."
   },
   {
     q: "What is the difference between a Physio and a Sports Scientist in FM27?",
-    a: "In Football Manager, Physiotherapy is the sole core attribute governing how fast a Physio rehabilitates already-injured players, while Sports Science is the primary attribute governing how effectively a Sports Scientist prevents fatigue and muscular injuries during training. Mental stats (Determination, Motivating) act only as minor tie-breakers when hiring a Head Physio."
+    a: "In Football Manager, Physiotherapy is the sole core attribute governing how fast a Physio rehabilitates already-injured players, while Sports Science is the primary attribute governing how effectively a Sports Scientist prevents fatigue and muscular injuries during training. Mental stats (People Management, Determination, Motivating) act only as minor tie-breakers when hiring a Head Physio."
   },
   {
     q: "Why did Performance Analysts become much more important in FM26 and FM27?",
-    a: "In the modernized FM27 Tactics screen, Next Match Information accounts for roughly 15% of overall Tactical Effectiveness and is driven directly by your Performance Analyst's Analyzing Data and Tactical Knowledge — giving your squad a match-day boost with zero physical training fatigue."
+    a: "In the modernized FM27 Tactics screen, the Next Match Information bar is driven directly by your Performance Analyst's Analyzing Data, Tactical Knowledge, and Judging Player Ability — giving your squad pre-match opposition preparation with zero physical training fatigue."
   }
 ];
 
@@ -82,7 +82,7 @@ export default function Fm27StaffCalculatorPage() {
       whyItMattersTitle="Avoid the Two Classic Backroom Hiring Mistakes"
       whyItMattersParagraphs={[
         "First, never hire a Head of Youth Development purely on Elite Working With Youngsters and Judging Potential without checking Personality and Preferred Formation. A Mercenary or Casual HoYD can contaminate your best annual academy prospect's hidden Professionalism, while a 4-4-2 HoYD will never generate natural Attacking Midfielders for a 4-2-3-1 club.",
-        "Second, separate Foreign Wonderkid Scouts from Domestic Scouts. A veteran domestic scout with Outstanding Judging Ability and Potential is a 4.5★–5.0★ asset inside his home nation even if his Adaptability is Unsuited."
+        "Second, separate Foreign Wonderkid Scouts from Domestic Scouts. A veteran domestic scout with Outstanding Judging Ability and Potential is a World-Class asset inside his home nation even if his Adaptability is Unsuited."
       ]}
       steps={[
         {
@@ -102,16 +102,16 @@ export default function Fm27StaffCalculatorPage() {
         }
       ]}
       table={{
-        caption: "FM27 Non-Coaching Backroom Roles & Core Attribute Drivers",
-        headers: ["Backroom Role", "Primary Attributes", "Key Secondary / Hidden Factor"],
+        caption: "FM27 Non-Coaching Backroom Roles & Highlighted In-Game Attributes",
+        headers: ["Backroom Role", "In-Game Key Attributes", "Bonus / Tie-Breaker Factor"],
         rows: [
-          ["Scout (Foreign Region)", "Judging Potential + Judging Ability", "Adaptability + Determination"],
-          ["Scout (Domestic / Chief)", "Judging Ability + Judging Potential", "Tactical Knowledge (0% Adaptability penalty)"],
+          ["Scout (Foreign Region)", "Judging Potential + Judging Ability + Adaptability", "Determination + Tactical Knowledge"],
+          ["Scout (Domestic / Chief)", "Judging Ability + Judging Potential", "Tactical Knowledge (Adaptability not required)"],
           ["Head of Youth Dev (HoYD)", "Working With Youngsters + JPP + JPA", "Model Citizen/Pro Personality + Formation"],
-          ["Physio / Head Physio", "Physiotherapy (Sole Core Driver)", "Sports Science / Motivating (Head Physio tie-breaker)"],
-          ["Sports Scientist", "Sports Science (Sole Core Driver)", "Fitness + Physiotherapy (Department tie-breaker)"],
-          ["Performance Analyst", "Analyzing Data + Tactical Knowledge", "Drives 15% Next Match Info tactical bar"],
-          ["Loan Manager", "Judging Potential + Ability + WWY", "People Management + Analyzing Data"]
+          ["Physio / Head Physio", "Physiotherapy (Sole Key Stat)", "People Management / Determination / Motivating"],
+          ["Sports Scientist", "Sports Science (Sole Key Stat)", "Fitness + Determination"],
+          ["Performance Analyst", "Analyzing Data + Tactical Knowledge + JPA", "Drives Next Match Info tactical bar"],
+          ["Loan Manager", "Judging Potential + Ability + WWY + Negotiating", "People Management + Analyzing Data"]
         ]
       }}
       faqs={FAQS}

@@ -22,7 +22,7 @@ export type PlayerAttrKey =
   | "penaltyTaking"
   | "tackling"
   | "technique"
-  // GK Technical (8)
+  // GK Specific (11)
   | "aerialReach"
   | "commandOfArea"
   | "communication"
@@ -30,7 +30,9 @@ export type PlayerAttrKey =
   | "handling"
   | "kicking"
   | "oneOnOnes"
+  | "punching"
   | "reflexes"
+  | "rushingOut"
   | "throwing"
   // Mental (14)
   | "aggression"
@@ -79,7 +81,9 @@ export const PLAYER_ATTR_LABELS: Record<PlayerAttrKey, string> = {
   handling: "Handling",
   kicking: "Kicking",
   oneOnOnes: "One on Ones",
+  punching: "Punching (Tendency)",
   reflexes: "Reflexes",
+  rushingOut: "Rushing Out (Tendency)",
   throwing: "Throwing",
   aggression: "Aggression",
   anticipation: "Anticipation",
@@ -114,7 +118,7 @@ export const OUTFIELD_TECH_KEYS: PlayerAttrKey[] = [
 export const GK_TECH_KEYS: PlayerAttrKey[] = [
   "aerialReach", "commandOfArea", "communication", "eccentricity",
   "firstTouch", "handling", "kicking", "oneOnOnes", "passing",
-  "reflexes", "technique", "throwing"
+  "punching", "reflexes", "rushingOut", "technique", "throwing"
 ];
 
 export const MENTAL_PLAYER_KEYS: PlayerAttrKey[] = [
@@ -157,7 +161,7 @@ export const FM27_DUAL_ROLES: DualRoleDef[] = [
   { id: "gk_ip_nng", name: "No-Nonsense Goalkeeper", pos: "gk", phase: "ip", key: ["aerialReach", "commandOfArea", "communication", "handling", "reflexes", "agility", "concentration", "positioning"], pref: ["oneOnOnes", "anticipation", "decisions"] },
   { id: "gk_oop_gk", name: "Goalkeeper", pos: "gk", phase: "oop", key: ["aerialReach", "commandOfArea", "communication", "handling", "reflexes", "agility", "concentration", "positioning"], pref: [] },
   { id: "gk_oop_lhk", name: "Line-Holding Keeper", pos: "gk", phase: "oop", key: ["aerialReach", "commandOfArea", "communication", "handling", "reflexes", "agility", "concentration", "positioning"], pref: [] },
-  { id: "gk_oop_sk", name: "Sweeper Keeper", pos: "gk", phase: "oop", key: ["aerialReach", "commandOfArea", "communication", "handling", "oneOnOnes", "reflexes", "anticipation", "decisions"], pref: ["acceleration", "pace"] },
+  { id: "gk_oop_sk", name: "Sweeper Keeper", pos: "gk", phase: "oop", key: ["aerialReach", "commandOfArea", "communication", "handling", "oneOnOnes", "reflexes", "rushingOut", "anticipation", "decisions"], pref: ["acceleration", "pace"] },
 
   // 2. DC (6 IP / 6 OOP)
   { id: "cb_ip_cb", name: "Centre-Back", pos: "cb", phase: "ip", key: ["heading", "marking", "tackling", "anticipation", "positioning", "jumpingReach", "strength"], pref: ["aggression", "bravery", "composure", "concentration", "decisions", "pace"] },
@@ -321,7 +325,7 @@ export function scoreBestAcrossAllPositions(
     const { ipRanked, oopRanked } = scorePlayerRoles(g.id, attrs, useMetaWeighting);
     const bestIp = ipRanked[0];
     const bestOop = oopRanked[0];
-    const synergy = Math.round((bestIp.activeFit * 0.58 + bestOop.activeFit * 0.42) * 10) / 10;
+    const synergy = Math.round(((bestIp.activeFit + bestOop.activeFit) / 2) * 10) / 10;
     return {
       pos: g.id,
       posShort: g.short,
@@ -356,7 +360,9 @@ const PLAYER_ABBR_ALIASES: Record<string, PlayerAttrKey> = {
   han: "handling",
   kic: "kicking",
   "1v1": "oneOnOnes",
+  pun: "punching",
   ref: "reflexes",
+  tro: "rushingOut",
   thr: "throwing",
   agg: "aggression",
   ant: "anticipation",

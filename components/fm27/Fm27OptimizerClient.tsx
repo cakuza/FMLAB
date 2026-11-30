@@ -87,12 +87,15 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
         : entry.bestRole === "setPieces"
         ? "Set Piece Coach"
         : "Coach";
-    const built = buildImportedStaffMember(
-      `db_${entry.id}_${Date.now()}`,
-      entry.name,
-      jobGuess,
-      rawMap
-    );
+    const built: ImportedStaffMember = {
+      ...buildImportedStaffMember(
+        `db_${entry.id}_${Date.now()}`,
+        entry.name,
+        jobGuess,
+        rawMap
+      ),
+      isEstimatedA12: entry.isEstimatedA12
+    };
     setExtraCoaches((prev) => [...prev, built]);
     setDbQuery("");
     setDbFocused(false);
@@ -129,7 +132,7 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
     <Fm27Shell activeNav="optimizer" theme={theme} seoFooter={seoFooter}>
       <header className="iw-top-bar">
         <div className="iw-h1-wrap">
-          <h1 className="iw-h1">FM27 Auto-Assign Squad</h1>
+          <h1 className="iw-h1">FM27 Auto-Assign Coaches</h1>
           <span className="iw-h1-sub">
             Best 9-role senior coach setup + 1-click Free-Agent upgrades (100% browser-local)
           </span>
@@ -141,12 +144,12 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
             onClick={() => {
               setRawText(SAMPLE_CLUB_HTML_TSV);
               setExtraCoaches([]);
-              setSourceLabel("Sample Club Squad (8 Senior + 1 U21)");
+              setSourceLabel("Sample Club Staff (8 Senior + 1 U21)");
               showToast("Loaded sample club staff");
             }}
             className="iw-chip"
           >
-            <span>Load Sample Squad</span>
+            <span>Load Sample Staff</span>
           </button>
           <button type="button" onClick={copyLineup} className="iw-chip">
             <span>Copy Lineup</span>
@@ -179,10 +182,9 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
       <Fm27QuickStart
         steps={[
           "Open Staff → Overview in FM27",
-          "Press Ctrl+P → Web Page (.html) & drop file below",
+          "Press Ctrl+P → Web Page (.html) & drop file below (or add coaches by name)",
           "Copy your best 9-coach setup + free-agent upgrades"
         ]}
-        htmlHelpMode="staff"
       />
 
       {/* Drag & Drop + Quick-Add Coach Bar */}
@@ -304,7 +306,7 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
         <div className="iw-tip-box" style={{ marginBottom: 12 }}>
           <strong>20-Second FM27 Custom View Setup:</strong> In <code>Staff → Overview</code>, right-click any column header →{" "}
           <code>Insert Column</code> → add the 8 <strong>Coaching</strong> attributes (Attacking, Defending, Fitness, Goalkeeping, Possession, Set Pieces, Tactical, Technical) +{" "}
-          <strong>Mental</strong> (Authority, Determination, Motivating, Tactical Knowledge). Both FM27 Words (<em>Elite, Very Good</em>) and <code>1–20</code> custom skins work automatically!
+          <strong>Mental</strong> (Authority, Determination, Motivating) + <strong>Knowledge</strong> (Tactical Knowledge). Both FM27 Words (<em>Elite, Very Good</em>) and <code>1–20</code> custom skins work automatically!
         </div>
       )}
 
@@ -327,7 +329,7 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
       <section className="iw-smart-bar" aria-label="FM27 coaching eligibility rules">
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <span style={{ fontSize: 12, color: "var(--ink-3)" }}>
-            Active FM27 rules: <strong style={{ color: "var(--ink-2)" }}>Senior Staff Only · GK/Fitness Locks · AssMan Included</strong>
+            Active FM27 rules: <strong style={{ color: "var(--ink-2)" }}>Senior Staff Only · GK/Fitness Locks · Asst. Manager Included</strong>
           </span>
           <button
             type="button"
@@ -373,12 +375,45 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
             className={`iw-chip ${includeAssMan ? "is-active" : ""}`}
             onClick={() => setIncludeAssMan((v) => !v)}
           >
-            <span>{includeAssMan ? "✓ " : ""}Include AssMan &amp; Manager</span>
+            <span>{includeAssMan ? "✓ " : ""}Include Asst. Manager &amp; Manager</span>
           </button>
         </div>
       )}
 
-      {parsed.error ? (
+      {rawText === SAMPLE_CLUB_HTML_TSV && extraCoaches.length === 0 && (
+        <div
+          style={{
+            marginBottom: 12,
+            padding: "10px 14px",
+            borderRadius: 11,
+            background: "var(--gold-soft)",
+            border: "1px solid var(--gold-line)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: 10
+          }}
+        >
+          <span style={{ fontSize: 12.5, color: "var(--ink-1)" }}>
+            <strong style={{ color: "var(--gold-ink)" }}>EXAMPLE DEMO SQUAD SHOWN BELOW:</strong> Upload your own FM27{" "}
+            <code>.html</code> file above — or start empty and add your coaches from the search box!
+          </span>
+          <button
+            type="button"
+            className="iw-chip"
+            onClick={() => {
+              setRawText("Name\tJob\tAtt\tDef\tFit\tGk\tPoss\tSet\tTac\tTech\tAut\tDet\tMot\tTac Knw");
+              setSourceLabel("My Custom Club Staff");
+              showToast("Cleared demo staff — add your coaches using '+ Add from 390 coaches' above!");
+            }}
+          >
+            <span>Clear Demo &amp; Start Empty</span>
+          </button>
+        </div>
+      )}
+
+      {parsed.error && combinedCoaches.length === 0 ? (
         <div
           style={{
             padding: "16px 18px",
@@ -451,7 +486,7 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
                   {opt.slots.map((slot) => {
                     const c = slot.assignedCoach;
                     const calcHref = c
-                      ? `/#attrs=${ATTR_ORDER_12.map((k) => c.nums[k]).join(",")}&role=${slot.categoryId}&name=${encodeURIComponent(c.name)}`
+                      ? `/#attrs=${ATTR_ORDER_12.map((k) => c.nums[k]).join(",")}&role=${slot.categoryId}&name=${encodeURIComponent(c.name)}${c.isEstimatedA12 ? "&est=1" : ""}`
                       : "/";
                     return (
                       <tr key={slot.categoryId}>

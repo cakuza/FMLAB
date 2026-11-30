@@ -40,7 +40,7 @@ const FAQS: SeoFaqItem[] = [
   },
   {
     q: "How do I decode an entire Youth Intake class at once?",
-    a: "Switch the top toggle to Youth Intake (.html), add Personality, Media Handling Style, and Determination columns to your Youth Candidates view in FM27, press Ctrl+P (Cmd+P on Mac) to save as Web Page (.html), and drop the file into the decoder."
+    a: "Click Youth Intake Batch (.html) at the top, add Personality, Media Handling Style, and Determination columns to your Youth Candidates view in FM27, press Ctrl+P (Cmd+P on Mac) to save as Web Page (.html), and drop the file into the decoder."
   }
 ];
 
@@ -106,9 +106,9 @@ export default function Fm27PersonalityPage() {
         caption: "Quick Reference: Best & Riskiest FM27 Wonderkid Personalities",
         headers: ["Personality", "Hidden Professionalism", "Key Secondary Lock", "Development Verdict"],
         rows: [
-          ["Model Citizen", "15 – 20", "14+ Amb/Det/Pre, 15+ Loy/Tem", "Gold-standard wonderkid & mentor"],
+          ["Model Citizen", "15 – 20", "14+ Det/Pre, 12+ Amb, 15+ Loy/Spo/Tem", "Gold-standard wonderkid & mentor"],
           ["Model Professional (23+)", "20 (Exact)", "10 – 20 Temperament", "Maximum training growth mentor"],
-          ["Professional", "18 – 19", "10 – 20 Temperament", "Elite fast developer"],
+          ["Professional", "18 – 20 (U23) / 18 – 19 (23+)", "10 – 20 Temperament", "Elite fast developer"],
           ["Perfectionist", "14 – 20", "14+ Amb & Det, 1 – 9 Tem", "Elite growth, watch yellow/red cards"],
           ["Resolute", "15 – 20", "15 – 17 Determination", "Top-tier academy & mentor target"],
           ["Fairly Professional", "15 – 20", "1 – 14 Determination", "Sleeper bargain (high hidden Pro)"],
@@ -128,14 +128,14 @@ export default function Fm27PersonalityPage() {
         {
           href: "/fm27-staff-calculator",
           badge: "Youth Intake Bleed",
-          title: "HoYD & Scout Star Calculator",
-          desc: "Evaluate Head of Youth Development personality transfer and Scout Adaptability."
+          title: "Scout, Physio & HoYD Checker",
+          desc: "Check Head of Youth Development personality transfer and Scout Adaptability."
         },
         {
           href: "/fm27-research-lab",
           badge: "446k Match Study",
-          title: "FM27 Match Engine Research Lab",
-          desc: "See how training schedules, rest hearts, and PA − CA ≤ 10 govern attribute growth."
+          title: "FM27 Meta & Training Guide",
+          desc: "See how weekly training schedules, Rest hearts, and hidden decimals govern attribute growth."
         }
       ]}
     />

@@ -365,6 +365,7 @@ export interface ImportedStaffMember {
   isManagerOrAssMan: boolean;
   allowedCategories: TrainingCategoryId[];
   contractLockLabel?: string;
+  isEstimatedA12?: boolean;
 }
 
 const ALL_9_CATEGORIES: TrainingCategoryId[] = trainingCategories.map((c) => c.id);
@@ -374,6 +375,7 @@ export function classifyStaffJobEligibility(jobRaw: string): {
   isManagerOrAssMan: boolean;
   allowedCategories: TrainingCategoryId[];
   contractLockLabel?: string;
+  isEstimatedA12?: boolean;
 } {
   const j = jobRaw.toLowerCase().trim();
   const isYouthOrNonCoach =

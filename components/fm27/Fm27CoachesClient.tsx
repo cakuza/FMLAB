@@ -1351,7 +1351,7 @@ export function Fm27CoachesClient({
                 </button>
               </div>
               <Link
-                href={`/#attrs=${estimateA12ForCoach(modalCoach).join(",")}&role=${CALC_MAP[modalCoach.bestCat] || "attackingTechnical"}&name=${encodeURIComponent(modalCoach.name)}`}
+                href={`/#attrs=${estimateA12ForCoach(modalCoach).join(",")}&role=${CALC_MAP[modalCoach.bestCat] || "attackingTechnical"}&name=${encodeURIComponent(modalCoach.name)}${!modalCoach.a12 ? "&est=1" : ""}`}
                 className="iw-chip is-active"
               >
                 <span>Open in Calculator →</span>

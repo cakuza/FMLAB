@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { attributeLevels } from "@/lib/attributeLevels";
 import {
   type MediaHandlingId,
   MEDIA_HANDLING_STYLES,
@@ -20,16 +19,6 @@ import {
 } from "./Fm27Shell";
 import { Fm27InfoTip } from "./Fm27Tooltip";
 
-interface ArchetypePreset {
-  id: string;
-  label: string;
-  personalityId: string;
-  mediaStyles: MediaHandlingId[];
-  age23Plus: boolean;
-  isNewgen: boolean;
-  detRange: [number, number] | null;
-}
-
 const COMMON_12_IDS = new Set([
   "balanced",
   "spirited",
@@ -45,66 +34,7 @@ const COMMON_12_IDS = new Set([
   "casual"
 ]);
 
-const ARCHETYPES: ArchetypePreset[] = [
-  {
-    id: "evasive_unflappable",
-    label: "Spirited + Evasive/Unflappable",
-    personalityId: "spirited",
-    mediaStyles: ["evasive", "unflappable"],
-    age23Plus: false,
-    isNewgen: true,
-    detRange: [16, 16]
-  },
-  {
-    id: "model_citizen",
-    label: "Model Citizen Wonderkid",
-    personalityId: "model_citizen",
-    mediaStyles: ["reserved"],
-    age23Plus: false,
-    isNewgen: true,
-    detRange: [18, 18]
-  },
-  {
-    id: "perfectionist",
-    label: "Driven Perfectionist",
-    personalityId: "perfectionist",
-    mediaStyles: ["media_friendly", "volatile"],
-    age23Plus: false,
-    isNewgen: true,
-    detRange: [17, 17]
-  },
-  {
-    id: "fickle_regen",
-    label: "Fickle Regen (Hidden Pro?)",
-    personalityId: "fickle",
-    mediaStyles: ["evasive"],
-    age23Plus: false,
-    isNewgen: true,
-    detRange: [15, 15]
-  },
-  {
-    id: "balanced_level",
-    label: "Balanced + Level-headed",
-    personalityId: "balanced",
-    mediaStyles: ["level_headed"],
-    age23Plus: false,
-    isNewgen: false,
-    detRange: [14, 14]
-  },
-  {
-    id: "mercenary_outspoken",
-    label: "Mercenary + Outspoken",
-    personalityId: "mercenary",
-    mediaStyles: ["outspoken", "volatile"],
-    age23Plus: false,
-    isNewgen: true,
-    detRange: [16, 16]
-  }
-];
-
-const REPORT_HINT_OPTIONS: { id: ScoutReportHintId; label: string; group: "big" | "loy" }[] = [
-  { id: "relishes_big", label: "Relishes big matches", group: "big" },
-  { id: "uncomfortable_big", label: "Dislikes big matches", group: "big" },
+const REPORT_HINT_OPTIONS: { id: ScoutReportHintId; label: string; group: "loy" }[] = [
   { id: "loyal_servant", label: "Fiercely loyal", group: "loy" },
   { id: "money_driven", label: "Driven by financial gain", group: "loy" }
 ];
@@ -113,25 +43,22 @@ const EXCLUSIVE_SOLO_MHS: MediaHandlingId[] = ["level_headed"];
 
 export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNode }) {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
-  const [viewMode, setViewMode] = useState<"single" | "batch">("single");
-  const [scale, setScale] = useState<"nums" | "words">("nums");
+  const [batchOpen, setBatchOpen] = useState<boolean>(false);
+  const [batchHelpOpen, setBatchHelpOpen] = useState<boolean>(false);
   const [personalityId, setPersonalityId] = useState<string>("spirited");
   const [mediaStyles, setMediaStyles] = useState<MediaHandlingId[]>(["evasive", "unflappable"]);
   const [age23Plus, setAge23Plus] = useState<boolean>(false);
   const [isNewgen, setIsNewgen] = useState<boolean>(true);
-  const [detEnabled, setDetEnabled] = useState<boolean>(true);
+  const [detEnabled, setDetEnabled] = useState<boolean>(false);
   const [detNum, setDetNum] = useState<number>(16);
-  const [detWordIdx, setDetWordIdx] = useState<number>(5);
   const [leaEnabled, setLeaEnabled] = useState<boolean>(false);
   const [leaNum, setLeaNum] = useState<number>(12);
-  const [leaWordIdx, setLeaWordIdx] = useState<number>(3);
   const [reportHints, setReportHints] = useState<ScoutReportHintId[]>([]);
 
   const [persSearch, setPersSearch] = useState<string>("");
   const [tierFilter, setTierFilter] = useState<"all" | "elite" | "positive" | "neutral" | "warning">("all");
   const [showAll40, setShowAll40] = useState<boolean>(false);
   const [refineOpen, setRefineOpen] = useState<boolean>(false);
-  const [activePreset, setActivePreset] = useState<string | null>("evasive_unflappable");
   const [batchRaw, setBatchRaw] = useState<string>(SAMPLE_YOUTH_INTAKE_TSV);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const resultPanelRef = useRef<HTMLElement | null>(null);
@@ -140,7 +67,6 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
   useEffect(() => {
     const prefs = safeReadPrefs();
     if (prefs.theme === "light") setTheme("light");
-    if (prefs.calcScale === "words") setScale("words");
     try {
       const h = window.location.hash || "";
       if (h.includes("pers=")) {
@@ -150,7 +76,6 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
         if (found) {
           setPersonalityId(found.id);
           setMediaStyles([]);
-          setActivePreset(null);
           if (found.minAge23) setAge23Plus(true);
           if (found.newgenOnly) setIsNewgen(true);
         }
@@ -165,19 +90,15 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
     window.setTimeout(() => setToastMsg(null), 2100);
   };
 
-  const detRange: [number, number] | undefined = useMemo(() => {
-    if (!detEnabled) return undefined;
-    if (scale === "nums") return [detNum, detNum];
-    const lvl = attributeLevels[detWordIdx];
-    return [lvl.minValue, lvl.maxValue];
-  }, [detEnabled, scale, detNum, detWordIdx]);
+  const detRange: [number, number] | undefined = useMemo(
+    () => (detEnabled ? [detNum, detNum] : undefined),
+    [detEnabled, detNum]
+  );
 
-  const leaRange: [number, number] | undefined = useMemo(() => {
-    if (!leaEnabled) return undefined;
-    if (scale === "nums") return [leaNum, leaNum];
-    const lvl = attributeLevels[leaWordIdx];
-    return [lvl.minValue, lvl.maxValue];
-  }, [leaEnabled, scale, leaNum, leaWordIdx]);
+  const leaRange: [number, number] | undefined = useMemo(
+    () => (leaEnabled ? [leaNum, leaNum] : undefined),
+    [leaEnabled, leaNum]
+  );
 
   const decoded = useMemo(
     () =>
@@ -216,29 +137,7 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
     });
   }, [persSearch, tierFilter, isExpandedList, personalityId]);
 
-  const applyArchetype = (a: ArchetypePreset) => {
-    setPersonalityId(a.personalityId);
-    setMediaStyles(a.mediaStyles);
-    setAge23Plus(a.age23Plus);
-    setIsNewgen(a.isNewgen);
-    if (a.detRange) {
-      setDetEnabled(true);
-      setDetNum(a.detRange[0]);
-      const idx = attributeLevels.findIndex(
-        (l) => a.detRange![0] >= l.minValue && a.detRange![0] <= l.maxValue
-      );
-      if (idx >= 0) setDetWordIdx(idx);
-    } else {
-      setDetEnabled(false);
-    }
-    setLeaEnabled(false);
-    setReportHints([]);
-    setActivePreset(a.id);
-    setViewMode("single");
-  };
-
   const toggleMediaStyle = (id: MediaHandlingId) => {
-    setActivePreset(null);
     setMediaStyles((prev) => {
       if (prev.includes(id)) {
         return prev.filter((x) => x !== id);
@@ -283,15 +182,34 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
   };
 
   const selectPersonality = (id: string) => {
-    setActivePreset(null);
-    setPersonalityId(id);
     const p = PERSONALITIES.find((x) => x.id === id);
+    const nextAge23 = p?.minAge23 ? true : age23Plus;
+    const nextNewgen = p?.newgenOnly ? true : isNewgen;
+    setPersonalityId(id);
     if (p?.minAge23 && !age23Plus) setAge23Plus(true);
     if (p?.newgenOnly && !isNewgen) setIsNewgen(true);
+
+    // If leftover Media Handling / Determination filters from a previous player conflict with the new Personality, clear them automatically
+    if (mediaStyles.length > 0 || detEnabled || leaEnabled || reportHints.length > 0) {
+      const probe = solvePersonalityAndMedia({
+        personalityId: id,
+        mediaStyles,
+        age23Plus: nextAge23,
+        isNewgen: nextNewgen,
+        detRange,
+        leaRange,
+        reportHints
+      });
+      if (!probe.valid) {
+        setMediaStyles([]);
+        setDetEnabled(false);
+        setLeaEnabled(false);
+        setReportHints([]);
+      }
+    }
   };
 
   const toggleReportHint = (opt: (typeof REPORT_HINT_OPTIONS)[number]) => {
-    setActivePreset(null);
     setReportHints((prev) => {
       if (prev.includes(opt.id)) return prev.filter((x) => x !== opt.id);
       const siblingIds = REPORT_HINT_OPTIONS.filter((o) => o.group === opt.group).map((o) => o.id);
@@ -308,7 +226,7 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
         : "Any Media Handling";
     const lines = [
       `FM27 Decoded Profile: ${activePersonality.label} (${mhsText})`,
-      `Wonderkid Growth Index: ${decoded.devScore}/100 (${decoded.devTier}) · Mentoring: ${decoded.mentorVerdict}`,
+      `Hidden Professionalism: ${proStr}/20 · Mentoring: ${decoded.mentorVerdict}`,
       ...decoded.orderedAttributes.map(
         (a) =>
           `- ${a.label}: ${a.min === a.max ? `${a.min} (Exact)` : a.min === 1 && a.max === 20 ? "Any (1–20)" : `${a.min}–${a.max}`}`
@@ -341,45 +259,14 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
         </div>
 
         <div className="iw-pill-toggles">
-          <div className="iw-soft-seg" role="group" aria-label="Decoder mode">
-            <button
-              type="button"
-              className={viewMode === "single" ? "is-active" : ""}
-              onClick={() => setViewMode("single")}
-            >
-              Single Player
-            </button>
-            <button
-              type="button"
-              className={viewMode === "batch" ? "is-active" : ""}
-              onClick={() => setViewMode("batch")}
-            >
-              Youth Intake (.html)
-            </button>
-          </div>
-
-          <div className="iw-soft-seg" role="group" aria-label="Visible attribute input scale">
-            <button
-              type="button"
-              className={scale === "words" ? "is-active" : ""}
-              onClick={() => {
-                setScale("words");
-                safeWritePrefs({ calcScale: "words" });
-              }}
-            >
-              Words (FM27)
-            </button>
-            <button
-              type="button"
-              className={scale === "nums" ? "is-active" : ""}
-              onClick={() => {
-                setScale("nums");
-                safeWritePrefs({ calcScale: "nums" });
-              }}
-            >
-              1–20 Numbers
-            </button>
-          </div>
+          <button
+            type="button"
+            className={`iw-chip ${batchOpen ? "is-active" : ""}`}
+            onClick={() => setBatchOpen((v) => !v)}
+            aria-expanded={batchOpen}
+          >
+            <span>{batchOpen ? "Close Youth Intake (.html) ✕" : "Youth Intake Batch (.html) ▾"}</span>
+          </button>
 
           <div className="iw-soft-seg" role="group" aria-label="Theme">
             <button
@@ -408,27 +295,40 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
 
       <Fm27QuickStart
         steps={[
-          "In FM27, open Player Profile → Overview",
-          "Click their Personality & Media Handling Style below",
-          "Read exact hidden Professionalism (1–20) on the right"
+          "Open any Player Profile → Overview in FM27",
+          "Click the exact Personality & Media Handling words written on their profile",
+          "Read their hidden Professionalism (1–20) on the right"
         ]}
-        htmlHelpMode="players"
       />
 
-      {viewMode === "batch" ? (
-        <section aria-label="Batch Youth Intake Decoder">
-          <div className="iw-dropzone">
-            <div style={{ flex: "1 1 320px", minWidth: 0 }}>
+      {batchOpen && (
+        <section
+          aria-label="Batch Youth Intake Decoder"
+          style={{
+            marginBottom: 18,
+            padding: "14px",
+            borderRadius: 14,
+            background: "var(--bg-elevated)",
+            border: "1px solid var(--accent-line)"
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: 10 }}>
+            <div style={{ flex: "1 1 300px" }}>
               <div style={{ fontSize: 14, fontWeight: 600, color: "var(--ink-1)" }}>
-                Youth Intake Day Batch Decoder (Sort all 16 regens by Hidden Professionalism)
+                Youth Intake Batch Decoder (Check your entire Youth Intake class at once)
               </div>
-              <p style={{ fontSize: 12.5, color: "var(--ink-3)", margin: "4px 0 0", lineHeight: 1.45 }}>
-                In FM27, open your Youth Candidates list (with <strong>Personality</strong>,{" "}
-                <strong>Media Handling Style</strong> &amp; <strong>Determination</strong> columns visible) → press{" "}
-                <strong>Ctrl+P → Web Page (.html)</strong> → drop the file here.
+              <p style={{ fontSize: 12.5, color: "var(--ink-3)", margin: "3px 0 0", lineHeight: 1.45 }}>
+                Drop an FM27 <code>.html</code> list to sort your Youth Candidates by hidden Professionalism.{" "}
+                <button
+                  type="button"
+                  onClick={() => setBatchHelpOpen((v) => !v)}
+                  style={{ background: "none", border: "none", padding: 0, color: "var(--accent-ink)", fontWeight: 600, fontSize: 12, cursor: "pointer" }}
+                >
+                  {batchHelpOpen ? "Hide how to export .html ▴" : "How do I export .html from FM27? ▾"}
+                </button>
               </p>
             </div>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
               <input
                 ref={batchFileRef}
                 type="file"
@@ -460,19 +360,34 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                   showToast("Loaded sample 5-player Youth Intake");
                 }}
               >
-                Load Sample Intake
+                Reset Sample
+              </button>
+              <button
+                type="button"
+                className="iw-reset-btn"
+                onClick={() => setBatchOpen(false)}
+              >
+                Close ✕
               </button>
             </div>
           </div>
 
-          <textarea
-            value={batchRaw}
-            onChange={(e) => setBatchRaw(e.target.value)}
-            rows={4}
-            className="iw-paste-area"
-            aria-label="Paste Youth Intake HTML or tab-separated rows"
-            style={{ marginBottom: 14 }}
-          />
+          {batchHelpOpen && (
+            <div className="iw-qs-drawer" style={{ marginBottom: 10 }}>
+              <div className="iw-qs-drawer-step">
+                <strong>1. Open Youth Candidates in FM27</strong>
+                <span>Make sure Personality, Media Handling Style &amp; Determination columns are visible.</span>
+              </div>
+              <div className="iw-qs-drawer-step">
+                <strong>2. Press Ctrl + P (Cmd + P on Mac)</strong>
+                <span>Opens Football Manager&apos;s built-in Print / Save Table window.</span>
+              </div>
+              <div className="iw-qs-drawer-step">
+                <strong>3. Pick &ldquo;Web Page (.html)&rdquo; → Save</strong>
+                <span>Upload that saved .html file above to rank every youth prospect automatically.</span>
+              </div>
+            </div>
+          )}
 
           {batchResult.error ? (
             <div className="iw-tip-box" style={{ borderColor: "rgba(239,68,68,0.4)", color: "#fca5a5" }}>
@@ -480,13 +395,16 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
             </div>
           ) : (
             <div className="iw-opt-table-wrap" role="region" aria-label="Decoded Youth Intake Prospects">
+              <div style={{ fontSize: 11.5, color: "var(--accent-ink)", fontWeight: 600, marginBottom: 6 }}>
+                Showing decoded list ({batchResult.rows.length} players) — upload your own .html file above to replace sample rows:
+              </div>
               <table className="iw-clean-table iw-opt-table">
                 <thead>
                   <tr>
                     <th>Youth Prospect</th>
                     <th>Personality + Media</th>
                     <th>Hidden Professionalism</th>
-                    <th>Growth Verdict</th>
+                    <th>Training Growth</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -520,10 +438,8 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                           Tem {r.temRange[0]}–{r.temRange[1]}
                         </span>
                       </td>
-                      <td>
-                        <span className="iw-role-pill is-best tabular">
-                          {r.devTier} ({r.devScore}/100)
-                        </span>
+                      <td style={{ fontSize: 12.5, fontWeight: 600, color: r.proRange[0] >= 15 ? "var(--accent-ink)" : r.proRange[1] <= 6 ? "#f87171" : "var(--ink-2)" }}>
+                        {r.devTier}
                       </td>
                     </tr>
                   ))}
@@ -532,33 +448,16 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
             </div>
           )}
         </section>
-      ) : (
-        <>
-          <section className="iw-smart-bar" aria-label="Quick wonderkid and player presets">
-            <div className="iw-chips">
-              <span style={{ fontSize: 12, color: "var(--ink-3)", marginRight: 2 }}>
-                Quick test:
-              </span>
-              {ARCHETYPES.map((a) => (
-                <button
-                  key={a.id}
-                  type="button"
-                  className={`iw-chip ${activePreset === a.id ? "is-active" : ""}`}
-                  onClick={() => applyArchetype(a)}
-                >
-                  <span>{a.label}</span>
-                </button>
-              ))}
-            </div>
-          </section>
+      )}
 
-          <div className="iw-calc-split">
-            <div>
-              {/* 1. Personality Selector FIRST (EFEM + ChatGPT Smart Order!) */}
-              <div className="iw-sec-head">
-                <h2 className="iw-sec-title">
-                  1. Select Player Personality ({isExpandedList ? "All 40" : "Top 12 Common"})
-                </h2>
+      {/* Main Single-Player Decoder ALWAYS stays visible — never disappears! */}
+      <div className="iw-calc-split">
+        <div>
+          {/* 1. Personality Selector FIRST — matches exact FM27 Player Profile wording */}
+          <div className="iw-sec-head">
+            <h2 className="iw-sec-title">
+              1. Player&apos;s &ldquo;Personality&rdquo; (written on Player Profile)
+            </h2>
                 <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
                   {(["all", "elite", "positive", "warning"] as const).map((t) => (
                     <button
@@ -625,10 +524,7 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                 </h2>
                 <button
                   type="button"
-                  onClick={() => {
-                    setMediaStyles([]);
-                    setActivePreset(null);
-                  }}
+                  onClick={() => setMediaStyles([])}
                   className="iw-reset-btn"
                 >
                   {mediaStyles.length === 0 ? "Any / Unknown" : "Clear Media Tags"}
@@ -697,7 +593,7 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                 >
                   <span>3. Optional: Narrow Further with Age, Determination &amp; Scout Clues</span>
                   <span style={{ fontSize: 12, color: "var(--accent-ink)" }}>
-                    {refineOpen ? "Hide ▴" : `${age23Plus ? "23+" : "U23"} · Det ${detEnabled ? (scale === "nums" ? detNum : attributeLevels[detWordIdx].label) : "Any"} ▾`}
+                    {refineOpen ? "Hide ▴" : `${age23Plus ? "23+" : "U23"} · Det ${detEnabled ? detNum : "Any"} ▾`}
                   </span>
                 </button>
 
@@ -710,20 +606,14 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                           <button
                             type="button"
                             className={isNewgen ? "is-active" : ""}
-                            onClick={() => {
-                              setIsNewgen(true);
-                              setActivePreset(null);
-                            }}
+                            onClick={() => setIsNewgen(true)}
                           >
                             Newgen / Regen
                           </button>
                           <button
                             type="button"
                             className={!isNewgen ? "is-active" : ""}
-                            onClick={() => {
-                              setIsNewgen(false);
-                              setActivePreset(null);
-                            }}
+                            onClick={() => setIsNewgen(false)}
                           >
                             Real Player
                           </button>
@@ -736,20 +626,14 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                           <button
                             type="button"
                             className={!age23Plus ? "is-active" : ""}
-                            onClick={() => {
-                              setAge23Plus(false);
-                              setActivePreset(null);
-                            }}
+                            onClick={() => setAge23Plus(false)}
                           >
                             Under 23
                           </button>
                           <button
                             type="button"
                             className={age23Plus ? "is-active" : ""}
-                            onClick={() => {
-                              setAge23Plus(true);
-                              setActivePreset(null);
-                            }}
+                            onClick={() => setAge23Plus(true)}
                           >
                             23+ yrs
                           </button>
@@ -758,14 +642,11 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
 
                       <div className="iw-context-card">
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
-                          <span className="iw-attr-lbl">Determination</span>
+                          <span className="iw-attr-lbl">Determination (1–20)</span>
                           <button
                             type="button"
                             className="iw-reset-btn"
-                            onClick={() => {
-                              setDetEnabled((v) => !v);
-                              setActivePreset(null);
-                            }}
+                            onClick={() => setDetEnabled((v) => !v)}
                           >
                             {detEnabled ? "Known" : "Any"}
                           </button>
@@ -775,28 +656,20 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                             <button
                               type="button"
                               className="iw-step-btn"
-                              disabled={scale === "nums" ? detNum <= 1 : detWordIdx <= 0}
-                              onClick={() => {
-                                setActivePreset(null);
-                                if (scale === "nums") setDetNum((n) => Math.max(1, n - 1));
-                                else setDetWordIdx((i) => Math.max(0, i - 1));
-                              }}
+                              disabled={detNum <= 1}
+                              onClick={() => setDetNum((n) => Math.max(1, n - 1))}
                               aria-label="Decrease Determination"
                             >
                               −
                             </button>
                             <span className="iw-step-val tabular" style={{ cursor: "default" }}>
-                              {scale === "nums" ? detNum : attributeLevels[detWordIdx].label}
+                              {detNum}
                             </span>
                             <button
                               type="button"
                               className="iw-step-btn"
-                              disabled={scale === "nums" ? detNum >= 20 : detWordIdx >= 7}
-                              onClick={() => {
-                                setActivePreset(null);
-                                if (scale === "nums") setDetNum((n) => Math.min(20, n + 1));
-                                else setDetWordIdx((i) => Math.min(7, i + 1));
-                              }}
+                              disabled={detNum >= 20}
+                              onClick={() => setDetNum((n) => Math.min(20, n + 1))}
                               aria-label="Increase Determination"
                             >
                               +
@@ -809,14 +682,11 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
 
                       <div className="iw-context-card">
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
-                          <span className="iw-attr-lbl">Leadership</span>
+                          <span className="iw-attr-lbl">Leadership (1–20)</span>
                           <button
                             type="button"
                             className="iw-reset-btn"
-                            onClick={() => {
-                              setLeaEnabled((v) => !v);
-                              setActivePreset(null);
-                            }}
+                            onClick={() => setLeaEnabled((v) => !v)}
                           >
                             {leaEnabled ? "Known" : "Any"}
                           </button>
@@ -826,28 +696,20 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                             <button
                               type="button"
                               className="iw-step-btn"
-                              disabled={scale === "nums" ? leaNum <= 1 : leaWordIdx <= 0}
-                              onClick={() => {
-                                setActivePreset(null);
-                                if (scale === "nums") setLeaNum((n) => Math.max(1, n - 1));
-                                else setLeaWordIdx((i) => Math.max(0, i - 1));
-                              }}
+                              disabled={leaNum <= 1}
+                              onClick={() => setLeaNum((n) => Math.max(1, n - 1))}
                               aria-label="Decrease Leadership"
                             >
                               −
                             </button>
                             <span className="iw-step-val tabular" style={{ cursor: "default" }}>
-                              {scale === "nums" ? leaNum : attributeLevels[leaWordIdx].label}
+                              {leaNum}
                             </span>
                             <button
                               type="button"
                               className="iw-step-btn"
-                              disabled={scale === "nums" ? leaNum >= 20 : leaWordIdx >= 7}
-                              onClick={() => {
-                                setActivePreset(null);
-                                if (scale === "nums") setLeaNum((n) => Math.min(20, n + 1));
-                                else setLeaWordIdx((i) => Math.min(7, i + 1));
-                              }}
+                              disabled={leaNum >= 20}
+                              onClick={() => setLeaNum((n) => Math.min(20, n + 1))}
                               aria-label="Increase Leadership"
                             >
                               +
@@ -860,7 +722,7 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                     </div>
 
                     <div className="iw-sec-head" style={{ marginTop: 12 }}>
-                      <h3 className="iw-sec-title">Coach / Scout Report Clues</h3>
+                      <h3 className="iw-sec-title">Scout Report Loyalty Clues</h3>
                       {reportHints.length > 0 && (
                         <button
                           type="button"
@@ -906,126 +768,118 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                       textOverflow: "ellipsis"
                     }}
                   >
-                    {activePersonality.label} · Pro {proStr}
+                    {activePersonality.label}
                   </strong>
                 </span>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-                  <strong className="tabular" style={{ fontSize: 13, color: tierBadgeColor }}>
-                    Growth {decoded.devScore}/100
-                  </strong>
-                  <span style={{ fontSize: 11, color: "var(--accent-ink)", fontWeight: 600 }}>↓ Ranges</span>
-                </span>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+                    <strong className="tabular" style={{ fontSize: 13, color: tierBadgeColor }}>
+                      Pro {proStr}/20
+                    </strong>
+                    <span style={{ fontSize: 11, color: "var(--accent-ink)", fontWeight: 600 }}>↓ All Stats</span>
+                  </span>
+                </div>
               </div>
-            </div>
 
-            {/* Right Sticky Result Panel */}
-            <aside
-              ref={resultPanelRef}
-              className="iw-result-panel"
-              aria-label="Decoded hidden attribute ranges"
-            >
-              <div>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                  <span
-                    style={{
-                      fontSize: 11,
-                      fontWeight: 600,
-                      color: "var(--ink-3)",
-                      textTransform: "uppercase",
-                      letterSpacing: "0.04em"
-                    }}
-                  >
-                    Decoded Psychological Profile
-                  </span>
-                  <span
-                    className="iw-best-mini"
-                    style={{
-                      background: decoded.valid ? "var(--accent-soft)" : "rgba(239,68,68,0.16)",
-                      color: decoded.valid ? tierBadgeColor : "#f87171",
-                      border: "1px solid var(--line)"
-                    }}
-                  >
-                    {decoded.valid ? decoded.devTier : "Impossible Combo"}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={copySummary}
-                    className="iw-reset-btn"
-                  >
-                    Copy Report
-                  </button>
-                </div>
-
-                <div style={{ fontSize: 19, fontWeight: 600, letterSpacing: "-0.015em", marginTop: 4 }}>
-                  {activePersonality.label}
-                  {mediaStyles.length > 0 && (
-                    <span style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ink-3)", marginLeft: 8 }}>
-                      ·{" "}
-                      {mediaStyles
-                        .map((m) => MEDIA_HANDLING_STYLES.find((s) => s.id === m)?.label)
-                        .join(", ")}
-                    </span>
-                  )}
-                </div>
-                <p style={{ fontSize: 12.5, color: "var(--ink-3)", margin: "4px 0 12px" }}>
-                  {activePersonality.summary}
-                </p>
-
-                {!decoded.valid ? (
-                  <div
-                    style={{
-                      padding: "14px",
-                      borderRadius: 12,
-                      background: "rgba(239, 68, 68, 0.1)",
-                      border: "1px solid rgba(239, 68, 68, 0.3)",
-                      color: "#fca5a5",
-                      fontSize: 13,
-                      lineHeight: 1.5
-                    }}
-                  >
-                    <strong>Why FM never displays this combination:</strong> {decoded.conflictReason}
-                  </div>
-                ) : (
-                  <>
-                    <div
+              {/* Right Sticky Result Panel */}
+              <aside
+                ref={resultPanelRef}
+                className="iw-result-panel"
+                aria-label="Decoded hidden attribute ranges"
+              >
+                <div>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                    <span
                       style={{
-                        display: "grid",
-                        gridTemplateColumns: "1fr 1fr",
-                        gap: 8,
-                        marginBottom: 14
+                        fontSize: 11,
+                        fontWeight: 600,
+                        color: "var(--ink-3)",
+                        textTransform: "uppercase",
+                        letterSpacing: "0.04em"
                       }}
                     >
-                      <div
-                        style={{
-                          padding: "10px 12px",
-                          borderRadius: 11,
-                          background: "var(--bg-canvas)",
-                          border: "1px solid var(--line)"
-                        }}
-                      >
-                        <div style={{ fontSize: 11, color: "var(--ink-3)" }}>Wonderkid Growth Index</div>
-                        <div
-                          className="tabular"
-                          style={{ fontSize: 21, fontWeight: 700, color: tierBadgeColor, marginTop: 2 }}
-                        >
-                          {decoded.devScore}
-                          <span style={{ fontSize: 12, fontWeight: 500, color: "var(--ink-3)" }}>/100</span>
-                        </div>
-                      </div>
-                      <div
-                        style={{
-                          padding: "10px 12px",
-                          borderRadius: 11,
-                          background: "var(--bg-canvas)",
-                          border: "1px solid var(--line)"
-                        }}
-                      >
-                        <div style={{ fontSize: 11, color: "var(--ink-3)" }}>Mentoring Role</div>
-                        <div style={{ fontSize: 13.5, fontWeight: 600, marginTop: 5, color: "var(--ink-1)" }}>
-                          {decoded.mentorVerdict}
-                        </div>
-                      </div>
+                      Hidden Attributes (1–20 Scale)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={copySummary}
+                      className="iw-reset-btn"
+                    >
+                      Copy Report
+                    </button>
+                  </div>
+
+                  <div style={{ fontSize: 19, fontWeight: 600, letterSpacing: "-0.015em", marginTop: 4 }}>
+                    {activePersonality.label}
+                    {mediaStyles.length > 0 && (
+                      <span style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ink-3)", marginLeft: 8 }}>
+                        ·{" "}
+                        {mediaStyles
+                          .map((m) => MEDIA_HANDLING_STYLES.find((s) => s.id === m)?.label)
+                          .join(", ")}
+                      </span>
+                    )}
+                  </div>
+                  <p style={{ fontSize: 12.5, color: "var(--ink-3)", margin: "4px 0 12px" }}>
+                    {activePersonality.summary}
+                  </p>
+
+                  {!decoded.valid ? (
+                    <div
+                      style={{
+                        padding: "14px",
+                        borderRadius: 12,
+                        background: "rgba(239, 68, 68, 0.1)",
+                        border: "1px solid rgba(239, 68, 68, 0.3)",
+                        color: "#fca5a5",
+                        fontSize: 13,
+                        lineHeight: 1.5
+                      }}
+                    >
+                      <strong>Why FM never displays this combination:</strong> {decoded.conflictReason}
                     </div>
+                  ) : (
+                    <>
+                      <div
+                        style={{
+                          display: "grid",
+                          gridTemplateColumns: "1fr 1fr",
+                          gap: 8,
+                          marginBottom: 14
+                        }}
+                      >
+                        <div
+                          style={{
+                            padding: "10px 12px",
+                            borderRadius: 11,
+                            background: "var(--bg-canvas)",
+                            border: "1px solid var(--line)"
+                          }}
+                        >
+                          <div style={{ fontSize: 11, color: "var(--ink-3)" }}>Hidden Professionalism</div>
+                          <div
+                            className="tabular"
+                            style={{ fontSize: 21, fontWeight: 700, color: tierBadgeColor, marginTop: 2 }}
+                          >
+                            {proStr}
+                            <span style={{ fontSize: 11.5, fontWeight: 500, color: "var(--ink-3)", marginLeft: 5 }}>
+                              / 20
+                            </span>
+                          </div>
+                        </div>
+                        <div
+                          style={{
+                            padding: "10px 12px",
+                            borderRadius: 11,
+                            background: "var(--bg-canvas)",
+                            border: "1px solid var(--line)"
+                          }}
+                        >
+                          <div style={{ fontSize: 11, color: "var(--ink-3)" }}>Mentoring Group Fit</div>
+                          <div style={{ fontSize: 13.5, fontWeight: 600, marginTop: 5, color: "var(--ink-1)" }}>
+                            {decoded.mentorVerdict}
+                          </div>
+                        </div>
+                      </div>
 
                     {/* 7 Hidden + 2 Visible Attribute Range Bars */}
                     <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
@@ -1125,8 +979,6 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
               </div>
             </aside>
           </div>
-        </>
-      )}
 
       {toastMsg && <div className="iw-toast">{toastMsg}</div>}
     </Fm27Shell>

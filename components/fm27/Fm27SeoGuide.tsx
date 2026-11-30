@@ -29,10 +29,10 @@ export interface SeoClusterLink {
 export interface Fm27SeoGuideProps {
   kicker: string;
   heading: string;
-  lead: string;
-  whyItMattersTitle: string;
-  whyItMattersParagraphs: string[];
-  steps: SeoStepCard[];
+  lead?: string;
+  whyItMattersTitle?: string;
+  whyItMattersParagraphs?: string[];
+  steps?: SeoStepCard[];
   table: SeoTableSpec;
   faqs: SeoFaqItem[];
   faqGroupId: string;
@@ -57,10 +57,6 @@ export function buildFaqJsonLd(faqs: SeoFaqItem[]) {
 export function Fm27SeoGuide({
   kicker,
   heading,
-  lead,
-  whyItMattersTitle,
-  whyItMattersParagraphs,
-  steps,
   table,
   faqs,
   faqGroupId,
@@ -68,35 +64,15 @@ export function Fm27SeoGuide({
 }: Fm27SeoGuideProps) {
   return (
     <article className="iw-seo-editorial" aria-labelledby={`${faqGroupId}-main-h2`}>
-      {/* 1. Editorial Header & Direct Answer Lead */}
-      <div className="iw-seo-hero">
+      {/* Compact Reference Header + Useful Cheat-Sheet Table (Zero filler essays!) */}
+      <div className="iw-seo-hero" style={{ marginBottom: 16 }}>
         <span className="iw-seo-kicker">
           <Sparkles size={12} strokeWidth={2.2} aria-hidden="true" />
           <span>{kicker}</span>
         </span>
-        <h2 id={`${faqGroupId}-main-h2`} className="iw-seo-h2">
+        <h2 id={`${faqGroupId}-main-h2`} className="iw-seo-h2" style={{ fontSize: 19, marginBottom: 0 }}>
           {heading}
         </h2>
-        <p className="iw-seo-lead">{lead}</p>
-      </div>
-
-      {/* 2. Clear 3-Step Workflow Cards ("What does this tool actually solve?") */}
-      <div className="iw-seo-steps-grid">
-        {steps.map((s) => (
-          <div key={s.step} className="iw-seo-step-card">
-            <span className="iw-seo-step-num tabular">{s.step}</span>
-            <h3 className="iw-seo-h3">{s.title}</h3>
-            <p className="iw-seo-p-sm">{s.detail}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* 3. Deep Gameplay Value & Full-Width Featured-Snippet Reference Table */}
-      <div className="iw-seo-prose" style={{ marginBottom: 24 }}>
-        <h3 className="iw-seo-h3-lg">{whyItMattersTitle}</h3>
-        {whyItMattersParagraphs.map((p, idx) => (
-          <p key={idx}>{p}</p>
-        ))}
       </div>
 
       <div
@@ -104,7 +80,7 @@ export function Fm27SeoGuide({
         role="region"
         aria-labelledby={`${faqGroupId}-tbl-cap`}
         tabIndex={0}
-        style={{ marginBottom: 36 }}
+        style={{ marginBottom: 28 }}
       >
         <div id={`${faqGroupId}-tbl-cap`} className="iw-seo-table-title">
           <CheckCircle2 size={14} strokeWidth={2} style={{ color: "var(--accent-ink)", flexShrink: 0 }} aria-hidden="true" />
@@ -138,14 +114,14 @@ export function Fm27SeoGuide({
         </table>
       </div>
 
-      {/* 4. Native Accessible <details>/<summary> FAQ Accordion (modern-web-guidance accordion) */}
-      <section className="iw-seo-faq-wrap" aria-labelledby={`${faqGroupId}-faq-h2`}>
-        <h2 id={`${faqGroupId}-faq-h2`} className="iw-seo-h2-sm">
-          Frequently Asked Questions
+      {/* Collapsed-by-default Native <details>/<summary> FAQ Accordion */}
+      <section className="iw-seo-faq-wrap" aria-labelledby={`${faqGroupId}-faq-h2`} style={{ marginBottom: 28 }}>
+        <h2 id={`${faqGroupId}-faq-h2`} className="iw-seo-h2-sm" style={{ fontSize: 16 }}>
+          Common FM27 Questions
         </h2>
         <div className="iw-seo-accordion">
           {faqs.map((f, idx) => (
-            <details key={idx} open={idx === 0}>
+            <details key={idx}>
               <summary>{f.q}</summary>
               <div className="iw-seo-faq-ans">
                 <p>{f.a}</p>
@@ -155,9 +131,9 @@ export function Fm27SeoGuide({
         </div>
       </section>
 
-      {/* 5. Topic-Cluster Internal Cross-Link Cards */}
+      {/* Compact Related Tools */}
       <div className="iw-seo-cluster">
-        <div className="iw-seo-cluster-lbl">Continue Your FM27 Backroom &amp; Squad Audit</div>
+        <div className="iw-seo-cluster-lbl">Related FM27 Tools</div>
         <div className="iw-seo-cluster-grid">
           {clusterLinks.map((cl) => (
             <Link key={cl.href} href={cl.href} className="iw-seo-cluster-card">
@@ -172,16 +148,16 @@ export function Fm27SeoGuide({
         </div>
       </div>
 
-      {/* 6. Clean Legal & Reference Micro-Footer */}
-      <footer className="iw-micro-foot" style={{ marginTop: 28 }}>
+      {/* Clean Legal Micro-Footer */}
+      <footer className="iw-micro-foot" style={{ marginTop: 24 }}>
         <div className="iw-micro-links">
           <nav aria-label="Footer navigation">
             <Link href="/">Coach Calculator</Link>
-            <Link href="/fm27-staff-optimizer">Auto-Assign Squad</Link>
-            <Link href="/fm27-staff-calculator">Scout &amp; HoYD</Link>
+            <Link href="/fm27-staff-optimizer">Auto-Assign Staff</Link>
+            <Link href="/fm27-staff-calculator">Scout, Physio &amp; HoYD</Link>
             <Link href="/fm27-personality-calculator">Personality Decoder</Link>
-            <Link href="/fm27-role-calculator">79-Role Fit</Link>
-            <Link href="/fm27-research-lab">Research Lab</Link>
+            <Link href="/fm27-role-calculator">Player Role Fit</Link>
+            <Link href="/fm27-research-lab">Meta &amp; Training Guide</Link>
             <Link href="/fm27-best-coaches">Best Coaches (321)</Link>
             <Link href="/methodology">Methodology</Link>
             <Link href="/privacy">Privacy</Link>

@@ -5,7 +5,7 @@ import { siteName, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Role Calculator — Dual-Phase In & Out of Possession Fit | FM Workbench";
 const pageDescription =
-  "Calculate player suitability across all 40 In-Possession and 39 Out-of-Possession roles in Football Manager 27 and FM26, with FM27 word-band support, screenshot OCR, and cross-position retraining.";
+  "Calculate player suitability across all 40 In-Possession and 39 Out-of-Possession roles in Football Manager 27 and FM26, with screenshot OCR, .html squad import, and cross-position retraining.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
@@ -31,12 +31,12 @@ const FAQS: SeoFaqItem[] = [
     a: "Introduced in FM26 and refined in FM27, tactics split every player's assignment into two phases: an In-Possession (IP) role governing movement and ball progression when your team has the ball (40 roles), and an Out-of-Possession (OOP) role governing pressing, screening, or counter-outlet positioning without the ball (39 roles)."
   },
   {
-    q: "What is the difference between Official Fit and + Engine Meta mode?",
-    a: "Official Fit calculates the exact weighted suitability using Sports Interactive's highlighted Key (3× weight) and Preferred (1× weight) attributes for each role. Switching to + Engine Meta blends 72% Official Role Fit with 28% empirical match-engine athleticism (Pace, Acceleration, Jumping Reach, Stamina, and GK Agility/Reflexes) so slow technical players aren't overrated in high-tempo systems."
+    q: "What is the difference between Role Fit and + Pace & Physical mode?",
+    a: "Role Fit calculates suitability using FM27's highlighted Key (3× weight) and Preferable (1× weight) attributes for each role. Switching to + Pace & Physical blends Role Fit with empirical match-engine athleticism (Pace, Acceleration, Jumping Reach, Stamina, and GK Agility/Reflexes) so slow technical players aren't overrated in high-tempo tactics."
   },
   {
-    q: "Can I use FM27 word bands or paste a player screenshot instead of typing 36 numbers?",
-    a: "Yes. Switch the top toggle to Words (FM27) if you play without a numeric skin, or click Scan Screenshot / .html (or press Ctrl+V anywhere on the page) to read a player's Technical, Mental, and Physical columns automatically in your browser."
+    q: "Can I paste a player screenshot or squad .html file instead of typing 36 numbers?",
+    a: "Yes. Click Scan Screenshot / .html (or press Ctrl+V anywhere on the page) to read a player's 1–20 Technical, Mental, and Physical columns automatically in your browser, or drop a multi-player Ctrl+P (.html) squad export."
   },
   {
     q: "How do I check if a wonderkid should be retrained to a new position?",
@@ -133,7 +133,7 @@ export default function Fm27RoleCalculatorPage() {
           href: "/",
           badge: "Training Stars",
           title: "FM27 Coach Star Calculator",
-          desc: "Build 4.5★–5.0★ Attacking, Possession, and Fitness coaching so role retraining finishes fast."
+          desc: "Build 4.5★–5.0★ coaching assignments to develop your retrained player's key attributes faster."
         }
       ]}
     />
