@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Inter } from "next/font/google";
-import { defaultDescription, siteName, siteUrl } from "@/lib/siteMetadata";
+import { defaultDescription, defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
 import { LayoutChrome } from "@/components/LayoutChrome";
 import "./globals.css";
 import "./fm27-intelligent.css";
@@ -26,12 +26,14 @@ export const metadata: Metadata = {
     url: "/",
     siteName,
     title: siteName,
-    description: defaultDescription
+    description: defaultDescription,
+    images: [defaultOgImage]
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: siteName,
-    description: defaultDescription
+    description: defaultDescription,
+    images: [defaultOgImage.url]
   }
 };
 

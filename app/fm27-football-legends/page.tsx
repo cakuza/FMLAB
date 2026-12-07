@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Fm27CoachesClient } from "@/components/fm27/Fm27CoachesClient";
-import { siteName, siteUrl } from "@/lib/siteMetadata";
+import { buildFaqJsonLd, Fm27SeoGuide, type SeoFaqItem } from "@/components/fm27/Fm27SeoGuide";
+import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Football Legends — Signable Ex-Player Coaches | FM Workbench";
 const pageDescription =
-  "Hire 32 verified former football stars as first-team coaches in Football Manager 27, including 17 free agents such as Pepe, Ruud van Nistelrooij, Pablo Aimar, and Ashley Cole.";
+  "Hire 32 verified ex-player legends as first-team coaches in FM27, including 17 free agents like Pepe, Ruud van Nistelrooij, Pablo Aimar, and Ashley Cole.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
@@ -16,14 +17,35 @@ export const metadata: Metadata = {
     url: "/fm27-football-legends",
     siteName,
     title: pageTitle,
-    description: pageDescription
+    description: pageDescription,
+    images: [defaultOgImage]
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: pageTitle,
-    description: pageDescription
+    description: pageDescription,
+    images: [defaultOgImage.url]
   }
 };
+
+const LEGENDS_FAQS: SeoFaqItem[] = [
+  {
+    q: "Which football legends are free agent coaches at the start of FM27?",
+    a: "Seventeen of the 32 verified former players start FM27 unattached, led by Pepe (5.0★ Defending Tactical), Víctor Valdés (4.5★ Goalkeeping), Adrien Silva (4.5★ Defending Tactical), Franck Ribéry, Gerald Vanenburg, Kolo Touré, Luisão, Bobby Zamora, and Rodrigo Caio."
+  },
+  {
+    q: "Why aren't managers like Pep Guardiola, Xabi Alonso, or Thierry Henry included?",
+    a: "Retired legends whose FM27 staff preference is locked strictly to Head Coach / Manager, Sporting Director, or Media Pundit reject first-team Coach contracts. This directory includes only the 32 former stars verified to accept actual coaching roles."
+  },
+  {
+    q: "Can ex-player coaches improve their star ratings during a long save?",
+    a: "Yes. Younger retired players such as Pepe, Adrien Silva, Franck Ribéry, and Víctor Valdés continue taking coaching badges (Continental B, A, and Pro Licences), raising their tactical and technical coaching bands over future seasons."
+  },
+  {
+    q: "Can I load any of these 32 legends into the FM27 Coach Calculator?",
+    a: "Yes. Every record on this page has verified 12-attribute staff ratings — click Calculator on any legend row or card to open their full 9-category training breakdown."
+  }
+];
 
 const structuredData = [
   {
@@ -43,12 +65,29 @@ const structuredData = [
       { "@type": "ListItem", position: 1, name: "FM Workbench", item: `${siteUrl}/` },
       { "@type": "ListItem", position: 2, name: "FM27 Football Legends", item: `${siteUrl}/fm27-football-legends` }
     ]
-  }
+  },
+  buildFaqJsonLd(LEGENDS_FAQS)
 ];
 
 export default function Fm27FootballLegendsPage() {
   const seoFooter = (
-    <footer className="iw-micro-foot">
+    <>
+      <Fm27SeoGuide
+        faqGroupId="football-legends"
+        heading="Hiring Ex-Player Football Legends in FM27"
+        table={{
+          caption: "Notable Signable Ex-Player Coaches by FM27 Training Specialty",
+          headers: ["Best Training Area", "Free-Agent Legends (€0 Compensation)", "Employed Legends (Compensation Required)"],
+          rows: [
+            ["Defending", "Pepe (5.0★), Adrien Silva (4.5★), Kolo Touré (4.0★), Luisão (4.0★)", "Giuseppe Baresi (5.0★ · Inter), John Terry (4.0★ · Chelsea), Mauro Tassotti (4.0★)"],
+            ["Attacking", "Bobby Zamora (4.0★), Ruud van Nistelrooij, Henrik Larsson", "Alexander Zickler (4.0★), Marek Mintál (4.0★), Miroslav Klose"],
+            ["Possession & Technical", "Franck Ribéry (4.0★), Gerald Vanenburg (4.0★)", "Steve McManaman (4.0★ · Liverpool), Pablo Aimar, Oliver Neuville (4.0★)"],
+            ["Goalkeeping & Set Pieces", "Víctor Valdés (4.5★ GK), Rodrigo Caio (4.0★ Set Pieces)", "Cláudio Taffarel (4.5★ GK · Brazil), Robert Kovač (4.0★ Set Pieces)"]
+          ]
+        }}
+        faqs={LEGENDS_FAQS}
+      />
+      <footer className="iw-micro-foot">
       <p className="iw-micro-summary">
         Football Manager 27 directory of 32 verified, signable former players (including 17 free-agent coaches) — open verified profiles in the{" "}
         <Link href="/">FM27 Coach Calculator</Link> or browse{" "}
@@ -71,6 +110,7 @@ export default function Fm27FootballLegendsPage() {
         </span>
       </div>
     </footer>
+    </>
   );
 
   return (

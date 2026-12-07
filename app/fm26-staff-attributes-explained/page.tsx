@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { siteUrl } from "@/lib/siteMetadata";
+import { defaultOgImage, siteUrl } from "@/lib/siteMetadata";
 
-const pageTitle = "FM26 Staff Attributes Explained | FM Workbench";
+const pageTitle = "FM27 & FM26 Staff Attributes Explained | FM Workbench";
 const pageDescription =
-  "A comprehensive guide to understanding qualitative staff attributes in Football Manager 2026. Learn about the new word bands, the 12 key attributes, and how to evaluate your backroom staff.";
+  "Understand qualitative staff word bands in Football Manager 27 and FM26, how the 12 coaching attributes work, and how to compare backroom staff hires.";
 const canonicalUrl = `${siteUrl}/fm26-staff-attributes-explained`;
 
 export const metadata: Metadata = {
-  title: "FM26 Staff Attributes Explained",
+  title: "FM27 & FM26 Staff Attributes Explained",
   description: pageDescription,
   alternates: { canonical: "/fm26-staff-attributes-explained" },
   openGraph: {
@@ -16,12 +16,14 @@ export const metadata: Metadata = {
     url: canonicalUrl,
     siteName: "FM Workbench",
     title: pageTitle,
-    description: pageDescription
+    description: pageDescription,
+    images: [defaultOgImage]
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: pageTitle,
-    description: pageDescription
+    description: pageDescription,
+    images: [defaultOgImage.url]
   }
 };
 
@@ -33,12 +35,12 @@ export default function StaffAttributesExplainedPage() {
         "@type": "Article",
         "@id": `${canonicalUrl}#article`,
         isPartOf: { "@id": `${canonicalUrl}#webpage` },
-        headline: "FM26 Staff Attributes Explained",
+        headline: "FM27 & FM26 Staff Attributes Explained",
         description: pageDescription,
         author: { "@type": "Organization", name: "FM Workbench" },
         publisher: { "@type": "Organization", name: "FM Workbench" },
         datePublished: "2026-06-23T00:00:00+00:00",
-        dateModified: "2026-06-23T00:00:00+00:00",
+        dateModified: "2026-12-07T00:00:00+00:00",
         mainEntityOfPage: { "@id": `${canonicalUrl}#webpage` }
       },
       {
@@ -55,10 +57,10 @@ export default function StaffAttributesExplainedPage() {
         mainEntity: [
           {
             "@type": "Question",
-            name: "What are staff attributes in FM26?",
+            name: "What are staff attributes in FM27 and FM26?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "In Football Manager 2026, staff attributes have shifted from a 1–20 numerical scale to qualitative descriptive bands. These levels determine a coach's capability in specific areas like Attacking, Defending, or Fitness without exposing the exact underlying number."
+              text: "In Football Manager 27 and FM26, staff attributes use qualitative descriptive bands rather than displaying raw 1–20 numbers on the default profile screen. These levels determine a coach's capability in specific areas like Attacking, Defending, or Fitness without exposing the exact underlying number."
             }
           },
           {
@@ -106,15 +108,15 @@ export default function StaffAttributesExplainedPage() {
       />
       <div className="content-page">
         <div className="content-body">
-          <h1 className="tool-heading">FM26 Staff Attributes Explained</h1>
+          <h1 className="tool-heading">FM27 &amp; FM26 Staff Attributes Explained</h1>
 
           <p>
-            <strong>What are staff attributes in FM26?</strong> In Football Manager 2026, staff attributes have shifted from a 1–20 numerical scale to qualitative descriptive bands. These levels determine a coach&apos;s capability in specific areas like Attacking, Defending, or Fitness without exposing the exact underlying number. This shift encourages managers to evaluate backroom staff more holistically.
+            <strong>What are staff attributes in FM27 and FM26?</strong> Introduced in Football Manager 26 and carried directly into Football Manager 27, staff profiles display qualitative descriptive bands instead of raw 1–20 numbers. These levels determine a coach&apos;s capability in specific areas like Attacking, Defending, or Fitness without exposing the exact underlying number. This shift encourages managers to evaluate backroom staff more holistically.
           </p>
 
           <h2>The Shift from Numbers to Qualitative Bands</h2>
           <p>
-            For years, players relied on the traditional 1–20 scale to evaluate staff. In FM26, Sports Interactive has replaced these exact numbers with qualitative words. Visible FM26 words represent broad attribute bands, meaning two coaches with the same word rating might have slight differences under the hood. FM Workbench uses a deterministic estimate based on the words entered; identical word inputs produce identical FM Workbench estimates.
+            For years, players relied on the traditional 1–20 scale to evaluate staff. Across FM26 and FM27, Sports Interactive uses eight qualitative word bands on staff profiles. Visible word labels represent broad attribute bands, meaning two coaches with the same word rating might have slight differences under the hood. FM Workbench uses a deterministic estimate based on the words entered; identical word inputs produce identical FM Workbench estimates.
           </p>
           
           <h3>The Eight Word Levels</h3>
@@ -243,8 +245,8 @@ export default function StaffAttributesExplainedPage() {
           
           <div className="faq-section mt-8">
             <div className="faq-item mb-6">
-              <h3 className="text-lg font-semibold mb-2">What are staff attributes in FM26?</h3>
-              <p>In Football Manager 2026, staff attributes have shifted from a 1–20 numerical scale to qualitative descriptive bands. These levels determine a coach&apos;s capability in specific areas like Attacking, Defending, or Fitness without exposing the exact underlying number.</p>
+              <h3 className="text-lg font-semibold mb-2">What are staff attributes in FM27 and FM26?</h3>
+              <p>In Football Manager 27 and FM26, staff attributes use qualitative descriptive bands rather than displaying raw 1–20 numbers on the default profile screen. These levels determine a coach&apos;s capability in specific areas like Attacking, Defending, or Fitness without exposing the exact underlying number.</p>
             </div>
             
             <div className="faq-item mb-6">
@@ -276,8 +278,8 @@ export default function StaffAttributesExplainedPage() {
 
           <div className="mt-8 text-xs text-gray-500">
             <h3 className="font-semibold text-gray-400 mb-2">Sources and methodology notes</h3>
-            <p className="mb-2">This guide is based on standard Football Manager 2026 qualitative attribute structures. FM Workbench is unofficial and does not claim access to an official published formula. The estimated outputs represent a practical tool derived from the visible bands.</p>
-            <p>Last updated: June 23, 2026.</p>
+            <p className="mb-2">This guide covers the qualitative eight-band staff attribute system shared across Football Manager 27 and Football Manager 26. FM Workbench is unofficial and does not claim access to an official published formula. The estimated outputs represent a practical tool derived from the visible bands.</p>
+            <p>Last updated: December 7, 2026.</p>
             <p>FM Workbench is an unofficial fan-made tool. It is not affiliated with, endorsed by, or sponsored by Sports Interactive or SEGA. All Football Manager trademarks belong to their respective owners.</p>
           </div>
 

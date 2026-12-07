@@ -2,12 +2,12 @@ import type { MetadataRoute } from "next";
 import { siteUrl } from "@/lib/siteMetadata";
 
 const routes = [
-  { path: "",                               changeFrequency: "weekly",  priority: 1.0, lastModified: "2026-11-29" },
-  { path: "/fm27-best-coaches",             changeFrequency: "weekly",  priority: 0.9, lastModified: "2026-11-29" },
-  { path: "/fm27-football-legends",         changeFrequency: "weekly",  priority: 0.9, lastModified: "2026-11-29" },
+  { path: "",                               changeFrequency: "weekly",  priority: 1.0, lastModified: "2026-12-07" },
+  { path: "/fm27-best-coaches",             changeFrequency: "weekly",  priority: 0.9, lastModified: "2026-12-07" },
+  { path: "/fm27-football-legends",         changeFrequency: "weekly",  priority: 0.9, lastModified: "2026-12-07" },
   { path: "/methodology",                   changeFrequency: "monthly", priority: 0.8, lastModified: "2026-11-29" },
-  { path: "/fm26-staff-attributes-explained", changeFrequency: "monthly", priority: 0.8, lastModified: "2026-06-23" },
-  { path: "/fm26-coach-star-ratings-guide",   changeFrequency: "monthly", priority: 0.8, lastModified: "2026-06-23" },
+  { path: "/fm26-staff-attributes-explained", changeFrequency: "monthly", priority: 0.8, lastModified: "2026-12-07" },
+  { path: "/fm26-coach-star-ratings-guide",   changeFrequency: "monthly", priority: 0.8, lastModified: "2026-12-07" },
   { path: "/about",                         changeFrequency: "monthly", priority: 0.7, lastModified: "2026-11-29" },
   { path: "/contact",                       changeFrequency: "yearly",  priority: 0.4, lastModified: "2026-06-13" },
   { path: "/privacy",                       changeFrequency: "yearly",  priority: 0.3, lastModified: "2026-06-13" }

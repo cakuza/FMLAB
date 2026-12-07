@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { siteUrl } from "@/lib/siteMetadata";
+import { defaultOgImage, siteUrl } from "@/lib/siteMetadata";
 
-const pageTitle = "FM26 Coach Star Ratings Guide | FM Workbench";
+const pageTitle = "FM27 & FM26 Coach Star Ratings Guide | FM Workbench";
 const pageDescription =
-  "A complete guide to coach star ratings in Football Manager 2026. Learn how assignments work, why ratings change, and how to build a 5-star coaching team.";
+  "Complete guide to coach star ratings in Football Manager 27 and FM26. Learn how the 9 assignments work, why stars change, and how to build a 5-star staff.";
 const canonicalUrl = `${siteUrl}/fm26-coach-star-ratings-guide`;
 
 export const metadata: Metadata = {
-  title: "FM26 Coach Star Ratings Guide",
+  title: "FM27 & FM26 Coach Star Ratings Guide",
   description: pageDescription,
   alternates: { canonical: "/fm26-coach-star-ratings-guide" },
   openGraph: {
@@ -16,12 +16,14 @@ export const metadata: Metadata = {
     url: canonicalUrl,
     siteName: "FM Workbench",
     title: pageTitle,
-    description: pageDescription
+    description: pageDescription,
+    images: [defaultOgImage]
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: pageTitle,
-    description: pageDescription
+    description: pageDescription,
+    images: [defaultOgImage.url]
   }
 };
 
@@ -33,12 +35,12 @@ export default function CoachStarRatingsGuidePage() {
         "@type": "Article",
         "@id": `${canonicalUrl}#article`,
         isPartOf: { "@id": `${canonicalUrl}#webpage` },
-        headline: "FM26 Coach Star Ratings Guide",
+        headline: "FM27 & FM26 Coach Star Ratings Guide",
         description: pageDescription,
         author: { "@type": "Organization", name: "FM Workbench" },
         publisher: { "@type": "Organization", name: "FM Workbench" },
         datePublished: "2026-06-23T00:00:00+00:00",
-        dateModified: "2026-06-23T00:00:00+00:00",
+        dateModified: "2026-12-07T00:00:00+00:00",
         mainEntityOfPage: { "@id": `${canonicalUrl}#webpage` }
       },
       {
@@ -55,10 +57,10 @@ export default function CoachStarRatingsGuidePage() {
         mainEntity: [
           {
             "@type": "Question",
-            name: "How are coach star ratings calculated in FM26?",
+            name: "How are coach star ratings calculated in FM27 and FM26?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Coach star ratings are assignment-specific estimates. They range from 0.5 stars to 5.0 stars and indicate the estimated quality of training the coach can provide for a specific category based on their visible attributes."
+              text: "Coach star ratings in Football Manager 27 and FM26 are assignment-specific estimates. They range from 0.5 stars to 5.0 stars and indicate the estimated quality of training the coach can provide for a specific category based on their visible attributes."
             }
           },
           {
@@ -106,15 +108,15 @@ export default function CoachStarRatingsGuidePage() {
       />
       <div className="content-page">
         <div className="content-body">
-          <h1 className="tool-heading">FM26 Coach Star Ratings Guide</h1>
+          <h1 className="tool-heading">FM27 &amp; FM26 Coach Star Ratings Guide</h1>
 
           <p>
-            <strong>How are coach star ratings calculated in FM26?</strong> Coach star ratings are assignment-specific estimates. They range from 0.5 stars to 5.0 stars and indicate the estimated quality of training the coach can provide for a specific category based on their visible attributes. A higher estimated star rating indicates a stronger coaching profile for that specific role.
+            <strong>How are coach star ratings calculated in FM27 and FM26?</strong> Coach star ratings are assignment-specific estimates across both Football Manager 27 and Football Manager 26. They range from 0.5 stars to 5.0 stars and indicate the estimated quality of training the coach can provide for a specific category based on their visible attributes. A higher estimated star rating indicates a stronger coaching profile for that specific role.
           </p>
 
           <h2>The Assignment-Specific Nature of Star Ratings</h2>
           <p>
-            A common misconception is assuming a coach has a universal star rating. In Football Manager 2026, coaching stars are assignment-specific estimates. Their star rating is entirely dependent on the specific training assignment you ask them to handle.
+            A common misconception is assuming a coach has a universal star rating. In Football Manager 27 and FM26, coaching stars are assignment-specific estimates. Their star rating is entirely dependent on the specific training assignment you ask them to handle.
           </p>
           <p>
             For example, a coach might have a strong estimate for an Attacking Technical role due to their Attacking and Technical attributes. However, if you assign that exact same coach to handle Fitness training, their estimated rating may drop significantly if their Fitness attribute is Unsuited. The final estimate also depends on the supporting mental attributes entered. Always evaluate coaches in the context of the specific role they will play on your training ground.
@@ -211,8 +213,8 @@ export default function CoachStarRatingsGuidePage() {
           
           <div className="faq-section mt-8">
             <div className="faq-item mb-6">
-              <h3 className="text-lg font-semibold mb-2">How are coach star ratings calculated in FM26?</h3>
-              <p>Coach star ratings are assignment-specific estimates. They range from 0.5 stars to 5.0 stars and indicate the estimated quality of training the coach can provide for a specific category based on their visible attributes.</p>
+              <h3 className="text-lg font-semibold mb-2">How are coach star ratings calculated in FM27 and FM26?</h3>
+              <p>Coach star ratings in Football Manager 27 and FM26 are assignment-specific estimates. They range from 0.5 stars to 5.0 stars and indicate the estimated quality of training the coach can provide for a specific category based on their visible attributes.</p>
             </div>
             
             <div className="faq-item mb-6">
@@ -244,8 +246,8 @@ export default function CoachStarRatingsGuidePage() {
 
           <div className="mt-8 text-xs text-gray-500">
             <h3 className="font-semibold text-gray-400 mb-2">Sources and methodology notes</h3>
-            <p className="mb-2">This guide is based on standard Football Manager 2026 qualitative attribute structures. FM Workbench is unofficial and does not claim access to an official published formula. The estimated outputs represent a practical tool derived from the visible bands.</p>
-            <p>Last updated: June 23, 2026.</p>
+            <p className="mb-2">This guide covers the nine-role coaching system and qualitative attribute bands shared across Football Manager 27 and Football Manager 26. FM Workbench is unofficial and does not claim access to an official published formula. The estimated outputs represent a practical tool derived from the visible bands.</p>
+            <p>Last updated: December 7, 2026.</p>
             <p>FM Workbench is an unofficial fan-made tool. It is not affiliated with, endorsed by, or sponsored by Sports Interactive or SEGA. All Football Manager trademarks belong to their respective owners.</p>
           </div>
 

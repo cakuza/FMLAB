@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { siteUrl } from "@/lib/siteMetadata";
+import { defaultOgImage, siteUrl } from "@/lib/siteMetadata";
 
 export const metadata: Metadata = {
   title: "Methodology — FM27 & FM26 Coach Rating Model",
@@ -12,7 +12,15 @@ export const metadata: Metadata = {
     url: `${siteUrl}/methodology`,
     title: "Methodology — FM27 & FM26 Coach Rating Model | FM Workbench",
     description:
-      "Learn how FM Workbench turns FM27 and FM26 coach attributes into practical assignment estimates, what factors are considered and why results may vary in game."
+      "Learn how FM Workbench turns FM27 and FM26 coach attributes into practical assignment estimates, what factors are considered and why results may vary in game.",
+    images: [defaultOgImage]
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Methodology — FM27 & FM26 Coach Rating Model | FM Workbench",
+    description:
+      "Learn how FM Workbench turns FM27 and FM26 coach attributes into practical assignment estimates, what factors are considered and why results may vary in game.",
+    images: [defaultOgImage.url]
   }
 };
 
