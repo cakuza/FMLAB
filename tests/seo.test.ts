@@ -207,15 +207,16 @@ describe("SEO structure", () => {
     expect(src).toContain('alternates: { canonical: "/" }');
   });
 
-  it("verifies Dual-Intent architecture: homepage stays decluttered and Methodology covers FM27 and FM26", () => {
+  it("verifies Dual-Intent architecture: homepage includes hairline Fm27SeoGuide + FAQPage and Methodology covers FM27 and FM26", () => {
     const homeSrc = readFileSync(resolve(process.cwd(), "app/page.tsx"), "utf8");
     const methSrc = readFileSync(resolve(process.cwd(), "app/methodology/page.tsx"), "utf8");
     expect(homeSrc).toContain('className="iw-micro-summary"');
     expect(homeSrc).toContain('href="/methodology"');
     expect(homeSrc).toContain('href="/fm26-staff-attributes-explained"');
     expect(homeSrc).toContain('href="/fm26-coach-star-ratings-guide"');
-    expect(homeSrc).not.toContain("<details>");
-    expect(homeSrc).not.toContain('"@type": "FAQPage"');
+    expect(homeSrc).toContain("Fm27SeoGuide");
+    expect(homeSrc).toContain("buildFaqJsonLd");
+    expect(homeSrc).toContain("defaultOgImage");
     expect(methSrc).toContain("FM Workbench is designed for Football Manager 27 and FM26");
   });
 
@@ -470,12 +471,15 @@ describe("SEO structure", () => {
     expect(llms).toContain("Unsuited, Reasonable, Competent, Average, Good, Very Good, Outstanding, Elite");
   });
 
-  it("each guide has page-specific twitter:title and twitter:description in metadata", () => {
+  it("each guide has page-specific twitter:title, twitter:description, and large OG preview card in metadata", () => {
+    const fs = require("fs");
+    expect(fs.existsSync(resolve(process.cwd(), "public/og-image.png"))).toBe(true);
     for (const p of guidePaths) {
       const src = readFileSync(resolve(process.cwd(), p), "utf8");
       // twitter block must be present in the metadata export
       expect(src).toContain("twitter:");
-      expect(src).toContain('card: "summary"');
+      expect(src).toContain('card: "summary_large_image"');
+      expect(src).toContain("defaultOgImage");
       // title and description must reference the page-specific constants, not hardcoded strings
       expect(src).toContain("title: pageTitle");
       expect(src).toContain("description: pageDescription");
@@ -512,7 +516,7 @@ describe("SEO structure", () => {
     }
   });
 
-  it("sitemap dates: guide pages use 2026-06-23, FM27 suite and the rewritten /methodology and /about use 2026-11-29, other legacy pages retain 2026-06-13", () => {
+  it("sitemap dates: refreshed FM27 suite and FM27/FM26 guide pages use 2026-12-07, /methodology and /about use 2026-11-29, other legacy pages retain 2026-06-13", () => {
     const entries = sitemap();
     const guideEntries = entries.filter(
       (e) => e.url.includes("fm26-staff-attributes-explained") || e.url.includes("fm26-coach-star-ratings-guide")
@@ -534,17 +538,17 @@ describe("SEO structure", () => {
     );
     expect(fm27Entries.length).toBe(3);
     for (const e of guideEntries) {
-      expect((e.lastModified as Date).toISOString()).toContain("2026-06-23");
+      expect((e.lastModified as Date).toISOString()).toContain("2026-12-07");
     }
     for (const e of fm27Entries) {
-      expect((e.lastModified as Date).toISOString()).toContain("2026-11-29");
+      expect((e.lastModified as Date).toISOString()).toContain("2026-12-07");
     }
     for (const e of legacyEntries) {
       expect((e.lastModified as Date).toISOString()).toContain("2026-06-13");
     }
   });
 
-  it("FM27 Best Coaches and Football Legends pages have unique titles, canonicals, Dataset + BreadcrumbList JSON-LD, and zero-clutter footers", () => {
+  it("FM27 Best Coaches and Football Legends pages have unique titles, canonicals, Dataset + BreadcrumbList + FAQPage JSON-LD, and hairline Fm27SeoGuide footers", () => {
     const bestSrc = readFileSync(resolve(process.cwd(), "app/fm27-best-coaches/page.tsx"), "utf8");
     const legSrc = readFileSync(resolve(process.cwd(), "app/fm27-football-legends/page.tsx"), "utf8");
     expect(bestSrc).toContain('alternates: { canonical: "/fm27-best-coaches" }');
@@ -553,8 +557,10 @@ describe("SEO structure", () => {
     expect(legSrc).toContain('"@type": "Dataset"');
     expect(bestSrc).toContain('"@type": "BreadcrumbList"');
     expect(legSrc).toContain('"@type": "BreadcrumbList"');
-    expect(bestSrc).not.toContain("<details>");
-    expect(legSrc).not.toContain("<details>");
+    expect(bestSrc).toContain("Fm27SeoGuide");
+    expect(legSrc).toContain("Fm27SeoGuide");
+    expect(bestSrc).toContain("buildFaqJsonLd");
+    expect(legSrc).toContain("buildFaqJsonLd");
     expect(bestSrc).toContain('className="iw-micro-summary"');
     expect(legSrc).toContain('className="iw-micro-summary"');
     expect(bestSrc).toContain('h1Title="FM27 Best Coaches"');
