@@ -389,7 +389,7 @@ html {
   flex-shrink: 0;
 }
 .iw-zone-tile.is-active .iw-zone-icon { background: var(--accent); color: #ffffff; }
-.iw-zone-name { font-size: 0.78125rem; font-weight: 600; color: var(--ink-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iw-zone-name { font-size: 0.78125rem; font-weight: 600; color: var(--ink-1); line-height: 1.25; white-space: normal; overflow-wrap: break-word; }
 .iw-zone-sub { font-size: 0.6875rem; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .iw-zone-cnt { font-size: 0.75rem; font-weight: 600; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .iw-zone-tile.is-active .iw-zone-cnt { color: var(--accent-ink); }

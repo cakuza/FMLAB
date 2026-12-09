@@ -599,7 +599,8 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
               </div>
               <strong className="iw-kpi-val" style={{ fontSize: "1.0625rem" }}>{sourceLabel}</strong>
               <span className="iw-kpi-sub tabular">
-                {combinedCoaches.length - opt.excludedYouthOrNonCoaches.length} eligible senior coaches
+                {combinedCoaches.length - opt.excludedYouthOrNonCoaches.length} eligible senior{" "}
+                {combinedCoaches.length - opt.excludedYouthOrNonCoaches.length === 1 ? "coach" : "coaches"}
                 {opt.excludedYouthOrNonCoaches.length > 0
                   ? ` · ${opt.excludedYouthOrNonCoaches.length} U21/non-coaching filtered`
                   : ""}
