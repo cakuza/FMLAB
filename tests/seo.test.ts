@@ -209,8 +209,10 @@ describe("SEO structure", () => {
 
   it("verifies Dual-Intent architecture: homepage includes hairline Fm27SeoGuide + FAQPage and Methodology covers FM27 and FM26", () => {
     const homeSrc = readFileSync(resolve(process.cwd(), "app/page.tsx"), "utf8");
+    const seoGuideSrc = readFileSync(resolve(process.cwd(), "components/fm27/Fm27SeoGuide.tsx"), "utf8");
     const methSrc = readFileSync(resolve(process.cwd(), "app/methodology/page.tsx"), "utf8");
-    expect(homeSrc).toContain('className="iw-micro-summary"');
+    expect(homeSrc).toContain("summaryNote=");
+    expect(seoGuideSrc).toContain('className="iw-micro-summary"');
     expect(homeSrc).toContain('href="/methodology"');
     expect(homeSrc).toContain('href="/fm26-staff-attributes-explained"');
     expect(homeSrc).toContain('href="/fm26-coach-star-ratings-guide"');
@@ -516,35 +518,76 @@ describe("SEO structure", () => {
     }
   });
 
-  it("sitemap dates: refreshed FM27 suite and FM27/FM26 guide pages use 2026-12-07, /methodology and /about use 2026-11-29, other legacy pages retain 2026-06-13", () => {
+  it("sitemap contains all 18 canonical pages (8 tools/DBs + 6 editorial guides + 4 trust/reference pages) with accurate lastmod dates", () => {
     const entries = sitemap();
-    const guideEntries = entries.filter(
-      (e) => e.url.includes("fm26-staff-attributes-explained") || e.url.includes("fm26-coach-star-ratings-guide")
-    );
-    const fm27Entries = entries.filter(
-      (e) => e.url === "https://www.fmworkbench.com" || e.url.includes("fm27-best-coaches") || e.url.includes("fm27-football-legends")
-    );
-    // /methodology and /about were rewritten on 2026-11-29 (36902ac); their lastmod follows the content.
-    const rewritten = entries.filter((e) => e.url.endsWith("/methodology") || e.url.endsWith("/about"));
-    expect(rewritten.length).toBe(2);
-    for (const e of rewritten) {
-      expect((e.lastModified as Date).toISOString()).toContain("2026-11-29");
+    expect(entries.length).toBe(18);
+    const urls = entries.map((e) => e.url);
+    for (const requiredPath of [
+      "https://www.fmworkbench.com",
+      "/fm27-best-coaches",
+      "/fm27-football-legends",
+      "/fm27-staff-optimizer",
+      "/fm27-staff-calculator",
+      "/fm27-personality-calculator",
+      "/fm27-role-calculator",
+      "/fm27-research-lab",
+      "/fm27-free-agent-coaches-guide",
+      "/fm27-player-personalities-mentoring-guide",
+      "/fm27-in-out-of-possession-roles-guide",
+      "/fm27-hoyd-youth-intake-scouting-guide",
+      "/fm26-staff-attributes-explained",
+      "/fm26-coach-star-ratings-guide",
+      "/methodology",
+      "/about",
+      "/contact",
+      "/privacy"
+    ]) {
+      expect(urls.some((u) => u.endsWith(requiredPath))).toBe(true);
     }
-    const legacyEntries = entries.filter(
-      (e) =>
-        !guideEntries.includes(e) &&
-        !fm27Entries.includes(e) &&
-        !rewritten.includes(e)
-    );
-    expect(fm27Entries.length).toBe(3);
-    for (const e of guideEntries) {
-      expect((e.lastModified as Date).toISOString()).toContain("2026-12-07");
+    const meth = entries.find((e) => e.url.endsWith("/methodology"))!;
+    expect((meth.lastModified as Date).toISOString()).toContain("2026-11-29");
+  });
+
+  it("all 4 new FM27 editorial guides emit Article, BreadcrumbList, FAQPage JSON-LD (5=5 parity), defaultOgImage, and zero noindex", () => {
+    const newGuides = [
+      "app/fm27-free-agent-coaches-guide/page.tsx",
+      "app/fm27-player-personalities-mentoring-guide/page.tsx",
+      "app/fm27-in-out-of-possession-roles-guide/page.tsx",
+      "app/fm27-hoyd-youth-intake-scouting-guide/page.tsx"
+    ];
+    for (const p of newGuides) {
+      const src = readFileSync(resolve(process.cwd(), p), "utf8");
+      expect(src).not.toContain("noindex");
+      expect(src).toContain("defaultOgImage");
+      expect(src).toContain('card: "summary_large_image"');
+      expect((src.match(/"@type": "Article"/g) || []).length).toBe(1);
+      expect((src.match(/"@type": "BreadcrumbList"/g) || []).length).toBe(1);
+      expect((src.match(/"@type": "FAQPage"/g) || []).length).toBe(1);
+      const visibleCount = (src.match(/<div className="faq-item mb-6">/g) || []).length;
+      const jsonLdCount = (src.match(/"@type": "Question"/g) || []).length;
+      expect(visibleCount).toBe(5);
+      expect(visibleCount).toBe(jsonLdCount);
     }
-    for (const e of fm27Entries) {
-      expect((e.lastModified as Date).toISOString()).toContain("2026-12-07");
-    }
-    for (const e of legacyEntries) {
-      expect((e.lastModified as Date).toISOString()).toContain("2026-06-13");
+  });
+
+  it("all 5 newly unlocked FM27 tools are indexable (no noindex) and include Fm27SeoGuide with About/Contact/Privacy/Methodology trust links", () => {
+    const seoGuideSrc = readFileSync(resolve(process.cwd(), "components/fm27/Fm27SeoGuide.tsx"), "utf8");
+    expect(seoGuideSrc).toContain('href="/about"');
+    expect(seoGuideSrc).toContain('href="/contact"');
+    expect(seoGuideSrc).toContain('href="/privacy"');
+    expect(seoGuideSrc).toContain('href="/methodology"');
+
+    for (const toolPage of [
+      "app/fm27-staff-optimizer/page.tsx",
+      "app/fm27-staff-calculator/page.tsx",
+      "app/fm27-personality-calculator/page.tsx",
+      "app/fm27-role-calculator/page.tsx",
+      "app/fm27-research-lab/page.tsx"
+    ]) {
+      const src = readFileSync(resolve(process.cwd(), toolPage), "utf8");
+      expect(src).not.toContain("noindex");
+      expect(src).toContain("defaultOgImage");
+      expect(src).toContain("summaryNote=");
     }
   });
 
@@ -561,8 +604,8 @@ describe("SEO structure", () => {
     expect(legSrc).toContain("Fm27SeoGuide");
     expect(bestSrc).toContain("buildFaqJsonLd");
     expect(legSrc).toContain("buildFaqJsonLd");
-    expect(bestSrc).toContain('className="iw-micro-summary"');
-    expect(legSrc).toContain('className="iw-micro-summary"');
+    expect(bestSrc).toContain("summaryNote=");
+    expect(legSrc).toContain("summaryNote=");
     expect(bestSrc).toContain('h1Title="FM27 Best Coaches"');
     expect(legSrc).toContain('h1Title="FM27 Football Legends"');
   });

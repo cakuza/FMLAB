@@ -26,9 +26,13 @@ const TOOL_ITEMS = [
   { href: "/fm27-staff-calculator", title: "Scout, Physio & HoYD Checker", keywords: "scout physio hoyd head of youth development analyst sports scientist loan manager", meta: "6 Specialists", icon: Users },
   { href: "/fm27-personality-calculator", title: "Personality & Hidden Attributes Decoder", keywords: "personality decoder media handling professionalism ambition youth intake", meta: "40 Personalities", icon: Brain },
   { href: "/fm27-role-calculator", title: "Dual-Phase Player Role Fit Calculator", keywords: "dual phase player role fit in possession out of possession 79 roles", meta: "79 Roles", icon: Compass },
-  { href: "/fm27-research-lab", title: "FM27 Meta Attributes & Training Guide", keywords: "meta attributes pace acceleration training intensity 4 gauge", meta: "220k+ Sims", icon: FlaskConical },
+  { href: "/fm27-research-lab", title: "FM27 Meta Attributes & Training Guide", keywords: "meta attributes pace acceleration training intensity 4 gauge", meta: "82.7k+ Sims", icon: FlaskConical },
   { href: "/fm27-best-coaches", title: "FM27 Best Coaches Database", keywords: "best coaches database 321 5 star free agents", meta: "321 Staff", icon: Sparkles },
   { href: "/fm27-football-legends", title: "FM27 Signable Football Legends", keywords: "football legends ex players icons coaches", meta: "32 Legends", icon: Award },
+  { href: "/fm27-free-agent-coaches-guide", title: "FM27 Free Agent Coaches Guide", keywords: "free agent coaches backroom staff guide zero compensation", meta: "Guide", icon: BookOpen },
+  { href: "/fm27-player-personalities-mentoring-guide", title: "FM27 Personalities & Mentoring Guide", keywords: "personalities media handling mentoring professionalism guide", meta: "Guide", icon: BookOpen },
+  { href: "/fm27-in-out-of-possession-roles-guide", title: "FM27 In & Out of Possession Roles Guide", keywords: "in possession out of possession dual phase roles guide", meta: "Guide", icon: BookOpen },
+  { href: "/fm27-hoyd-youth-intake-scouting-guide", title: "FM27 HoYD, Scouting & Medical Guide", keywords: "hoyd head of youth development scouting physio analyst guide", meta: "Guide", icon: BookOpen },
   { href: "/methodology", title: "Methodology & Reference Guides", keywords: "methodology reference attributes star ratings guide", meta: "Docs", icon: BookOpen }
 ];
 

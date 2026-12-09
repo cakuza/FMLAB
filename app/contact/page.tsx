@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { siteUrl } from "@/lib/siteMetadata";
+import { defaultOgImage, siteUrl } from "@/lib/siteMetadata";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -10,7 +10,14 @@ export const metadata: Metadata = {
     type: "website",
     url: `${siteUrl}/contact`,
     title: "Contact | FM Workbench",
-    description: "Get in touch with FM Workbench."
+    description: "Get in touch with FM Workbench — feedback, bug reports, and questions.",
+    images: [defaultOgImage]
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Contact | FM Workbench",
+    description: "Get in touch with FM Workbench — feedback, bug reports, and questions.",
+    images: [defaultOgImage.url]
   }
 };
 

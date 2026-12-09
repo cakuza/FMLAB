@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Fm27PersonalityClient } from "@/components/fm27/Fm27PersonalityClient";
 import { buildFaqJsonLd, Fm27SeoGuide, type SeoFaqItem } from "@/components/fm27/Fm27SeoGuide";
-import { siteName, siteUrl } from "@/lib/siteMetadata";
+import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Personality & Media Handling Calculator | FM Workbench";
 const pageDescription =
@@ -10,19 +11,20 @@ const pageDescription =
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
   description: pageDescription,
-  robots: { index: false, follow: true },
   alternates: { canonical: "/fm27-personality-calculator" },
   openGraph: {
     type: "website",
     url: "/fm27-personality-calculator",
     siteName,
     title: pageTitle,
-    description: pageDescription
+    description: pageDescription,
+    images: [defaultOgImage]
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: pageTitle,
-    description: pageDescription
+    description: pageDescription,
+    images: [defaultOgImage.url]
   }
 };
 
@@ -95,6 +97,12 @@ export default function Fm27PersonalityPage() {
         ]
       }}
       faqs={FAQS}
+      summaryNote={
+        <>
+          Intersects all 40 Football Manager Personalities with Media Handling Styles to solve exact 1–20 hidden mental attribute bounds — see our{" "}
+          <Link href="/fm27-player-personalities-mentoring-guide">FM27 Personalities &amp; Mentoring Guide</Link> for youth intake and mentoring workflows.
+        </>
+      }
     />
   );
 

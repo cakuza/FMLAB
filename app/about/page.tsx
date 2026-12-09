@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { siteUrl } from "@/lib/siteMetadata";
+import { defaultOgImage, siteUrl } from "@/lib/siteMetadata";
 
 export const metadata: Metadata = {
   title: "About",
@@ -11,7 +11,14 @@ export const metadata: Metadata = {
     type: "website",
     url: `${siteUrl}/about`,
     title: "About | FM Workbench",
-    description: "What FM Workbench is, why it exists, and what tools it includes for FM27 and FM26."
+    description: "What FM Workbench is, why it exists, and what tools and guides it includes for FM27 and FM26.",
+    images: [defaultOgImage]
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "About | FM Workbench",
+    description: "What FM Workbench is, why it exists, and what tools and guides it includes for FM27 and FM26.",
+    images: [defaultOgImage.url]
   }
 };
 
@@ -87,7 +94,12 @@ export default function AboutPage() {
         </ul>
         <p>
           The coach calculator model uses 12 visible attributes with role-specific weights per
-          assignment. <Link href="/methodology">Read the methodology</Link> for full details.
+          assignment. <Link href="/methodology">Read the methodology</Link> for full details, or
+          explore our in-depth editorial guides on{" "}
+          <Link href="/fm27-free-agent-coaches-guide">Free Agent Coaches</Link>,{" "}
+          <Link href="/fm27-player-personalities-mentoring-guide">Personalities &amp; Mentoring</Link>,{" "}
+          <Link href="/fm27-in-out-of-possession-roles-guide">Dual-Phase Roles</Link>, and{" "}
+          <Link href="/fm27-hoyd-youth-intake-scouting-guide">HoYD, Scouting &amp; Medical Staff</Link>.
         </p>
 
         <h2>Unofficial status</h2>

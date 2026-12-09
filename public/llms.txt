@@ -64,8 +64,20 @@ FM Workbench is not affiliated with Sports Interactive, SEGA, or Football Manage
 
 ## Guides
 
-- FM26 Staff Attributes Explained: https://www.fmworkbench.com/fm26-staff-attributes-explained
+- FM27 Free Agent Coaches & Backroom Staff Guide: https://www.fmworkbench.com/fm27-free-agent-coaches-guide
+  How to build a 4.5 to 5-star coaching team on zero compensation budget, respecting GK, Fitness, and Set Piece contract locks.
+
+- FM27 Player Personalities, Media Handling & Mentoring Guide: https://www.fmworkbench.com/fm27-player-personalities-mentoring-guide
+  Explains hidden Professionalism, Ambition, Pressure, and Controversy bounds, plus first-team mentoring and youth intake triage.
+
+- FM27 In-Possession & Out-of-Possession Roles Guide: https://www.fmworkbench.com/fm27-in-out-of-possession-roles-guide
+  Covers all 40 In-Possession and 39 Out-of-Possession roles, rest-defence pairings, and 1–20 Key vs Preferable attributes.
+
+- FM27 Head of Youth Development, Scouting & Medical Staff Guide: https://www.fmworkbench.com/fm27-hoyd-youth-intake-scouting-guide
+  Covers in-game highlighted Key attributes for HoYDs, Domestic vs Foreign Scouts, Physios, Sports Scientists, Analysts, and Loan Managers.
+
+- FM27 & FM26 Staff Attributes Explained: https://www.fmworkbench.com/fm26-staff-attributes-explained
   A guide to understanding how qualitative staff attributes work, including the eight word levels and 12 key inputs.
 
-- FM26 Coach Star Ratings Guide: https://www.fmworkbench.com/fm26-coach-star-ratings-guide
+- FM27 & FM26 Coach Star Ratings Guide: https://www.fmworkbench.com/fm26-coach-star-ratings-guide
   Explains how coach star ratings are assignment-specific estimates, why they fluctuate, and how to build a balanced coaching team.

@@ -138,25 +138,30 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
   useEffect(() => {
     const prefs = safeReadPrefs();
     if (prefs.theme === "light") setTheme("light");
-    try {
-      const h = window.location.hash || "";
-      if (h.includes("pos=")) {
-        const params = new URLSearchParams(h.slice(1));
-        const p = params.get("pos") as PlayerPosGroup | null;
-        const rId = params.get("role");
-        const ph = params.get("phase") as "ip" | "oop" | null;
-        if (p && POSITION_GROUPS.some((g) => g.id === p)) setPos(p);
-        if (ph === "ip" && rId) {
-          setSelectedIpId(rId);
-          setInspectPhase("ip");
-        } else if (ph === "oop" && rId) {
-          setSelectedOopId(rId);
-          setInspectPhase("oop");
+    const syncFromHash = () => {
+      try {
+        const h = window.location.hash || "";
+        if (h.includes("pos=")) {
+          const params = new URLSearchParams(h.slice(1));
+          const p = params.get("pos") as PlayerPosGroup | null;
+          const rId = params.get("role");
+          const ph = params.get("phase") as "ip" | "oop" | null;
+          if (p && POSITION_GROUPS.some((g) => g.id === p)) setPos(p);
+          if (ph === "ip" && rId) {
+            setSelectedIpId(rId);
+            setInspectPhase("ip");
+          } else if (ph === "oop" && rId) {
+            setSelectedOopId(rId);
+            setInspectPhase("oop");
+          }
         }
+      } catch {
+        // ignore hash
       }
-    } catch {
-      // ignore hash
-    }
+    };
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
   }, []);
 
   const showToast = (msg: string) => {
@@ -283,11 +288,13 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
     setAttrs(buildPlayerAttrs(a.patch));
     setSelectedIpId(null);
     setSelectedOopId(null);
+    setSelectedSquadId("");
     setActivePreset(a.id);
   };
 
   const resetAll12 = () => {
     setAttrs(buildPlayerAttrs());
+    setSelectedSquadId("");
     setActivePreset(null);
   };
 
@@ -499,6 +506,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
               onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (f) runPlayerImageOcr(f);
+                e.target.value = "";
               }}
             />
             <input
@@ -509,6 +517,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
               onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (f) handleDroppedFile(f);
+                e.target.value = "";
               }}
             />
             <button

@@ -99,6 +99,16 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
   }, [dbQuery]);
 
   const addCoachFromDb = (entry: QuickCoachEntry) => {
+    if (rawText === SAMPLE_CLUB_HTML_TSV && extraCoaches.length === 0) {
+      setRawText("");
+      setSourceLabel("My Club Coaching Staff");
+    }
+    if (extraCoaches.some((c) => c.name.toLowerCase() === entry.name.toLowerCase())) {
+      showToast(`${entry.name} is already in your coaching squad`);
+      setDbQuery("");
+      setDbFocused(false);
+      return;
+    }
     const built = buildStaffMemberFromDbCoach(entry);
     setExtraCoaches((prev) => [...prev, built]);
     setDbQuery("");
@@ -323,6 +333,7 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
             onChange={(e) => {
               const f = e.target.files?.[0];
               if (f) handleFile(f);
+              e.target.value = "";
             }}
           />
           <button
@@ -362,7 +373,7 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
               aria-label="Custom coach contract role"
               className="iw-sort-pill"
             >
-              <option value="Coach">Coach (All Outfield)</option>
+              <option value="Coach">Coach (All 9 Categories)</option>
               <option value="Assistant Manager">Assistant Manager</option>
               <option value="GK Coach">GK Coach (Goalkeeping Only)</option>
               <option value="Fitness Coach">Fitness Coach (Fitness Only)</option>
@@ -416,7 +427,7 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
                     setCustomWords((prev) => ({ ...prev, [k]: e.target.value }))
                   }
                   style={{
-                    background: "transparent",
+                    background: "var(--bg-canvas)",
                     border: "none",
                     color: "var(--ink-1)",
                     fontSize: "0.75rem",
@@ -462,7 +473,14 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
       <section className="iw-smart-bar" aria-label="FM27 coaching eligibility rules">
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <span style={{ fontSize: "0.75rem", color: "var(--ink-3)" }}>
-            Contract rules: <strong style={{ color: "var(--ink-2)" }}>Senior Staff Only · Specialist Role Locks · Asst. Manager Included</strong>
+            Contract rules:{" "}
+            <strong style={{ color: "var(--ink-2)" }}>
+              {[
+                seniorOnly ? "Senior Staff Only" : "All Squad Staff",
+                enforceLocks ? "Specialist Role Locks" : "Ignore Role Locks",
+                includeAssMan ? "Asst. Manager Included" : "Asst. Manager Excluded"
+              ].join(" · ")}
+            </strong>
           </span>
           <button
             type="button"
@@ -475,7 +493,7 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          {rawText === SAMPLE_CLUB_HTML_TSV && extraCoaches.length === 0 && (
+          {rawText === SAMPLE_CLUB_HTML_TSV && (
             <button
               type="button"
               className="iw-reset-btn"

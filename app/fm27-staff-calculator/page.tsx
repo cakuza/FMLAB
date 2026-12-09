@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Fm27BackroomClient } from "@/components/fm27/Fm27BackroomClient";
 import { buildFaqJsonLd, Fm27SeoGuide, type SeoFaqItem } from "@/components/fm27/Fm27SeoGuide";
-import { siteName, siteUrl } from "@/lib/siteMetadata";
+import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Scout, Physio, Analyst & HoYD Hiring Checker | FM Workbench";
 const pageDescription =
@@ -10,19 +11,20 @@ const pageDescription =
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
   description: pageDescription,
-  robots: { index: false, follow: true },
   alternates: { canonical: "/fm27-staff-calculator" },
   openGraph: {
     type: "website",
     url: "/fm27-staff-calculator",
     siteName,
     title: pageTitle,
-    description: pageDescription
+    description: pageDescription,
+    images: [defaultOgImage]
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: pageTitle,
-    description: pageDescription
+    description: pageDescription,
+    images: [defaultOgImage.url]
   }
 };
 
@@ -93,6 +95,13 @@ export default function Fm27StaffCalculatorPage() {
         ]
       }}
       faqs={FAQS}
+      summaryNote={
+        <>
+          Checks Football Manager 27 non-coaching staff strictly against in-game highlighted Key attributes without invented star percentages — read our{" "}
+          <Link href="/fm27-hoyd-youth-intake-scouting-guide">HoYD, Scouting &amp; Medical Staff Guide</Link> and{" "}
+          <Link href="/fm26-staff-attributes-explained">Staff Attributes Explained</Link>.
+        </>
+      }
     />
   );
 

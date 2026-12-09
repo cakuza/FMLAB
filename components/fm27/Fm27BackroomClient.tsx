@@ -90,14 +90,30 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
     };
   }, []);
 
+  const resetAllToGood = () => {
+    const base = {} as Record<BackroomAttrKey, number>;
+    (Object.keys(BACKROOM_ATTR_LABELS) as BackroomAttrKey[]).forEach((k) => {
+      base[k] = 13;
+    });
+    setNums(base);
+    setLevels(buildDefaultLevels(base));
+    setHoydPers("model_citizen");
+    setHoydFormationMatch(true);
+  };
+
   const applyScanned = (raw: string) => {
     const res = parseBackroomOcrText(raw);
     if (res.matchedCount === 0) {
       setScanStatus("Could not detect staff attributes yet — crop around the attribute columns or paste text below.");
       return;
     }
-    setLevels((prev) => ({ ...prev, ...(res.levels as Record<BackroomAttrKey, number>) }));
-    setNums((prev) => ({ ...prev, ...(res.nums as Record<BackroomAttrKey, number>) }));
+    const cleanNums = {} as Record<BackroomAttrKey, number>;
+    (Object.keys(BACKROOM_ATTR_LABELS) as BackroomAttrKey[]).forEach((k) => {
+      cleanNums[k] = 11;
+    });
+    const cleanLevels = buildDefaultLevels(cleanNums);
+    setLevels({ ...cleanLevels, ...(res.levels as Record<BackroomAttrKey, number>) });
+    setNums({ ...cleanNums, ...(res.nums as Record<BackroomAttrKey, number>) });
     setScanOpen(false);
     setScanText("");
     setScanStatus("");
@@ -400,7 +416,12 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
             <h2 className="iw-sec-title">
               1. Must-Have Key {active.activeKeyKeys.length === 1 ? "Attribute" : "Attributes"} ({active.activeKeyKeys.length})
             </h2>
-            <span className="iw-sec-sub">Highlighted in green inside FM27</span>
+            <span className="iw-sec-sub">
+              <span>Highlighted in green inside FM27</span>
+              <button type="button" className="iw-reset-btn" onClick={resetAllToGood}>
+                Reset Stats
+              </button>
+            </span>
           </div>
           <div className="iw-attr-grid">
             {active.activeKeyKeys.map((k) => renderCard(k, "key"))}
@@ -537,7 +558,11 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
                     onClick={() => setSelectedRole(ev.role.id)}
                   >
                     <span style={{ fontSize: 12.5, fontWeight: 500, color: "var(--ink-1)" }}>
-                      {ev.role.fullName}
+                      {ev.role.id === "analyst"
+                        ? analystMode === "performance"
+                          ? "Performance Analyst"
+                          : "Recruitment Analyst"
+                        : ev.role.fullName}
                     </span>
                     <strong style={{ fontSize: 12, color: toneColor(ev.tone) }}>
                       {shortVerdict(ev.tone)}
@@ -576,6 +601,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
               onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (f) runBackroomImageOcr(f);
+                e.target.value = "";
               }}
             />
             <button

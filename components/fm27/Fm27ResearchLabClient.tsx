@@ -475,8 +475,10 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
       <section className="iw-tab-bar" aria-label="Research lab sections">
         <div className="iw-tab-list" role="tablist" aria-label="Meta and training guide sections">
           <button
+            id="tab-elasticity"
             type="button"
             role="tab"
+            aria-controls="panel-elasticity"
             aria-selected={tab === "elasticity"}
             className={`iw-tab-btn ${tab === "elasticity" ? "is-active" : ""}`}
             onClick={(e) => {
@@ -487,8 +489,10 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
             <span>1. Stats by Position</span>
           </button>
           <button
+            id="tab-training"
             type="button"
             role="tab"
+            aria-controls="panel-training"
             aria-selected={tab === "training"}
             className={`iw-tab-btn ${tab === "training" ? "is-active" : ""}`}
             onClick={(e) => {
@@ -499,8 +503,10 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
             <span>2. Weekly Training</span>
           </button>
           <button
+            id="tab-effectiveness"
             type="button"
             role="tab"
+            aria-controls="panel-effectiveness"
             aria-selected={tab === "effectiveness"}
             className={`iw-tab-btn ${tab === "effectiveness" ? "is-active" : ""}`}
             onClick={(e) => {
@@ -514,7 +520,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
       </section>
 
       {tab === "elasticity" && (
-        <div>
+        <div id="panel-elasticity" role="tabpanel" aria-labelledby="tab-elasticity">
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
             <div className="iw-chips">
               <span style={{ fontSize: 12, color: "var(--ink-3)" }}>Position:</span>
@@ -733,7 +739,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
       )}
 
       {tab === "training" && (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: 12 }}>
+        <div id="panel-training" role="tabpanel" aria-labelledby="tab-training" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: 12 }}>
           <div className="iw-kpi-card">
             <span className="iw-kpi-lbl">Rule 1 · Minimalist Weekly Schedule</span>
             <strong className="iw-rule-title">
@@ -778,7 +784,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
       )}
 
       {tab === "effectiveness" && (
-        <div className="iw-calc-split">
+        <div id="panel-effectiveness" role="tabpanel" aria-labelledby="tab-effectiveness" className="iw-calc-split">
           <div>
             <div className="iw-sec-head">
               <h2 className="iw-sec-title">FM27 4-Gauge Tactical Effectiveness Troubleshooter</h2>

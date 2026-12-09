@@ -86,52 +86,34 @@ const structuredData = [
 
 export default function HomePage() {
   const seoFooter = (
-    <>
-      <Fm27SeoGuide
-        faqGroupId="home-calc"
-        heading="FM27 Coach Star Ratings & Common Questions"
-        table={{
-          caption: "9 FM27 & FM26 Training Assignments & Relevant Inputs",
-          headers: ["Training Assignment", "Primary Coaching Skill", "Style / Knowledge Input", "Supporting Mental Inputs"],
-          rows: [
-            ["Defending · Tactical", "Defending", "Tactical", "Authority, Determination, Motivating"],
-            ["Defending · Technical", "Defending", "Technical", "Authority, Determination, Motivating"],
-            ["Possession · Tactical", "Possession", "Tactical", "Authority, Determination, Motivating"],
-            ["Possession · Technical", "Possession", "Technical", "Authority, Determination, Motivating"],
-            ["Attacking · Tactical", "Attacking", "Tactical", "Authority, Determination, Motivating"],
-            ["Attacking · Technical", "Attacking", "Technical", "Authority, Determination, Motivating"],
-            ["Goalkeeping", "Goalkeeping", "Specialist focus", "Authority, Determination, Motivating"],
-            ["Fitness", "Fitness", "Specialist focus", "Authority, Determination, Motivating"],
-            ["Set Pieces", "Set Pieces", "Tactical Knowledge", "Authority, Determination, Motivating"]
-          ]
-        }}
-        faqs={HOME_FAQS}
-      />
-      <footer className="iw-micro-foot">
-      <p className="iw-micro-summary">
-        FM Workbench estimates Football Manager 27 &amp; FM26 coaching ratings from 0.5 to 5 stars across all nine training assignments — explore our{" "}
-        <Link href="/methodology">Methodology</Link>,{" "}
-        <Link href="/fm26-staff-attributes-explained">Staff Attributes Guide</Link>, and{" "}
-        <Link href="/fm26-coach-star-ratings-guide">Star Ratings Guide</Link> under Reference.
-      </p>
-      <div className="iw-micro-links">
-        <nav aria-label="Footer navigation">
-          <Link href="/fm27-staff-optimizer">Auto-Assign Staff</Link>
-          <Link href="/fm27-staff-calculator">Scout, Physio &amp; HoYD</Link>
-          <Link href="/fm27-personality-calculator">Personality Decoder</Link>
-          <Link href="/fm27-role-calculator">Player Role Fit</Link>
-          <Link href="/fm27-research-lab">Meta &amp; Training Guide</Link>
-          <Link href="/fm27-best-coaches">Best Coaches (321)</Link>
-          <Link href="/fm27-football-legends">Football Legends (32)</Link>
-          <Link href="/methodology">Methodology</Link>
-          <Link href="/privacy">Privacy</Link>
-        </nav>
-        <span>
-          Unofficial fan-made tool · Not affiliated with Sports Interactive, SEGA, or Football Manager.
-        </span>
-      </div>
-    </footer>
-    </>
+    <Fm27SeoGuide
+      faqGroupId="home-calc"
+      heading="FM27 Coach Star Ratings & Common Questions"
+      table={{
+        caption: "9 FM27 & FM26 Training Assignments & Relevant Inputs",
+        headers: ["Training Assignment", "Primary Coaching Skill", "Style / Knowledge Input", "Supporting Mental Inputs"],
+        rows: [
+          ["Defending · Tactical", "Defending", "Tactical", "Authority, Determination, Motivating"],
+          ["Defending · Technical", "Defending", "Technical", "Authority, Determination, Motivating"],
+          ["Possession · Tactical", "Possession", "Tactical", "Authority, Determination, Motivating"],
+          ["Possession · Technical", "Possession", "Technical", "Authority, Determination, Motivating"],
+          ["Attacking · Tactical", "Attacking", "Tactical", "Authority, Determination, Motivating"],
+          ["Attacking · Technical", "Attacking", "Technical", "Authority, Determination, Motivating"],
+          ["Goalkeeping", "Goalkeeping", "Specialist focus", "Authority, Determination, Motivating"],
+          ["Fitness", "Fitness", "Specialist focus", "Authority, Determination, Motivating"],
+          ["Set Pieces", "Set Pieces", "Tactical Knowledge", "Authority, Determination, Motivating"]
+        ]
+      }}
+      faqs={HOME_FAQS}
+      summaryNote={
+        <>
+          FM Workbench estimates Football Manager 27 &amp; FM26 coaching ratings from 0.5 to 5 stars across all nine training assignments — explore our{" "}
+          <Link href="/methodology">Methodology</Link>,{" "}
+          <Link href="/fm26-staff-attributes-explained">Staff Attributes Guide</Link>, and{" "}
+          <Link href="/fm26-coach-star-ratings-guide">Star Ratings Guide</Link> under Reference.
+        </>
+      }
+    />
   );
 
   return (

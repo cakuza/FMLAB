@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Fm27OptimizerClient } from "@/components/fm27/Fm27OptimizerClient";
 import { buildFaqJsonLd, Fm27SeoGuide, type SeoFaqItem } from "@/components/fm27/Fm27SeoGuide";
-import { siteName, siteUrl } from "@/lib/siteMetadata";
+import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Staff Optimizer — Auto-Assign 9 Training Roles | FM Workbench";
 const pageDescription =
@@ -10,19 +11,20 @@ const pageDescription =
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
   description: pageDescription,
-  robots: { index: false, follow: true },
   alternates: { canonical: "/fm27-staff-optimizer" },
   openGraph: {
     type: "website",
     url: "/fm27-staff-optimizer",
     siteName,
     title: pageTitle,
-    description: pageDescription
+    description: pageDescription,
+    images: [defaultOgImage]
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: pageTitle,
-    description: pageDescription
+    description: pageDescription,
+    images: [defaultOgImage.url]
   }
 };
 
@@ -94,6 +96,13 @@ export default function Fm27StaffOptimizerPage() {
         ]
       }}
       faqs={FAQS}
+      summaryNote={
+        <>
+          Automatically assigns your senior Football Manager 27 coaches 1-to-1 across all nine training slots while respecting GK, Fitness, and Set Piece contract locks — read our{" "}
+          <Link href="/fm27-free-agent-coaches-guide">FM27 Free Agent Coaches Guide</Link> or browse{" "}
+          <Link href="/fm27-best-coaches">321 Best Coaches</Link>.
+        </>
+      }
     />
   );
 

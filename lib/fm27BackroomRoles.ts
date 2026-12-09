@@ -238,7 +238,7 @@ export function evaluateAllBackroomRoles(
       tone = "bad";
     }
 
-    if (role.id === "hoyd" && !hoydFormationMatch && tone === "elite") {
+    if (role.id === "hoyd" && (!hoydFormationMatch || hoydPers === "balanced") && tone === "elite") {
       verdict = "Strong First-Team Staff";
       tone = "good";
     }
@@ -257,9 +257,12 @@ export function evaluateAllBackroomRoles(
     if (role.id === "hoyd" && hoydPers === "poor") {
       summaryLine = "Do NOT hire as HoYD — negative personality contaminates youth intakes.";
       actionTip = "Pick a Model Citizen, Model Professional, Resolute, or Professional HoYD instead, even with slightly lower stats.";
-    } else if (role.id === "hoyd" && !hoydFormationMatch) {
+    } else if (role.id === "hoyd" && !hoydFormationMatch && (tone === "elite" || tone === "good")) {
       summaryLine = "Strong attributes, but Preferred Formation differs from your first-team shape.";
       actionTip = "A HoYD favors spawning academy positions from his own Preferred Formation (e.g., 4-4-2 favors wide midfielders over AMCs).";
+    } else if (role.id === "hoyd" && hoydPers === "balanced" && minLevelIdx >= 6) {
+      summaryLine = "Outstanding attributes, but a Balanced personality caps hidden Professionalism at 14.";
+      actionTip = "A Model Citizen, Model Professional, Resolute, or Professional HoYD transfers stronger training habits to youth intakes.";
     } else if (tone === "elite") {
       summaryLine =
         activeKeyKeys.length === 1

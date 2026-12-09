@@ -1045,6 +1045,9 @@ html {
   box-shadow: var(--shadow-float);
   pointer-events: none;
 }
+@media (max-width: 1040px) {
+  .iw-toast { bottom: 4.5rem; }
+}
 
 /* ── Whisper-Quiet Micro Footer Strip ── */
 .iw-micro-foot {
