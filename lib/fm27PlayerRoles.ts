@@ -415,11 +415,25 @@ export function parseSquadHtmlPlayers(raw: string): ImportedSquadPlayer[] {
   }
   if (tableRows.length < 2) return [];
 
-  const headers = tableRows[0].map((h) => h.toLowerCase().replace(/[^a-z0-9\s]/g, "").trim());
+  let headerRowIdx = 0;
+  for (let r = 0; r < Math.min(5, tableRows.length); r++) {
+    const cand = tableRows[r].map((h) => h.toLowerCase().replace(/[^a-z0-9\s]/g, "").replace(/\s+/g, " ").trim());
+    const hitCnt = cand.filter((h) =>
+      Boolean(
+        PLAYER_ABBR_ALIASES[h] ||
+          entries.some(([, lbl]) => lbl.toLowerCase().replace(/[^a-z0-9\s]/g, "").replace(/\s+/g, " ").trim() === h)
+      )
+    ).length;
+    if (hitCnt >= 3) {
+      headerRowIdx = r;
+      break;
+    }
+  }
+  const headers = tableRows[headerRowIdx].map((h) => h.toLowerCase().replace(/[^a-z0-9\s]/g, "").replace(/\s+/g, " ").trim());
   const nameIdx = headers.findIndex((h) => h === "name" || h === "player");
   const players: ImportedSquadPlayer[] = [];
 
-  for (let r = 1; r < tableRows.length; r++) {
+  for (let r = headerRowIdx + 1; r < tableRows.length; r++) {
     const valRow = tableRows[r];
     const patch: Partial<Record<PlayerAttrKey, number>> = {};
     const levelsPatch: Partial<Record<PlayerAttrKey, number>> = {};
@@ -429,11 +443,14 @@ export function parseSquadHtmlPlayers(raw: string): ImportedSquadPlayer[] {
       const cellVal = valRow[idx] || "";
       const mappedKey =
         PLAYER_ABBR_ALIASES[h] ??
-        entries.find(([, lbl]) => lbl.toLowerCase() === h)?.[0] ??
+        entries.find(([, lbl]) => lbl.toLowerCase().replace(/[^a-z0-9\s]/g, "").replace(/\s+/g, " ").trim() === h)?.[0] ??
         null;
       if (mappedKey && cellVal) {
-        const num = parseInt(cellVal, 10);
-        if (!Number.isNaN(num) && num >= 1 && num <= 20 && String(num) === cellVal.trim()) {
+        const rangeMatch = cellVal.trim().match(/^(20|1[0-9]|[1-9])\s*[-–]\s*(20|1[0-9]|[1-9])$/);
+        const num = rangeMatch
+          ? Math.round((parseInt(rangeMatch[1], 10) + parseInt(rangeMatch[2], 10)) / 2)
+          : parseInt(cellVal, 10);
+        if (!Number.isNaN(num) && num >= 1 && num <= 20 && (Boolean(rangeMatch) || String(num) === cellVal.trim())) {
           patch[mappedKey] = num;
           const lIdx = attributeLevels.findIndex((l) => num <= l.maxValue);
           levelsPatch[mappedKey] = lIdx >= 0 ? lIdx : 7;
@@ -492,18 +509,21 @@ export function parsePastedPlayerAttributes(raw: string): {
     }
 
     if (tableRows.length >= 2) {
-      const headers = tableRows[0].map((h) => h.toLowerCase().replace(/[^a-z0-9\s]/g, "").trim());
+      const headers = tableRows[0].map((h) => h.toLowerCase().replace(/[^a-z0-9\s]/g, "").replace(/\s+/g, " ").trim());
       const valRow = tableRows[1];
       let hMatched = 0;
       headers.forEach((h, idx) => {
         const cellVal = valRow[idx] || "";
         const mappedKey =
           PLAYER_ABBR_ALIASES[h] ??
-          entries.find(([, lbl]) => lbl.toLowerCase() === h)?.[0] ??
+          entries.find(([, lbl]) => lbl.toLowerCase().replace(/[^a-z0-9\s]/g, "").replace(/\s+/g, " ").trim() === h)?.[0] ??
           null;
         if (mappedKey && cellVal) {
-          const num = parseInt(cellVal, 10);
-          if (!Number.isNaN(num) && num >= 1 && num <= 20 && String(num) === cellVal.trim()) {
+          const rangeMatch = cellVal.trim().match(/^(20|1[0-9]|[1-9])\s*[-–]\s*(20|1[0-9]|[1-9])$/);
+          const num = rangeMatch
+            ? Math.round((parseInt(rangeMatch[1], 10) + parseInt(rangeMatch[2], 10)) / 2)
+            : parseInt(cellVal, 10);
+          if (!Number.isNaN(num) && num >= 1 && num <= 20 && (Boolean(rangeMatch) || String(num) === cellVal.trim())) {
             patch[mappedKey] = num;
             const lIdx = attributeLevels.findIndex((l) => num <= l.maxValue);
             levelsPatch[mappedKey] = lIdx >= 0 ? lIdx : 7;

@@ -71,48 +71,30 @@ const structuredData = [
 
 export default function Fm27BestCoachesPage() {
   const seoFooter = (
-    <>
-      <Fm27SeoGuide
-        faqGroupId="best-coaches"
-        heading="FM27 5-Star Coaching Categories & Common Questions"
-        table={{
-          caption: "FM27 Top Free-Agent & Club Specialists by Training Zone",
-          headers: ["Training Zone", "Notable Free-Agent Targets (€0 Compensation)", "Top Club-Contracted Specialists"],
-          rows: [
-            ["Defending", "Pepe (5.0★), Daniele Baldini (4.5★), Nélson Morgado (4.5★)", "Giuseppe Baresi (5.0★ · Inter), Mario Cecchi (4.0★)"],
-            ["Possession", "Rodolfo Borrell (4.5★), Gilberto Andrade (4.5★), Jorge Rosário (4.5★)", "Nate Weiss (4.5★ · Stuttgart), Aaron Danks (4.0★)"],
-            ["Attacking", "Rodolfo Borrell (4.5★), Federico Higuaín (4.0★), Graeme Jones (4.0★)", "Augusto Gama (4.5★ · Rio Ave), Steve Holland (4.0★)"],
-            ["Fitness", "Ulf Häfelinger (5.0★), Holger Broich (5.0★), Scott Piri (5.0★)", "Lorenzo Buenaventura (5.0★), Pedro Gómez (5.0★)"],
-            ["Goalkeeping", "Víctor Valdés (4.5★), Adriano Bonaiuti (4.5★), Marco Savorani (4.5★)", "Claudio Filippi (5.0★), José Ramón De La Fuente (5.0★)"],
-            ["Set Pieces", "Daniele Baldini (4.0★), Aaron Briggs (4.0★), Rodrigo Caio (4.0★)", "Nicolas Jover (4.5★ · Arsenal), Aaron Danks (4.5★)"]
-          ]
-        }}
-        faqs={BEST_COACHES_FAQS}
-      />
-      <footer className="iw-micro-foot">
-      <p className="iw-micro-summary">
-        Curated Football Manager 27 database of 321 verified 4.0★–5.0★ specialist coaches and 95 free agents — evaluate custom regens in the{" "}
-        <Link href="/">FM27 Coach Calculator</Link> or read our{" "}
-        <Link href="/fm26-coach-star-ratings-guide">Star Ratings Guide</Link>.
-      </p>
-      <div className="iw-micro-links">
-        <nav aria-label="Footer navigation">
-          <Link href="/">Coach Calculator</Link>
-          <Link href="/fm27-staff-optimizer">Auto-Assign Staff</Link>
-          <Link href="/fm27-staff-calculator">Scout, Physio &amp; HoYD</Link>
-          <Link href="/fm27-personality-calculator">Personality Decoder</Link>
-          <Link href="/fm27-role-calculator">Player Role Fit</Link>
-          <Link href="/fm27-research-lab">Meta &amp; Training Guide</Link>
-          <Link href="/fm27-football-legends">Football Legends (32)</Link>
-          <Link href="/methodology">Methodology</Link>
-          <Link href="/privacy">Privacy</Link>
-        </nav>
-        <span>
-          Unofficial fan-made tool · Not affiliated with Sports Interactive, SEGA, or Football Manager.
-        </span>
-      </div>
-    </footer>
-    </>
+    <Fm27SeoGuide
+      faqGroupId="best-coaches"
+      heading="FM27 5-Star Coaching Categories & Common Questions"
+      table={{
+        caption: "FM27 Top Free-Agent & Club Specialists by Training Zone",
+        headers: ["Training Zone", "Notable Free-Agent Targets (€0 Compensation)", "Top Club-Contracted Specialists"],
+        rows: [
+          ["Defending", "Pepe (5.0★), Daniele Baldini (4.5★), Nélson Morgado (4.5★)", "Giuseppe Baresi (5.0★ · Inter), Mario Cecchi (4.0★)"],
+          ["Possession", "Rodolfo Borrell (4.5★), Gilberto Andrade (4.5★), Jorge Rosário (4.5★)", "Nate Weiss (4.5★ · Stuttgart), Aaron Danks (4.0★)"],
+          ["Attacking", "Rodolfo Borrell (4.5★), Federico Higuaín (4.0★), Graeme Jones (4.0★)", "Augusto Gama (4.5★ · Rio Ave), Steve Holland (4.0★)"],
+          ["Fitness", "Ulf Häfelinger (5.0★), Holger Broich (5.0★), Scott Piri (5.0★)", "Lorenzo Buenaventura (5.0★), Pedro Gómez (5.0★)"],
+          ["Goalkeeping", "Víctor Valdés (4.5★), Adriano Bonaiuti (4.5★), Marco Savorani (4.5★)", "Claudio Filippi (5.0★), José Ramón De La Fuente (5.0★)"],
+          ["Set Pieces", "Daniele Baldini (4.0★), Aaron Briggs (4.0★), Rodrigo Caio (4.0★)", "Nicolas Jover (4.5★ · Arsenal), Aaron Danks (4.5★)"]
+        ]
+      }}
+      faqs={BEST_COACHES_FAQS}
+      summaryNote={
+        <>
+          Curated Football Manager 27 database of 321 verified 4.0★–5.0★ specialist coaches and 95 free agents — evaluate custom regens in the{" "}
+          <Link href="/">FM27 Coach Calculator</Link> or read our{" "}
+          <Link href="/fm26-coach-star-ratings-guide">Star Ratings Guide</Link>.
+        </>
+      }
+    />
   );
 
   return (

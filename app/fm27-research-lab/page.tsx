@@ -1,28 +1,30 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Fm27ResearchLabClient } from "@/components/fm27/Fm27ResearchLabClient";
 import { buildFaqJsonLd, Fm27SeoGuide, type SeoFaqItem } from "@/components/fm27/Fm27SeoGuide";
-import { siteName, siteUrl } from "@/lib/siteMetadata";
+import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Meta Attributes, Weekly Training & 4-Gauge Guide | FM Workbench";
 const pageDescription =
-  "Published Football Manager match-engine attribute findings (220,000+ simulated matches), FM27 Training Intensity setup, and 4-Gauge Tactical guide.";
+  "Published Football Manager match-engine attribute findings (82,700+ simulated league matches), FM27 Training Intensity setup, and 4-Gauge Tactical guide.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
   description: pageDescription,
-  robots: { index: false, follow: true },
   alternates: { canonical: "/fm27-research-lab" },
   openGraph: {
     type: "website",
     url: "/fm27-research-lab",
     siteName,
     title: pageTitle,
-    description: pageDescription
+    description: pageDescription,
+    images: [defaultOgImage]
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: pageTitle,
-    description: pageDescription
+    description: pageDescription,
+    images: [defaultOgImage.url]
   }
 };
 
@@ -89,6 +91,13 @@ export default function Fm27ResearchLabPage() {
         ]
       }}
       faqs={FAQS}
+      summaryNote={
+        <>
+          Synthesizes published controlled Football Manager match-simulation findings (82,700+ league matches) with FM27 Training Intensity bands and the 4-Gauge Tactic Troubleshooter — explore{" "}
+          <Link href="/fm27-in-out-of-possession-roles-guide">Dual-Phase Roles</Link> and{" "}
+          <Link href="/fm27-free-agent-coaches-guide">Free Agent Staff</Link>.
+        </>
+      }
     />
   );
 

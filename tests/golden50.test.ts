@@ -509,4 +509,40 @@ describe("50 Golden FM27 Game-Truth Scenarios", () => {
       sportsScience: 4
     });
   });
+
+  it("52. Quoted CSV multi-tag Media Handling, Fairly-Professional substring safety, HoYD Balanced/weak-formation logic & GK paren headers", () => {
+    const csv = [
+      "Name,Age,Personality,Media Handling Style,Det",
+      'Mateo Rossi,16,Spirited,"Evasive, Unflappable",15',
+      "Sam Carter,17,Fairly Professional (Squad),Media friendly,12"
+    ].join("\n");
+    const parsed = parseYouthIntakeHtmlOrTsv(csv);
+    expect(parsed.rows.length).toBe(2);
+    const mateo = parsed.rows.find((r) => r.name === "Mateo Rossi")!;
+    expect(mateo.mediaLabel).toContain("Evasive");
+    expect(mateo.mediaLabel).toContain("Unflappable");
+    expect(mateo.proRange).toEqual([15, 17]);
+    const sam = parsed.rows.find((r) => r.name === "Sam Carter")!;
+    expect(sam.personalityLabel).toBe("Fairly Professional");
+    expect(sam.mediaLabel).toContain("Media-friendly");
+
+    // Weak-stat HoYD with mismatched formation must not say "Strong attributes"
+    const weakHoyd = mkBackroom(8, 2);
+    const evWeak = evaluateAllBackroomRoles(weakHoyd.nums, "nums", weakHoyd.lvls, "model_citizen", "foreign", false).find((r) => r.role.id === "hoyd")!;
+    expect(evWeak.verdict).toBe("Avoid — Weak Key Stats");
+    expect(evWeak.summaryLine).not.toContain("Strong attributes");
+
+    // Balanced HoYD with 19s caps at Strong First-Team Staff rather than World-Class Hire
+    const balHoyd = mkBackroom(19, 6);
+    const evBal = evaluateAllBackroomRoles(balHoyd.nums, "nums", balHoyd.lvls, "balanced", "foreign", true).find((r) => r.role.id === "hoyd")!;
+    expect(evBal.verdict).toBe("Strong First-Team Staff");
+
+    // GK parenthesized headers & unscouted range midpoint
+    const gkTsv = "Name\tPunching (Tendency)\tRushing Out (Tendency)\tReflexes\nDiogo Costa\t12-14\t16\t18";
+    const sq = parseSquadHtmlPlayers(gkTsv);
+    expect(sq.length).toBe(1);
+    expect(sq[0].patch.punching).toBe(13);
+    expect(sq[0].patch.rushingOut).toBe(16);
+    expect(sq[0].patch.reflexes).toBe(18);
+  });
 });

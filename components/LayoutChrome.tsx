@@ -44,6 +44,13 @@ export function LayoutChrome({ children }: { children: React.ReactNode }) {
   if (cleanPath === "/methodology") activeNav = "methodology";
   else if (cleanPath === "/fm26-staff-attributes-explained") activeNav = "attributes";
   else if (cleanPath === "/fm26-coach-star-ratings-guide") activeNav = "starguide";
+  else if (cleanPath === "/fm27-free-agent-coaches-guide") activeNav = "freeagentguide";
+  else if (cleanPath === "/fm27-player-personalities-mentoring-guide") activeNav = "mentoringguide";
+  else if (cleanPath === "/fm27-in-out-of-possession-roles-guide") activeNav = "rolesguide";
+  else if (cleanPath === "/fm27-hoyd-youth-intake-scouting-guide") activeNav = "hoydguide";
+  else if (cleanPath === "/about") activeNav = "about";
+  else if (cleanPath === "/contact") activeNav = "contact";
+  else if (cleanPath === "/privacy") activeNav = "privacy";
 
   return (
     <Fm27Shell

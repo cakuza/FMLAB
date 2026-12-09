@@ -17,6 +17,7 @@ export interface Fm27SeoGuideProps {
   table: SeoTableSpec;
   faqs: SeoFaqItem[];
   faqGroupId: string;
+  summaryNote?: React.ReactNode;
 }
 
 export function buildFaqJsonLd(faqs: SeoFaqItem[]) {
@@ -38,7 +39,8 @@ export function Fm27SeoGuide({
   heading,
   table,
   faqs,
-  faqGroupId
+  faqGroupId,
+  summaryNote
 }: Fm27SeoGuideProps) {
   return (
     <article className="iw-seo-editorial" aria-labelledby={`${faqGroupId}-main-h2`}>
@@ -95,6 +97,7 @@ export function Fm27SeoGuide({
       </div>
 
       <footer className="iw-micro-foot">
+        {summaryNote && <p className="iw-micro-summary">{summaryNote}</p>}
         <div className="iw-micro-links">
           <nav aria-label="Footer navigation">
             <Link href="/">Coach Calculator</Link>
@@ -106,7 +109,9 @@ export function Fm27SeoGuide({
             <Link href="/fm27-best-coaches">Best Coaches (321)</Link>
             <Link href="/fm27-football-legends">Football Legends (32)</Link>
             <Link href="/methodology">Methodology</Link>
+            <Link href="/about">About</Link>
             <Link href="/privacy">Privacy</Link>
+            <Link href="/contact">Contact</Link>
           </nav>
           <span>Unofficial fan-made tool · Not affiliated with Sports Interactive, SEGA, or Football Manager.</span>
         </div>

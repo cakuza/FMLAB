@@ -83,22 +83,27 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
   useEffect(() => {
     const prefs = safeReadPrefs();
     if (prefs.theme === "light") setTheme("light");
-    try {
-      const h = window.location.hash || "";
-      if (h.includes("pers=")) {
-        const params = new URLSearchParams(h.slice(1));
-        const pId = params.get("pers");
-        const found = pId ? PERSONALITIES.find((x) => x.id === pId) : undefined;
-        if (found) {
-          setPersonalityId(found.id);
-          setMediaStyles([]);
-          if (found.minAge23) setAge23Plus(true);
-          if (found.newgenOnly) setIsNewgen(true);
+    const syncFromHash = () => {
+      try {
+        const h = window.location.hash || "";
+        if (h.includes("pers=")) {
+          const params = new URLSearchParams(h.slice(1));
+          const pId = params.get("pers");
+          const found = pId ? PERSONALITIES.find((x) => x.id === pId) : undefined;
+          if (found) {
+            setPersonalityId(found.id);
+            setMediaStyles([]);
+            if (found.minAge23) setAge23Plus(true);
+            if (found.newgenOnly) setIsNewgen(true);
+          }
         }
+      } catch {
+        // ignore hash errors
       }
-    } catch {
-      // ignore hash errors
-    }
+    };
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
   }, []);
 
   const showToast = (msg: string) => {
@@ -337,6 +342,7 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                     showToast(`Decoded ${f.name}`);
                   };
                   reader.readAsText(f);
+                  e.target.value = "";
                 }}
               />
               <button
@@ -405,6 +411,11 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                       </td>
                       <td style={{ fontSize: "0.78125rem", color: "var(--ink-2)" }}>
                         <strong>{r.personalityLabel}</strong> · {r.mediaLabel}
+                        {!r.valid && (
+                          <span style={{ marginLeft: 6, fontSize: "0.6875rem", color: "var(--danger-ink)", fontWeight: 600 }}>
+                            (Check tag combo)
+                          </span>
+                        )}
                       </td>
                       <td className="tabular">
                         <strong
@@ -473,33 +484,49 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
             </div>
           </div>
 
-          <div className="iw-pers-grid">
-            {filteredPersonalities.map((p) => {
-              const isSel = p.id === personalityId;
-              const dotColor =
-                p.tier === "elite"
-                  ? "var(--accent-ink)"
-                  : p.tier === "positive"
-                  ? "var(--info-ink)"
-                  : p.tier === "warning"
-                  ? "var(--danger-ink)"
-                  : "var(--ink-4)";
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => selectPersonality(p.id)}
-                  className={`iw-pers-pill ${isSel ? "is-active" : ""}`}
-                  title={p.summary}
-                >
-                  <span className="iw-pers-dot" style={{ background: dotColor }} />
-                  <span className="iw-pers-lbl">{p.label}</span>
-                  {p.newgenOnly && <span className="iw-pers-tag">Regen</span>}
-                  {p.minAge23 && <span className="iw-pers-tag">23+</span>}
-                </button>
-              );
-            })}
-          </div>
+          {filteredPersonalities.length === 0 ? (
+            <div style={{ padding: "12px 14px", borderRadius: 10, border: "1px solid var(--line)", fontSize: "0.8125rem", color: "var(--ink-3)", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+              <span>No matching personalities for &ldquo;{persSearch}&rdquo;.</span>
+              <button
+                type="button"
+                className="iw-reset-btn"
+                onClick={() => {
+                  setPersSearch("");
+                  setTierFilter("all");
+                }}
+              >
+                Clear Filter
+              </button>
+            </div>
+          ) : (
+            <div className="iw-pers-grid">
+              {filteredPersonalities.map((p) => {
+                const isSel = p.id === personalityId;
+                const dotColor =
+                  p.tier === "elite"
+                    ? "var(--accent-ink)"
+                    : p.tier === "positive"
+                    ? "var(--info-ink)"
+                    : p.tier === "warning"
+                    ? "var(--danger-ink)"
+                    : "var(--ink-4)";
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => selectPersonality(p.id)}
+                    className={`iw-pers-pill ${isSel ? "is-active" : ""}`}
+                    title={p.summary}
+                  >
+                    <span className="iw-pers-dot" style={{ background: dotColor }} />
+                    <span className="iw-pers-lbl">{p.label}</span>
+                    {p.newgenOnly && <span className="iw-pers-tag">Regen</span>}
+                    {p.minAge23 && <span className="iw-pers-tag">23+</span>}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {/* 2. Media Handling Style Multi-Select */}
           <div className="iw-sec-head" style={{ marginTop: 16 }}>

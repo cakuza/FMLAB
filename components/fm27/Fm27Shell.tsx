@@ -31,6 +31,13 @@ export type Fm27ActiveNav =
   | "methodology"
   | "attributes"
   | "starguide"
+  | "freeagentguide"
+  | "mentoringguide"
+  | "rolesguide"
+  | "hoydguide"
+  | "about"
+  | "contact"
+  | "privacy"
   | "info";
 
 const PREFS_KEY = "fmwb_fm27_prefs_v1";
@@ -71,12 +78,10 @@ export function safeWriteShortlist(ids: string[]) {
 }
 
 export function copyPlainText(txt: string) {
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).catch(() => {});
-    } else {
+  const fallbackCopy = (val: string) => {
+    try {
       const ta = document.createElement("textarea");
-      ta.value = txt;
+      ta.value = val;
       ta.style.position = "fixed";
       ta.style.opacity = "0";
       document.body.appendChild(ta);
@@ -87,9 +92,18 @@ export function copyPlainText(txt: string) {
         // ignore
       }
       document.body.removeChild(ta);
+    } catch {
+      // ignore
+    }
+  };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).catch(() => fallbackCopy(txt));
+    } else {
+      fallbackCopy(txt);
     }
   } catch {
-    // ignore
+    fallbackCopy(txt);
   }
 }
 
@@ -383,14 +397,46 @@ export function Fm27Shell({
             </nav>
 
             <div className="iw-rail-footer">
-              <div className="iw-rail-lbl">Reference</div>
+              <div className="iw-rail-lbl">Guides &amp; Reference</div>
               <Link
-                href="/methodology"
-                className={`iw-rail-item ${activeNav === "methodology" ? "is-active" : ""}`}
-                aria-current={activeNav === "methodology" ? "page" : undefined}
-                style={{ fontSize: 12.5, color: activeNav === "methodology" ? "var(--ink-1)" : "var(--ink-3)" }}
+                href="/fm27-free-agent-coaches-guide"
+                className={`iw-rail-item ${activeNav === "freeagentguide" ? "is-active" : ""}`}
+                aria-current={activeNav === "freeagentguide" ? "page" : undefined}
+                style={{ fontSize: 12.5, color: activeNav === "freeagentguide" ? "var(--ink-1)" : "var(--ink-3)" }}
               >
-                <span>Methodology</span>
+                <span>Free Agent Staff Guide</span>
+              </Link>
+              <Link
+                href="/fm27-player-personalities-mentoring-guide"
+                className={`iw-rail-item ${activeNav === "mentoringguide" ? "is-active" : ""}`}
+                aria-current={activeNav === "mentoringguide" ? "page" : undefined}
+                style={{ fontSize: 12.5, color: activeNav === "mentoringguide" ? "var(--ink-1)" : "var(--ink-3)" }}
+              >
+                <span>Personalities &amp; Mentoring</span>
+              </Link>
+              <Link
+                href="/fm27-in-out-of-possession-roles-guide"
+                className={`iw-rail-item ${activeNav === "rolesguide" ? "is-active" : ""}`}
+                aria-current={activeNav === "rolesguide" ? "page" : undefined}
+                style={{ fontSize: 12.5, color: activeNav === "rolesguide" ? "var(--ink-1)" : "var(--ink-3)" }}
+              >
+                <span>Dual-Phase Roles Guide</span>
+              </Link>
+              <Link
+                href="/fm27-hoyd-youth-intake-scouting-guide"
+                className={`iw-rail-item ${activeNav === "hoydguide" ? "is-active" : ""}`}
+                aria-current={activeNav === "hoydguide" ? "page" : undefined}
+                style={{ fontSize: 12.5, color: activeNav === "hoydguide" ? "var(--ink-1)" : "var(--ink-3)" }}
+              >
+                <span>HoYD &amp; Scouting Guide</span>
+              </Link>
+              <Link
+                href="/fm26-coach-star-ratings-guide"
+                className={`iw-rail-item ${activeNav === "starguide" ? "is-active" : ""}`}
+                aria-current={activeNav === "starguide" ? "page" : undefined}
+                style={{ fontSize: 12.5, color: activeNav === "starguide" ? "var(--ink-1)" : "var(--ink-3)" }}
+              >
+                <span>Star Ratings Guide</span>
               </Link>
               <Link
                 href="/fm26-staff-attributes-explained"
@@ -401,12 +447,12 @@ export function Fm27Shell({
                 <span>Attributes Guide</span>
               </Link>
               <Link
-                href="/fm26-coach-star-ratings-guide"
-                className={`iw-rail-item ${activeNav === "starguide" ? "is-active" : ""}`}
-                aria-current={activeNav === "starguide" ? "page" : undefined}
-                style={{ fontSize: 12.5, color: activeNav === "starguide" ? "var(--ink-1)" : "var(--ink-3)" }}
+                href="/methodology"
+                className={`iw-rail-item ${activeNav === "methodology" ? "is-active" : ""}`}
+                aria-current={activeNav === "methodology" ? "page" : undefined}
+                style={{ fontSize: 12.5, color: activeNav === "methodology" ? "var(--ink-1)" : "var(--ink-3)" }}
               >
-                <span>Star Ratings Guide</span>
+                <span>Methodology</span>
               </Link>
             </div>
           </aside>

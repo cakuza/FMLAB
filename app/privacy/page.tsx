@@ -1,20 +1,27 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { siteUrl } from "@/lib/siteMetadata";
+import { defaultOgImage, siteUrl } from "@/lib/siteMetadata";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "Privacy policy for FM Workbench — what data is collected, how it is used, and how advertising and cookies work.",
+  description: "Privacy policy for FM Workbench — what data is collected, how local browser tools work, and how Google AdSense advertising and cookies operate.",
   alternates: { canonical: "/privacy" },
   openGraph: {
     type: "website",
     url: `${siteUrl}/privacy`,
     title: "Privacy Policy | FM Workbench",
-    description: "Privacy policy for FM Workbench."
+    description: "Privacy policy for FM Workbench — local browser tools, cookies, and Google AdSense disclosures.",
+    images: [defaultOgImage]
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Privacy Policy | FM Workbench",
+    description: "Privacy policy for FM Workbench — local browser tools, cookies, and Google AdSense disclosures.",
+    images: [defaultOgImage.url]
   }
 };
 
-const LAST_UPDATED = "13 June 2026";
+const LAST_UPDATED = "9 December 2026";
 
 export default function PrivacyPage() {
   return (
@@ -66,8 +73,14 @@ export default function PrivacyPage() {
           opt out of personalised advertising by visiting{" "}
           <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer">
             Google Ads Settings
+          </a>{" "}
+          or opt out of third-party vendor cookies for personalised advertising at{" "}
+          <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">
+            aboutads.info
           </a>
-          .
+          . Visitors in the European Economic Area (EEA), the UK, and Switzerland are
+          presented with applicable consent choices where required under Google&apos;s EU User
+          Consent Policy.
         </p>
         <p>
           For more information on how Google uses data when you visit sites that use
@@ -80,9 +93,10 @@ export default function PrivacyPage() {
 
         <h2>Cookies</h2>
         <p>
-          FM Workbench itself does not set any first-party cookies. Google AdSense and
-          any ad-serving partners may set third-party cookies for advertising purposes as
-          described above.
+          FM Workbench itself does not set any first-party tracking cookies. Google AdSense
+          and certified ad-serving partners may set third-party cookies or read local
+          identifiers for ad delivery, frequency capping, fraud prevention, and measurement
+          as described above.
         </p>
 
         <h2>Third-party services</h2>
@@ -127,7 +141,8 @@ export default function PrivacyPage() {
 
         <h2>Contact</h2>
         <p>
-          For privacy questions, use the contact form on the{" "}
+          For privacy questions or data inquiries, email us directly at{" "}
+          <a href="mailto:contact@fmworkbench.com">contact@fmworkbench.com</a> or see our{" "}
           <Link href="/contact">Contact page</Link>.
         </p>
 

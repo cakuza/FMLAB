@@ -681,6 +681,17 @@ export function buildStaffMemberFromDbCoach(entry: QuickCoachEntry): ImportedSta
         built.ratings[cid] = { stars: st, score: Math.round(st * 60) };
       }
     }
+    let bestRole = built.bestRole;
+    let bestStars = 0;
+    for (const cid of built.allowedCategories) {
+      const r = built.ratings[cid];
+      if (r && r.stars > bestStars) {
+        bestStars = r.stars;
+        bestRole = cid;
+      }
+    }
+    built.bestRole = bestRole;
+    built.bestStars = bestStars || built.bestStars;
     return built;
   }
 
@@ -732,9 +743,25 @@ export function parseFmStaffHtmlOrTsv(input: string): {
       if (parsedRow.some(Boolean)) rows.push(parsedRow);
     }
   } else {
+    const splitCsvLine = (line: string): string[] => {
+      if (line.includes("\t")) return line.split("\t").map((c) => c.trim());
+      const cells: string[] = [];
+      let cur = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') inQuotes = !inQuotes;
+        else if (ch === "," && !inQuotes) {
+          cells.push(cur.trim());
+          cur = "";
+        } else cur += ch;
+      }
+      cells.push(cur.trim());
+      return cells;
+    };
     rows = trimmed
       .split(/\r?\n/)
-      .map((line) => (line.includes("\t") ? line.split("\t") : line.split(",")).map((c) => c.trim()))
+      .map(splitCsvLine)
       .filter((r) => r.some(Boolean));
   }
 

@@ -621,9 +621,28 @@ export function parseYouthIntakeHtmlOrTsv(raw: string): {
       if (parsed.some(Boolean)) tableRows.push(parsed);
     }
   } else {
+    const splitCsvLine = (line: string): string[] => {
+      if (line.includes("\t")) return line.split("\t").map((c) => c.trim());
+      const cells: string[] = [];
+      let cur = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          cells.push(cur.trim());
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      cells.push(cur.trim());
+      return cells;
+    };
     tableRows = trimmed
       .split(/\r?\n/)
-      .map((l) => (l.includes("\t") ? l.split("\t") : l.split(",")).map((c) => c.trim()))
+      .map(splitCsvLine)
       .filter((r) => r.some(Boolean));
   }
 
@@ -656,6 +675,7 @@ export function parseYouthIntakeHtmlOrTsv(raw: string): {
     return { rows: [], error: "No 'Personality' column found. Include Personality & Media Handling Style columns in your table." };
   }
 
+  const sortedPersByLen = [...PERSONALITIES].sort((a, b) => b.label.length - a.label.length);
   const out: DecodedIntakeRow[] = [];
   for (let r = hIdx + 1; r < tableRows.length; r++) {
     const row = tableRows[r];
@@ -664,13 +684,14 @@ export function parseYouthIntakeHtmlOrTsv(raw: string): {
 
     const exactDef =
       PERSONALITIES.find((p) => p.label.toLowerCase() === pRaw) ||
-      PERSONALITIES.find((p) => pRaw.includes(p.label.toLowerCase()));
+      sortedPersByLen.find((p) => pRaw.includes(p.label.toLowerCase()));
     const pDef = exactDef || PERSONALITIES.find((p) => p.id === "balanced")!;
 
-    const mRaw = mhsCol >= 0 ? (row[mhsCol] || "").toLowerCase() : "";
+    const mRaw = mhsCol >= 0 ? (row[mhsCol] || "").toLowerCase().replace(/-/g, " ").replace(/\s+/g, " ") : "";
     const matchedMhs: MediaHandlingId[] = [];
     for (const m of MEDIA_HANDLING_STYLES) {
-      if (mRaw.includes(m.label.toLowerCase())) matchedMhs.push(m.id);
+      const mNorm = m.label.toLowerCase().replace(/-/g, " ").replace(/\s+/g, " ");
+      if (mRaw.includes(mNorm)) matchedMhs.push(m.id);
     }
 
     const ageNum = ageCol >= 0 ? parseInt(row[ageCol] || "16", 10) || 16 : 16;

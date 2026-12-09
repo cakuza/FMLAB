@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Fm27PlayerRoleClient } from "@/components/fm27/Fm27PlayerRoleClient";
 import { buildFaqJsonLd, Fm27SeoGuide, type SeoFaqItem } from "@/components/fm27/Fm27SeoGuide";
-import { siteName, siteUrl } from "@/lib/siteMetadata";
+import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Role Calculator — Dual-Phase In & Out of Possession Fit | FM Workbench";
 const pageDescription =
@@ -10,19 +11,20 @@ const pageDescription =
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
   description: pageDescription,
-  robots: { index: false, follow: true },
   alternates: { canonical: "/fm27-role-calculator" },
   openGraph: {
     type: "website",
     url: "/fm27-role-calculator",
     siteName,
     title: pageTitle,
-    description: pageDescription
+    description: pageDescription,
+    images: [defaultOgImage]
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: pageTitle,
-    description: pageDescription
+    description: pageDescription,
+    images: [defaultOgImage.url]
   }
 };
 
@@ -93,6 +95,12 @@ export default function Fm27RoleCalculatorPage() {
         ]
       }}
       faqs={FAQS}
+      summaryNote={
+        <>
+          Scores player attributes across all 40 In-Possession and 39 Out-of-Possession roles on Football Manager&apos;s authentic 1–20 Key &amp; Preferable scale — read our{" "}
+          <Link href="/fm27-in-out-of-possession-roles-guide">FM27 Dual-Phase Roles Guide</Link> for rest-defence and retraining pairings.
+        </>
+      }
     />
   );
 
