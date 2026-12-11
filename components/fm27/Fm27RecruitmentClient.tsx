@@ -11,9 +11,8 @@ import {
   type Fm27FreeAgentRecord,
   type Fm27WonderkidRecord,
   type FreeAgentWindow,
-  type PosGroup,
-  type WonderkidBudgetTier,
-  type WonderkidPosSlot
+  type PlayerPosSlot,
+  type WonderkidBudgetTier
 } from "@/lib/fm27RecruitmentData";
 import { FM27_DUAL_ROLES, type PlayerPosGroup } from "@/lib/fm27PlayerRoles";
 import { stripAccents } from "@/lib/fm27StaffOptimizer";
@@ -24,6 +23,7 @@ import {
   type Fm27ActiveNav,
   safeReadPrefs,
   safeReadRecSaved,
+  safeReadShortlist,
   safeWritePrefs,
   safeWriteRecSaved
 } from "./Fm27Shell";
@@ -36,11 +36,25 @@ function initials(name: string): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-function inferRoleCalcHref(posStr: string, roleName: string): string {
+function matchesPosSlot(posStr: string, primarySlot: PlayerPosSlot, filterSlot: "ALL" | PlayerPosSlot): boolean {
+  if (filterSlot === "ALL") return true;
+  if (primarySlot === filterSlot) return true;
+  const p = posStr.toUpperCase();
+  if (filterSlot === "GK") return p.includes("GK");
+  if (filterSlot === "CB") return p.includes("D (C)") || p.includes("D (RC)") || p.includes("D (LC)");
+  if (filterSlot === "FB") return p.includes("WB") || p.includes("D (L)") || p.includes("D (R)") || p.includes("D (RL)");
+  if (filterSlot === "DM_CM") return p.includes("DM") || p.includes("M (C)");
+  if (filterSlot === "AM_W") return p.includes("AM (") || p.includes("M (L)") || p.includes("M (R)");
+  if (filterSlot === "ST") return p.includes("ST");
+  return false;
+}
+
+function inferRoleCalcHref(posStr: string, roleName: string, playerName: string): string {
   const ipRoles = FM27_DUAL_ROLES.filter((r) => r.phase === "ip" && r.name === roleName);
+  const encName = encodeURIComponent(playerName);
   if (ipRoles.length === 0) return "/fm27-role-calculator";
   if (ipRoles.length === 1) {
-    return `/fm27-role-calculator#pos=${ipRoles[0].pos}&role=${ipRoles[0].id}&phase=ip`;
+    return `/fm27-role-calculator#pos=${ipRoles[0].pos}&role=${ipRoles[0].id}&phase=ip&template=1&player=${encName}`;
   }
   const pUpper = posStr.toUpperCase();
   const preferredOrder: PlayerPosGroup[] = [];
@@ -57,9 +71,50 @@ function inferRoleCalcHref(posStr: string, roleName: string): string {
 
   for (const pref of preferredOrder) {
     const found = ipRoles.find((r) => r.pos === pref);
-    if (found) return `/fm27-role-calculator#pos=${found.pos}&role=${found.id}&phase=ip`;
+    if (found) {
+      return `/fm27-role-calculator#pos=${found.pos}&role=${found.id}&phase=ip&template=1&player=${encName}`;
+    }
   }
-  return `/fm27-role-calculator#pos=${ipRoles[0].pos}&role=${ipRoles[0].id}&phase=ip`;
+  return `/fm27-role-calculator#pos=${ipRoles[0].pos}&role=${ipRoles[0].id}&phase=ip&template=1&player=${encName}`;
+}
+
+function buildBackroomCheckerHref(s: Fm27BackroomRecord): string {
+  const params = new URLSearchParams();
+  params.set("role", s.checkerRoleId);
+  params.set("name", s.name);
+
+  for (const kb of s.keyBands) {
+    if (kb.shortLabel === "Youth Work") params.set("wwy", kb.band);
+    else if (kb.shortLabel === "Judge Ability") params.set("jpa", kb.band);
+    else if (kb.shortLabel === "Judge Potential") params.set("jpp", kb.band);
+    else if (kb.shortLabel === "Adaptability") {
+      params.set("adaptability", kb.band);
+      // If non-roaming scout has Average/Competent/Good adaptability, default checker to domestic/known-region mode
+      if (s.dept === "scout") {
+        const isHighAda = kb.band === "Elite" || kb.band === "Outstanding" || kb.band === "Very Good";
+        params.set("scoutMode", isHighAda ? "foreign" : "domestic");
+      }
+    } else if (kb.shortLabel === "Physiotherapy") params.set("physiotherapy", kb.band);
+    else if (kb.shortLabel === "Sports Sci") params.set("sportsScience", kb.band);
+  }
+
+  if (s.dept === "hoyd" && s.personality) {
+    if (s.personality === "Model Citizen" || s.personality === "Model Professional") {
+      params.set("pers", "model_citizen");
+    } else if (
+      s.personality === "Resolute" ||
+      s.personality === "Professional" ||
+      s.personality === "Fairly Professional"
+    ) {
+      params.set("pers", "professional");
+    } else if (s.personality === "Perfectionist") {
+      params.set("pers", "perfectionist");
+    } else {
+      params.set("pers", "balanced");
+    }
+  }
+
+  return `/fm27-staff-calculator#${params.toString()}`;
 }
 
 export function Fm27RecruitmentClient({
@@ -75,14 +130,15 @@ export function Fm27RecruitmentClient({
   const [period, setPeriod] = useState<"wk" | "yr">("wk");
   const [curr, setCurr] = useState<"GBP" | "EUR">("GBP");
   const [savedIds, setSavedIds] = useState<string[]>([]);
+  const [coachSavedCount, setCoachSavedCount] = useState<number>(0);
   const [savedOnly, setSavedOnly] = useState(false);
   const [q, setQ] = useState("");
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
-  // Free Agents state — defaults to "free_now" (40 unattached Day-1 free agents so Benzema & Mahrez lead Row #1!)
+  // Free Agents state — defaults to "free_now" (42 verified unattached Day-1 free agents so Benzema & Mahrez lead Row #1)
   const [faWindow, setFaWindow] = useState<FaWindowFilter>("free_now");
-  const [faPos, setFaPos] = useState<"ALL" | PosGroup>("ALL");
+  const [faPos, setFaPos] = useState<"ALL" | PlayerPosSlot>("ALL");
   const [faUnder27, setFaUnder27] = useState(false);
   const [faLowWage, setFaLowWage] = useState(false);
   const [faHideRet, setFaHideRet] = useState(false);
@@ -91,17 +147,19 @@ export function Fm27RecruitmentClient({
 
   // Wonderkids state
   const [wkTier, setWkTier] = useState<"all" | WonderkidBudgetTier>("all");
-  const [wkPos, setWkPos] = useState<"ALL" | WonderkidPosSlot>("ALL");
+  const [wkPos, setWkPos] = useState<"ALL" | PlayerPosSlot>("ALL");
+  const [wkSub5M, setWkSub5M] = useState(false);
   const [wkNoGiants, setWkNoGiants] = useState(false);
   const [wkU17, setWkU17] = useState(false);
   const [wk180, setWk180] = useState(false);
   const [wkReady, setWkReady] = useState(false);
-  const [wkSort, setWkSort] = useState<"pa_desc" | "ca_desc" | "wage_asc" | "age_asc">("pa_desc");
+  const [wkSort, setWkSort] = useState<"pa_desc" | "ask_asc" | "ca_desc" | "wage_asc" | "age_asc">("pa_desc");
   const [activeWk, setActiveWk] = useState<Fm27WonderkidRecord | null>(null);
 
   // Backroom state
   const [brDept, setBrDept] = useState<"all" | BackroomDept>("all");
   const [brFreeOnly, setBrFreeOnly] = useState(false);
+  const [brMidRepOk, setBrMidRepOk] = useState(false);
   const [brElitePers, setBrElitePers] = useState(false);
   const [brRoamingOnly, setBrRoamingOnly] = useState(false);
   const [brMedSub, setBrMedSub] = useState<"all" | "physio" | "scientist">("all");
@@ -134,21 +192,24 @@ export function Fm27RecruitmentClient({
       setPeriod(prefs.wagePeriod === "yr" ? "yr" : "wk");
       setCurr(prefs.currency === "EUR" ? "EUR" : "GBP");
     };
-    const syncSaved = () => setSavedIds(safeReadRecSaved());
+    const syncSaved = () => {
+      setSavedIds(safeReadRecSaved());
+      setCoachSavedCount(safeReadShortlist().length);
+    };
 
     syncPrefs();
     syncSaved();
 
-    const applyHashQuery = (rawHash?: string) => {
+    const applyHashQuery = (rawInput?: string) => {
       try {
-        const h = (typeof rawHash === "string" ? rawHash : window.location.hash || "").replace(/^#/, "");
+        const raw = typeof rawInput === "string" ? rawInput : window.location.hash || "";
+        const h = raw.includes("#") ? raw.split("#")[1] || "" : raw.replace(/^#/, "");
         if (h.includes("q=")) {
           const hp = new URLSearchParams(h);
           const qp = hp.get("q");
           if (qp) {
             setQ(qp);
             setSavedOnly(false);
-            // Expand window/tier/dept so Command Palette jump always reveals the selected target
             setFaWindow("all");
             setFaPos("ALL");
             setFaUnder27(false);
@@ -156,12 +217,14 @@ export function Fm27RecruitmentClient({
             setFaHideRet(false);
             setWkTier("all");
             setWkPos("ALL");
+            setWkSub5M(false);
             setWkNoGiants(false);
             setWkU17(false);
             setWk180(false);
             setWkReady(false);
             setBrDept("all");
             setBrFreeOnly(false);
+            setBrMidRepOk(false);
             setBrElitePers(false);
             setBrRoamingOnly(false);
             setBrMedSub("all");
@@ -174,8 +237,9 @@ export function Fm27RecruitmentClient({
 
     const onHashChange = () => applyHashQuery();
     const onCmdkJump = (ev: Event) => {
-      const detail = (ev as CustomEvent<{ hash?: string }>).detail;
-      applyHashQuery(detail?.hash);
+      const detail = (ev as CustomEvent).detail;
+      if (typeof detail === "string") applyHashQuery(detail);
+      else if (detail?.hash) applyHashQuery(detail.hash);
     };
 
     applyHashQuery();
@@ -208,57 +272,48 @@ export function Fm27RecruitmentClient({
     const next = exists ? savedIds.filter((x) => x !== id) : [...savedIds, id];
     setSavedIds(next);
     safeWriteRecSaved(next);
-    showToast(exists ? `Removed "${name}" from saved targets` : `Saved "${name}" to shortlist`);
+    showToast(exists ? `Removed "${name}" from Saved Shortlist` : `Saved "${name}" to Shortlist`);
   };
 
-  const fmtWage = (wageK: number, isFree: boolean, age?: number) => {
-    if (isFree) {
-      return <span style={{ color: "var(--accent-ink)", fontWeight: 600, fontSize: 12.5 }}>Free</span>;
-    }
-    if (!wageK || wageK <= 0) {
-      return (
-        <span style={{ color: "var(--ink-4)", fontSize: 12 }}>
-          {typeof age === "number" && age <= 20 ? "Youth" : "Unlisted"}
-        </span>
-      );
-    }
-    const sym = curr === "EUR" ? "€" : "£";
-    const rate = curr === "EUR" ? 1.17 : 1;
+  const sym = curr === "EUR" ? "€" : "£";
+  const rate = curr === "EUR" ? 1.17 : 1;
+
+  const fmtSingleWageText = (wageK: number): string => {
     if (period === "yr") {
       const y = wageK * 52 * rate;
-      return y >= 1000 ? (
-        <span className="tabular" style={{ fontWeight: 600 }}>
-          {sym}
-          {(y / 1000).toFixed(2)}M
-          <span style={{ color: "var(--ink-3)", fontSize: 11, fontWeight: 400 }}>/yr</span>
-        </span>
-      ) : (
-        <span className="tabular" style={{ fontWeight: 600 }}>
-          {sym}
-          {Math.round(y)}k
-          <span style={{ color: "var(--ink-3)", fontSize: 11, fontWeight: 400 }}>/yr</span>
-        </span>
-      );
+      return y >= 1000 ? `${sym}${(y / 1000).toFixed(2)}M/yr` : `${sym}${Math.round(y)}k/yr`;
     }
     const w = wageK * rate;
-    if (w < 1) {
-      const exact = Math.round(w * 1000);
-      return (
-        <span className="tabular" style={{ fontWeight: 600 }}>
-          {sym}
-          {exact}
-          <span style={{ color: "var(--ink-3)", fontSize: 11, fontWeight: 400 }}>/wk</span>
-        </span>
-      );
-    }
+    if (w < 1) return `${sym}${Math.round(w * 1000)}/wk`;
     const numStr = w >= 20 ? w.toFixed(1).replace(/\.0$/, "") : w.toFixed(2).replace(/\.00$/, "");
-    return (
-      <span className="tabular" style={{ fontWeight: 600 }}>
-        {sym}
-        {numStr}k
-        <span style={{ color: "var(--ink-3)", fontSize: 11, fontWeight: 400 }}>/wk</span>
-      </span>
-    );
+    return `${sym}${numStr}k/wk`;
+  };
+
+  const fmtFreeAgentWageText = (p: Fm27FreeAgentRecord): string => {
+    if (p.club === "Free Agent") {
+      if (p.estWageMinK && p.estWageMaxK) {
+        if (period === "yr") {
+          const y1 = (p.estWageMinK * 52 * rate) / 1000;
+          const y2 = (p.estWageMaxK * 52 * rate) / 1000;
+          if (y2 >= 1) return `~${sym}${y1.toFixed(1)}M–${sym}${y2.toFixed(1)}M/yr`;
+          return `~${sym}${Math.round(y1 * 1000)}k–${sym}${Math.round(y2 * 1000)}k/yr`;
+        }
+        const w1 = Math.round(p.estWageMinK * rate * 10) / 10;
+        const w2 = Math.round(p.estWageMaxK * rate * 10) / 10;
+        return `~${sym}${w1}k–${w2}k/wk`;
+      }
+      return "Negotiable";
+    }
+    if (!p.wageK || p.wageK <= 0) return "Unlisted";
+    return fmtSingleWageText(p.wageK);
+  };
+
+  const fmtAskingFeeText = (p: Fm27WonderkidRecord): string => {
+    if (p.club === "Free Agent" || p.askMaxM <= 0) return `${sym}0 Free`;
+    const lo = p.askMinM * rate;
+    const hi = p.askMaxM * rate;
+    const fmtM = (v: number) => (v < 1 ? `${sym}${Math.round(v * 100) * 10}k` : v >= 15 ? `${sym}${Math.round(v)}M` : `${sym}${v.toFixed(1).replace(/\.0$/, "")}M`);
+    return `${fmtM(lo)}–${fmtM(hi)}`;
   };
 
   const qNorm = stripAccents(q.trim());
@@ -271,16 +326,19 @@ export function Fm27RecruitmentClient({
       } else if (faWindow !== "all" && p.window !== faWindow) {
         return false;
       }
-      if (faPos !== "ALL" && !p.posGroups.includes(faPos)) return false;
+      if (!matchesPosSlot(p.pos, p.posSlot, faPos)) return false;
       if (faUnder27 && p.age >= 27) return false;
       if (faLowWage) {
-        const isFree = p.club === "Free Agent";
-        if (!isFree && (p.wageK <= 0 || p.wageK > 25)) return false;
+        if (p.club === "Free Agent") {
+          if ((p.estWageMaxK ?? 999) > 25) return false;
+        } else if (p.wageK <= 0 || p.wageK > 25) {
+          return false;
+        }
       }
       if (faHideRet && p.statusTag?.includes("Ret")) return false;
       if (qNorm) {
         const hay = stripAccents(
-          `${p.name} ${p.club} ${p.clubAlias || ""} ${p.nat} ${p.pos} ${p.roleFit} ${p.statusTag || ""}`
+          `${p.name} ${p.club} ${p.clubAlias || ""} ${p.nat} ${p.pos} ${p.roleFit} ${p.foot} ${p.statusTag || ""}`
         );
         if (!hay.includes(qNorm)) return false;
       }
@@ -289,8 +347,8 @@ export function Fm27RecruitmentClient({
       if (faSort === "ca_desc") return b.ca - a.ca || b.paSort - a.paSort;
       if (faSort === "pa_desc") return b.paCeiling - a.paCeiling || b.paSort - a.paSort || b.ca - a.ca;
       if (faSort === "wage_asc") {
-        const wa = a.club === "Free Agent" ? -1 : a.wageK > 0 ? a.wageK : 9999;
-        const wb = b.club === "Free Agent" ? -1 : b.wageK > 0 ? b.wageK : 9999;
+        const wa = a.club === "Free Agent" ? a.estWageMinK ?? 5 : a.wageK > 0 ? a.wageK : 9999;
+        const wb = b.club === "Free Agent" ? b.estWageMinK ?? 5 : b.wageK > 0 ? b.wageK : 9999;
         return wa - wb || b.ca - a.ca;
       }
       return a.age - b.age || b.paCeiling - a.paCeiling;
@@ -301,20 +359,22 @@ export function Fm27RecruitmentClient({
     return FM27_WONDERKIDS.filter((p) => {
       if (savedOnly && !savedIds.includes(p.id)) return false;
       if (wkTier !== "all" && p.tier !== wkTier) return false;
-      if (wkPos !== "ALL" && p.posSlot !== wkPos) return false;
+      if (!matchesPosSlot(p.pos, p.posSlot, wkPos)) return false;
+      if (wkSub5M && p.askMaxM > 5) return false;
       if (wkNoGiants && p.isGiantClub) return false;
       if (wkU17 && p.age > 17) return false;
       if (wk180 && p.paCeiling < 175) return false;
       if (wkReady && p.ca < 140) return false;
       if (qNorm) {
         const hay = stripAccents(
-          `${p.name} ${p.club} ${p.clubAlias || ""} ${p.nat} ${p.pos} ${p.roleFit} ${p.noteTag || ""}`
+          `${p.name} ${p.club} ${p.clubAlias || ""} ${p.nat} ${p.pos} ${p.roleFit} ${p.foot} ${p.noteTag || ""}`
         );
         if (!hay.includes(qNorm)) return false;
       }
       return true;
     }).sort((a, b) => {
       if (wkSort === "pa_desc") return b.paSort - a.paSort || b.paCeiling - a.paCeiling || b.ca - a.ca;
+      if (wkSort === "ask_asc") return a.askMinM - b.askMinM || a.askMaxM - b.askMaxM || b.paSort - a.paSort;
       if (wkSort === "ca_desc") return b.ca - a.ca || b.paSort - a.paSort;
       if (wkSort === "wage_asc") {
         const wa = a.club === "Free Agent" ? -1 : a.wageK > 0 ? a.wageK : 9999;
@@ -323,13 +383,14 @@ export function Fm27RecruitmentClient({
       }
       return a.age - b.age || b.paSort - a.paSort;
     });
-  }, [savedOnly, savedIds, wkTier, wkPos, wkNoGiants, wkU17, wk180, wkReady, qNorm, wkSort]);
+  }, [savedOnly, savedIds, wkTier, wkPos, wkSub5M, wkNoGiants, wkU17, wk180, wkReady, qNorm, wkSort]);
 
   const filteredBr = useMemo(() => {
     return FM27_BACKROOM_STAFF.filter((s) => {
       if (savedOnly && !savedIds.includes(s.id)) return false;
       if (brDept !== "all" && s.dept !== brDept) return false;
       if (brFreeOnly && !s.isFree) return false;
+      if (brMidRepOk && s.repAccess !== "Lower / Mid-Table OK") return false;
       if (
         brElitePers &&
         ![
@@ -354,7 +415,7 @@ export function Fm27RecruitmentClient({
       if (brMedSub !== "all" && s.medSub !== brMedSub) return false;
       if (qNorm) {
         const hay = stripAccents(
-          `${s.name} ${s.club} ${s.clubAlias || ""} ${s.nat} ${s.roleLabel} ${s.personality || ""} ${s.specialtyTag}`
+          `${s.name} ${s.club} ${s.clubAlias || ""} ${s.nat} ${s.roleLabel} ${s.personality || ""} ${s.prefFormation || ""} ${s.knownRegions || ""} ${s.specialtyTag}`
         );
         if (!hay.includes(qNorm)) return false;
       }
@@ -371,7 +432,7 @@ export function Fm27RecruitmentClient({
       }
       return a.rankOrder - b.rankOrder;
     });
-  }, [savedOnly, savedIds, brDept, brFreeOnly, brElitePers, brRoamingOnly, brMedSub, qNorm, brSort]);
+  }, [savedOnly, savedIds, brDept, brFreeOnly, brMidRepOk, brElitePers, brRoamingOnly, brMedSub, qNorm, brSort]);
 
   const activeNav: Fm27ActiveNav =
     mode === "freeagents" ? "freeagents" : mode === "wonderkids" ? "wonderkids" : "backroomdb";
@@ -383,6 +444,7 @@ export function Fm27RecruitmentClient({
   }, [mode]);
 
   const savedInCurrentMode = savedIds.filter((id) => currentModeIds.has(id));
+  const totalGlobalSaved = new Set([...savedIds]).size + coachSavedCount;
 
   const copySavedList = () => {
     if (savedInCurrentMode.length === 0) {
@@ -393,12 +455,20 @@ export function Fm27RecruitmentClient({
     if (mode === "freeagents") {
       for (const id of savedInCurrentMode) {
         const p = FM27_FREE_AGENTS.find((x) => x.id === id);
-        if (p) lines.push(`${p.name} (${p.pos}, ${p.age}) — CA ${p.ca} / PA ${p.pa} — ${p.club} (${p.expiryLabel})`);
+        if (p) {
+          lines.push(
+            `${p.name} (${p.pos}, ${p.age}, ${p.foot}) — CA ${p.ca} / PA ${p.pa} — ${p.club} (${p.expiryLabel} · ${fmtFreeAgentWageText(p)})`
+          );
+        }
       }
     } else if (mode === "wonderkids") {
       for (const id of savedInCurrentMode) {
         const p = FM27_WONDERKIDS.find((x) => x.id === id);
-        if (p) lines.push(`${p.name} (${p.pos}, ${p.age}) — CA ${p.ca} / PA ${p.pa} — ${p.club}`);
+        if (p) {
+          lines.push(
+            `${p.name} (${p.pos}, ${p.age}, ${p.foot}) — CA ${p.ca} → PA ${p.pa} — ${p.club} (Est. ${fmtAskingFeeText(p)})`
+          );
+        }
       }
     } else {
       for (const id of savedInCurrentMode) {
@@ -415,8 +485,9 @@ export function Fm27RecruitmentClient({
     showToast(`Copied ${lines.length} saved FM27 targets`);
   };
 
-  const lowWageChipLabel = curr === "EUR" ? "Free or ≤ €30k/wk" : "Free or ≤ £25k/wk";
-  const bargainSubLabel = curr === "EUR" ? "Selling clubs · ≤ €6k/wk" : "Selling clubs · ≤ £5.2k/wk";
+  const lowWageChipLabel = curr === "EUR" ? "Wage ≤ €30k/wk" : "Wage ≤ £25k/wk";
+  const sub5MChipLabel = curr === "EUR" ? "Asking ≤ €6M" : "Asking ≤ £5M";
+  const bargainSubLabel = curr === "EUR" ? "Verified ≤ €9.5M fee" : "Verified ≤ £8M fee";
 
   const countLabel =
     mode === "freeagents"
@@ -424,7 +495,7 @@ export function Fm27RecruitmentClient({
         ? `${filteredFa.length} unattached Day-1 free agents (${FM27_FREE_AGENTS.length} total incl. 2026/27 Bosman deals)`
         : `${filteredFa.length} verified FM27 27.1.0 free agents & expiring contracts`
       : mode === "wonderkids"
-        ? `${filteredWk.length} verified U21 wonderkids (FM27 27.1.0 Pre-Game Editor)`
+        ? `${filteredWk.length} verified U21 wonderkids with starting fee & wage tiers`
         : `${filteredBr.length} verified FM27 HoYDs, Scouts & Medical specialists`;
 
   const onSelectBackroomDept = (nextDept: "all" | BackroomDept) => {
@@ -454,6 +525,11 @@ export function Fm27RecruitmentClient({
             type="button"
             className={`iw-chip ${savedOnly ? "is-active" : ""}`}
             aria-pressed={savedOnly}
+            title={
+              totalGlobalSaved > savedInCurrentMode.length
+                ? `${savedInCurrentMode.length} saved on this page (${totalGlobalSaved} total in sidebar Saved Shortlist)`
+                : "Filter targets saved on this page"
+            }
             onClick={() => setSavedOnly(!savedOnly)}
           >
             <span>Saved</span>
@@ -552,7 +628,7 @@ export function Fm27RecruitmentClient({
               {
                 id: "free_now" as const,
                 name: "Day-1 Free Agents",
-                sub: "Free now · Instant join",
+                sub: `${sym}0 fee · Instant join`,
                 cnt: FM27_FREE_AGENTS.filter(
                   (x) => x.window === "day1_free" || x.window === "young_free"
                 ).length
@@ -560,13 +636,13 @@ export function Fm27RecruitmentClient({
               {
                 id: "young_free" as const,
                 name: "U23 Free Prospects",
-                sub: "Unattached wonderkids",
+                sub: "Uncontracted U23 gems",
                 cnt: FM27_FREE_AGENTS.filter((x) => x.window === "young_free").length
               },
               {
                 id: "dec_2026" as const,
                 name: "Expiring Dec '26",
-                sub: "Sign pre-contract Day 1",
+                sub: "Final 6 months active",
                 cnt: FM27_FREE_AGENTS.filter((x) => x.window === "dec_2026").length
               },
               {
@@ -608,7 +684,7 @@ export function Fm27RecruitmentClient({
               {
                 id: "free" as const,
                 name: "Free Agents",
-                sub: "Unattached on Day 1",
+                sub: `${sym}0 unattached U21s`,
                 cnt: FM27_WONDERKIDS.filter((x) => x.tier === "free").length
               },
               {
@@ -619,8 +695,8 @@ export function Fm27RecruitmentClient({
               },
               {
                 id: "mid" as const,
-                name: "Academy & Mid-Tier",
-                sub: "Loan / breakout targets",
+                name: "Loans & Mid-Tier",
+                sub: "Academy loans / £8M–£45M",
                 cnt: FM27_WONDERKIDS.filter((x) => x.tier === "mid").length
               },
               {
@@ -656,13 +732,13 @@ export function Fm27RecruitmentClient({
               {
                 id: "hoyd" as const,
                 name: "Head of Youth Dev",
-                sub: "Youth Work · Potential · Personality",
+                sub: "Youth Work · Potential · Formation",
                 cnt: FM27_BACKROOM_STAFF.filter((x) => x.dept === "hoyd").length
               },
               {
                 id: "scout" as const,
                 name: "Scouts & Chief Scouts",
-                sub: "Judge Ability · Potential · Adaptability",
+                sub: "Ability · Potential · Regions",
                 cnt: FM27_BACKROOM_STAFF.filter((x) => x.dept === "scout").length
               },
               {
@@ -694,17 +770,29 @@ export function Fm27RecruitmentClient({
       <section className="iw-smart-bar">
         {mode === "freeagents" && (
           <div className="iw-chips">
-            {(["ALL", "GK", "DEF", "MID", "ATT"] as const).map((pg) => (
-              <button
-                key={pg}
-                type="button"
-                aria-pressed={faPos === pg}
-                className={`iw-chip ${faPos === pg ? "is-active" : ""}`}
-                onClick={() => setFaPos(pg)}
-              >
-                {pg === "ALL" ? "All Positions" : pg}
-              </button>
-            ))}
+            <select
+              value={faPos}
+              onChange={(e) => setFaPos(e.target.value as "ALL" | PlayerPosSlot)}
+              className="iw-sort-pill"
+              aria-label="Filter free agent position"
+            >
+              <option value="ALL">All Positions</option>
+              <option value="GK">Goalkeepers (GK)</option>
+              <option value="CB">Centre-Backs (CB)</option>
+              <option value="FB">Full-Backs &amp; Wing-Backs</option>
+              <option value="DM_CM">DM &amp; Central Midfield</option>
+              <option value="AM_W">AM &amp; Wingers</option>
+              <option value="ST">Strikers (ST)</option>
+            </select>
+            <button
+              type="button"
+              aria-pressed={faLowWage}
+              className={`iw-chip ${faLowWage ? "is-active" : ""}`}
+              onClick={() => setFaLowWage(!faLowWage)}
+              title="Filters Day-1 free agents by estimated wage demand and contracted players by current wage"
+            >
+              {lowWageChipLabel}
+            </button>
             <button
               type="button"
               aria-pressed={faUnder27}
@@ -712,14 +800,6 @@ export function Fm27RecruitmentClient({
               onClick={() => setFaUnder27(!faUnder27)}
             >
               Under 27 yrs
-            </button>
-            <button
-              type="button"
-              aria-pressed={faLowWage}
-              className={`iw-chip ${faLowWage ? "is-active" : ""}`}
-              onClick={() => setFaLowWage(!faLowWage)}
-            >
-              {lowWageChipLabel}
             </button>
             <button
               type="button"
@@ -736,11 +816,11 @@ export function Fm27RecruitmentClient({
           <div className="iw-chips">
             <select
               value={wkPos}
-              onChange={(e) => setWkPos(e.target.value as "ALL" | WonderkidPosSlot)}
+              onChange={(e) => setWkPos(e.target.value as "ALL" | PlayerPosSlot)}
               className="iw-sort-pill"
               aria-label="Filter wonderkid position"
             >
-              <option value="ALL">All Positions (85)</option>
+              <option value="ALL">All Positions</option>
               <option value="GK">Goalkeepers (GK)</option>
               <option value="CB">Centre-Backs (CB)</option>
               <option value="FB">Full-Backs &amp; Wing-Backs</option>
@@ -748,6 +828,14 @@ export function Fm27RecruitmentClient({
               <option value="AM_W">AM &amp; Wingers</option>
               <option value="ST">Strikers (ST)</option>
             </select>
+            <button
+              type="button"
+              aria-pressed={wkSub5M}
+              className={`iw-chip ${wkSub5M ? "is-active" : ""}`}
+              onClick={() => setWkSub5M(!wkSub5M)}
+            >
+              {sub5MChipLabel}
+            </button>
             <button
               type="button"
               aria-pressed={wkNoGiants}
@@ -769,8 +857,9 @@ export function Fm27RecruitmentClient({
               aria-pressed={wk180}
               className={`iw-chip ${wk180 ? "is-active" : ""}`}
               onClick={() => setWk180(!wk180)}
+              title="Includes fixed 175+ PA and dynamic ranges whose ceiling reaches 180–200"
             >
-              175+ PA Ceiling
+              175+ Max PA
             </button>
             <button
               type="button"
@@ -787,10 +876,11 @@ export function Fm27RecruitmentClient({
           <div className="iw-chips">
             <button
               type="button"
-              aria-pressed={!brFreeOnly && !brElitePers && !brRoamingOnly && brMedSub === "all"}
-              className={`iw-chip ${!brFreeOnly && !brElitePers && !brRoamingOnly && brMedSub === "all" ? "is-active" : ""}`}
+              aria-pressed={!brFreeOnly && !brMidRepOk && !brElitePers && !brRoamingOnly && brMedSub === "all"}
+              className={`iw-chip ${!brFreeOnly && !brMidRepOk && !brElitePers && !brRoamingOnly && brMedSub === "all" ? "is-active" : ""}`}
               onClick={() => {
                 setBrFreeOnly(false);
+                setBrMidRepOk(false);
                 setBrElitePers(false);
                 setBrRoamingOnly(false);
                 setBrMedSub("all");
@@ -808,6 +898,15 @@ export function Fm27RecruitmentClient({
               <span className="tabular" style={{ opacity: 0.72 }}>
                 {FM27_BACKROOM_STAFF.filter((s) => (brDept === "all" || s.dept === brDept) && s.isFree).length}
               </span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={brMidRepOk}
+              className={`iw-chip ${brMidRepOk ? "is-active" : ""}`}
+              onClick={() => setBrMidRepOk(!brMidRepOk)}
+              title="Staff who typically enter contract talks with mid-table or strong second-division clubs"
+            >
+              Mid-Table / 2nd-Tier OK
             </button>
             {(brDept === "all" || brDept === "hoyd") && (
               <button
@@ -908,7 +1007,7 @@ export function Fm27RecruitmentClient({
               className="iw-search-pill"
               placeholder={
                 mode === "backroom"
-                  ? "Search staff, club, personality..."
+                  ? "Search staff, club, region, 4-2-3-1..."
                   : "Search player, club, position..."
               }
               aria-label="Search directory"
@@ -924,7 +1023,7 @@ export function Fm27RecruitmentClient({
             >
               <option value="ca_desc">Best Current Ability (CA)</option>
               <option value="pa_desc">Highest Potential (PA)</option>
-              <option value="wage_asc">Lowest Wage First</option>
+              <option value="wage_asc">Lowest Est. / Club Wage</option>
               <option value="age_asc">Youngest First</option>
             </select>
           )}
@@ -937,6 +1036,7 @@ export function Fm27RecruitmentClient({
               aria-label="Sort wonderkids"
             >
               <option value="pa_desc">Highest Potential (PA)</option>
+              <option value="ask_asc">Lowest Asking Fee First</option>
               <option value="ca_desc">Ready Now (Highest CA)</option>
               <option value="wage_asc">Lowest Wage First</option>
               <option value="age_asc">Youngest First</option>
@@ -958,15 +1058,32 @@ export function Fm27RecruitmentClient({
         </div>
       </section>
 
-      {/* ── Whisper-Quiet 1-Line CA / PA Legend on Player Directories ── */}
+      {/* ── Whisper-Quiet 1-Line Legend + Season 2+ Regen Tool Pivot ── */}
       {mode === "freeagents" && (
-        <div style={{ fontSize: 11.5, color: "var(--ink-3)", margin: "-6px 0 8px" }}>
-          CA = Current Ability (140+ top-flight starter) · PA = Potential Ceiling · Foreign Bosman talks open 6 months out (1 month for England-to-England deals).
+        <div style={{ fontSize: 11.5, color: "var(--ink-3)", margin: "-6px 0 8px", lineHeight: 1.5 }}>
+          CA = Current Ability (140+ top-flight starter) · Est. Wage = typical FM27 signed demand · In Season 2+ with regens? Score any free agent in{" "}
+          <Link href="/fm27-role-calculator" style={{ color: "var(--accent-ink)" }}>
+            Player Role Fit
+          </Link>
+          .
         </div>
       )}
       {mode === "wonderkids" && (
-        <div style={{ fontSize: 11.5, color: "var(--ink-3)", margin: "-6px 0 8px" }}>
-          CA = Current Ability (140+ first-team ready) · PA = Potential Ceiling (ranges like 150–180 roll a new value each save).
+        <div style={{ fontSize: 11.5, color: "var(--ink-3)", margin: "-6px 0 8px", lineHeight: 1.5 }}>
+          CA → PA (ranges like 150–180 roll each new save) · Est. Fee = starting club valuation · Scouting regens in Season 2+? Check hidden growth in{" "}
+          <Link href="/fm27-personality-calculator" style={{ color: "var(--accent-ink)" }}>
+            Personality Decoder
+          </Link>
+          .
+        </div>
+      )}
+      {mode === "backroom" && (
+        <div style={{ fontSize: 11.5, color: "var(--ink-3)", margin: "-6px 0 8px", lineHeight: 1.5 }}>
+          Non-coaching staff have no star formula in FM27 — click any row for Preferred Formation, Known Regions &amp; a prefilled{" "}
+          <Link href="/fm27-staff-calculator" style={{ color: "var(--accent-ink)" }}>
+            Hiring Checker
+          </Link>{" "}
+          test.
         </div>
       )}
 
@@ -981,13 +1098,15 @@ export function Fm27RecruitmentClient({
                   <th className="iw-col-coach">
                     Player{" "}
                     <span className="iw-th-hint" style={{ fontWeight: 400, color: "var(--ink-3)" }}>
-                      (click name to copy)
+                      (click name to copy · row for scout note)
                     </span>
                   </th>
                   <th className="iw-col-club">Club &amp; Window</th>
                   <th className="iw-col-roles">Best FM27 Role</th>
                   <th className="iw-col-rec-wage" style={{ textAlign: "right" }}>
-                    {period === "yr" ? "Annual" : "Weekly"}
+                    {faWindow === "free_now" || faWindow === "day1_free" || faWindow === "young_free"
+                      ? `Est. ${period === "yr" ? "Annual" : "Weekly"} Ask`
+                      : `Est. / Club ${period === "yr" ? "Annual" : "Wage"}`}
                   </th>
                   <th className="iw-col-rec-act" style={{ textAlign: "right" }}>
                     Save
@@ -999,6 +1118,7 @@ export function Fm27RecruitmentClient({
                   const saved = savedIds.includes(p.id);
                   const isFree = p.club === "Free Agent";
                   const isWarn = Boolean(p.isWarnTag);
+                  const wageLabel = fmtFreeAgentWageText(p);
                   return (
                     <tr
                       key={p.id}
@@ -1064,9 +1184,9 @@ export function Fm27RecruitmentClient({
                             <div className="iw-meta-flag" style={{ fontSize: 12, color: "var(--ink-3)", marginTop: 1 }}>
                               <Fm27Flag code={p.natCode} />
                               <span>
-                                {p.natCode} · {p.age} yrs · {p.pos}
+                                {p.natCode} · {p.age} yrs · {p.pos} · {p.foot}
                                 <span className="iw-mobile-club-inline">
-                                  {" "}· {isFree ? "Free Agent" : `${p.club} (${p.expiryLabel})`}
+                                  {" "}· {isFree ? `${sym}0 Free` : `${p.club} (${p.expiryLabel})`}
                                 </span>
                               </span>
                             </div>
@@ -1074,9 +1194,12 @@ export function Fm27RecruitmentClient({
                               <span className="iw-role-pill is-best" style={{ fontSize: 11 }}>
                                 {p.roleFit}
                               </span>
+                              <span className="iw-role-pill iw-mobile-wage-inline tabular" style={{ fontSize: 10.5 }}>
+                                {wageLabel}
+                              </span>
                               {p.engDomestic && (
                                 <span className="iw-role-pill" style={{ fontSize: 10.5 }}>
-                                  Eng Domestic: May 31
+                                  Eng: May 31
                                 </span>
                               )}
                             </div>
@@ -1085,9 +1208,12 @@ export function Fm27RecruitmentClient({
                       </td>
                       <td className="iw-col-club">
                         {isFree ? (
-                          <span style={{ color: "var(--accent-ink)", fontWeight: 600, fontSize: 12.5 }}>
-                            Free Agent
-                          </span>
+                          <div>
+                            <div style={{ color: "var(--accent-ink)", fontWeight: 600, fontSize: 12.5 }}>
+                              Free Agent ({sym}0 Fee)
+                            </div>
+                            <div style={{ color: "var(--ink-3)", fontSize: 11 }}>Instant Day-1 join</div>
+                          </div>
                         ) : (
                           <div>
                             <div style={{ color: "var(--ink-1)", fontSize: 13, fontWeight: 500 }}>
@@ -1109,14 +1235,21 @@ export function Fm27RecruitmentClient({
                         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 5 }}>
                           <span className="iw-role-pill is-best">{p.roleFit}</span>
                           {p.engDomestic && (
-                            <span className="iw-role-pill" style={{ fontSize: 11 }} title="English domestic clubs can offer pre-contracts 1 month before expiry (May 31, 2027); non-English clubs on Jan 1, 2027">
+                            <span
+                              className="iw-role-pill"
+                              style={{ fontSize: 11 }}
+                              title="English domestic clubs can offer pre-contracts 1 month before expiry (May 31, 2027); non-English clubs on Jan 1, 2027"
+                            >
                               Eng Domestic: May 31
                             </span>
                           )}
                         </div>
                       </td>
-                      <td className="iw-col-rec-wage" style={{ textAlign: "right", whiteSpace: "nowrap" }}>
-                        {fmtWage(p.wageK, isFree, p.age)}
+                      <td className="iw-col-rec-wage tabular" style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                        <div style={{ fontWeight: 600, fontSize: 12.5, color: "var(--ink-1)" }}>{wageLabel}</div>
+                        <div style={{ fontSize: 10.5, color: "var(--ink-3)" }}>
+                          {isFree ? "Est. wage ask" : "Current club wage"}
+                        </div>
                       </td>
                       <td className="iw-col-rec-act" style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                         <button
@@ -1173,13 +1306,13 @@ export function Fm27RecruitmentClient({
                   <th className="iw-col-coach">
                     Wonderkid{" "}
                     <span className="iw-th-hint" style={{ fontWeight: 400, color: "var(--ink-3)" }}>
-                      (click name to copy)
+                      (click name to copy · row for scout note)
                     </span>
                   </th>
                   <th className="iw-col-club">FM27 Club</th>
                   <th className="iw-col-roles">Best FM27 Role</th>
                   <th className="iw-col-rec-wage" style={{ textAlign: "right" }}>
-                    {period === "yr" ? "Annual" : "Weekly"}
+                    Est. Fee &amp; {period === "yr" ? "Annual" : "Wage"}
                   </th>
                   <th className="iw-col-rec-act" style={{ textAlign: "right" }}>
                     Save
@@ -1190,6 +1323,8 @@ export function Fm27RecruitmentClient({
                 {filteredWk.map((p) => {
                   const saved = savedIds.includes(p.id);
                   const isFree = p.club === "Free Agent";
+                  const feeText = fmtAskingFeeText(p);
+                  const wageText = isFree ? "Est. ~£1k–£4k/wk" : p.wageK > 0 ? fmtSingleWageText(p.wageK) : "Youth deal";
                   return (
                     <tr
                       key={p.id}
@@ -1242,7 +1377,7 @@ export function Fm27RecruitmentClient({
                             <div className="iw-meta-flag" style={{ fontSize: 12, color: "var(--ink-3)", marginTop: 1 }}>
                               <Fm27Flag code={p.natCode} />
                               <span>
-                                {p.natCode} · {p.age} yrs · {p.pos}
+                                {p.natCode} · {p.age} yrs · {p.pos} · {p.foot}
                                 <span className="iw-mobile-club-inline">
                                   {" "}· {isFree ? "Free Agent" : p.club}
                                 </span>
@@ -1252,6 +1387,10 @@ export function Fm27RecruitmentClient({
                               <span className="iw-role-pill is-best" style={{ fontSize: 11 }}>
                                 {p.roleFit}
                               </span>
+                              <span className="iw-role-pill iw-mobile-wage-inline tabular" style={{ fontSize: 10.5 }}>
+                                {feeText}
+                                {!isFree && p.wageK > 0 ? ` · ${wageText}` : ""}
+                              </span>
                             </div>
                           </div>
                         </div>
@@ -1259,7 +1398,7 @@ export function Fm27RecruitmentClient({
                       <td className="iw-col-club">
                         {isFree ? (
                           <span style={{ color: "var(--accent-ink)", fontWeight: 600, fontSize: 12.5 }}>
-                            Free Agent
+                            Free Agent ({sym}0)
                           </span>
                         ) : (
                           <span style={{ color: "var(--ink-2)", fontSize: 13 }}>
@@ -1277,8 +1416,17 @@ export function Fm27RecruitmentClient({
                           <span className="iw-role-pill is-best">{p.roleFit}</span>
                         </div>
                       </td>
-                      <td className="iw-col-rec-wage" style={{ textAlign: "right", whiteSpace: "nowrap" }}>
-                        {fmtWage(p.wageK, isFree, p.age)}
+                      <td className="iw-col-rec-wage tabular" style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                        <div
+                          style={{
+                            fontWeight: 600,
+                            fontSize: 12.5,
+                            color: isFree || p.askMaxM <= 5 ? "var(--accent-ink)" : "var(--ink-1)"
+                          }}
+                        >
+                          {feeText}
+                        </div>
+                        <div style={{ fontSize: 11, color: "var(--ink-3)" }}>{wageText}</div>
                       </td>
                       <td className="iw-col-rec-act" style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                         <button
@@ -1316,6 +1464,7 @@ export function Fm27RecruitmentClient({
               setSavedOnly(false);
               setWkTier("all");
               setWkPos("ALL");
+              setWkSub5M(false);
               setWkNoGiants(false);
               setWkU17(false);
               setWk180(false);
@@ -1336,13 +1485,13 @@ export function Fm27RecruitmentClient({
                   <th className="iw-col-coach">
                     Staff Member{" "}
                     <span className="iw-th-hint" style={{ fontWeight: 400, color: "var(--ink-3)" }}>
-                      (click name to copy)
+                      (click name to copy · row for profile)
                     </span>
                   </th>
                   <th className="iw-col-club">FM27 Club</th>
                   <th className="iw-col-roles">Key &amp; Secondary Bands</th>
                   <th className="iw-col-rec-wage" style={{ textAlign: "right" }}>
-                    Personality / Fit
+                    Personality / Stature
                   </th>
                   <th className="iw-col-rec-act" style={{ textAlign: "right" }}>
                     Save
@@ -1396,6 +1545,8 @@ export function Fm27RecruitmentClient({
                               <Fm27Flag code={s.natCode} />
                               <span>
                                 {s.natCode} · {s.age} yrs
+                                {s.prefFormation ? ` · ${s.prefFormation}` : ""}
+                                {s.knownRegions ? ` · ${s.knownRegions}` : ""}
                                 <span className="iw-mobile-club-inline">
                                   {" "}· {s.isFree ? "Free Agent" : s.club}
                                 </span>
@@ -1411,24 +1562,35 @@ export function Fm27RecruitmentClient({
                                   {kb.shortLabel}: <strong>{kb.band}</strong>
                                 </span>
                               ))}
+                              {s.personality && (
+                                <span className="iw-role-pill iw-mobile-wage-inline" style={{ fontSize: 10.5 }}>
+                                  {s.personality}
+                                </span>
+                              )}
                             </div>
                           </div>
                         </div>
                       </td>
                       <td className="iw-col-club">
                         {s.isFree ? (
-                          <span style={{ color: "var(--accent-ink)", fontWeight: 600, fontSize: 12.5 }}>
-                            Free Agent
-                          </span>
+                          <div>
+                            <div style={{ color: "var(--accent-ink)", fontWeight: 600, fontSize: 12.5 }}>
+                              Free Agent
+                            </div>
+                            <div style={{ color: "var(--ink-3)", fontSize: 11 }}>{sym}0 Compensation</div>
+                          </div>
                         ) : (
-                          <span style={{ color: "var(--ink-2)", fontSize: 13 }}>
-                            {s.club}
-                            {s.clubAlias && (
-                              <span style={{ color: "var(--ink-4)", fontSize: 11, marginLeft: 4 }}>
-                                ({s.clubAlias})
-                              </span>
-                            )}
-                          </span>
+                          <div>
+                            <div style={{ color: "var(--ink-2)", fontSize: 13 }}>
+                              {s.club}
+                              {s.clubAlias && (
+                                <span style={{ color: "var(--ink-4)", fontSize: 11, marginLeft: 4 }}>
+                                  ({s.clubAlias})
+                                </span>
+                              )}
+                            </div>
+                            <div style={{ color: "var(--ink-3)", fontSize: 11 }}>{s.repAccess}</div>
+                          </div>
                         )}
                       </td>
                       <td className="iw-col-roles">
@@ -1446,20 +1608,26 @@ export function Fm27RecruitmentClient({
                       </td>
                       <td className="iw-col-rec-wage" style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                         {s.personality ? (
-                          <span
-                            style={{
-                              fontSize: 12,
-                              fontWeight: 600,
-                              color:
-                                s.personality === "Model Citizen" || s.personality === "Model Professional"
-                                  ? "var(--accent-ink)"
-                                  : "var(--ink-2)"
-                            }}
-                          >
-                            {s.personality}
-                          </span>
+                          <div>
+                            <div
+                              style={{
+                                fontSize: 12,
+                                fontWeight: 600,
+                                color:
+                                  s.personality === "Model Citizen" || s.personality === "Model Professional"
+                                    ? "var(--accent-ink)"
+                                    : "var(--ink-1)"
+                              }}
+                            >
+                              {s.personality}
+                            </div>
+                            <div style={{ fontSize: 10.5, color: "var(--ink-3)" }}>{s.repAccess}</div>
+                          </div>
                         ) : (
-                          <span style={{ fontSize: 12, color: "var(--ink-3)" }}>{s.specialtyTag}</span>
+                          <div>
+                            <div style={{ fontSize: 12, fontWeight: 500, color: "var(--ink-2)" }}>{s.specialtyTag}</div>
+                            <div style={{ fontSize: 10.5, color: "var(--ink-3)" }}>{s.repAccess}</div>
+                          </div>
                         )}
                       </td>
                       <td className="iw-col-rec-act" style={{ textAlign: "right", whiteSpace: "nowrap" }}>
@@ -1498,6 +1666,7 @@ export function Fm27RecruitmentClient({
               setSavedOnly(false);
               setBrDept("all");
               setBrFreeOnly(false);
+              setBrMidRepOk(false);
               setBrElitePers(false);
               setBrRoamingOnly(false);
               setBrMedSub("all");
@@ -1506,7 +1675,7 @@ export function Fm27RecruitmentClient({
           />
         ))}
 
-      {/* ── Compact Detail Modal on Row Click ── */}
+      {/* ── Enriched Scouting Detail Modal on Row Click ── */}
       {(activeFa || activeWk || activeBr) && (
         <div
           className="iw-mobile-sheet-backdrop"
@@ -1517,11 +1686,11 @@ export function Fm27RecruitmentClient({
           }}
           role="dialog"
           aria-modal="true"
-          aria-label="Target scouting summary"
+          aria-label="Target scouting report"
         >
           <div
             className="iw-mobile-sheet"
-            style={{ maxWidth: 468, margin: "auto" }}
+            style={{ maxWidth: 492, margin: "auto" }}
             onClick={(e) => e.stopPropagation()}
           >
             {activeFa && (
@@ -1532,7 +1701,7 @@ export function Fm27RecruitmentClient({
                     <div className="iw-meta-flag" style={{ fontSize: 12.5, color: "var(--ink-3)", marginTop: 3 }}>
                       <Fm27Flag code={activeFa.natCode} />
                       <span>
-                        {activeFa.nat} · {activeFa.age} yrs · {activeFa.pos}
+                        {activeFa.nat} · {activeFa.age} yrs · {activeFa.pos} · {activeFa.foot} Foot
                       </span>
                     </div>
                   </div>
@@ -1552,37 +1721,47 @@ export function Fm27RecruitmentClient({
                     </div>
                   </div>
                   <div>
-                    <div style={{ fontSize: 11, color: "var(--ink-3)" }}>Contract Window</div>
-                    <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--accent-ink)" }}>
-                      {activeFa.club === "Free Agent" ? "Free Agent (Join Now)" : `Ends ${activeFa.expiryLabel}`}
+                    <div style={{ fontSize: 11, color: "var(--ink-3)" }}>
+                      {activeFa.club === "Free Agent" ? "Est. Wage Demand" : "Current Wage & Expiry"}
+                    </div>
+                    <div className="tabular" style={{ fontSize: 13.5, fontWeight: 600, color: "var(--accent-ink)" }}>
+                      {fmtFreeAgentWageText(activeFa)}
                     </div>
                   </div>
                 </div>
 
-                <div style={{ fontSize: 12.5, color: "var(--ink-2)", display: "flex", flexDirection: "column", gap: 6 }}>
+                <div
+                  style={{
+                    padding: "10px 12px",
+                    borderRadius: 10,
+                    background: "var(--bg-elevated)",
+                    border: "1px solid var(--line)",
+                    fontSize: 12.5,
+                    lineHeight: 1.55,
+                    color: "var(--ink-2)"
+                  }}
+                >
+                  <strong style={{ color: "var(--ink-1)" }}>FM27 Scout Report:</strong> {activeFa.scoutNote}
+                </div>
+
+                <div style={{ fontSize: 12.5, color: "var(--ink-2)", display: "flex", flexDirection: "column", gap: 5, marginTop: 8 }}>
                   <div>
-                    <strong>Club:</strong> {activeFa.club}
-                    {activeFa.clubAlias ? ` (FM27 search name: ${activeFa.clubAlias})` : ""}
+                    <strong>Contract Status:</strong>{" "}
+                    {activeFa.club === "Free Agent"
+                      ? `Unattached Free Agent (${sym}0 Transfer Fee)`
+                      : `${activeFa.club}${activeFa.clubAlias ? ` (FM27 search: ${activeFa.clubAlias})` : ""} · Ends ${activeFa.expiryLabel}`}
                   </div>
                   <div>
-                    <strong>Current Wage:</strong> {fmtWage(activeFa.wageK, activeFa.club === "Free Agent", activeFa.age)}
-                  </div>
-                  <div>
-                    <strong>Recommended FM27 Role:</strong> {activeFa.roleFit}
+                    <strong>Best FM27 Tactical Role:</strong> {activeFa.roleFit}
                   </div>
                   {activeFa.engDomestic && (
                     <div>
-                      <strong>Pre-Contract Timing:</strong> Foreign clubs can offer on Jan 1, 2027; other English clubs wait until May 31, 2027 (1-month domestic rule).
-                    </div>
-                  )}
-                  {activeFa.statusTag && (
-                    <div>
-                      <strong>In-Game Note:</strong> {activeFa.statusTag}
+                      <strong>Bosman Window:</strong> Foreign clubs can offer Jan 1, 2027; English clubs wait until May 31, 2027.
                     </div>
                   )}
                 </div>
 
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginTop: 12 }}>
                   <button
                     type="button"
                     className="iw-chip is-active"
@@ -1602,11 +1781,18 @@ export function Fm27RecruitmentClient({
                     {savedIds.includes(activeFa.id) ? "Saved ✓" : "Save Target"}
                   </button>
                   <Link
-                    href={inferRoleCalcHref(activeFa.pos, activeFa.roleFit)}
+                    href={inferRoleCalcHref(activeFa.pos, activeFa.roleFit, activeFa.name)}
                     className="iw-chip"
                     style={{ textDecoration: "none" }}
                   >
                     Test {activeFa.roleFit} →
+                  </Link>
+                  <Link
+                    href="/fm27-personality-calculator"
+                    className="iw-chip"
+                    style={{ textDecoration: "none" }}
+                  >
+                    Personality Decoder →
                   </Link>
                 </div>
               </>
@@ -1620,7 +1806,7 @@ export function Fm27RecruitmentClient({
                     <div className="iw-meta-flag" style={{ fontSize: 12.5, color: "var(--ink-3)", marginTop: 3 }}>
                       <Fm27Flag code={activeWk.natCode} />
                       <span>
-                        {activeWk.nat} · {activeWk.age} yrs · {activeWk.pos}
+                        {activeWk.nat} · {activeWk.age} yrs · {activeWk.pos} · {activeWk.foot} Foot
                       </span>
                     </div>
                   </div>
@@ -1637,30 +1823,46 @@ export function Fm27RecruitmentClient({
                     </div>
                   </div>
                   <div>
-                    <div style={{ fontSize: 11, color: "var(--ink-3)" }}>Start Club &amp; Wage</div>
-                    <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--ink-1)" }}>
-                      {activeWk.club} · {fmtWage(activeWk.wageK, activeWk.club === "Free Agent", activeWk.age)}
+                    <div style={{ fontSize: 11, color: "var(--ink-3)" }}>Est. Asking Fee &amp; Wage</div>
+                    <div className="tabular" style={{ fontSize: 13.5, fontWeight: 600, color: "var(--ink-1)" }}>
+                      {fmtAskingFeeText(activeWk)}
+                      {activeWk.club !== "Free Agent" && activeWk.wageK > 0
+                        ? ` · ${fmtSingleWageText(activeWk.wageK)}`
+                        : ""}
                     </div>
                   </div>
                 </div>
 
-                <div style={{ fontSize: 12.5, color: "var(--ink-2)", display: "flex", flexDirection: "column", gap: 6 }}>
-                  {activeWk.clubAlias && (
-                    <div>
-                      <strong>FM27 Unlicensed Club Name:</strong> {activeWk.clubAlias}
-                    </div>
-                  )}
+                <div
+                  style={{
+                    padding: "10px 12px",
+                    borderRadius: 10,
+                    background: "var(--bg-elevated)",
+                    border: "1px solid var(--line)",
+                    fontSize: 12.5,
+                    lineHeight: 1.55,
+                    color: "var(--ink-2)"
+                  }}
+                >
+                  <strong style={{ color: "var(--ink-1)" }}>FM27 Scout Report:</strong> {activeWk.scoutNote}
+                </div>
+
+                <div style={{ fontSize: 12.5, color: "var(--ink-2)", display: "flex", flexDirection: "column", gap: 5, marginTop: 8 }}>
                   <div>
-                    <strong>Best FM27 Role Fit:</strong> {activeWk.roleFit}
+                    <strong>FM27 Start Club:</strong> {activeWk.club}
+                    {activeWk.clubAlias ? ` (FM27 search name: ${activeWk.clubAlias})` : ""}
+                  </div>
+                  <div>
+                    <strong>Best FM27 Tactical Role:</strong> {activeWk.roleFit}
                   </div>
                   {activeWk.noteTag && (
                     <div>
-                      <strong>Scouting Tag:</strong> {activeWk.noteTag}
+                      <strong>Deal Tag:</strong> {activeWk.noteTag}
                     </div>
                   )}
                 </div>
 
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginTop: 12 }}>
                   <button
                     type="button"
                     className="iw-chip is-active"
@@ -1680,11 +1882,18 @@ export function Fm27RecruitmentClient({
                     {savedIds.includes(activeWk.id) ? "Saved ✓" : "Save Target"}
                   </button>
                   <Link
-                    href={inferRoleCalcHref(activeWk.pos, activeWk.roleFit)}
+                    href={inferRoleCalcHref(activeWk.pos, activeWk.roleFit, activeWk.name)}
                     className="iw-chip"
                     style={{ textDecoration: "none" }}
                   >
                     Test {activeWk.roleFit} →
+                  </Link>
+                  <Link
+                    href="/fm27-personality-calculator"
+                    className="iw-chip"
+                    style={{ textDecoration: "none" }}
+                  >
+                    Check Hidden Pro →
                   </Link>
                 </div>
               </>
@@ -1718,24 +1927,49 @@ export function Fm27RecruitmentClient({
                   ))}
                 </div>
 
-                <div style={{ fontSize: 12.5, color: "var(--ink-2)", display: "flex", flexDirection: "column", gap: 6, marginTop: 8 }}>
+                <div
+                  style={{
+                    marginTop: 10,
+                    padding: "10px 12px",
+                    borderRadius: 10,
+                    background: "var(--bg-elevated)",
+                    border: "1px solid var(--line)",
+                    fontSize: 12.5,
+                    lineHeight: 1.55,
+                    color: "var(--ink-2)"
+                  }}
+                >
+                  <strong style={{ color: "var(--ink-1)" }}>FM27 Deployment Note:</strong> {activeBr.scoutNote}
+                </div>
+
+                <div style={{ fontSize: 12.5, color: "var(--ink-2)", display: "flex", flexDirection: "column", gap: 5, marginTop: 8 }}>
                   <div>
                     <strong>FM27 Start Club:</strong>{" "}
                     {activeBr.isFree
-                      ? "Free Agent (Zero Compensation)"
+                      ? `Free Agent (${sym}0 Compensation)`
                       : `${activeBr.club}${activeBr.clubAlias ? ` (${activeBr.clubAlias})` : ""}`}
+                  </div>
+                  <div>
+                    <strong>Club Stature Fit:</strong> {activeBr.repAccess}
                   </div>
                   {activeBr.personality && (
                     <div>
                       <strong>Academy Intake Personality:</strong> {activeBr.personality}
                     </div>
                   )}
-                  <div>
-                    <strong>Recruitment Note:</strong> {activeBr.specialtyTag}
-                  </div>
+                  {activeBr.prefFormation && (
+                    <div>
+                      <strong>Preferred Formation:</strong> {activeBr.prefFormation}
+                    </div>
+                  )}
+                  {activeBr.knownRegions && (
+                    <div>
+                      <strong>Starting Scouting Knowledge:</strong> {activeBr.knownRegions}
+                    </div>
+                  )}
                 </div>
 
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginTop: 12 }}>
                   <button
                     type="button"
                     className="iw-chip is-active"
@@ -1755,12 +1989,21 @@ export function Fm27RecruitmentClient({
                     {savedIds.includes(activeBr.id) ? "Saved ✓" : "Save Target"}
                   </button>
                   <Link
-                    href={`/fm27-staff-calculator#role=${activeBr.checkerRoleId}`}
+                    href={buildBackroomCheckerHref(activeBr)}
                     className="iw-chip"
                     style={{ textDecoration: "none" }}
                   >
-                    Open Hiring Checker →
+                    Evaluate in Hiring Checker →
                   </Link>
+                  {activeBr.personalitySlug && (
+                    <Link
+                      href={`/fm27-personality-calculator#pers=${activeBr.personalitySlug}`}
+                      className="iw-chip"
+                      style={{ textDecoration: "none" }}
+                    >
+                      Decode {activeBr.personality} →
+                    </Link>
+                  )}
                 </div>
               </>
             )}

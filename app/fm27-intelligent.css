@@ -397,13 +397,21 @@ html {
 /* ── Recruitment Directory Responsive Columns ── */
 .iw-rec-table .iw-col-rec-ability { width: 108px; white-space: nowrap; }
 .iw-rec-table .iw-col-rec-role { width: 132px; }
-.iw-rec-table .iw-col-rec-wage { width: 138px; }
+.iw-rec-table .iw-col-rec-wage { width: 152px; }
 .iw-rec-table .iw-col-rec-act { width: 48px; }
+.iw-mobile-wage-inline { display: none; }
 @media (max-width: 640px) {
-  .iw-rec-table .iw-col-rec-ability { width: 78px; }
-  .iw-rec-table .iw-col-rec-role { width: 92px; }
-  .iw-rec-table .iw-col-rec-wage { width: 96px; }
-  .iw-rec-table .iw-col-rec-act { width: 40px; }
+  .iw-rec-table .iw-col-rec-wage { display: none; }
+  .iw-mobile-wage-inline { display: inline-flex; }
+  .iw-rec-table .iw-col-rec-ability { width: 70px; font-size: 0.78125rem; }
+  .iw-rec-table .iw-col-rec-role { width: 84px; }
+  .iw-rec-table .iw-col-rec-act { width: 36px; }
+  .iw-smart-bar .iw-sort-pill {
+    flex-shrink: 0;
+    white-space: nowrap;
+    width: auto;
+    max-width: none;
+  }
 }
 
 .iw-zone-tile {

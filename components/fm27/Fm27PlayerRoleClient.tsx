@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
+  FM27_DUAL_ROLES,
   GK_TECH_KEYS,
   type ImportedSquadPlayer,
   MENTAL_PLAYER_KEYS,
@@ -103,6 +104,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
   const [inspectPhase, setInspectPhase] = useState<"ip" | "oop">("ip");
   const [attrFilter, setAttrFilter] = useState<"pos" | "all">("pos");
   const [activePreset, setActivePreset] = useState<string | null>("explosive_if");
+  const [loadedPlayerRef, setLoadedPlayerRef] = useState<string | null>(null);
   const [showRetrain, setShowRetrain] = useState<boolean>(false);
 
   const [importOpen, setImportOpen] = useState<boolean>(false);
@@ -146,7 +148,26 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
           const p = params.get("pos") as PlayerPosGroup | null;
           const rId = params.get("role");
           const ph = params.get("phase") as "ip" | "oop" | null;
+          const playerLabel = params.get("player");
+          const isTemplate = params.get("template") === "1";
           if (p && POSITION_GROUPS.some((g) => g.id === p)) setPos(p);
+          if (rId) {
+            setActivePreset(null);
+            const matchedRole = FM27_DUAL_ROLES.find((x) => x.id === rId);
+            if (matchedRole && (isTemplate || playerLabel)) {
+              const patch: Partial<Record<PlayerAttrKey, number>> = {};
+              matchedRole.pref.forEach((k) => {
+                patch[k] = 15;
+              });
+              matchedRole.key.forEach((k) => {
+                patch[k] = 16;
+              });
+              setAttrs(buildPlayerAttrs(patch));
+              setLoadedPlayerRef(
+                playerLabel ? `${playerLabel} (${matchedRole.name})` : matchedRole.name
+              );
+            }
+          }
           if (ph === "ip" && rId) {
             setSelectedIpId(rId);
             setInspectPhase("ip");
@@ -391,7 +412,9 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
         <div className="iw-h1-wrap">
           <h1 className="iw-h1">FM27 Player Role Fit</h1>
           <span className="iw-h1-sub">
-            Compare 1–20 Key &amp; Preferable averages across all 40 In-Possession &amp; 39 Out-of-Possession roles
+            {loadedPlayerRef
+              ? `Role template loaded for ${loadedPlayerRef} — click Scan Screenshot / Import to score exact in-game stats`
+              : "Compare 1–20 Key & Preferable averages across all 40 In-Possession & 39 Out-of-Possession roles"}
           </span>
         </div>
 
