@@ -4,9 +4,9 @@ import { Fm27CoachesClient } from "@/components/fm27/Fm27CoachesClient";
 import { buildFaqJsonLd, Fm27SeoGuide, type SeoFaqItem } from "@/components/fm27/Fm27SeoGuide";
 import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
 
-const pageTitle = "FM27 Football Legends — Signable Ex-Player Coaches | FM Workbench";
+const pageTitle = "FM27 Football Legends: 32 Ex-Player Coaches & Staff";
 const pageDescription =
-  "Hire 32 verified ex-player legends as first-team coaches in FM27, including 17 free agents like Pepe, Ruud van Nistelrooij, Pablo Aimar, and Ashley Cole.";
+  "Sign 32 verified former football legends as first-team coaches in FM27, including 17 €0 free agents like Pepe, Víctor Valdés, Ribéry, Van Nistelrooij & Aimar.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
@@ -36,6 +36,10 @@ const LEGENDS_FAQS: SeoFaqItem[] = [
   {
     q: "Why aren't managers like Pep Guardiola, Xabi Alonso, or Thierry Henry included?",
     a: "Retired legends whose FM27 staff preference is locked strictly to Head Coach / Manager, Sporting Director, or Media Pundit reject first-team Coach contracts. This directory includes only the 32 former stars verified to accept actual coaching roles."
+  },
+  {
+    q: "Which former football legends are best for Defending, Attacking, and Goalkeeping in FM27?",
+    a: "Giuseppe Baresi (Inter) and free agent Pepe both reach the 5.0★ ceiling in Defending Tactical, with Adrien Silva at 4.5★ and John Terry, Kolo Touré, and Mauro Tassotti at 4.0★. Víctor Valdés (free agent) and Cláudio Taffarel reach 4.5★ in Goalkeeping, while Bobby Zamora, Alexander Zickler, and Marek Mintál hit 4.0★ in Attacking."
   },
   {
     q: "Can ex-player coaches improve their star ratings during a long save?",
