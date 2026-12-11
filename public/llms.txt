@@ -8,7 +8,10 @@ URL: https://www.fmworkbench.com
 
 - FM27 Coach Calculator: https://www.fmworkbench.com/
 - FM27 Best Coaches Database (321 verified specialists): https://www.fmworkbench.com/fm27-best-coaches
+- FM27 Best HoYD, Scouts & Physios Database (55 verified specialists): https://www.fmworkbench.com/fm27-best-hoyd-scouts-physios
 - FM27 Signable Football Legends Database (32 former players): https://www.fmworkbench.com/fm27-football-legends
+- FM27 Wonderkids & Cheap Bargains Database (85 verified U21s): https://www.fmworkbench.com/fm27-wonderkids
+- FM27 Best Free Agents & 2027 Expiring Contracts Database (80 verified players): https://www.fmworkbench.com/fm27-best-free-agents
 - FM27 Auto-Assign Staff Optimizer: https://www.fmworkbench.com/fm27-staff-optimizer
 - FM27 Scout, Physio, Analyst & HoYD Checker: https://www.fmworkbench.com/fm27-staff-calculator
 - FM27 Personality & Media Handling Decoder: https://www.fmworkbench.com/fm27-personality-calculator

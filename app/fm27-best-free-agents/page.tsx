@@ -1,0 +1,116 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Fm27RecruitmentClient } from "@/components/fm27/Fm27RecruitmentClient";
+import { buildFaqJsonLd, Fm27SeoGuide, type SeoFaqItem } from "@/components/fm27/Fm27SeoGuide";
+import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
+
+const pageTitle = "FM27 Best Free Agents & Expiring Contracts (2027 List)";
+const pageDescription =
+  "Sign 80 verified Football Manager 27 free agents and 2027 Bosman stars — Karim Benzema, Riyad Mahrez, Lazola Maku, Harry Kane, Heung-Min Son, and Neymar.";
+
+export const metadata: Metadata = {
+  title: { absolute: pageTitle },
+  description: pageDescription,
+  alternates: { canonical: "/fm27-best-free-agents" },
+  openGraph: {
+    type: "website",
+    url: "/fm27-best-free-agents",
+    siteName,
+    title: pageTitle,
+    description: pageDescription,
+    images: [defaultOgImage]
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: pageTitle,
+    description: pageDescription,
+    images: [defaultOgImage.url]
+  }
+};
+
+const FREE_AGENTS_FAQS: SeoFaqItem[] = [
+  {
+    q: "Who are the best free agents at the start of Football Manager 27?",
+    a: "Karim Benzema (CA 145) and Riyad Mahrez (CA 145) share the highest Current Ability among unattached players when a fresh FM27 save opens on July 13, 2026, followed by Christian Eriksen (CA 144), Francesco Acerbi (CA 143), Thomas Müller (CA 142), Raphaël Guerreiro (CA 142), Solly March (CA 142), and Oleksandr Zinchenko (CA 141)."
+  },
+  {
+    q: "Why does Karim Benzema have a Ret tag in FM27 player search?",
+    a: "Karim Benzema starts Football Manager 27 with an active end-of-season retirement date (Ret), meaning he is a one-season title-push signing and dressing-room mentor rather than a multi-year rebuild option."
+  },
+  {
+    q: "Who are the best young free agent wonderkids in FM27?",
+    a: "Kazakhstan striker Däulet Orynbasar (17, PA 140–170) and South African midfielder Lazola Maku (19, PA 150) headline the unattached under-23 pool, alongside Matteo Cocchi (19, DL), Luka Topalović (20, MC), Javi Serrano (23, DM/MC), Federico Steffanoni (17, MC), and Jona Benkotić (17, MC)."
+  },
+  {
+    q: "Which FM27 expiring contracts can be approached on Day 1 vs January 2027?",
+    a: "Players whose contracts expire on December 31, 2026 — including Heung-Min Son (LAFC), Neymar (Santos), Evander, Arthur, and Thiago Silva — are already inside their final six months on July 13, 2026 and can be offered pre-contracts immediately. Contracts ending June 30, 2027 — led by Harry Kane (CA 188), Thibaut Courtois (CA 181), Bruno Fernandes (CA 178), Virgil van Dijk (CA 176), and Alisson (CA 172) — open for foreign Bosman talks on January 1, 2027, while England-to-England domestic approaches open one month before expiry (May 31, 2027) and U23/U24 expiring prospects may carry statutory training or tribunal compensation."
+  },
+  {
+    q: "Which free agents start FM27 injured on opening day?",
+    a: "Christian Eriksen and Matías Vecino carry the Inj status flag when a new FM27 save begins on July 13, 2026, so check medical durations before promising immediate Regular Starter playing time."
+  }
+];
+
+const structuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: "Football Manager 27 Best Free Agents & 2027 Expiring Contracts Database",
+    description: pageDescription,
+    url: `${siteUrl}/fm27-best-free-agents`,
+    isAccessibleForFree: true,
+    license: "https://creativecommons.org/licenses/by-nc/4.0/",
+    creator: { "@type": "Organization", name: siteName, url: siteUrl }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "FM Workbench", item: `${siteUrl}/` },
+      { "@type": "ListItem", position: 2, name: "FM27 Free Agents & Bosman 2027", item: `${siteUrl}/fm27-best-free-agents` }
+    ]
+  },
+  buildFaqJsonLd(FREE_AGENTS_FAQS)
+];
+
+export default function Fm27BestFreeAgentsPage() {
+  const seoFooter = (
+    <Fm27SeoGuide
+      faqGroupId="free-agents-players"
+      heading="FM27 Free Agents, Young Free Prospects & 2027 Bosman Windows"
+      table={{
+        caption: "FM27 Contract Expiry & Free Transfer Approach Windows (27.1.0 Database)",
+        headers: ["Signing Window", "When You Can Offer Contract", "Standout FM27 27.1.0 Targets"],
+        rows: [
+          ["Day-1 Free Agents", "July 13, 2026 (Zero-fee instant join)", "Karim Benzema (CA 145 · Ret S1), Riyad Mahrez (145), Christian Eriksen (144), Acerbi (143), Guerreiro (142), Zinchenko (141), Jadon Sancho (135)"],
+          ["U23 Free Prospects", "July 13, 2026 (Zero-fee instant join)", "Däulet Orynbasar (17 · PA 140–170), Lazola Maku (19 · PA 150), Matteo Cocchi (19), Luka Topalović (20), Javi Serrano (23)"],
+          ["Dec 31, 2026 Expiries", "July 13, 2026 (Final 6 months active)", "Heung-Min Son (CA 143 · LAFC), Neymar (138 · Santos), Evander (138), Arthur (137), Thiago Silva (136), Israel Reyes (136)"],
+          ["Jun 30, 2027 Expiries (Bosman)", "Jan 1, 2027 (Foreign) · May 31, 2027 (Eng Domestic)", "Harry Kane (CA 188), Thibaut Courtois (181), Bruno Fernandes (178), Virgil van Dijk (176), Alisson (172), Dimarco (163), Pulisic (158), Mateus Mané (18 · U19 Tribunal Comp)"]
+        ]
+      }}
+      faqs={FREE_AGENTS_FAQS}
+      summaryNote={
+        <>
+          Verified against the Football Manager 27 (27.1.0) Pre-Game Editor database as of the July 13, 2026 start date — compare tactical role pairs in{" "}
+          <Link href="/fm27-role-calculator">Player Role Fit</Link>, scout U21 bargains in{" "}
+          <Link href="/fm27-wonderkids">FM27 Wonderkids</Link>, or hire free-agent backroom coaches in{" "}
+          <Link href="/fm27-best-coaches">Best Coaches</Link>.
+        </>
+      }
+    />
+  );
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
+      <Fm27RecruitmentClient
+        mode="freeagents"
+        h1Title="FM27 Free Agents & Bosman 2027"
+        seoFooter={seoFooter}
+      />
+    </>
+  );
+}

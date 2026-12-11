@@ -72,6 +72,22 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
     const prefs = safeReadPrefs();
     if (prefs.theme === "light") setTheme("light");
     if (prefs.calcScale === "nums") setScale("nums");
+    const syncRoleHash = () => {
+      try {
+        const h = (window.location.hash || "").slice(1);
+        if (h.includes("role=")) {
+          const r = new URLSearchParams(h).get("role") as BackroomRoleId | null;
+          if (r && ["scout", "hoyd", "physio", "scientist", "analyst", "loan_manager"].includes(r)) {
+            setSelectedRole(r);
+          }
+        }
+      } catch {
+        // ignore hash
+      }
+    };
+    syncRoleHash();
+    window.addEventListener("hashchange", syncRoleHash);
+    return () => window.removeEventListener("hashchange", syncRoleHash);
   }, []);
 
   useEffect(() => {

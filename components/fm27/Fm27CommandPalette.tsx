@@ -10,13 +10,21 @@ import {
   Calculator,
   Compass,
   FlaskConical,
+  Gem,
   Search,
   Sparkles,
+  UserCheck,
+  UserPlus,
   Users,
   Wand2
 } from "lucide-react";
 import { PERSONALITIES } from "@/lib/fm27PersonalitySolver";
 import { FM27_DUAL_ROLES, POSITION_GROUPS } from "@/lib/fm27PlayerRoles";
+import {
+  FM27_BACKROOM_STAFF,
+  FM27_FREE_AGENTS,
+  FM27_WONDERKIDS
+} from "@/lib/fm27RecruitmentData";
 import { ATTR_ORDER_12, QUICK_COACH_INDEX, stripAccents } from "@/lib/fm27StaffOptimizer";
 import { Fm27Flag } from "./Fm27Flag";
 
@@ -28,7 +36,10 @@ const TOOL_ITEMS = [
   { href: "/fm27-role-calculator", title: "Dual-Phase Player Role Fit Calculator", keywords: "dual phase player role fit in possession out of possession 79 roles", meta: "79 Roles", icon: Compass },
   { href: "/fm27-research-lab", title: "FM27 Meta Attributes & Training Guide", keywords: "meta attributes pace acceleration training intensity 4 gauge", meta: "82.7k+ Sims", icon: FlaskConical },
   { href: "/fm27-best-coaches", title: "FM27 Best Coaches Database", keywords: "best coaches database 321 5 star free agents", meta: "321 Staff", icon: Sparkles },
+  { href: "/fm27-best-hoyd-scouts-physios", title: "FM27 Best HoYD, Scouts & Physios", keywords: "hoyd head of youth development scouts chief scout physio sports scientist free agents", meta: "55 Staff", icon: UserCheck },
   { href: "/fm27-football-legends", title: "FM27 Signable Football Legends", keywords: "football legends ex players icons coaches", meta: "32 Legends", icon: Award },
+  { href: "/fm27-wonderkids", title: "FM27 Wonderkids & Cheap Bargains", keywords: "wonderkids bargains cheap young players u21 potential ability", meta: "85 U21s", icon: Gem },
+  { href: "/fm27-best-free-agents", title: "FM27 Best Free Agents & Bosman 2027", keywords: "free agents expiring contracts bosman benzema mahrez kane neymar son", meta: "80 Players", icon: UserPlus },
   { href: "/fm27-free-agent-coaches-guide", title: "FM27 Free Agent Coaches Guide", keywords: "free agent coaches backroom staff guide zero compensation", meta: "Guide", icon: BookOpen },
   { href: "/fm27-player-personalities-mentoring-guide", title: "FM27 Personalities & Mentoring Guide", keywords: "personalities media handling mentoring professionalism guide", meta: "Guide", icon: BookOpen },
   { href: "/fm27-in-out-of-possession-roles-guide", title: "FM27 In & Out of Possession Roles Guide", keywords: "in possession out of possession dual phase roles guide", meta: "Guide", icon: BookOpen },
@@ -76,6 +87,11 @@ export function Fm27CommandPalette({
   const navigateTo = (href: string) => {
     onOpenChange(false);
     router.push(href);
+    if (typeof window !== "undefined" && href.includes("#")) {
+      window.setTimeout(() => {
+        window.dispatchEvent(new CustomEvent("fmwb-cmdk-jump", { detail: href }));
+      }, 20);
+    }
   };
 
   const qNorm = stripAccents(search);
@@ -119,8 +135,55 @@ export function Fm27CommandPalette({
     return all.filter((r) => r.norm.includes(qNorm)).slice(0, 20);
   }, [qNorm]);
 
+  const matchedRecruitment = useMemo(() => {
+    if (!qNorm) return [];
+    const out: { id: string; name: string; sub: string; meta: string; natCode: string; href: string }[] = [];
+    for (const w of FM27_WONDERKIDS) {
+      if (stripAccents(`${w.name} ${w.club} ${w.clubAlias || ""}`).includes(qNorm)) {
+        out.push({
+          id: `wk-${w.id}`,
+          name: w.name,
+          sub: `${w.pos} · ${w.club}`,
+          meta: `PA ${w.pa}`,
+          natCode: w.natCode,
+          href: `/fm27-wonderkids#q=${encodeURIComponent(w.name)}`
+        });
+      }
+    }
+    for (const f of FM27_FREE_AGENTS) {
+      if (stripAccents(`${f.name} ${f.club} ${f.clubAlias || ""}`).includes(qNorm)) {
+        out.push({
+          id: `fa-${f.id}`,
+          name: f.name,
+          sub: `${f.pos} · ${f.club === "Free Agent" ? "Free Agent" : `Ends ${f.expiryLabel}`}`,
+          meta: `CA ${f.ca}`,
+          natCode: f.natCode,
+          href: `/fm27-best-free-agents#q=${encodeURIComponent(f.name)}`
+        });
+      }
+    }
+    for (const s of FM27_BACKROOM_STAFF) {
+      if (stripAccents(`${s.name} ${s.club} ${s.roleLabel}`).includes(qNorm)) {
+        const kb = s.keyBands[0];
+        out.push({
+          id: `br-${s.id}`,
+          name: s.name,
+          sub: `${s.roleLabel} · ${s.club}`,
+          meta: s.personality || (kb ? `${kb.shortLabel}: ${kb.band}` : "Staff"),
+          natCode: s.natCode,
+          href: `/fm27-best-hoyd-scouts-physios#q=${encodeURIComponent(s.name)}`
+        });
+      }
+    }
+    return out.slice(0, 15);
+  }, [qNorm]);
+
   const totalMatches =
-    matchedTools.length + matchedCoaches.length + matchedPersonalities.length + matchedRoles.length;
+    matchedTools.length +
+    matchedCoaches.length +
+    matchedRecruitment.length +
+    matchedPersonalities.length +
+    matchedRoles.length;
 
   const buildCoachHref = (c: (typeof QUICK_COACH_INDEX)[number]) =>
     c.a12
@@ -182,6 +245,26 @@ export function Fm27CommandPalette({
                       <span style={{ fontSize: 11, color: "var(--ink-4)" }}>· {c.club}</span>
                     </span>
                     <span className="iw-cmdk-meta tabular">{c.maxStars.toFixed(1)}★</span>
+                  </Command.Item>
+                ))}
+              </Command.Group>
+            )}
+
+            {qNorm && matchedRecruitment.length > 0 && (
+              <Command.Group heading={`Wonderkids, Free Agents & Backroom (${matchedRecruitment.length})`} className="iw-cmdk-group">
+                {matchedRecruitment.map((r) => (
+                  <Command.Item
+                    key={r.id}
+                    value={`rec-${r.id}`}
+                    onSelect={() => navigateTo(r.href)}
+                    className="iw-cmdk-item"
+                  >
+                    <span className="iw-cmdk-item-left">
+                      <Fm27Flag code={r.natCode} />
+                      <span>{r.name}</span>
+                      <span style={{ fontSize: 11, color: "var(--ink-4)" }}>· {r.sub}</span>
+                    </span>
+                    <span className="iw-cmdk-meta tabular">{r.meta}</span>
                   </Command.Item>
                 ))}
               </Command.Group>

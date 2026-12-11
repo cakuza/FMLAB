@@ -107,7 +107,10 @@ export function Fm27SeoGuide({
             <Link href="/fm27-role-calculator">Player Role Fit</Link>
             <Link href="/fm27-research-lab">Meta &amp; Training Guide</Link>
             <Link href="/fm27-best-coaches">Best Coaches (321)</Link>
+            <Link href="/fm27-best-hoyd-scouts-physios">Best HoYD &amp; Scouts</Link>
             <Link href="/fm27-football-legends">Football Legends (32)</Link>
+            <Link href="/fm27-wonderkids">Wonderkids (85)</Link>
+            <Link href="/fm27-best-free-agents">Free Agents &amp; Bosman</Link>
             <Link href="/methodology">Methodology</Link>
             <Link href="/about">About</Link>
             <Link href="/privacy">Privacy</Link>
