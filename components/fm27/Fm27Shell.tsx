@@ -10,9 +10,12 @@ import {
   Calculator,
   Compass,
   FlaskConical,
+  Gem,
   Menu,
   Search,
   Sparkles,
+  UserCheck,
+  UserPlus,
   Users,
   Wand2
 } from "lucide-react";
@@ -24,6 +27,9 @@ export type Fm27ActiveNav =
   | "staffcalc"
   | "coaches"
   | "legends"
+  | "backroomdb"
+  | "freeagents"
+  | "wonderkids"
   | "shortlist"
   | "personality"
   | "rolecalc"
@@ -42,6 +48,27 @@ export type Fm27ActiveNav =
 
 const PREFS_KEY = "fmwb_fm27_prefs_v1";
 const SHORTLIST_KEY = "fmwb_fm27_shortlist_v1";
+export const REC_SAVED_KEY = "fmwb_fm27_rec_saved_v1";
+
+export function safeReadRecSaved(): string[] {
+  try {
+    const arr = JSON.parse(localStorage.getItem(REC_SAVED_KEY) || "[]");
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+}
+
+export function safeWriteRecSaved(ids: string[]) {
+  try {
+    localStorage.setItem(REC_SAVED_KEY, JSON.stringify(ids));
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("fmwb-shortlist-sync"));
+    }
+  } catch {
+    // sandbox safe
+  }
+}
 
 export function safeReadPrefs(): Record<string, string> {
   try {
@@ -55,6 +82,9 @@ export function safeWritePrefs(patch: Record<string, string>) {
   try {
     const cur = safeReadPrefs();
     localStorage.setItem(PREFS_KEY, JSON.stringify({ ...cur, ...patch }));
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("fmwb-prefs-sync"));
+    }
   } catch {
     // sandbox safe
   }
@@ -72,6 +102,9 @@ export function safeReadShortlist(): string[] {
 export function safeWriteShortlist(ids: string[]) {
   try {
     localStorage.setItem(SHORTLIST_KEY, JSON.stringify(ids));
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("fmwb-shortlist-sync"));
+    }
   } catch {
     // sandbox safe
   }
@@ -115,9 +148,12 @@ const MOBILE_DRAWER_ITEMS: {
 }[] = [
   { href: "/", nav: "calculator", title: "Coach Star Calculator", desc: "Check any coach's 0.5★–5★ rating from FM27 words or screenshot" },
   { href: "/fm27-best-coaches", nav: "coaches", title: "Best Coaches (321)", desc: "Verified 4.0★–5★ FM27 coaches & 95 free agents" },
+  { href: "/fm27-best-hoyd-scouts-physios", nav: "backroomdb", title: "Best HoYD, Scouts & Physios (55)", desc: "Verified academy leads, scouts & Elite physios (incl. free agents)" },
   { href: "/fm27-football-legends", nav: "legends", title: "Football Legends (32)", desc: "Iconic ex-players signable as first-team coaches" },
   { href: "/fm27-staff-optimizer", nav: "optimizer", title: "Auto-Assign Club Staff", desc: "Add coaches or import a staff table to solve all 9 roles" },
-  { href: "/fm27-staff-calculator", nav: "staffcalc", title: "Scout, Physio & HoYD", desc: "Check Scout, HoYD youth intake, Physio & Analyst key stats" },
+  { href: "/fm27-staff-calculator", nav: "staffcalc", title: "Scout, Physio & HoYD Checker", desc: "Check Scout, HoYD youth intake, Physio & Analyst key stats" },
+  { href: "/fm27-wonderkids", nav: "wonderkids", title: "Wonderkids & Bargains (85)", desc: "Verified 27.1.0 U21 wonderkids filtered by budget & free gems" },
+  { href: "/fm27-best-free-agents", nav: "freeagents", title: "Free Agents & Bosman 2027 (80)", desc: "Day-1 free stars (Benzema, Mahrez) & 2026/27 expiring deals" },
   { href: "/fm27-personality-calculator", nav: "personality", title: "Personality Decoder", desc: "Pick Personality + Media Style to reveal hidden Professionalism" },
   { href: "/fm27-role-calculator", nav: "rolecalc", title: "Player Role Fit", desc: "1–20 Key & Preferable averages across all 79 FM27 roles" },
   { href: "/fm27-research-lab", nav: "research", title: "Meta & Training Guide", desc: "Published sim attribute gains, Training Intensity & 4-Gauge guide" },
@@ -215,8 +251,26 @@ export function Fm27Shell({
   const navRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    setStoredShortCnt(safeReadShortlist().length);
+    const syncShort = () => {
+      setStoredShortCnt(safeReadShortlist().length + safeReadRecSaved().length);
+    };
+    syncShort();
+    window.addEventListener("fmwb-shortlist-sync", syncShort);
+    window.addEventListener("storage", syncShort);
+    return () => {
+      window.removeEventListener("fmwb-shortlist-sync", syncShort);
+      window.removeEventListener("storage", syncShort);
+    };
   }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     if (typeof document !== "undefined") {
@@ -267,7 +321,7 @@ export function Fm27Shell({
                   aria-label="Open all FM27 tools menu"
                 >
                   <Menu size={13} strokeWidth={2.2} />
-                  <span>All Tools (9)</span>
+                  <span>Tools ({MOBILE_DRAWER_ITEMS.length})</span>
                 </button>
               </div>
             </div>
@@ -306,6 +360,16 @@ export function Fm27Shell({
                 <span className="iw-rail-item-lbl">
                   <Sparkles size={14} strokeWidth={1.85} />
                   <span>Best Coaches</span>
+                </span>
+              </Link>
+              <Link
+                href="/fm27-best-hoyd-scouts-physios"
+                className={`iw-rail-item ${activeNav === "backroomdb" ? "is-active" : ""}`}
+                aria-current={activeNav === "backroomdb" ? "page" : undefined}
+              >
+                <span className="iw-rail-item-lbl">
+                  <UserCheck size={14} strokeWidth={1.85} />
+                  <span>Best HoYD &amp; Scouts</span>
                 </span>
               </Link>
               <Link
@@ -364,6 +428,26 @@ export function Fm27Shell({
               )}
 
               <div className="iw-rail-lbl iw-rail-sub-lbl">Players &amp; Tactics</div>
+              <Link
+                href="/fm27-wonderkids"
+                className={`iw-rail-item ${activeNav === "wonderkids" ? "is-active" : ""}`}
+                aria-current={activeNav === "wonderkids" ? "page" : undefined}
+              >
+                <span className="iw-rail-item-lbl">
+                  <Gem size={14} strokeWidth={1.85} />
+                  <span>Wonderkids &amp; Bargains</span>
+                </span>
+              </Link>
+              <Link
+                href="/fm27-best-free-agents"
+                className={`iw-rail-item ${activeNav === "freeagents" ? "is-active" : ""}`}
+                aria-current={activeNav === "freeagents" ? "page" : undefined}
+              >
+                <span className="iw-rail-item-lbl">
+                  <UserPlus size={14} strokeWidth={1.85} />
+                  <span>Free Agents &amp; Bosman</span>
+                </span>
+              </Link>
               <Link
                 href="/fm27-personality-calculator"
                 className={`iw-rail-item ${activeNav === "personality" ? "is-active" : ""}`}
@@ -517,16 +601,24 @@ export function Fm27Shell({
                 })}
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8, paddingTop: 6, borderTop: "1px solid var(--line)", fontSize: 12 }}>
+                <Link href="/fm27-free-agent-coaches-guide" onClick={() => setMobileMenuOpen(false)} style={{ color: "var(--ink-3)" }}>
+                  Free Agent Staff
+                </Link>
+                <span style={{ color: "var(--ink-4)" }}>·</span>
+                <Link href="/fm27-player-personalities-mentoring-guide" onClick={() => setMobileMenuOpen(false)} style={{ color: "var(--ink-3)" }}>
+                  Personalities
+                </Link>
+                <span style={{ color: "var(--ink-4)" }}>·</span>
+                <Link href="/fm27-in-out-of-possession-roles-guide" onClick={() => setMobileMenuOpen(false)} style={{ color: "var(--ink-3)" }}>
+                  IP/OOP Roles
+                </Link>
+                <span style={{ color: "var(--ink-4)" }}>·</span>
+                <Link href="/fm27-hoyd-youth-intake-scouting-guide" onClick={() => setMobileMenuOpen(false)} style={{ color: "var(--ink-3)" }}>
+                  HoYD &amp; Scouting
+                </Link>
+                <span style={{ color: "var(--ink-4)" }}>·</span>
                 <Link href="/methodology" onClick={() => setMobileMenuOpen(false)} style={{ color: "var(--ink-3)" }}>
                   Methodology
-                </Link>
-                <span style={{ color: "var(--ink-4)" }}>·</span>
-                <Link href="/fm26-staff-attributes-explained" onClick={() => setMobileMenuOpen(false)} style={{ color: "var(--ink-3)" }}>
-                  Attributes Guide
-                </Link>
-                <span style={{ color: "var(--ink-4)" }}>·</span>
-                <Link href="/fm26-coach-star-ratings-guide" onClick={() => setMobileMenuOpen(false)} style={{ color: "var(--ink-3)" }}>
-                  Star Ratings Guide
                 </Link>
               </div>
             </div>

@@ -39,7 +39,13 @@ import {
   scorePlayerRoles
 } from "@/lib/fm27PlayerRoles";
 import { trainingCategories } from "@/lib/trainingCategories";
-import type { AttributeKey } from "@/lib/attributeLevels";
+import { attributeLevels, type AttributeKey } from "@/lib/attributeLevels";
+import { FM27_FLAGS_SVG } from "@/lib/fm27Flags";
+import {
+  FM27_BACKROOM_STAFF,
+  FM27_FREE_AGENTS,
+  FM27_WONDERKIDS
+} from "@/lib/fm27RecruitmentData";
 
 describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Tests", () => {
   it("Phase 1: Spirited + Evasive + Unflappable pins Temperament to exact 15 without redundant 15–15 text", () => {
@@ -346,6 +352,7 @@ describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Te
       "components/fm27/Fm27PersonalityClient.tsx",
       "components/fm27/Fm27PlayerRoleClient.tsx",
       "components/fm27/Fm27ResearchLabClient.tsx",
+      "components/fm27/Fm27RecruitmentClient.tsx",
       "components/fm27/Fm27CommandPalette.tsx"
     ];
     const forbiddenInlineHex = ["#93c5fd", "#fbbf24", "#fca5a5", "#f87171", "#60a5fa"];
@@ -368,5 +375,48 @@ describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Te
     const persPageSrc = readFileSync(resolve(process.cwd(), "app/fm27-personality-calculator/page.tsx"), "utf8");
     expect(persPageSrc).not.toContain("priority cascade");
     expect(persPageSrc).not.toContain("boolean thresholds");
+  });
+
+  it("Phase 6: Recruitment Directories (220 records) enforce 100% real FM27 IP role names, canonical 8-level word bands, valid SVG flags, and zero duplicate IDs", () => {
+    expect(FM27_FREE_AGENTS.length).toBe(80);
+    expect(FM27_WONDERKIDS.length).toBe(85);
+    expect(FM27_BACKROOM_STAFF.length).toBe(55);
+
+    const allIds = [
+      ...FM27_FREE_AGENTS.map((x) => x.id),
+      ...FM27_WONDERKIDS.map((x) => x.id),
+      ...FM27_BACKROOM_STAFF.map((x) => x.id)
+    ];
+    expect(new Set(allIds).size).toBe(220);
+
+    const validIpRoleNames = new Set(
+      FM27_DUAL_ROLES.filter((r) => r.phase === "ip").map((r) => r.name)
+    );
+    const validWordBands = new Set(attributeLevels.map((l) => l.label));
+    const forbiddenRawAcronyms = new Set(["WWY", "JPA", "JPP", "ADA"]);
+
+    for (const p of FM27_FREE_AGENTS) {
+      expect(validIpRoleNames.has(p.roleFit), `Invalid FM27 IP role on Free Agent ${p.name}: ${p.roleFit}`).toBe(true);
+      expect(FM27_FLAGS_SVG[p.natCode], `Missing SVG flag for ${p.name}: ${p.natCode}`).toBeDefined();
+      expect(p.posGroups.length).toBeGreaterThanOrEqual(1);
+      expect(p.paCeiling).toBeGreaterThanOrEqual(p.paSort);
+      expect(p.ca).toBeLessThanOrEqual(p.paCeiling);
+    }
+
+    for (const p of FM27_WONDERKIDS) {
+      expect(validIpRoleNames.has(p.roleFit), `Invalid FM27 IP role on Wonderkid ${p.name}: ${p.roleFit}`).toBe(true);
+      expect(FM27_FLAGS_SVG[p.natCode], `Missing SVG flag for ${p.name}: ${p.natCode}`).toBeDefined();
+      expect(p.paCeiling).toBeGreaterThanOrEqual(p.paSort);
+      expect(p.ca).toBeLessThanOrEqual(p.paCeiling);
+    }
+
+    for (const s of FM27_BACKROOM_STAFF) {
+      expect(FM27_FLAGS_SVG[s.natCode], `Missing SVG flag for ${s.name}: ${s.natCode}`).toBeDefined();
+      expect(["hoyd", "scout", "physio", "scientist"]).toContain(s.checkerRoleId);
+      for (const kb of s.keyBands) {
+        expect(validWordBands.has(kb.band), `Non-canonical FM27 word band on ${s.name}: ${kb.band}`).toBe(true);
+        expect(forbiddenRawAcronyms.has(kb.shortLabel), `Raw acronym shortLabel on ${s.name}: ${kb.shortLabel}`).toBe(false);
+      }
+    }
   });
 });

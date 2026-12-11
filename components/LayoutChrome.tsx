@@ -14,6 +14,9 @@ const SELF_SHELLED_ROUTES = new Set([
   "/",
   "/fm27-best-coaches",
   "/fm27-football-legends",
+  "/fm27-best-hoyd-scouts-physios",
+  "/fm27-best-free-agents",
+  "/fm27-wonderkids",
   "/fm27-personality-calculator",
   "/fm27-staff-optimizer",
   "/fm27-staff-calculator",
@@ -32,9 +35,14 @@ export function LayoutChrome({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
 
   useEffect(() => {
-    const prefs = safeReadPrefs();
-    if (prefs.theme === "light") setTheme("light");
-  }, []);
+    const syncPrefs = () => {
+      const prefs = safeReadPrefs();
+      setTheme(prefs.theme === "light" ? "light" : "dark");
+    };
+    syncPrefs();
+    window.addEventListener("fmwb-prefs-sync", syncPrefs);
+    return () => window.removeEventListener("fmwb-prefs-sync", syncPrefs);
+  }, [cleanPath]);
 
   if (SELF_SHELLED_ROUTES.has(cleanPath)) {
     return <>{children}</>;
@@ -67,7 +75,10 @@ export function LayoutChrome({ children }: { children: React.ReactNode }) {
               <Link href="/fm27-role-calculator">Player Role Fit</Link>
               <Link href="/fm27-research-lab">Meta &amp; Training Guide</Link>
               <Link href="/fm27-best-coaches">Best Coaches (321)</Link>
+              <Link href="/fm27-best-hoyd-scouts-physios">Best HoYD &amp; Scouts</Link>
               <Link href="/fm27-football-legends">Football Legends (32)</Link>
+              <Link href="/fm27-wonderkids">Wonderkids (85)</Link>
+              <Link href="/fm27-best-free-agents">Free Agents &amp; Bosman</Link>
               <Link href="/methodology">Methodology</Link>
               <Link href="/about">About</Link>
               <Link href="/privacy">Privacy</Link>

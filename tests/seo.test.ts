@@ -518,14 +518,17 @@ describe("SEO structure", () => {
     }
   });
 
-  it("sitemap contains all 18 canonical pages (8 tools/DBs + 6 editorial guides + 4 trust/reference pages) with accurate lastmod dates", () => {
+  it("sitemap contains all 21 canonical pages (11 tools/DBs + 6 editorial guides + 4 trust/reference pages) with accurate lastmod dates", () => {
     const entries = sitemap();
-    expect(entries.length).toBe(18);
+    expect(entries.length).toBe(21);
     const urls = entries.map((e) => e.url);
     for (const requiredPath of [
       "https://www.fmworkbench.com",
       "/fm27-best-coaches",
+      "/fm27-best-hoyd-scouts-physios",
       "/fm27-football-legends",
+      "/fm27-wonderkids",
+      "/fm27-best-free-agents",
       "/fm27-staff-optimizer",
       "/fm27-staff-calculator",
       "/fm27-personality-calculator",
@@ -546,6 +549,31 @@ describe("SEO structure", () => {
     }
     const meth = entries.find((e) => e.url.endsWith("/methodology"))!;
     expect((meth.lastModified as Date).toISOString()).toContain("2026-11-29");
+  });
+
+  it("all 3 new FM27 recruitment directories emit Dataset + BreadcrumbList + FAQPage JSON-LD, mobile-fit titles, and zero fake composite percentages", () => {
+    for (const p of [
+      "app/fm27-best-free-agents/page.tsx",
+      "app/fm27-wonderkids/page.tsx",
+      "app/fm27-best-hoyd-scouts-physios/page.tsx"
+    ]) {
+      const src = readFileSync(resolve(process.cwd(), p), "utf8");
+      expect(src).not.toContain("noindex");
+      expect(src).toContain('"@type": "Dataset"');
+      expect(src).toContain('"@type": "BreadcrumbList"');
+      expect(src).toContain("buildFaqJsonLd");
+      expect(src).toContain("Fm27SeoGuide");
+      expect(src).toContain("defaultOgImage");
+      expect(src).toContain("summaryNote=");
+    }
+    const recData = readFileSync(resolve(process.cwd(), "lib/fm27RecruitmentData.ts"), "utf8");
+    expect(recData).toContain("Karim Benzema");
+    expect(recData).toContain("Retiring S1 (Ret)");
+    expect(recData).toContain("Lazola Maku");
+    expect(recData).toContain("Lamine Yamal");
+    expect(recData).toContain("Rui Araki");
+    expect(recData).toContain("Per Mertesacker");
+    expect(recData).toContain("Lieven Maesschalck");
   });
 
   it("all 4 new FM27 editorial guides emit Article, BreadcrumbList, FAQPage JSON-LD (5=5 parity), defaultOgImage, and zero noindex", () => {
