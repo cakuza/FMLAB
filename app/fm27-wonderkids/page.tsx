@@ -6,7 +6,7 @@ import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Best Wonderkids & Cheap Bargains List (27.1.0)";
 const pageDescription =
-  "Scout 85 verified Football Manager 27 wonderkids by budget — €0 free agents, low-wage steals like Abdellah Ouazane and Rui Araki, and 180+ PA superstars.";
+  "Scout 91 verified Football Manager 27 wonderkids with starting transfer fee tiers — free U21s, sub-£3M steals like Däulet Orynbasar and Rui Araki, and 180+ PA stars.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
@@ -35,11 +35,11 @@ const WONDERKIDS_FAQS: SeoFaqItem[] = [
   },
   {
     q: "Who are the best cheap bargain wonderkids in FM27?",
-    a: "Top low-wage wonderkids at smaller or selling clubs include Abdellah Ouazane (Ajax, PA 160–190, £4.3k/wk), Rui Araki (Gamba Osaka GK, PA 150–180, £357/wk), Belal Ateya (Al Ahly, fixed PA 165, £250/wk), Zé Lucas (Cruzeiro, PA 150–180), Laciné Megnan (Montpellier, PA 150–180), Saba Kharebashvili (Başakşehir, PA 150–180), and Sergio Esteban (Atlético Madrid C)."
+    a: "Top verified sub-£3.5M transfer bargains include Däulet Orynbasar (Qaırat-Jastar ST, PA 140–170, ~£1.2M), Rui Araki (Gamba Osaka GK, PA 150–180, ~£2.9M), Adnan Efe Fettahoğlu (Fenerbahçe AM, PA 140–170, ~£360k), Belal Ateya (Al Ahly, fixed PA 165, <£3M), Laciné Megnan (Montpellier ST, PA 150–180, ~£2.7M), Guille López (~£0.8M), Sergio Esteban (~£0.9M), and Matteo Cocchi (Inter U23 DL, ~£2.5M). Note that low-wage Ajax prodigy Abdellah Ouazane (£4.3k/wk, PA 160–190) carries a £34M–£51M starting club valuation."
   },
   {
-    q: "Are there any €0 free agent wonderkids at the start of FM27?",
-    a: "Yes. Däulet Orynbasar (17, ST, PA 140–170) and Lazola Maku (19, MC, PA 150) start unattached on July 13, 2026 alongside 130–160 PA free agents Matteo Cocchi (DL), Luka Topalović (MC), Mattia Mosconi (ST), Albert Navarro (DC), Jamal Iddrissou (ST), Federico Steffanoni (MC), and Jona Benkotić (MC)."
+    q: "Are there any true free agent wonderkids at the start of FM27?",
+    a: "Yes. South African midfielder Lazola Maku (19, DM/MC, fixed PA 150) headlines the genuinely uncontracted U21 pool on July 13, 2026 alongside Danilo Busiello (18, AMC/ST, PA 130–160), Moïse Diarrassouba (17, AMR, PA 130–160), Jadel Katongo (21, DC/DR), Amourricho van Axel Dongen (21, AML), and Sam Rak-Sakyi (21, DM/MC)."
   },
   {
     q: "What do PA ranges like 150–180 or 170–200 mean in Football Manager 27?",
@@ -82,12 +82,12 @@ export default function Fm27WonderkidsPage() {
         caption: "Standout FM27 27.1.0 Wonderkids by Position (Elite vs. Low-Wage Bargain)",
         headers: ["Position Group", "Highest-PA Elite Wonderkid", "Best Low-Wage / Bargain Alternative"],
         rows: [
-          ["Goalkeeper (GK)", "Dennis Seimen (Stuttgart · PA 168), Robin Risser (Lens · CA 140 / PA 162)", "Rui Araki (Gamba Osaka · PA 150–180 · £357/wk), Quenten Attigah (AZ · PA 140–170)"],
-          ["Centre-Back (CB)", "Pau Cubarsí (Barcelona · PA 185), Jérémy Jacquet (Liverpool · PA 182), Luka Vušković (178)", "Jacobo Ramón (Como/Lago · CA 147 · £6.8k/wk), Jorge Domínguez (A. Madrid · PA 166), Albert Navarro (Free)"],
-          ["Full-Back / Wing-Back", "Nico O'Reilly (Man City · PA 175), Lewis Hall (Newcastle · PA 170)", "Saba Kharebashvili (Başakşehir · PA 150–180), Ângelo (São Paulo · PA 163), Matteo Cocchi (Free)"],
-          ["DM / Central Midfield", "Ayyoub Bouaddi (Man City · PA 170–200), Kobbie Mainoo (177), Warren Zaïre-Emery (160–190)", "Zé Lucas (Cruzeiro · PA 150–180), Matvey Kislyak (CSKA · £2k/wk), Lazola Maku (Free · PA 150)"],
-          ["AM / Winger", "Lamine Yamal (PA 195), Yan Diomandé (185), Max Dowman (170–200), Désiré Doué (184)", "Abdellah Ouazane (Ajax · PA 160–190 · £4.3k/wk), Belal Ateya (Al Ahly · PA 165 · £250/wk)"],
-          ["Striker (ST)", "Francesco Pio Esposito (Inter · PA 172), Endrick (R. Madrid · PA 150–180)", "Laciné Megnan (Montpellier · PA 150–180), Däulet Orynbasar (Free · PA 140–170), Sergio Esteban (A. Madrid C)"]
+          ["Goalkeeper (GK)", "Dennis Seimen (Stuttgart · PA 168), Robin Risser (Lens · CA 140 / PA 162)", "Rui Araki (Gamba Osaka · ~£2.9M · £360/wk), Kerem Matışlı (Bursaspor · ~£1.6M), Quenten Attigah (AZ)"],
+          ["Centre-Back (CB)", "Pau Cubarsí (Barcelona · PA 185), Jérémy Jacquet (Liverpool · PA 182), Luka Vušković (178)", "Albert Navarro (Atalanta U23 · ~£2.8M), Kanta Doi (FC Tokyo · ~£1.7M), Jadel Katongo (Free)"],
+          ["Full-Back / Wing-Back", "Nico O'Reilly (Man City · PA 175), Lewis Hall (Newcastle · PA 170)", "Matteo Cocchi (Inter U23 · ~£2.5M), Ângelo (São Paulo · ~£0.8M), Saba Kharebashvili (Başakşehir · ~£6.5M)"],
+          ["DM / Central Midfield", "Ayyoub Bouaddi (Man City · PA 170–200), Kobbie Mainoo (177), Warren Zaïre-Emery (160–190)", "Lazola Maku (Free · PA 150), Federico Steffanoni (Atalanta U23 · ~£2.9M), Zé Lucas (Cruzeiro · ~£6.5M)"],
+          ["AM / Winger", "Lamine Yamal (PA 195), Yan Diomandé (185), Max Dowman (170–200), Désiré Doué (184)", "Belal Ateya (Al Ahly · PA 165 · <£3M), Adnan Efe Fettahoğlu (Fenerbahçe · ~£360k), Danilo Busiello (Free)"],
+          ["Striker (ST)", "Francesco Pio Esposito (Inter · PA 172), Endrick (R. Madrid · PA 150–180)", "Däulet Orynbasar (Qaırat-Jastar · ~£1.2M), Laciné Megnan (Montpellier · ~£2.7M), Guille López (~£0.8M)"]
         ]
       }}
       faqs={WONDERKIDS_FAQS}

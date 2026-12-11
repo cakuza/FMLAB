@@ -3,13 +3,20 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { FM27_RAW_PAYLOAD, type RawRoleKey } from "@/lib/fm27StaffData";
+import {
+  FM27_BACKROOM_STAFF,
+  FM27_FREE_AGENTS,
+  FM27_WONDERKIDS
+} from "@/lib/fm27RecruitmentData";
 import { Fm27Flag, Fm27Stars } from "./Fm27Flag";
 import {
   copyPlainText,
   Fm27Shell,
   safeReadPrefs,
+  safeReadRecSaved,
   safeReadShortlist,
   safeWritePrefs,
+  safeWriteRecSaved,
   safeWriteShortlist
 } from "./Fm27Shell";
 
@@ -273,6 +280,7 @@ export function Fm27CoachesClient({
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<"stars_desc" | "wage_asc" | "wage_desc" | "age_asc">("stars_desc");
   const [shortlist, setShortlist] = useState<string[]>([]);
+  const [recSavedIds, setRecSavedIds] = useState<string[]>([]);
   const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({});
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
@@ -285,29 +293,55 @@ export function Fm27CoachesClient({
   };
 
   useEffect(() => {
-    const prefs = safeReadPrefs();
-    if (prefs.theme === "light") setTheme("light");
-    if (prefs.wagePeriod === "yr") setPeriod("yr");
-    if (prefs.currency === "EUR") setCurr("EUR");
-    setShortlist(safeReadShortlist().filter((id) => BY_ID.has(id)));
-
-    try {
-      const h = (window.location.hash || "").slice(1);
-      if (h === "shortlist") {
-        setViewTab("shortlist");
-      } else if (h.includes("zone=") || h.includes("q=")) {
-        const hp = new URLSearchParams(h);
-        const zp = hp.get("zone") as ZoneFilterId | null;
-        const sp = hp.get("style");
-        const qp = hp.get("q");
-        if (zp && ZONES.some((z) => z.id === zp)) setZone(zp);
-        if (sp === "tac" || sp === "tech") setSubStyle(sp);
-        if (qp) setQ(qp);
+    const syncPrefs = () => {
+      const prefs = safeReadPrefs();
+      setTheme(prefs.theme === "light" ? "light" : "dark");
+      setPeriod(prefs.wagePeriod === "yr" ? "yr" : "wk");
+      setCurr(prefs.currency === "EUR" ? "EUR" : "GBP");
+    };
+    const syncSaved = () => {
+      setShortlist(safeReadShortlist().filter((id) => BY_ID.has(id)));
+      setRecSavedIds(safeReadRecSaved());
+    };
+    const applyHash = (rawHash?: string) => {
+      try {
+        const h = (typeof rawHash === "string" ? rawHash : window.location.hash || "").replace(/^#/, "");
+        if (h === "shortlist") {
+          setViewTab("shortlist");
+        } else if (h.includes("zone=") || h.includes("q=")) {
+          setViewTab(initialMode);
+          const hp = new URLSearchParams(h);
+          const zp = hp.get("zone") as ZoneFilterId | null;
+          const sp = hp.get("style");
+          const qp = hp.get("q");
+          if (zp && ZONES.some((z) => z.id === zp)) setZone(zp);
+          if (sp === "tac" || sp === "tech") setSubStyle(sp);
+          if (qp) setQ(qp);
+        }
+      } catch {
+        // ignore
       }
-    } catch {
-      // ignore
-    }
-  }, []);
+    };
+    const onCmdk = (ev: Event) => {
+      const d = (ev as CustomEvent).detail;
+      const hashStr = typeof d === "string" ? d.split("#")[1] || "" : d?.hash || "";
+      if (hashStr) applyHash(hashStr);
+    };
+
+    syncPrefs();
+    syncSaved();
+    applyHash();
+    window.addEventListener("hashchange", () => applyHash());
+    window.addEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
+    window.addEventListener("fmwb-prefs-sync", syncPrefs);
+    window.addEventListener("fmwb-shortlist-sync", syncSaved);
+    return () => {
+      window.removeEventListener("hashchange", () => applyHash());
+      window.removeEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
+      window.removeEventListener("fmwb-prefs-sync", syncPrefs);
+      window.removeEventListener("fmwb-shortlist-sync", syncSaved);
+    };
+  }, [initialMode]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -507,10 +541,81 @@ export function Fm27CoachesClient({
       ? shortlist.map((id) => BY_ID.get(id)).filter((x): x is StaffRecord => Boolean(x))
       : COACHES;
 
+  const savedRecItems = useMemo(() => {
+    const seen = new Set<string>();
+    const out: {
+      id: string;
+      kind: "Free Agent / Bosman" | "Wonderkid" | "Backroom Staff";
+      name: string;
+      natCode: string;
+      sub: string;
+      club: string;
+      badge: string;
+      href: string;
+    }[] = [];
+    for (const id of recSavedIds) {
+      if (seen.has(id)) continue;
+      const wk = FM27_WONDERKIDS.find((x) => x.id === id);
+      if (wk) {
+        seen.add(id);
+        out.push({
+          id,
+          kind: "Wonderkid",
+          name: wk.name,
+          natCode: wk.natCode,
+          sub: `${wk.age} yrs · ${wk.pos} · ${wk.roleFit}`,
+          club: wk.club,
+          badge: `CA ${wk.ca} → PA ${wk.pa}`,
+          href: `/fm27-wonderkids#q=${encodeURIComponent(wk.name)}`
+        });
+        continue;
+      }
+      const fa = FM27_FREE_AGENTS.find((x) => x.id === id);
+      if (fa) {
+        seen.add(id);
+        out.push({
+          id,
+          kind: "Free Agent / Bosman",
+          name: fa.name,
+          natCode: fa.natCode,
+          sub: `${fa.age} yrs · ${fa.pos} · ${fa.roleFit}`,
+          club: fa.club === "Free Agent" ? "Free Agent" : `${fa.club} (${fa.expiryLabel})`,
+          badge: `CA ${fa.ca} / PA ${fa.pa}`,
+          href: `/fm27-best-free-agents#q=${encodeURIComponent(fa.name)}`
+        });
+        continue;
+      }
+      const br = FM27_BACKROOM_STAFF.find((x) => x.id === id);
+      if (br) {
+        seen.add(id);
+        out.push({
+          id,
+          kind: "Backroom Staff",
+          name: br.name,
+          natCode: br.natCode,
+          sub: `${br.roleLabel} · ${br.keyBands.map((b) => `${b.shortLabel}: ${b.band}`).join(" · ")}`,
+          club: br.isFree ? "Free Agent" : br.club,
+          badge: br.personality || br.roleLabel,
+          href: `/fm27-best-hoyd-scouts-physios#q=${encodeURIComponent(br.name)}`
+        });
+      }
+    }
+    return out;
+  }, [recSavedIds]);
+
+  const removeRecSavedItem = (id: string, name: string) => {
+    const next = recSavedIds.filter((x) => x !== id);
+    setRecSavedIds(next);
+    safeWriteRecSaved(next);
+    showToast(`Removed "${name}" from Saved Shortlist`);
+  };
+
+  const totalGlobalSavedCount = shortlist.length + savedRecItems.length;
+
   return (
     <Fm27Shell
       activeNav={viewTab}
-      shortlistCountOverride={shortlist.length}
+      shortlistCountOverride={totalGlobalSavedCount}
       onSelectShortlistTab={() => setViewTab(viewTab === "shortlist" ? initialMode : "shortlist")}
       theme={theme}
       seoFooter={seoFooter}
@@ -519,9 +624,11 @@ export function Fm27CoachesClient({
         <div className="iw-h1-wrap">
           <h1 className="iw-h1">{displayedHeading}</h1>
           <span className="iw-h1-sub tabular">
-            {isLegends
-              ? `${filteredLegends.length} ${lsub === "pitch" ? "signable legend coaches" : "football legends"}`
-              : `${filteredCoaches.length} specialists`}
+            {viewTab === "shortlist"
+              ? `${totalGlobalSavedCount} saved targets (${shortlist.length} coaches · ${savedRecItems.length} players & backroom staff)`
+              : isLegends
+                ? `${filteredLegends.length} ${lsub === "pitch" ? "signable legend coaches" : "football legends"}`
+                : `${filteredCoaches.length} specialists`}
           </span>
         </div>
 
@@ -530,25 +637,29 @@ export function Fm27CoachesClient({
             type="button"
             className="iw-chip"
             onClick={() => {
-              if (shortlist.length === 0) {
-                showToast("Shortlist is empty — bookmark a coach first");
+              if (totalGlobalSavedCount === 0) {
+                showToast("Shortlist is empty — bookmark any coach, player, or staff target first");
                 return;
               }
-              const lines = shortlist
+              const coachLines = shortlist
                 .map((id) => {
                   const it = BY_ID.get(id);
                   return it
-                    ? `${it.name} (${it.natCode}, ${it.age}) — ${it.maxStars.toFixed(1)}★ ${it.bestCatLabel} — ${it.club}`
+                    ? `[Coach] ${it.name} (${it.natCode}, ${it.age}) — ${it.maxStars.toFixed(1)}★ ${it.bestCatLabel} — ${it.club}`
                     : "";
                 })
                 .filter(Boolean);
-              copyPlainText(lines.join("\n"));
-              showToast(`Copied ${lines.length} shortlisted staff targets`);
+              const recLines = savedRecItems.map(
+                (r) => `[${r.kind}] ${r.name} — ${r.badge} — ${r.club} (${r.sub})`
+              );
+              const allLines = [...coachLines, ...recLines];
+              copyPlainText(allLines.join("\n"));
+              showToast(`Copied ${allLines.length} shortlisted FM27 targets`);
             }}
           >
             <span>Copy Shortlist</span>
             <strong className="tabular" style={{ color: "var(--accent-ink)" }}>
-              {shortlist.length}
+              {totalGlobalSavedCount}
             </strong>
           </button>
 
@@ -964,14 +1075,14 @@ export function Fm27CoachesClient({
               </tbody>
             </table>
           </section>
-        ) : (
+        ) : viewTab === "shortlist" && savedRecItems.length > 0 ? null : (
           <div style={{ padding: "48px 16px", textAlign: "center", color: "var(--ink-3)" }}>
             <div style={{ fontSize: 15, fontWeight: 600, color: "var(--ink-1)", marginBottom: 4 }}>
               {viewTab === "shortlist" ? "Your Shortlist is empty" : "No coaches match these filters"}
             </div>
             <div style={{ fontSize: 13, marginBottom: 14 }}>
               {viewTab === "shortlist"
-                ? "Click the bookmark icon on any coach or legend to save targets here."
+                ? "Click the bookmark icon on any coach, wonderkid, free agent, or backroom specialist to save targets here."
                 : "Try clearing an active filter pill or search query."}
             </div>
             <button
@@ -1123,6 +1234,75 @@ export function Fm27CoachesClient({
               </article>
             );
           })}
+        </section>
+      )}
+
+      {viewTab === "shortlist" && savedRecItems.length > 0 && (
+        <section className="iw-table-wrap" style={{ marginTop: shortlist.length > 0 ? 18 : 0 }}>
+          <div style={{ fontSize: 12.5, fontWeight: 600, color: "var(--ink-2)", marginBottom: 8 }}>
+            Saved Players, Wonderkids &amp; Backroom Specialists ({savedRecItems.length})
+          </div>
+          <table className="iw-clean-table iw-rec-table">
+            <thead>
+              <tr>
+                <th className="iw-col-rec-role">Category</th>
+                <th className="iw-col-coach">Target (click name to copy)</th>
+                <th className="iw-col-club">FM27 Club</th>
+                <th className="iw-col-roles">Ability / Key Bands</th>
+                <th className="iw-col-rec-act" style={{ textAlign: "right" }}>Remove</th>
+              </tr>
+            </thead>
+            <tbody>
+              {savedRecItems.map((item) => (
+                <tr key={item.id}>
+                  <td className="iw-col-rec-role">
+                    <Link href={item.href} className="iw-role-pill" style={{ textDecoration: "none", fontWeight: 600 }}>
+                      {item.kind}
+                    </Link>
+                  </td>
+                  <td className="iw-col-coach">
+                    <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                      <button
+                        type="button"
+                        className="iw-name-copy"
+                        onClick={() => {
+                          copyPlainText(item.name);
+                          showToast(`Copied "${item.name}" — paste into FM27 search (Ctrl+F)`);
+                        }}
+                      >
+                        <span>{item.name}</span>
+                      </button>
+                      <div className="iw-meta-flag" style={{ fontSize: 12, color: "var(--ink-3)" }}>
+                        <Fm27Flag code={item.natCode} />
+                        <span>{item.sub}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="iw-col-club">
+                    <span style={{ fontSize: 12.5, color: item.club === "Free Agent" ? "var(--accent-ink)" : "var(--ink-2)", fontWeight: item.club === "Free Agent" ? 600 : 400 }}>
+                      {item.club}
+                    </span>
+                  </td>
+                  <td className="iw-col-roles">
+                    <span className="iw-role-pill is-best">{item.badge}</span>
+                  </td>
+                  <td className="iw-col-rec-act" style={{ textAlign: "right" }}>
+                    <button
+                      type="button"
+                      className="iw-icon-act is-saved"
+                      aria-label={`Remove ${item.name} from shortlist`}
+                      title={`Remove ${item.name} from shortlist`}
+                      onClick={() => removeRecSavedItem(item.id, item.name)}
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2">
+                        <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+                      </svg>
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </section>
       )}
 

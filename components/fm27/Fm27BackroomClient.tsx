@@ -59,6 +59,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
   );
   const [hoydPers, setHoydPers] = useState<HoydPersonalityTier>("model_citizen");
   const [hoydFormationMatch, setHoydFormationMatch] = useState<boolean>(true);
+  const [loadedStaffName, setLoadedStaffName] = useState<string | null>(null);
   const [popover, setPopover] = useState<{ key: BackroomAttrKey; top: number; left: number } | null>(null);
 
   const [scanOpen, setScanOpen] = useState(false);
@@ -75,11 +76,54 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
     const syncRoleHash = () => {
       try {
         const h = (window.location.hash || "").slice(1);
-        if (h.includes("role=")) {
-          const r = new URLSearchParams(h).get("role") as BackroomRoleId | null;
-          if (r && ["scout", "hoyd", "physio", "scientist", "analyst", "loan_manager"].includes(r)) {
-            setSelectedRole(r);
+        if (!h) return;
+        const hp = new URLSearchParams(h);
+        const r = hp.get("role") as BackroomRoleId | null;
+        if (r && ["scout", "hoyd", "physio", "scientist", "analyst", "loan_manager"].includes(r)) {
+          setSelectedRole(r);
+        }
+        const sm = hp.get("scoutMode");
+        if (sm === "foreign" || sm === "domestic") setScoutMode(sm);
+        const pTier = hp.get("pers") as HoydPersonalityTier | null;
+        if (pTier && ["model_citizen", "professional", "perfectionist", "balanced", "poor"].includes(pTier)) {
+          setHoydPers(pTier);
+        }
+        const nm = hp.get("name");
+        setLoadedStaffName(nm || null);
+
+        const bandKeys: BackroomAttrKey[] = [
+          "wwy",
+          "jpa",
+          "jpp",
+          "adaptability",
+          "physiotherapy",
+          "sportsScience",
+          "analyzingData",
+          "peopleManagement",
+          "tacticalKnowledge",
+          "determination",
+          "motivating"
+        ];
+        let hasBandParam = false;
+        const nextNums = buildDefaultNums();
+        const nextLvls = buildDefaultLevels(nextNums);
+        for (const k of bandKeys) {
+          const rawBand = hp.get(k);
+          if (rawBand) {
+            const idx = attributeLevels.findIndex(
+              (l) => l.label.toLowerCase() === rawBand.trim().toLowerCase()
+            );
+            if (idx >= 0) {
+              hasBandParam = true;
+              nextLvls[k] = idx;
+              nextNums[k] = Math.round(attributeLevels[idx].estimatedValue);
+            }
           }
+        }
+        if (hasBandParam) {
+          // Ensure non-specified tie-breakers start at solid Good (13) rather than skewed defaults
+          setNums(nextNums);
+          setLevels(nextLvls);
         }
       } catch {
         // ignore hash
@@ -282,7 +326,9 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
         <div className="iw-h1-wrap">
           <h1 className="iw-h1">Scout, Physio &amp; Head of Youth Checker</h1>
           <span className="iw-h1-sub">
-            FM27 highlighted Key attributes for Scouts, HoYDs, Physios, Scientists, Analysts &amp; Loan Managers
+            {loadedStaffName
+              ? `Loaded FM27 profile: ${loadedStaffName} — adjust bands or scan a screenshot to compare`
+              : "FM27 highlighted Key attributes for Scouts, HoYDs, Physios, Scientists, Analysts & Loan Managers"}
           </span>
         </div>
 

@@ -377,17 +377,38 @@ describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Te
     expect(persPageSrc).not.toContain("boolean thresholds");
   });
 
-  it("Phase 6: Recruitment Directories (220 records) enforce 100% real FM27 IP role names, canonical 8-level word bands, valid SVG flags, and zero duplicate IDs", () => {
+  it("Phase 6: Recruitment Directories (220 records) enforce 100% real FM27 IP role names, canonical 8-level word bands, valid SVG flags, fee/wage ranges, and cross-hub ID consistency", () => {
     expect(FM27_FREE_AGENTS.length).toBe(80);
-    expect(FM27_WONDERKIDS.length).toBe(85);
+    expect(FM27_WONDERKIDS.length).toBe(91);
     expect(FM27_BACKROOM_STAFF.length).toBe(55);
 
-    const allIds = [
-      ...FM27_FREE_AGENTS.map((x) => x.id),
-      ...FM27_WONDERKIDS.map((x) => x.id),
-      ...FM27_BACKROOM_STAFF.map((x) => x.id)
-    ];
-    expect(new Set(allIds).size).toBe(220);
+    expect(new Set(FM27_FREE_AGENTS.map((x) => x.id)).size).toBe(80);
+    expect(new Set(FM27_WONDERKIDS.map((x) => x.id)).size).toBe(91);
+    expect(new Set(FM27_BACKROOM_STAFF.map((x) => x.id)).size).toBe(55);
+
+    // Every player appearing in both Free Agents and Wonderkids shares the exact same canonical ID for unified bookmarking
+    const faByName = new Map(FM27_FREE_AGENTS.map((x) => [x.name, x.id]));
+    for (const wk of FM27_WONDERKIDS) {
+      const sharedFaId = faByName.get(wk.name);
+      if (sharedFaId) {
+        expect(wk.id, `Shared player ${wk.name} must share canonical ID across hubs`).toBe(sharedFaId);
+      }
+    }
+
+    // Verify zero misclassified contracted players in Free Agent pools and Pecini's exact Average Adaptability
+    const freeAgentNames = new Set(
+      FM27_FREE_AGENTS.filter((x) => x.club === "Free Agent").map((x) => x.name)
+    );
+    expect(freeAgentNames.has("Thomas Müller")).toBe(false);
+    expect(freeAgentNames.has("Alexis Sánchez")).toBe(false);
+    expect(freeAgentNames.has("Däulet Orynbasar")).toBe(false);
+    expect(freeAgentNames.has("Matteo Cocchi")).toBe(false);
+    expect(
+      FM27_FREE_AGENTS.filter((x) => x.club === "Free Agent" && x.posSlot === "GK").length
+    ).toBeGreaterThanOrEqual(5);
+
+    const pecini = FM27_BACKROOM_STAFF.find((s) => s.id === "sc_pecini")!;
+    expect(pecini.keyBands.find((b) => b.shortLabel === "Adaptability")?.band).toBe("Average");
 
     const validIpRoleNames = new Set(
       FM27_DUAL_ROLES.filter((r) => r.phase === "ip").map((r) => r.name)
@@ -398,7 +419,8 @@ describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Te
     for (const p of FM27_FREE_AGENTS) {
       expect(validIpRoleNames.has(p.roleFit), `Invalid FM27 IP role on Free Agent ${p.name}: ${p.roleFit}`).toBe(true);
       expect(FM27_FLAGS_SVG[p.natCode], `Missing SVG flag for ${p.name}: ${p.natCode}`).toBeDefined();
-      expect(p.posGroups.length).toBeGreaterThanOrEqual(1);
+      expect(["Right", "Left", "Either"]).toContain(p.foot);
+      expect(p.scoutNote.length).toBeGreaterThan(20);
       expect(p.paCeiling).toBeGreaterThanOrEqual(p.paSort);
       expect(p.ca).toBeLessThanOrEqual(p.paCeiling);
     }
@@ -406,6 +428,9 @@ describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Te
     for (const p of FM27_WONDERKIDS) {
       expect(validIpRoleNames.has(p.roleFit), `Invalid FM27 IP role on Wonderkid ${p.name}: ${p.roleFit}`).toBe(true);
       expect(FM27_FLAGS_SVG[p.natCode], `Missing SVG flag for ${p.name}: ${p.natCode}`).toBeDefined();
+      expect(["Right", "Left", "Either"]).toContain(p.foot);
+      expect(p.askMaxM).toBeGreaterThanOrEqual(p.askMinM);
+      expect(p.scoutNote.length).toBeGreaterThan(20);
       expect(p.paCeiling).toBeGreaterThanOrEqual(p.paSort);
       expect(p.ca).toBeLessThanOrEqual(p.paCeiling);
     }
@@ -413,6 +438,7 @@ describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Te
     for (const s of FM27_BACKROOM_STAFF) {
       expect(FM27_FLAGS_SVG[s.natCode], `Missing SVG flag for ${s.name}: ${s.natCode}`).toBeDefined();
       expect(["hoyd", "scout", "physio", "scientist"]).toContain(s.checkerRoleId);
+      expect(s.scoutNote.length).toBeGreaterThan(20);
       for (const kb of s.keyBands) {
         expect(validWordBands.has(kb.band), `Non-canonical FM27 word band on ${s.name}: ${kb.band}`).toBe(true);
         expect(forbiddenRawAcronyms.has(kb.shortLabel), `Raw acronym shortLabel on ${s.name}: ${kb.shortLabel}`).toBe(false);

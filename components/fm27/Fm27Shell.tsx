@@ -152,7 +152,7 @@ const MOBILE_DRAWER_ITEMS: {
   { href: "/fm27-football-legends", nav: "legends", title: "Football Legends (32)", desc: "Iconic ex-players signable as first-team coaches" },
   { href: "/fm27-staff-optimizer", nav: "optimizer", title: "Auto-Assign Club Staff", desc: "Add coaches or import a staff table to solve all 9 roles" },
   { href: "/fm27-staff-calculator", nav: "staffcalc", title: "Scout, Physio & HoYD Checker", desc: "Check Scout, HoYD youth intake, Physio & Analyst key stats" },
-  { href: "/fm27-wonderkids", nav: "wonderkids", title: "Wonderkids & Bargains (85)", desc: "Verified 27.1.0 U21 wonderkids filtered by budget & free gems" },
+  { href: "/fm27-wonderkids", nav: "wonderkids", title: "Wonderkids & Bargains (91)", desc: "Verified 27.1.0 U21 wonderkids filtered by budget & free gems" },
   { href: "/fm27-best-free-agents", nav: "freeagents", title: "Free Agents & Bosman 2027 (80)", desc: "Day-1 free stars (Benzema, Mahrez) & 2026/27 expiring deals" },
   { href: "/fm27-personality-calculator", nav: "personality", title: "Personality Decoder", desc: "Pick Personality + Media Style to reveal hidden Professionalism" },
   { href: "/fm27-role-calculator", nav: "rolecalc", title: "Player Role Fit", desc: "1–20 Key & Preferable averages across all 79 FM27 roles" },
@@ -252,7 +252,8 @@ export function Fm27Shell({
 
   useEffect(() => {
     const syncShort = () => {
-      setStoredShortCnt(safeReadShortlist().length + safeReadRecSaved().length);
+      const merged = new Set([...safeReadShortlist(), ...safeReadRecSaved()]);
+      setStoredShortCnt(merged.size);
     };
     syncShort();
     window.addEventListener("fmwb-shortlist-sync", syncShort);
@@ -369,7 +370,7 @@ export function Fm27Shell({
               >
                 <span className="iw-rail-item-lbl">
                   <UserCheck size={14} strokeWidth={1.85} />
-                  <span>Best HoYD &amp; Scouts</span>
+                  <span>HoYD, Scouts &amp; Physios</span>
                 </span>
               </Link>
               <Link

@@ -38,7 +38,7 @@ const TOOL_ITEMS = [
   { href: "/fm27-best-coaches", title: "FM27 Best Coaches Database", keywords: "best coaches database 321 5 star free agents", meta: "321 Staff", icon: Sparkles },
   { href: "/fm27-best-hoyd-scouts-physios", title: "FM27 Best HoYD, Scouts & Physios", keywords: "hoyd head of youth development scouts chief scout physio sports scientist free agents", meta: "55 Staff", icon: UserCheck },
   { href: "/fm27-football-legends", title: "FM27 Signable Football Legends", keywords: "football legends ex players icons coaches", meta: "32 Legends", icon: Award },
-  { href: "/fm27-wonderkids", title: "FM27 Wonderkids & Cheap Bargains", keywords: "wonderkids bargains cheap young players u21 potential ability", meta: "85 U21s", icon: Gem },
+  { href: "/fm27-wonderkids", title: "FM27 Wonderkids & Cheap Bargains", keywords: "wonderkids bargains cheap young players u21 potential ability", meta: "91 U21s", icon: Gem },
   { href: "/fm27-best-free-agents", title: "FM27 Best Free Agents & Bosman 2027", keywords: "free agents expiring contracts bosman benzema mahrez kane neymar son", meta: "80 Players", icon: UserPlus },
   { href: "/fm27-free-agent-coaches-guide", title: "FM27 Free Agent Coaches Guide", keywords: "free agent coaches backroom staff guide zero compensation", meta: "Guide", icon: BookOpen },
   { href: "/fm27-player-personalities-mentoring-guide", title: "FM27 Personalities & Mentoring Guide", keywords: "personalities media handling mentoring professionalism guide", meta: "Guide", icon: BookOpen },
@@ -163,7 +163,7 @@ export function Fm27CommandPalette({
       }
     }
     for (const s of FM27_BACKROOM_STAFF) {
-      if (stripAccents(`${s.name} ${s.club} ${s.roleLabel}`).includes(qNorm)) {
+      if (stripAccents(`${s.name} ${s.club} ${s.clubAlias || ""} ${s.roleLabel} ${s.knownRegions || ""}`).includes(qNorm)) {
         const kb = s.keyBands[0];
         out.push({
           id: `br-${s.id}`,
