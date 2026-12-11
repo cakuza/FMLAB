@@ -4,9 +4,9 @@ import { Fm27CoachesClient } from "@/components/fm27/Fm27CoachesClient";
 import { buildFaqJsonLd, Fm27SeoGuide, type SeoFaqItem } from "@/components/fm27/Fm27SeoGuide";
 import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
 
-const pageTitle = "FM27 Best Coaches — 5-Star Staff & Free Agents DB | FM Workbench";
+const pageTitle = "FM27 Best Coaches List: 321 5-Star Staff & Free Agents";
 const pageDescription =
-  "Scout 321 verified 4.0★–5.0★ Football Manager 27 coaches across all 9 training roles, including 95 free agents, weekly wages, and 1-click search copy.";
+  "Compare 321 verified 4.0★–5.0★ Football Manager 27 coaches across Attacking, Defending, Possession, Fitness, GK & Set Pieces, including 95 €0 free agents.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
@@ -31,7 +31,15 @@ export const metadata: Metadata = {
 const BEST_COACHES_FAQS: SeoFaqItem[] = [
   {
     q: "Who are the best free agent coaches in Football Manager 27?",
-    a: "Top unattached coaches at the start of FM27 include Ulf Häfelinger, Holger Broich, Mário Monteiro, and Scott Piri (5.0★ Fitness), Pepe (5.0★ Defending Tactical), Víctor Valdés and Adriano Bonaiuti (4.5★ Goalkeeping), and Rodolfo Borrell and Daniele Baldini (4.5★ multi-role outfield specialists)."
+    a: "Top unattached coaches at the start of FM27 include Ulf Häfelinger, Holger Broich, Mário Monteiro, and Scott Piri (5.0★ Fitness), Pepe (5.0★ Defending Tactical), Víctor Valdés, Adriano Bonaiuti, and Alan Fettis (4.5★ Goalkeeping), and Rodolfo Borrell, Daniele Baldini, and Nélson Morgado (4.5★ multi-role outfield specialists)."
+  },
+  {
+    q: "Who are the best Set Piece, Fitness, and Goalkeeping coaches in FM27?",
+    a: "For Set Pieces, Nicolas Jover (Arsenal) and Aaron Danks (Bayern München) reach 4.5★, while Daniele Baldini, Aaron Briggs, Rodrigo Caio, and Grant Leadbitter hit 4.0★ as free agents. For Fitness, Ulf Häfelinger, Holger Broich, Mário Monteiro, Scott Piri, Lorenzo Buenaventura, and Pedro Gómez reach the 5.0★ ceiling. For Goalkeeping, Claudio Filippi and José Ramón De La Fuente reach 5.0★, while Víctor Valdés and Adriano Bonaiuti offer 4.5★ without compensation."
+  },
+  {
+    q: "Who are the best Attacking, Defending, and Possession coaches in FM27?",
+    a: "Pepe and Giuseppe Baresi (Inter) reach 5.0★ in Defending Tactical, with Daniele Baldini (4.5★ free agent) leading Defending Technical. For Possession and Attacking Technical, Rodolfo Borrell (free agent), Nate Weiss (Stuttgart), Augusto Gama (Rio Ave), Jorge Rosário, and Gilberto Andrade deliver 4.5★ ratings."
   },
   {
     q: "How many coaches do I need for 4.5★ to 5.0★ training across all 9 categories?",
@@ -42,8 +50,8 @@ const BEST_COACHES_FAQS: SeoFaqItem[] = [
     a: "Staff availability depends on your save's loaded nations and database size (Small, Medium, or Large). Loading major European and South American leagues or using a Large custom database unlocks the full 321-coach pool."
   },
   {
-    q: "How do I quickly sign a coach from this table in FM27?",
-    a: "Filter by your weakest training zone or toggle Free Agents Only, click the copy button beside any coach's name, and paste directly into the FM27 top search bar (Ctrl+F / Cmd+F) to offer a contract."
+    q: "How do I quickly sign or auto-assign coaches from this list in FM27?",
+    a: "Filter by your weakest training zone or toggle Free Agents Only, click the copy button beside any coach's name, and paste directly into the FM27 search bar (Ctrl+F / Cmd+F). Once hired, import your staff view into the Auto-Assign Staff optimizer to lock all 9 categories."
   }
 ];
 
@@ -73,25 +81,29 @@ export default function Fm27BestCoachesPage() {
   const seoFooter = (
     <Fm27SeoGuide
       faqGroupId="best-coaches"
-      heading="FM27 5-Star Coaching Categories & Common Questions"
+      heading="FM27 Best Coaches by All 9 Training Categories & Common Questions"
       table={{
-        caption: "FM27 Top Free-Agent & Club Specialists by Training Zone",
-        headers: ["Training Zone", "Notable Free-Agent Targets (€0 Compensation)", "Top Club-Contracted Specialists"],
+        caption: "FM27 Top Free-Agent & Club Specialists Across All 9 Training Categories",
+        headers: ["FM27 Training Category", "Top Free-Agent Targets (€0 Compensation)", "Top Club-Contracted Specialists"],
         rows: [
-          ["Defending", "Pepe (5.0★), Daniele Baldini (4.5★), Nélson Morgado (4.5★)", "Giuseppe Baresi (5.0★ · Inter), Mario Cecchi (4.0★)"],
-          ["Possession", "Rodolfo Borrell (4.5★), Gilberto Andrade (4.5★), Jorge Rosário (4.5★)", "Nate Weiss (4.5★ · Stuttgart), Aaron Danks (4.0★)"],
-          ["Attacking", "Rodolfo Borrell (4.5★), Federico Higuaín (4.0★), Graeme Jones (4.0★)", "Augusto Gama (4.5★ · Rio Ave), Steve Holland (4.0★)"],
-          ["Fitness", "Ulf Häfelinger (5.0★), Holger Broich (5.0★), Scott Piri (5.0★)", "Lorenzo Buenaventura (5.0★), Pedro Gómez (5.0★)"],
-          ["Goalkeeping", "Víctor Valdés (4.5★), Adriano Bonaiuti (4.5★), Marco Savorani (4.5★)", "Claudio Filippi (5.0★), José Ramón De La Fuente (5.0★)"],
-          ["Set Pieces", "Daniele Baldini (4.0★), Aaron Briggs (4.0★), Rodrigo Caio (4.0★)", "Nicolas Jover (4.5★ · Arsenal), Aaron Danks (4.5★)"]
+          ["Defending · Tactical", "Pepe (5.0★), Daniele Baldini (4.5★), Nélson Morgado (4.5★), Adrien Silva (4.5★)", "Giuseppe Baresi (5.0★ · Inter), Miguel D'Agostino (4.5★), Curtis Fleming (4.5★ · Charlton)"],
+          ["Defending · Technical", "Daniele Baldini (4.5★), Pepe (4.0★), Rodolfo Borrell (4.0★), Nélson Morgado (4.0★)", "Giuseppe Baresi (4.5★ · Inter), Aaron Danks (4.0★ · Bayern München), Curtis Fleming (4.0★)"],
+          ["Possession · Tactical", "Pepe (4.5★), Nélson Morgado (4.5★), Gilberto Andrade (4.5★), Ulf Häfelinger (4.0★)", "Giuseppe Baresi (4.5★ · Inter), André Castro (4.5★ · Porto), Ricardo Chaves (4.5★ · Sporting CP)"],
+          ["Possession · Technical", "Rodolfo Borrell (4.5★), Jorge Rosário (4.5★), Michal Hipp (4.5★), Ulf Häfelinger (4.0★)", "Nate Weiss (4.5★ · Stuttgart), Giuseppe Baresi (4.0★ · Inter), Aaron Danks (4.0★ · Bayern München)"],
+          ["Attacking · Tactical", "Rodolfo Borrell (4.0★), Aaron Briggs (4.0★), Giuseppe Irrera (4.0★), Maurizio Trombetta (4.0★)", "Giuseppe Baresi (4.0★ · Inter), Aaron Danks (4.0★ · Bayern München), Nate Weiss (4.0★ · Stuttgart)"],
+          ["Attacking · Technical", "Rodolfo Borrell (4.5★), Aaron Briggs (4.0★), Maurizio Trombetta (4.0★), Xaver Zembrod (4.0★)", "Nate Weiss (4.5★ · Stuttgart), Augusto Gama (4.5★ · Rio Ave), Giuseppe Baresi (4.0★ · Inter)"],
+          ["Goalkeeping", "Víctor Valdés (4.5★), Adriano Bonaiuti (4.5★), Alan Fettis (4.5★), Carlo L'Ami (4.5★)", "Claudio Filippi (5.0★ · Fiorentina), José Ramón De La Fuente (5.0★ · Barcelona), Cláudio Taffarel (4.5★)"],
+          ["Fitness", "Ulf Häfelinger (5.0★), Holger Broich (5.0★), Mário Monteiro (5.0★), Scott Piri (5.0★)", "Lorenzo Buenaventura (5.0★ · Man City), Pedro Gómez (5.0★ · PSG), Javier Mallo (5.0★ · Villarreal)"],
+          ["Set Pieces", "Daniele Baldini (4.0★), Aaron Briggs (4.0★), Rodrigo Caio (4.0★), Grant Leadbitter (4.0★)", "Nicolas Jover (4.5★ · Arsenal), Aaron Danks (4.5★ · Bayern München), Lino Godinho (4.0★ · Porto)"]
         ]
       }}
       faqs={BEST_COACHES_FAQS}
       summaryNote={
         <>
           Curated Football Manager 27 database of 321 verified 4.0★–5.0★ specialist coaches and 95 free agents — evaluate custom regens in the{" "}
-          <Link href="/">FM27 Coach Calculator</Link> or read our{" "}
-          <Link href="/fm26-coach-star-ratings-guide">Star Ratings Guide</Link>.
+          <Link href="/">FM27 Coach Calculator</Link>, balance slots in{" "}
+          <Link href="/fm27-staff-optimizer">Auto-Assign Staff</Link>, or read our{" "}
+          <Link href="/fm27-free-agent-coaches-guide">Free Agent Coaches Guide</Link>.
         </>
       }
     />

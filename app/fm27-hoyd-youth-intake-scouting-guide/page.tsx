@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { defaultOgImage, siteUrl } from "@/lib/siteMetadata";
 
-const pageTitle = "FM27 Head of Youth Development, Scouting & Medical Staff Guide | FM Workbench";
+const pageTitle = "FM27 Best HoYD, Scouts & Physios: Youth Intake Guide";
 const pageDescription =
-  "How to hire elite Heads of Youth Development (HoYD), Scouts, Physios, Sports Scientists, Analysts, and Loan Managers in FM27 using exact Key attributes.";
+  "Compare the best FM27 Heads of Youth Development (HoYD), free-agent Scouts, and Elite Physios, plus exact Key attributes for academy youth intake success.";
 const canonicalUrl = `${siteUrl}/fm27-hoyd-youth-intake-scouting-guide`;
 
 export const metadata: Metadata = {
-  title: "FM27 Head of Youth Development, Scouting & Medical Staff Guide",
+  title: { absolute: pageTitle },
   description: pageDescription,
   alternates: { canonical: "/fm27-hoyd-youth-intake-scouting-guide" },
   openGraph: {
@@ -41,13 +41,13 @@ export default function HoydScoutingMedicalGuidePage() {
         "@type": "Article",
         "@id": `${canonicalUrl}#article`,
         isPartOf: { "@id": `${canonicalUrl}#webpage` },
-        headline: "FM27 Head of Youth Development, Scouting & Medical Staff Guide",
+        headline: "FM27 Best HoYD, Scouts & Physios: Youth Intake & Medical Staff Guide",
         description: pageDescription,
         image: `${siteUrl}${defaultOgImage.url}`,
         author: { "@type": "Organization", name: "FM Workbench", url: siteUrl },
         publisher: { "@type": "Organization", name: "FM Workbench", url: siteUrl },
         datePublished: "2026-12-09T00:00:00+00:00",
-        dateModified: "2026-12-09T00:00:00+00:00",
+        dateModified: "2026-12-11T00:00:00+00:00",
         mainEntityOfPage: { "@id": `${canonicalUrl}#webpage` }
       },
       {
@@ -72,10 +72,10 @@ export default function HoydScoutingMedicalGuidePage() {
           },
           {
             "@type": "Question",
-            name: "What matters most when hiring a Head of Youth Development in FM27?",
+            name: "Who are the best Heads of Youth Development (HoYD) to sign in FM27?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "A Head of Youth Development's own Personality (Model Citizen, Model Professional, Resolute, or Professional) and Preferred Formation directly influence the personalities and positions of generated academy players, alongside Key attributes Judging Player Ability, Judging Player Potential, and Working With Youngsters."
+              text: "Standout FM27 Heads of Youth Development combine Elite Working With Youngsters and Judging Player Potential with an elite Personality: Per Mertesacker (Unattached, Model Citizen) and Ariel Paolorossi (Unattached) lead the free-agent pool, while Andreas Steiert (SC Freiburg, Model Citizen), Pablo Blanco (Sevilla, Model Professional), José Ramón Alexanko (FC Barcelona, Professional), and Volker Kersting (Mainz 05, Professional) lead contracted academy directors."
             }
           },
           {
@@ -115,7 +115,7 @@ export default function HoydScoutingMedicalGuidePage() {
       />
       <div className="content-page">
         <div className="content-body">
-          <h1 className="tool-heading">FM27 Head of Youth Development, Scouting &amp; Medical Staff Guide</h1>
+          <h1 className="tool-heading">FM27 Best HoYD, Scouts &amp; Physios: Youth Intake &amp; Medical Staff Guide</h1>
 
           <p>
             <strong>How do you evaluate non-coaching backroom staff in Football Manager 27?</strong> Unlike first-team coaches—who produce 0.5★ to 5.0★ ratings on the training screen—Scouts, Heads of Youth Development (HoYD), Physiotherapists, Sports Scientists, Analysts, and Loan Managers have <strong>no star ratings or hidden percentage formulas</strong> in Football Manager. Hiring them well means checking the exact in-game highlighted <em>Key</em> attributes and role-specific rules for each department.
@@ -187,6 +187,67 @@ export default function HoydScoutingMedicalGuidePage() {
             <li><strong>Coaching Style Influence:</strong> Technical or Tactical coaching tendencies mildly nudge initial attribute distribution on intake day.</li>
           </ol>
 
+          <h2>Best FM27 Head of Youth Development (HoYD) Shortlist</h2>
+          <p>
+            When recruiting an academy lead at the start of a Football Manager 27 save, prioritize <em>Model Citizen</em>, <em>Model Professional</em>, and <em>Professional</em> candidates before purely chasing three <em>Elite</em> attribute bars. The verified candidates below combine top-band youth assessment ratings with positive academy personalities:
+          </p>
+          <div className="overflow-x-auto my-6">
+            <table className="w-full text-left border-collapse min-w-[600px]">
+              <thead>
+                <tr>
+                  <th className="py-3 px-4 font-semibold">HoYD Candidate</th>
+                  <th className="py-3 px-4 font-semibold">FM27 Start Club</th>
+                  <th className="py-3 px-4 font-semibold">WWY · JPA · JPP Bands</th>
+                  <th className="py-3 px-4 font-semibold">Personality &amp; Hiring Note</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td className="py-3 px-4 font-medium">Per Mertesacker</td>
+                  <td className="py-3 px-4">Free Agent (€0)</td>
+                  <td className="py-3 px-4">Elite · Outstanding · Elite</td>
+                  <td className="py-3 px-4"><strong>Model Citizen</strong> — Premier unattached HoYD hire on day one; zero compensation fee.</td>
+                </tr>
+                <tr>
+                  <td className="py-3 px-4 font-medium">Andreas Steiert</td>
+                  <td className="py-3 px-4">SC Freiburg</td>
+                  <td className="py-3 px-4">Elite · Outstanding · Elite</td>
+                  <td className="py-3 px-4"><strong>Model Citizen</strong> — Gold-standard contracted academy director if budget covers compensation.</td>
+                </tr>
+                <tr>
+                  <td className="py-3 px-4 font-medium">Pablo Blanco</td>
+                  <td className="py-3 px-4">Sevilla</td>
+                  <td className="py-3 px-4">Elite · Outstanding · Elite</td>
+                  <td className="py-3 px-4"><strong>Model Professional</strong> — Elite professionalism transfer for technical youth intakes.</td>
+                </tr>
+                <tr>
+                  <td className="py-3 px-4 font-medium">José Ramón Alexanko</td>
+                  <td className="py-3 px-4">FC Barcelona</td>
+                  <td className="py-3 px-4">Elite · Elite · Elite</td>
+                  <td className="py-3 px-4"><strong>Professional</strong> — Rare triple-Elite youth assessment benchmark for Champions League clubs.</td>
+                </tr>
+                <tr>
+                  <td className="py-3 px-4 font-medium">Volker Kersting</td>
+                  <td className="py-3 px-4">Mainz 05</td>
+                  <td className="py-3 px-4">Elite · Outstanding · Elite</td>
+                  <td className="py-3 px-4"><strong>Professional</strong> — Realistic step-up target for upper-mid-table European saves.</td>
+                </tr>
+                <tr>
+                  <td className="py-3 px-4 font-medium">Ariel Paolorossi</td>
+                  <td className="py-3 px-4">Free Agent (€0)</td>
+                  <td className="py-3 px-4">Elite WWY · Outstanding JPP</td>
+                  <td className="py-3 px-4">Strong South American free-agent alternative when Mertesacker signs elsewhere.</td>
+                </tr>
+                <tr>
+                  <td className="py-3 px-4 font-medium">Roberto Samaden</td>
+                  <td className="py-3 px-4">Atalanta</td>
+                  <td className="py-3 px-4">Elite · Outstanding · Elite</td>
+                  <td className="py-3 px-4"><strong>Determined</strong> — High Determination transfer and elite Italian scouting knowledge.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
           <h2>Building a World-Class Scouting Network Without Wasting Budget</h2>
           <p>
             Split your scouting team into two distinct profiles rather than paying top wages for universal 20-across-the-board scouts:
@@ -195,6 +256,34 @@ export default function HoydScoutingMedicalGuidePage() {
             <li><strong>Roaming International Wonderkid Scouts:</strong> Need <em>Very Good</em> to <em>Elite</em> ratings in <strong>Judging Player Potential</strong> and <strong>Adaptability</strong> so they settle rapidly in South America, Eastern Europe, Scandinavia, or West Africa and build regional knowledge fast.</li>
             <li><strong>Domestic League &amp; Next-Opposition Scouts:</strong> Already hold 100% nation knowledge in your home country, meaning low <em>Adaptability</em> does not penalize them. Save wages here by filtering strictly for <em>Outstanding</em> or <em>Elite</em> <strong>Judging Player Ability</strong> and <strong>Judging Player Potential</strong>.</li>
           </ul>
+
+          <h2>Recommended FM27 Scouts &amp; Free-Agent Physiotherapists</h2>
+          <p>
+            Before paying club compensation fees for scouting or medical upgrades, check whether these verified unattached specialists are available in your loaded database:
+          </p>
+          <div className="overflow-x-auto my-6">
+            <table className="w-full text-left border-collapse min-w-[600px]">
+              <thead>
+                <tr>
+                  <th className="py-3 px-4 font-semibold">Department</th>
+                  <th className="py-3 px-4 font-semibold">Free-Agent Targets (€0 Compensation)</th>
+                  <th className="py-3 px-4 font-semibold">Top Club-Contracted Targets</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td className="py-3 px-4 font-medium">Scouts &amp; Chief Scouts</td>
+                  <td className="py-3 px-4">Markus Pilawa (GER), Simon Wells (ENG), Gaby Ruiz (ESP), Andrés Pardo (ESP), Rob Newman (ENG), Toninho Cruz (POR)</td>
+                  <td className="py-3 px-4">João Amaral &amp; Lluís Lainz (Barcelona), Sam Jewell (Chelsea), Kyle Macaulay (Man Utd)</td>
+                </tr>
+                <tr>
+                  <td className="py-3 px-4 font-medium">Physiotherapists (Elite Physiotherapy)</td>
+                  <td className="py-3 px-4">Lieven Maesschalck (BEL), Jon Fearn (ENG), Rickard Dahan (SWE), Emili Ricart (ESP), Mick Rathbone (ENG), José María Baixaulí (ESP)</td>
+                  <td className="py-3 px-4">Evaluate in-club Head Physios strictly by <em>Outstanding</em> or <em>Elite</em> Physiotherapy band</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
           <h2>Medical Department: Pairing Physios, Sports Scientists &amp; Rest Thresholds</h2>
           <p>
@@ -220,8 +309,8 @@ export default function HoydScoutingMedicalGuidePage() {
             </div>
 
             <div className="faq-item mb-6">
-              <h3 className="text-lg font-semibold mb-2">What matters most when hiring a Head of Youth Development in FM27?</h3>
-              <p>A Head of Youth Development&apos;s own Personality (Model Citizen, Model Professional, Resolute, or Professional) and Preferred Formation directly influence the personalities and positions of generated academy players, alongside Key attributes Judging Player Ability, Judging Player Potential, and Working With Youngsters.</p>
+              <h3 className="text-lg font-semibold mb-2">Who are the best Heads of Youth Development (HoYD) to sign in FM27?</h3>
+              <p>Standout FM27 Heads of Youth Development combine Elite Working With Youngsters and Judging Player Potential with an elite Personality: Per Mertesacker (Unattached, Model Citizen) and Ariel Paolorossi (Unattached) lead the free-agent pool, while Andreas Steiert (SC Freiburg, Model Citizen), Pablo Blanco (Sevilla, Model Professional), José Ramón Alexanko (FC Barcelona, Professional), and Volker Kersting (Mainz 05, Professional) lead contracted academy directors.</p>
             </div>
 
             <div className="faq-item mb-6">
@@ -249,7 +338,7 @@ export default function HoydScoutingMedicalGuidePage() {
           <div className="mt-8 text-xs text-gray-500">
             <h3 className="font-semibold text-gray-400 mb-2">Sources and methodology notes</h3>
             <p className="mb-2">Key attributes reflect Football Manager 27 and FM26 in-game role highlights. Youth intake quality is also influenced by club Youth Recruitment, Junior Coaching, Youth Facilities, and nation youth rating.</p>
-            <p>Last updated: December 9, 2026.</p>
+            <p>Last updated: December 11, 2026.</p>
             <p>FM Workbench is an unofficial fan-made tool. It is not affiliated with, endorsed by, or sponsored by Sports Interactive or SEGA.</p>
           </div>
         </div>

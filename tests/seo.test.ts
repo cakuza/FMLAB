@@ -608,6 +608,16 @@ describe("SEO structure", () => {
     expect(legSrc).toContain("summaryNote=");
     expect(bestSrc).toContain('h1Title="FM27 Best Coaches"');
     expect(legSrc).toContain('h1Title="FM27 Football Legends"');
+    expect(bestSrc).toContain('FM27 Best Coaches List: 321 5-Star Staff & Free Agents');
+    expect(bestSrc).toContain('Defending · Tactical');
+    expect(bestSrc).toContain('Set Pieces');
+    expect(legSrc).toContain('FM27 Football Legends: 32 Ex-Player Coaches & Staff');
+
+    const hoydSrc = readFileSync(resolve(process.cwd(), "app/fm27-hoyd-youth-intake-scouting-guide/page.tsx"), "utf8");
+    expect(hoydSrc).toContain('FM27 Best HoYD, Scouts & Physios: Youth Intake Guide');
+    expect(hoydSrc).toContain('Per Mertesacker');
+    expect(hoydSrc).toContain('Andreas Steiert');
+    expect(hoydSrc).toContain('Lieven Maesschalck');
   });
 
   it("formula files are unchanged: ratingFormula exports calculateRating", () => {
