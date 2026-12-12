@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { attributeLevels } from "@/lib/attributeLevels";
 import {
   type AnalystAssignmentMode,
@@ -48,6 +49,7 @@ function buildDefaultLevels(nums: Record<BackroomAttrKey, number>): Record<Backr
 }
 
 export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }) {
+  const pathname = usePathname();
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [scale, setScale] = useState<"words" | "nums">("words");
   const [selectedRole, setSelectedRole] = useState<BackroomRoleId>("physio");
@@ -136,13 +138,17 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
     };
     const onHash = () => syncRoleHash();
     syncRoleHash();
+    const raf = window.requestAnimationFrame(() => syncRoleHash());
     window.addEventListener("hashchange", onHash);
+    window.addEventListener("popstate", onHash);
     window.addEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
     return () => {
+      window.cancelAnimationFrame(raf);
       window.removeEventListener("hashchange", onHash);
+      window.removeEventListener("popstate", onHash);
       window.removeEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
     };
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     const closePop = () => setPopover(null);
@@ -185,6 +191,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
     const cleanLevels = buildDefaultLevels(cleanNums);
     setLevels({ ...cleanLevels, ...(res.levels as Record<BackroomAttrKey, number>) });
     setNums({ ...cleanNums, ...(res.nums as Record<BackroomAttrKey, number>) });
+    setLoadedStaffName(null);
     setScanOpen(false);
     setScanText("");
     setScanStatus("");
@@ -515,7 +522,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
                   2. Must-Check HoYD Youth Intake Rules (Personality &amp; Preferred Formation)
                 </div>
                 <Link
-                  href="/fm27-personality-calculator"
+                  href={`/fm27-personality-calculator#pers=${hoydPers === "poor" ? "unambitious" : hoydPers}&age=23plus&real=1`}
                   style={{ fontSize: 11.5, color: "var(--accent-ink)", fontWeight: 600, textDecoration: "none" }}
                 >
                   Check HoYD Hidden Personality →

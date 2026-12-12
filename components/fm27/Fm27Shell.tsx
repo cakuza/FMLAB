@@ -394,7 +394,7 @@ export function Fm27Shell({
               >
                 <span className="iw-rail-item-lbl">
                   <UserCheck size={14} strokeWidth={1.85} />
-                  <span>Best HoYD, Scouts &amp; Physios</span>
+                  <span>HoYD, Scouts &amp; Physios</span>
                 </span>
               </Link>
               <Link

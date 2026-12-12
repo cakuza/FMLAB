@@ -124,7 +124,7 @@ export default function CoachStarRatingsGuidePage() {
 
           <h2>The Nine Training Assignments</h2>
           <p>
-            In FM26, training is broken down into nine distinct assignment categories. To develop your team, you typically look for specialists leading each of these nine areas:
+            In Football Manager 27 and FM26, training is broken down into nine distinct assignment categories. To develop your team, you typically look for specialists leading each of these nine areas:
           </p>
           <ol>
             <li><strong>Attacking Tactical:</strong> Focuses on attacking shape and movement.</li>
@@ -241,7 +241,7 @@ export default function CoachStarRatingsGuidePage() {
           <hr className="my-8" />
           
           <p className="text-sm text-gray-400">
-            For more information on the underlying inputs, read our <Link href="/fm26-staff-attributes-explained" className="text-[var(--accent-primary)] hover:underline">FM26 Staff Attributes Explained</Link> guide or view our <Link href="/methodology" className="text-[var(--accent-primary)] hover:underline">Methodology notes</Link>.
+            For more information on the underlying inputs, read our <Link href="/fm26-staff-attributes-explained" className="text-[var(--accent-primary)] hover:underline">FM27 &amp; FM26 Staff Attributes Explained</Link> guide or view our <Link href="/methodology" className="text-[var(--accent-primary)] hover:underline">Methodology notes</Link>.
           </p>
 
           <div className="mt-8 text-xs text-gray-500">

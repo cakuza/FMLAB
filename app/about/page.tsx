@@ -52,7 +52,7 @@ export default function AboutPage() {
 
         <h2>The FM27 Workspace Suite</h2>
         <p>
-          FM Workbench provides eight integrated tools and databases alongside reference guides:
+          FM Workbench provides eleven integrated tools and databases alongside reference guides:
         </p>
         <ul>
           <li>
@@ -65,15 +65,27 @@ export default function AboutPage() {
             4.0★–5.0★ specialists and 95 free agents with weekly/annual wages and 1-click search copy.
           </li>
           <li>
+            <Link href="/fm27-best-hoyd-scouts-physios">Best HoYD, Scouts &amp; Physios (55)</Link> — filter
+            verified Heads of Youth Development, Scouts, Physiotherapists, and Sports Scientists by FM27 word bands and free-agent availability.
+          </li>
+          <li>
             <Link href="/fm27-football-legends">FM27 Football Legends (32)</Link> — hire
             verified former players as signable first-team coaches in your backroom team.
+          </li>
+          <li>
+            <Link href="/fm27-wonderkids">FM27 Wonderkids (91)</Link> — filter U21 wonderkids
+            by budget tier, asking fee, Potential Ability ceiling, and tactical role template.
+          </li>
+          <li>
+            <Link href="/fm27-best-free-agents">Free Agents &amp; Bosman (80)</Link> — browse
+            unattached Day-1 free agents and 2026/27 expiring contracts with estimated wage bands.
           </li>
           <li>
             <Link href="/fm27-staff-optimizer">Auto-Assign Staff</Link> — assign your club&apos;s
             senior coaches 1-to-1 across all nine training categories and spot free-agent upgrades.
           </li>
           <li>
-            <Link href="/fm27-staff-calculator">Scout, Physio &amp; HoYD Checker</Link> — check
+            <Link href="/fm27-staff-calculator">Staff Hiring Checker</Link> — check
             Scouts, Heads of Youth Development, Physios, Sports Scientists, Analysts, and Loan Managers
             using FM27&apos;s highlighted Key attributes.
           </li>

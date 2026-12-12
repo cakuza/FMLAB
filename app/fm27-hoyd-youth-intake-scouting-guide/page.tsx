@@ -274,7 +274,7 @@ export default function HoydScoutingMedicalGuidePage() {
                 <tr>
                   <td className="py-3 px-4 font-medium">Scouts &amp; Chief Scouts</td>
                   <td className="py-3 px-4">Markus Pilawa (GER), Simon Wells (ENG), Gaby Ruiz (ESP), Andrés Pardo (ESP), Rob Newman (ENG), Toninho Cruz (POR)</td>
-                  <td className="py-3 px-4">João Amaral &amp; Lluís Lainz (Barcelona), Sam Jewell (Chelsea), Kyle Macaulay (Man Utd)</td>
+                  <td className="py-3 px-4">João Amaral &amp; Lluís Lainz (Barcelona), Sam Jewell (Chelsea), Mark Curtis (Arsenal), Peter Braund (Ipswich Town)</td>
                 </tr>
                 <tr>
                   <td className="py-3 px-4 font-medium">Physiotherapists (Elite Physiotherapy)</td>

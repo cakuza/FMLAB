@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import {
   type MediaHandlingId,
   MEDIA_HANDLING_STYLES,
@@ -42,6 +43,7 @@ function fmtRange(r: [number, number]): string {
 }
 
 export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNode }) {
+  const pathname = usePathname();
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [batchOpen, setBatchOpen] = useState<boolean>(false);
   const [personalityId, setPersonalityId] = useState<string>("spirited");
@@ -111,13 +113,17 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
     };
     const onHash = () => syncFromHash();
     syncFromHash();
+    const raf = window.requestAnimationFrame(() => syncFromHash());
     window.addEventListener("hashchange", onHash);
+    window.addEventListener("popstate", onHash);
     window.addEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
     return () => {
+      window.cancelAnimationFrame(raf);
       window.removeEventListener("hashchange", onHash);
+      window.removeEventListener("popstate", onHash);
       window.removeEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
     };
-  }, []);
+  }, [pathname]);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -316,7 +322,7 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
         steps={[
           "Open Player Profile → Personal Information in FM27",
           "Click the exact Personality & Media Handling Style words shown",
-          "Read exact mathematical 1–20 hidden attribute bounds on the right"
+          "Read exact mathematical 1–20 hidden attribute bounds in the Decoded panel"
         ]}
       />
 

@@ -86,13 +86,13 @@ export default function Fm27BestCoachesPage() {
         caption: "FM27 Top Free-Agent & Club Specialists Across All 9 Training Categories",
         headers: ["FM27 Training Category", "Top Free-Agent Targets (€0 Compensation)", "Top Club-Contracted Specialists"],
         rows: [
-          ["Defending · Tactical", "Pepe (5.0★), Daniele Baldini (4.5★), Nélson Morgado (4.5★), Adrien Silva (4.5★)", "Giuseppe Baresi (5.0★ · Inter), Miguel D'Agostino (4.5★), Curtis Fleming (4.5★ · Charlton)"],
+          ["Defending · Tactical", "Pepe (5.0★), Daniele Baldini (4.5★), Nélson Morgado (4.5★), Adrien Silva (4.5★)", "Giuseppe Baresi (5.0★ · Inter), Curtis Fleming (4.5★ · Charlton), Ricardo Silva (4.5★ · Famalicão)"],
           ["Defending · Technical", "Daniele Baldini (4.5★), Pepe (4.0★), Rodolfo Borrell (4.0★), Nélson Morgado (4.0★)", "Giuseppe Baresi (4.5★ · Inter), Aaron Danks (4.0★ · Bayern München), Curtis Fleming (4.0★)"],
           ["Possession · Tactical", "Pepe (4.5★), Nélson Morgado (4.5★), Gilberto Andrade (4.5★), Ulf Häfelinger (4.0★)", "Giuseppe Baresi (4.5★ · Inter), André Castro (4.5★ · Porto), Ricardo Chaves (4.5★ · Sporting CP)"],
           ["Possession · Technical", "Rodolfo Borrell (4.5★), Jorge Rosário (4.5★), Michal Hipp (4.5★), Ulf Häfelinger (4.0★)", "Nate Weiss (4.5★ · Stuttgart), Giuseppe Baresi (4.0★ · Inter), Aaron Danks (4.0★ · Bayern München)"],
           ["Attacking · Tactical", "Rodolfo Borrell (4.0★), Aaron Briggs (4.0★), Giuseppe Irrera (4.0★), Maurizio Trombetta (4.0★)", "Giuseppe Baresi (4.0★ · Inter), Aaron Danks (4.0★ · Bayern München), Nate Weiss (4.0★ · Stuttgart)"],
           ["Attacking · Technical", "Rodolfo Borrell (4.5★), Aaron Briggs (4.0★), Maurizio Trombetta (4.0★), Xaver Zembrod (4.0★)", "Nate Weiss (4.5★ · Stuttgart), Augusto Gama (4.5★ · Rio Ave), Giuseppe Baresi (4.0★ · Inter)"],
-          ["Goalkeeping", "Víctor Valdés (4.5★), Adriano Bonaiuti (4.5★), Alan Fettis (4.5★), Carlo L'Ami (4.5★)", "Claudio Filippi (5.0★ · Fiorentina), José Ramón De La Fuente (5.0★ · Barcelona), Cláudio Taffarel (4.5★)"],
+          ["Goalkeeping", "Víctor Valdés (4.5★), Adriano Bonaiuti (4.5★), Alan Fettis (4.5★), Carlo L'Ami (4.5★)", "Claudio Filippi (5.0★ · Fiorentina), José Ramón De La Fuente (5.0★ · Barcelona), Iñaki Caña (4.5★ · Arsenal)"],
           ["Fitness", "Ulf Häfelinger (5.0★), Holger Broich (5.0★), Mário Monteiro (5.0★), Scott Piri (5.0★)", "Lorenzo Buenaventura (5.0★ · Man City), Pedro Gómez (5.0★ · PSG), Javier Mallo (5.0★ · Villarreal)"],
           ["Set Pieces", "Daniele Baldini (4.0★), Aaron Briggs (4.0★), Rodrigo Caio (4.0★), Grant Leadbitter (4.0★)", "Nicolas Jover (4.5★ · Arsenal), Aaron Danks (4.5★ · Bayern München), Lino Godinho (4.0★ · Porto)"]
         ]
