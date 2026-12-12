@@ -70,15 +70,15 @@ export function LayoutChrome({ children }: { children: React.ReactNode }) {
             <nav aria-label="Footer navigation">
               <Link href="/">Coach Calculator</Link>
               <Link href="/fm27-staff-optimizer">Auto-Assign Staff</Link>
-              <Link href="/fm27-staff-calculator">Scout, Physio &amp; HoYD</Link>
+              <Link href="/fm27-staff-calculator">Staff Hiring Checker</Link>
               <Link href="/fm27-personality-calculator">Personality Decoder</Link>
               <Link href="/fm27-role-calculator">Player Role Fit</Link>
               <Link href="/fm27-research-lab">Meta &amp; Training Guide</Link>
               <Link href="/fm27-best-coaches">Best Coaches (321)</Link>
-              <Link href="/fm27-best-hoyd-scouts-physios">Best HoYD &amp; Scouts</Link>
+              <Link href="/fm27-best-hoyd-scouts-physios">Best HoYD, Scouts &amp; Physios (55)</Link>
               <Link href="/fm27-football-legends">Football Legends (32)</Link>
-              <Link href="/fm27-wonderkids">Wonderkids (85)</Link>
-              <Link href="/fm27-best-free-agents">Free Agents &amp; Bosman</Link>
+              <Link href="/fm27-wonderkids">Wonderkids (91)</Link>
+              <Link href="/fm27-best-free-agents">Free Agents &amp; Bosman (80)</Link>
               <Link href="/methodology">Methodology</Link>
               <Link href="/about">About</Link>
               <Link href="/privacy">Privacy</Link>
@@ -101,7 +101,7 @@ export function LayoutChrome({ children }: { children: React.ReactNode }) {
         }}
       >
         <Link href="/" className="iw-chip" style={{ minHeight: "1.75rem", fontSize: "0.75rem" }}>
-          <span>← Back to Workspace</span>
+          <span>← Back to FM27 Tools</span>
         </Link>
         <div className="iw-soft-seg" role="group" aria-label="Theme">
           <button

@@ -528,15 +528,11 @@ html {
 }
 .iw-chip > span { line-height: 1.2; display: inline-flex; align-items: center; }
 .iw-chip:hover { background: var(--bg-pill); color: var(--ink-1); border-color: var(--line-strong); }
-.iw-chip.is-active {
-  background: var(--active-pill-bg);
-  color: var(--active-pill-ink);
-  border-color: var(--active-pill-bg);
-  font-weight: 500;
-  --flag-ring: rgba(0, 0, 0, 0.22);
-}
-.iw-root[data-iw-theme="light"] .iw-chip.is-active {
-  --flag-ring: rgba(255, 255, 255, 0.28);
+.iw-root .iw-chip.is-active {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  border-color: var(--accent-line);
+  font-weight: 600;
 }
 
 .iw-tab-bar {
@@ -685,7 +681,7 @@ html {
   padding-left: 0.625rem;
 }
 
-.iw-attr-lbl-wrap { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.iw-attr-lbl-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; min-width: 0; }
 .iw-attr-lbl { font-size: 0.78125rem; font-weight: 500; color: var(--ink-2); line-height: 1.2; white-space: normal; overflow-wrap: break-word; }
 .iw-attr-card.is-primary .iw-attr-lbl { color: var(--ink-1); font-weight: 600; }
 .iw-attr-card.is-support .iw-attr-lbl { color: var(--ink-1); font-weight: 500; }

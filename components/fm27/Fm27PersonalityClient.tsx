@@ -83,27 +83,40 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
   useEffect(() => {
     const prefs = safeReadPrefs();
     if (prefs.theme === "light") setTheme("light");
-    const syncFromHash = () => {
+    const syncFromHash = (rawHash?: string) => {
       try {
-        const h = window.location.hash || "";
-        if (h.includes("pers=")) {
-          const params = new URLSearchParams(h.slice(1));
+        const h = typeof rawHash === "string" ? rawHash : window.location.hash || "";
+        const clean = h.startsWith("#") ? h.slice(1) : h;
+        if (clean.includes("pers=")) {
+          const params = new URLSearchParams(clean);
           const pId = params.get("pers");
           const found = pId ? PERSONALITIES.find((x) => x.id === pId) : undefined;
           if (found) {
             setPersonalityId(found.id);
             setMediaStyles([]);
-            if (found.minAge23) setAge23Plus(true);
-            if (found.newgenOnly) setIsNewgen(true);
+            if (params.get("age") === "23plus" || found.minAge23) setAge23Plus(true);
+            else if (params.get("age") === "u23") setAge23Plus(false);
+            if (params.get("real") === "1") setIsNewgen(false);
+            else if (found.newgenOnly) setIsNewgen(true);
           }
         }
       } catch {
         // ignore hash errors
       }
     };
+    const onCmdk = (ev: Event) => {
+      const d = (ev as CustomEvent).detail;
+      const hashStr = typeof d === "string" ? d.split("#")[1] || "" : d?.hash || "";
+      if (hashStr) syncFromHash(hashStr);
+    };
+    const onHash = () => syncFromHash();
     syncFromHash();
-    window.addEventListener("hashchange", syncFromHash);
-    return () => window.removeEventListener("hashchange", syncFromHash);
+    window.addEventListener("hashchange", onHash);
+    window.addEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
+    return () => {
+      window.removeEventListener("hashchange", onHash);
+      window.removeEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
+    };
   }, []);
 
   const showToast = (msg: string) => {
@@ -836,7 +849,16 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
               )}
             </div>
             <p style={{ fontSize: 12.5, color: "var(--ink-3)", margin: "4px 0 12px" }}>
-              {activePersonality.summary}
+              {mediaStyles.length > 0 ? (
+                <>
+                  <strong style={{ color: "var(--ink-2)", fontWeight: 600 }}>
+                    Base {activePersonality.label} rule:
+                  </strong>{" "}
+                  {activePersonality.summary} (narrowed below by Media Style)
+                </>
+              ) : (
+                activePersonality.summary
+              )}
             </p>
 
             {!decoded.valid ? (
@@ -869,7 +891,28 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                     </div>
                   </div>
                   <div>
-                    <div style={{ fontSize: "0.6875rem", color: "var(--ink-3)" }}>Mentoring Group Fit</div>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+                      <span style={{ fontSize: "0.6875rem", color: "var(--ink-3)" }}>Mentoring Group Fit</span>
+                      <div className="iw-soft-seg" role="group" aria-label="Player age bracket for mentoring">
+                        <button
+                          type="button"
+                          className={!age23Plus ? "is-active" : ""}
+                          disabled={Boolean(activePersonality.minAge23)}
+                          onClick={() => setAge23Plus(false)}
+                          style={{ padding: "1px 7px", fontSize: 10.5 }}
+                        >
+                          U23
+                        </button>
+                        <button
+                          type="button"
+                          className={age23Plus ? "is-active" : ""}
+                          onClick={() => setAge23Plus(true)}
+                          style={{ padding: "1px 7px", fontSize: 10.5 }}
+                        >
+                          23+
+                        </button>
+                      </div>
+                    </div>
                     <div style={{ fontSize: "0.8125rem", fontWeight: 600, marginTop: 5, color: "var(--ink-1)" }}>
                       {decoded.mentorVerdict}
                     </div>

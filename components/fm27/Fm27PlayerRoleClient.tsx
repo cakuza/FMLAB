@@ -140,11 +140,12 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
   useEffect(() => {
     const prefs = safeReadPrefs();
     if (prefs.theme === "light") setTheme("light");
-    const syncFromHash = () => {
+    const syncFromHash = (rawHash?: string) => {
       try {
-        const h = window.location.hash || "";
-        if (h.includes("pos=")) {
-          const params = new URLSearchParams(h.slice(1));
+        const h = typeof rawHash === "string" ? rawHash : window.location.hash || "";
+        const clean = h.startsWith("#") ? h.slice(1) : h;
+        if (clean.includes("pos=")) {
+          const params = new URLSearchParams(clean);
           const p = params.get("pos") as PlayerPosGroup | null;
           const rId = params.get("role");
           const ph = params.get("phase") as "ip" | "oop" | null;
@@ -180,9 +181,19 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
         // ignore hash
       }
     };
+    const onCmdk = (ev: Event) => {
+      const d = (ev as CustomEvent).detail;
+      const hashStr = typeof d === "string" ? d.split("#")[1] || "" : d?.hash || "";
+      if (hashStr) syncFromHash(hashStr);
+    };
+    const onHash = () => syncFromHash();
     syncFromHash();
-    window.addEventListener("hashchange", syncFromHash);
-    return () => window.removeEventListener("hashchange", syncFromHash);
+    window.addEventListener("hashchange", onHash);
+    window.addEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
+    return () => {
+      window.removeEventListener("hashchange", onHash);
+      window.removeEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
+    };
   }, []);
 
   const showToast = (msg: string) => {

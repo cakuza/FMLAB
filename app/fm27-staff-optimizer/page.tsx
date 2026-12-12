@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 const FAQS: SeoFaqItem[] = [
   {
     q: "How do I load my club's coaching staff into the FM27 Auto-Assign Optimizer?",
-    a: "Search and add coaches from our 330-coach verified database, add any custom club or lower-league coach directly, or paste/import an exported .html / .csv staff table. Everything runs 100% locally in your browser."
+    a: "Search and add coaches from our 330-specialist database (321 coaches + 32 signable legends), add any custom club or lower-league coach directly (including via screenshot scan), or paste/import an exported .html / .csv staff table. Your custom squad saves automatically in your browser's local storage so navigating between pages never wipes your lineup."
   },
   {
     q: "Why does the optimizer exclude U21 Coaches, Scouts, and Physios by default?",

@@ -39,7 +39,8 @@ import {
   scorePlayerRoles
 } from "@/lib/fm27PlayerRoles";
 import { trainingCategories } from "@/lib/trainingCategories";
-import { attributeLevels, type AttributeKey } from "@/lib/attributeLevels";
+import { attributeLevels, createDefaultSelections, type AttributeKey } from "@/lib/attributeLevels";
+import { calculateRating } from "@/lib/ratingFormula";
 import { FM27_FLAGS_SVG } from "@/lib/fm27Flags";
 import {
   FM27_BACKROOM_STAFF,
@@ -444,5 +445,67 @@ describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Te
         expect(forbiddenRawAcronyms.has(kb.shortLabel), `Raw acronym shortLabel on ${s.name}: ${kb.shortLabel}`).toBe(false);
       }
     }
+  });
+
+  it("Phase 7: Blind-panel regression guards — monotonic word-band stars, unified 0–100 optimizer scores, scout JPA/JPP truth & zero ghost legends/counts", () => {
+    // 1. Exact Sonnet 5.5 counterexample: Possession·Technical with Possession + 3 mentals at Very Good must be strictly monotonic as Technical steps Unsuited -> Elite
+    const baseVG = {
+      ...createDefaultSelections(),
+      possession: "very-good" as const,
+      discipline: "very-good" as const,
+      determination: "very-good" as const,
+      motivating: "very-good" as const
+    };
+    let prevStars = 0;
+    for (const lvl of attributeLevels) {
+      const r = calculateRating("possessionTechnical", { ...baseVG, technical: lvl.id });
+      expect(r.stars, `Non-monotonic possessionTechnical at Technical=${lvl.id}`).toBeGreaterThanOrEqual(prevStars);
+      prevStars = r.stars;
+    }
+
+    // Sweep every attribute across all 9 categories from Very Good & Competent baselines
+    for (const baselineId of ["competent", "very-good"] as const) {
+      const base = createDefaultSelections();
+      for (const k of ATTR_ORDER_12) base[k] = baselineId;
+      for (const cat of trainingCategories) {
+        for (const k of ATTR_ORDER_12) {
+          let last = 0;
+          for (const lvl of attributeLevels) {
+            const st = calculateRating(cat.id, { ...base, [k]: lvl.id }).stars;
+            expect(st, `Non-monotonic ${cat.id} sweeping ${k} at ${lvl.id}`).toBeGreaterThanOrEqual(last);
+            last = st;
+          }
+        }
+      }
+    }
+
+    // 2. Unified 0–100 tie-break score scale across word, 1–20 numeric, and DB coaches
+    const numCoach = buildImportedStaffMember("n1", "Num", "Coach", { attacking: 20, tactical: 20, discipline: 20, determination: 20, motivating: 20 });
+    const wordCoach = buildImportedStaffMember("w1", "Wrd", "Coach", { attacking: "Elite", tactical: "Elite", discipline: "Elite", determination: "Elite", motivating: "Elite" });
+    const dbCoach = buildStaffMemberFromDbCoach(QUICK_COACH_INDEX[0]);
+    expect(numCoach.ratings.attackingTactical.score).toBeLessThanOrEqual(100);
+    expect(wordCoach.ratings.attackingTactical.score).toBeLessThanOrEqual(100);
+    expect(dbCoach.ratings[dbCoach.bestRole].score).toBeLessThanOrEqual(100);
+
+    // 3. Scout JPA/JPP order & Medical staff ages
+    const amaral = FM27_BACKROOM_STAFF.find((s) => s.id === "sc_amaral")!;
+    expect(amaral.keyBands[0].band).toBe("Outstanding");
+    expect(amaral.keyBands[1].band).toBe("Elite");
+    const gruiz = FM27_BACKROOM_STAFF.find((s) => s.id === "sc_gruiz")!;
+    expect(gruiz.keyBands[0].band).toBe("Outstanding");
+    expect(gruiz.keyBands[1].band).toBe("Very Good");
+    expect(FM27_BACKROOM_STAFF.find((s) => s.id === "md_hazard")!.age).toBe(43);
+    expect(FM27_BACKROOM_STAFF.find((s) => s.id === "md_dellacasa")!.age).toBe(50);
+    expect(FM27_BACKROOM_STAFF.find((s) => s.id === "md_marshall")!.age).toBe(46);
+
+    // 4. Zero stale Wonderkids (85), corporate "Back to Workspace", or ghost legends
+    const seoGuideSrc = readFileSync(resolve(process.cwd(), "components/fm27/Fm27SeoGuide.tsx"), "utf8");
+    const chromeSrc = readFileSync(resolve(process.cwd(), "components/LayoutChrome.tsx"), "utf8");
+    const legendsPageSrc = readFileSync(resolve(process.cwd(), "app/fm27-football-legends/page.tsx"), "utf8");
+    expect(seoGuideSrc).not.toContain("Wonderkids (85)");
+    expect(chromeSrc).not.toContain("Wonderkids (85)");
+    expect(chromeSrc).not.toContain("Back to Workspace");
+    expect(legendsPageSrc).not.toContain("Henrik Larsson");
+    expect(legendsPageSrc).not.toContain("Miroslav Klose");
   });
 });

@@ -42,7 +42,7 @@ export const MEDIA_HANDLING_STYLES: {
 }[] = [
   { id: "media_friendly", label: "Media-friendly", tone: "neutral", hint: "Controversy 1–14; not Evasive or Level-headed" },
   { id: "level_headed", label: "Level-headed", tone: "positive", hint: "Loyalty 11+, Professionalism 13+ or Sportsmanship 12+" },
-  { id: "evasive", label: "Evasive", tone: "positive", hint: "Professionalism 15+, Pressure 15+, Temperament ≤15" },
+  { id: "evasive", label: "Evasive", tone: "positive", hint: "Professionalism 15+, Pressure 15+, Temperament ≤15, Controversy ≤14" },
   { id: "reserved", label: "Reserved", tone: "positive", hint: "Professionalism 15+, Controversy ≤5, Temperament 7+" },
   { id: "unflappable", label: "Unflappable", tone: "positive", hint: "Pressure 15+ and Temperament 15+" },
   { id: "outspoken", label: "Outspoken", tone: "warning", hint: "Controversy 15–20" },

@@ -8,9 +8,11 @@ import {
   buildImportedStaffMember,
   buildStaffMemberFromDbCoach,
   type ImportedStaffMember,
+  parseCoachOcrText,
   parseFmStaffHtmlOrTsv,
   QUICK_COACH_INDEX,
   type QuickCoachEntry,
+  runDualPassBrowserOcr,
   SAMPLE_CLUB_HTML_TSV,
   solveOptimalStaffAssignments,
   stripAccents
@@ -24,11 +26,17 @@ import {
   safeWritePrefs
 } from "./Fm27Shell";
 
+const OPT_SQUAD_STORAGE_KEY = "fmwb_fm27_opt_squad_v1";
+
 export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode }) {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [hydrated, setHydrated] = useState<boolean>(false);
   const [rawText, setRawText] = useState<string>(SAMPLE_CLUB_HTML_TSV);
   const [extraCoaches, setExtraCoaches] = useState<ImportedStaffMember[]>([]);
   const [sourceLabel, setSourceLabel] = useState<string>("Sample Club Staff (8 Senior + 1 U21)");
+  const [ocrBusy, setOcrBusy] = useState<boolean>(false);
+  const [ocrStatus, setOcrStatus] = useState<string>("");
+  const ocrFileRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [pasteOpen, setPasteOpen] = useState<boolean>(false);
   const [customOpen, setCustomOpen] = useState<boolean>(false);
@@ -61,7 +69,42 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
   useEffect(() => {
     const prefs = safeReadPrefs();
     if (prefs.theme === "light") setTheme("light");
+    try {
+      const savedRaw = localStorage.getItem(OPT_SQUAD_STORAGE_KEY);
+      if (savedRaw) {
+        const parsedSaved = JSON.parse(savedRaw);
+        if (parsedSaved && typeof parsedSaved.rawText === "string") {
+          setRawText(parsedSaved.rawText);
+          if (Array.isArray(parsedSaved.extraCoaches)) {
+            setExtraCoaches(parsedSaved.extraCoaches);
+          }
+          if (typeof parsedSaved.sourceLabel === "string" && parsedSaved.sourceLabel) {
+            setSourceLabel(parsedSaved.sourceLabel);
+          }
+        }
+      }
+    } catch {
+      // ignore sandbox errors
+    }
+    setHydrated(true);
   }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      const isDefaultSample = rawText === SAMPLE_CLUB_HTML_TSV && extraCoaches.length === 0;
+      if (isDefaultSample) {
+        localStorage.removeItem(OPT_SQUAD_STORAGE_KEY);
+      } else {
+        localStorage.setItem(
+          OPT_SQUAD_STORAGE_KEY,
+          JSON.stringify({ rawText, extraCoaches, sourceLabel })
+        );
+      }
+    } catch {
+      // ignore sandbox errors
+    }
+  }, [hydrated, rawText, extraCoaches, sourceLabel]);
 
   useEffect(() => {
     const closeDropdown = () => setDbFocused(false);
@@ -156,8 +199,38 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
     }
     setExtraCoaches((prev) => [...prev, built]);
     setCustomName("");
+    setOcrStatus("");
     setCustomOpen(false);
-    showToast(`Added ${cleanName} (${built.bestStars.toFixed(1)}★ best)`);
+    showToast(`Added ${cleanName} (${built.bestStars.toFixed(1)}★ best) — saved in browser`);
+  };
+
+  const scanCustomCoachScreenshot = async (file: File) => {
+    setOcrBusy(true);
+    setOcrStatus("Scanning screenshot...");
+    try {
+      const { invertedText, rawText: rawOcr } = await runDualPassBrowserOcr(file, setOcrStatus);
+      let res = parseCoachOcrText(invertedText);
+      if (res.matchedCount === 0) res = parseCoachOcrText(rawOcr);
+      if (res.matchedCount === 0) {
+        setOcrStatus("Could not detect coach attributes — crop tightly around Coaching & Mental stats.");
+        return;
+      }
+      setCustomWords((prev) => {
+        const next = { ...prev };
+        (Object.keys(res.levels) as AttributeKey[]).forEach((k) => {
+          const idx = res.levels[k];
+          if (typeof idx === "number" && attributeLevels[idx]) {
+            next[k] = attributeLevels[idx].label;
+          }
+        });
+        return next;
+      });
+      setOcrStatus(`Matched ${res.matchedCount}/12 attributes — review and click Add Coach to Squad.`);
+    } catch {
+      setOcrStatus("Scanner unavailable offline — pick word bands below.");
+    } finally {
+      setOcrBusy(false);
+    }
   };
 
   return (
@@ -382,7 +455,29 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
             <button type="button" className="iw-primary-btn" onClick={addCustomCoach}>
               Add Coach to Squad
             </button>
+            <input
+              ref={ocrFileRef}
+              type="file"
+              accept="image/*"
+              style={{ display: "none" }}
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) scanCustomCoachScreenshot(f);
+                e.target.value = "";
+              }}
+            />
+            <button
+              type="button"
+              className="iw-chip"
+              disabled={ocrBusy}
+              onClick={() => ocrFileRef.current?.click()}
+            >
+              <span>{ocrBusy ? "Scanning..." : "Scan Coach Screenshot"}</span>
+            </button>
           </div>
+          {ocrStatus && (
+            <div style={{ fontSize: 12, color: "var(--accent-ink)", marginBottom: 8 }}>{ocrStatus}</div>
+          )}
           <div
             style={{
               display: "grid",
