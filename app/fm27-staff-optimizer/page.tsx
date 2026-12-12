@@ -30,8 +30,8 @@ export const metadata: Metadata = {
 
 const FAQS: SeoFaqItem[] = [
   {
-    q: "How do I load my club's coaching staff into the FM27 Auto-Assign Optimizer?",
-    a: "Search and add coaches from our 330-specialist database (321 coaches + 32 signable legends), add any custom club or lower-league coach directly (including via screenshot scan), or paste/import an exported .html / .csv staff table. Your custom squad saves automatically in your browser's local storage so navigating between pages never wipes your lineup."
+    q: "How do I load my club's coaching staff into FM27 Auto-Assign Staff?",
+    a: "Search and add coaches from our 330-specialist index (321 coaches + 32 signable legends, with 23 appearing in both lists), import your Saved Shortlist in one click, add any custom club or lower-league coach directly (including via screenshot scan or from the Coach Calculator), or paste/import an exported .html / .csv staff table. Your squad saves automatically in your browser's local storage so navigating between pages never wipes your lineup."
   },
   {
     q: "Why does the optimizer exclude U21 Coaches, Scouts, and Physios by default?",
@@ -69,7 +69,7 @@ const structuredData = [
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "FM Workbench", item: `${siteUrl}/` },
-      { "@type": "ListItem", position: 2, name: "FM27 Auto-Assign Squad", item: `${siteUrl}/fm27-staff-optimizer` }
+      { "@type": "ListItem", position: 2, name: "FM27 Auto-Assign Staff", item: `${siteUrl}/fm27-staff-optimizer` }
     ]
   },
   buildFaqJsonLd(FAQS)

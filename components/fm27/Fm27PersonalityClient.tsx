@@ -66,6 +66,7 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
     left: number;
   } | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [hashReady, setHashReady] = useState<boolean>(false);
   const resultPanelRef = useRef<HTMLElement | null>(null);
   const batchFileRef = useRef<HTMLInputElement | null>(null);
 
@@ -95,11 +96,21 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
           const found = pId ? PERSONALITIES.find((x) => x.id === pId) : undefined;
           if (found) {
             setPersonalityId(found.id);
-            setMediaStyles([]);
+            const rawMedia = params.get("media");
+            if (rawMedia !== null) {
+              const validMediaIds = new Set(MEDIA_HANDLING_STYLES.map((m) => m.id));
+              const parsedMedia = rawMedia
+                .split(",")
+                .map((s) => s.trim() as MediaHandlingId)
+                .filter((s) => validMediaIds.has(s));
+              setMediaStyles(parsedMedia);
+            } else {
+              setMediaStyles([]);
+            }
             if (params.get("age") === "23plus" || found.minAge23) setAge23Plus(true);
             else if (params.get("age") === "u23") setAge23Plus(false);
             if (params.get("real") === "1") setIsNewgen(false);
-            else if (found.newgenOnly) setIsNewgen(true);
+            else if (params.get("real") === "0" || found.newgenOnly) setIsNewgen(true);
           }
         }
       } catch {
@@ -114,16 +125,42 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
     const onHash = () => syncFromHash();
     syncFromHash();
     const raf = window.requestAnimationFrame(() => syncFromHash());
+    const t70 = window.setTimeout(() => {
+      syncFromHash();
+      setHashReady(true);
+    }, 70);
     window.addEventListener("hashchange", onHash);
     window.addEventListener("popstate", onHash);
     window.addEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
     return () => {
       window.cancelAnimationFrame(raf);
+      window.clearTimeout(t70);
       window.removeEventListener("hashchange", onHash);
       window.removeEventListener("popstate", onHash);
       window.removeEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
     };
   }, [pathname]);
+
+  useEffect(() => {
+    if (!hashReady) return;
+    const isDefaultState =
+      personalityId === "spirited" &&
+      mediaStyles.length === 1 &&
+      mediaStyles[0] === "evasive" &&
+      !age23Plus &&
+      isNewgen;
+    if (isDefaultState && !window.location.hash) return;
+    const params = new URLSearchParams();
+    params.set("pers", personalityId);
+    if (mediaStyles.length > 0) params.set("media", mediaStyles.join(","));
+    params.set("age", age23Plus ? "23plus" : "u23");
+    params.set("real", isNewgen ? "0" : "1");
+    try {
+      window.history.replaceState(null, "", `#${params.toString()}`);
+    } catch {
+      // ignore sandbox errors
+    }
+  }, [hashReady, personalityId, mediaStyles, age23Plus, isNewgen]);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -321,8 +358,8 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
       <Fm27QuickStart
         steps={[
           "Open Player Profile → Personal Information in FM27",
-          "Click the exact Personality & Media Handling Style words shown",
-          "Read exact mathematical 1–20 hidden attribute bounds in the Decoded panel"
+          "Click the Personality & Media Handling Style shown on screen",
+          "See the 1–20 hidden Professionalism, Ambition & Pressure ranges right away"
         ]}
       />
 

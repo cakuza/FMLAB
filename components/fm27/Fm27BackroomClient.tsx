@@ -68,6 +68,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
   const [scanBusy, setScanBusy] = useState(false);
   const [scanStatus, setScanStatus] = useState("");
   const [scanText, setScanText] = useState("");
+  const [hashReady, setHashReady] = useState<boolean>(false);
   const scanFileRef = useRef<HTMLInputElement | null>(null);
   const resultPanelRef = useRef<HTMLElement | null>(null);
 
@@ -86,6 +87,8 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
         }
         const sm = hp.get("scoutMode");
         if (sm === "foreign" || sm === "domestic") setScoutMode(sm);
+        const am = hp.get("analystMode");
+        if (am === "performance" || am === "recruitment") setAnalystMode(am);
         const pTier = hp.get("pers") as HoydPersonalityTier | null;
         if (pTier && ["model_citizen", "professional", "perfectionist", "balanced", "poor"].includes(pTier)) {
           setHoydPers(pTier);
@@ -139,16 +142,43 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
     const onHash = () => syncRoleHash();
     syncRoleHash();
     const raf = window.requestAnimationFrame(() => syncRoleHash());
+    const t70 = window.setTimeout(() => {
+      syncRoleHash();
+      setHashReady(true);
+    }, 70);
     window.addEventListener("hashchange", onHash);
     window.addEventListener("popstate", onHash);
     window.addEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
     return () => {
       window.cancelAnimationFrame(raf);
+      window.clearTimeout(t70);
       window.removeEventListener("hashchange", onHash);
       window.removeEventListener("popstate", onHash);
       window.removeEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
     };
   }, [pathname]);
+
+  useEffect(() => {
+    if (!hashReady) return;
+    const isInitialDefault =
+      selectedRole === "physio" &&
+      scoutMode === "foreign" &&
+      analystMode === "performance" &&
+      hoydPers === "model_citizen" &&
+      !loadedStaffName;
+    if (isInitialDefault && !window.location.hash) return;
+    const params = new URLSearchParams();
+    params.set("role", selectedRole);
+    if (selectedRole === "scout") params.set("scoutMode", scoutMode);
+    if (selectedRole === "analyst") params.set("analystMode", analystMode);
+    if (selectedRole === "hoyd") params.set("pers", hoydPers);
+    if (loadedStaffName) params.set("name", loadedStaffName);
+    try {
+      window.history.replaceState(null, "", `#${params.toString()}`);
+    } catch {
+      // ignore sandbox errors
+    }
+  }, [hashReady, selectedRole, scoutMode, analystMode, hoydPers, loadedStaffName]);
 
   useEffect(() => {
     const closePop = () => setPopover(null);
@@ -342,7 +372,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
     <Fm27Shell activeNav="staffcalc" theme={theme} seoFooter={seoFooter}>
       <header className="iw-top-bar">
         <div className="iw-h1-wrap">
-          <h1 className="iw-h1">Scout, Physio &amp; Head of Youth Checker</h1>
+          <h1 className="iw-h1">FM27 Staff Hiring Checker</h1>
           <span className="iw-h1-sub">
             {loadedStaffName
               ? `Loaded FM27 profile: ${loadedStaffName} — adjust bands or scan a screenshot to compare`

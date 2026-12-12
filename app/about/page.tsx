@@ -62,7 +62,7 @@ export default function AboutPage() {
           </li>
           <li>
             <Link href="/fm27-best-coaches">FM27 Best Coaches (321)</Link> — scout verified
-            4.0★–5.0★ specialists and 95 free agents with weekly/annual wages and 1-click search copy.
+            4.0★–5.0★ specialists (including 95 free-agent coaches) with weekly/annual wages and 1-click search copy.
           </li>
           <li>
             <Link href="/fm27-best-hoyd-scouts-physios">Best HoYD, Scouts &amp; Physios (55)</Link> — filter
@@ -77,8 +77,8 @@ export default function AboutPage() {
             by budget tier, asking fee, Potential Ability ceiling, and tactical role template.
           </li>
           <li>
-            <Link href="/fm27-best-free-agents">Free Agents &amp; Bosman (80)</Link> — browse
-            unattached Day-1 free agents and 2026/27 expiring contracts with estimated wage bands.
+            <Link href="/fm27-best-free-agents">Free Agents &amp; Bosman (82)</Link> — browse
+            82 unattached Day-1 free-agent players and 2026/27 expiring contracts with estimated wage bands.
           </li>
           <li>
             <Link href="/fm27-staff-optimizer">Auto-Assign Staff</Link> — assign your club&apos;s

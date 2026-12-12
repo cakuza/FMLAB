@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "fs";
 import { resolve } from "path";
 import {
+  MEDIA_HANDLING_STYLES,
   parseYouthIntakeHtmlOrTsv,
   SAMPLE_YOUTH_INTAKE_TSV,
   solvePersonalityAndMedia
@@ -23,8 +24,10 @@ import {
   BACKROOM_ATTR_LABELS,
   type BackroomAttrKey,
   evaluateAllBackroomRoles,
+  HOYD_PERSONALITIES,
   parseBackroomOcrText
 } from "@/lib/fm27BackroomRoles";
+import { FM27_RAW_PAYLOAD } from "@/lib/fm27StaffData";
 import {
   FM27_DUAL_ROLES,
   GK_TECH_KEYS,
@@ -378,12 +381,12 @@ describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Te
     expect(persPageSrc).not.toContain("boolean thresholds");
   });
 
-  it("Phase 6: Recruitment Directories (220 records) enforce 100% real FM27 IP role names, canonical 8-level word bands, valid SVG flags, fee/wage ranges, and cross-hub ID consistency", () => {
-    expect(FM27_FREE_AGENTS.length).toBe(80);
+  it("Phase 6: Recruitment Directories (228 records) enforce 100% real FM27 IP role names, canonical 8-level word bands, valid SVG flags, fee/wage ranges, and cross-hub ID consistency", () => {
+    expect(FM27_FREE_AGENTS.length).toBe(82);
     expect(FM27_WONDERKIDS.length).toBe(91);
     expect(FM27_BACKROOM_STAFF.length).toBe(55);
 
-    expect(new Set(FM27_FREE_AGENTS.map((x) => x.id)).size).toBe(80);
+    expect(new Set(FM27_FREE_AGENTS.map((x) => x.id)).size).toBe(82);
     expect(new Set(FM27_WONDERKIDS.map((x) => x.id)).size).toBe(91);
     expect(new Set(FM27_BACKROOM_STAFF.map((x) => x.id)).size).toBe(55);
 
@@ -550,5 +553,77 @@ describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Te
     expect(privacySrc).toContain("fmwb_fm27_opt_squad_v1");
     expect(hoydGuideSrc).not.toContain("Kyle Macaulay");
     expect(persPageSrc).toContain("10 – 14 Tem");
+  });
+
+  it("Phase 9: Sonnet v2 panel guards — r9 off-role parity, OCR 3-letter & indented lines, 82 free agents sync, URL bookmarkability & AA tokens", () => {
+    // 1. Every a12 coach's non-specialist (off-role) r9 entries match calcExactNumericCategory
+    const rawToCat = {
+      def_tac: "defendingTactical",
+      def_tech: "defendingTechnical",
+      poss_tac: "possessionTactical",
+      poss_tech: "possessionTechnical",
+      att_tac: "attackingTactical",
+      att_tech: "attackingTechnical",
+      gk: "goalkeeping",
+      fitness: "fitness",
+      set_pieces: "setPieces"
+    } as const;
+    for (const c of FM27_RAW_PAYLOAD.coaches) {
+      if (!Array.isArray(c.a12) || !c.r9) continue;
+      const nums = {} as Record<AttributeKey, number>;
+      ATTR_ORDER_12.forEach((k, idx) => {
+        nums[k] = c.a12![idx];
+      });
+      for (const [rk, rv] of Object.entries(c.r9) as [keyof typeof rawToCat, number][]) {
+        if (c.r && rk in c.r) continue;
+        expect(rv, `${c.n} off-role ${rk} r9 (${rv}) != calcExactNumericCategory`).toBe(
+          calcExactNumericCategory(rawToCat[rk], nums).stars
+        );
+      }
+    }
+
+    // 2. OCR parser handles indented/bulleted lines and 3-letter integer abbreviations
+    const ocrRes = parseCoachOcrText("  • Tactical 17\nAtt 18\nTac 16\nDet 19\nMot 15");
+    expect(ocrRes.nums.attacking).toBe(18);
+    expect(ocrRes.nums.tactical).toBe(17);
+    expect(ocrRes.nums.determination).toBe(19);
+    expect(ocrRes.nums.motivating).toBe(15);
+
+    // 3. Recruitment & solver consistency (Katongo + Sam Rak-Sakyi in Free Agents, Maku fixed-PA note, Level-headed Controversy <=14, HoYD poor non-regen label)
+    expect(FM27_FREE_AGENTS.some((f) => f.id === "wk_katongo")).toBe(true);
+    expect(FM27_FREE_AGENTS.some((f) => f.id === "wk_raksakyi")).toBe(true);
+    const makuWk = FM27_WONDERKIDS.find((w) => w.id === "pl_maku")!;
+    expect(makuWk.scoutNote).toContain("Highest fixed-PA (150)");
+    const lvlHeaded = MEDIA_HANDLING_STYLES.find((m) => m.id === "level_headed")!;
+    expect(lvlHeaded.hint).toContain("Controversy ≤14");
+    const poorHoyd = HOYD_PERSONALITIES.find((h) => h.id === "poor")!;
+    expect(poorHoyd.label).not.toContain("Casual");
+    expect(poorHoyd.label).not.toContain("Mercenary");
+
+    // 4. URL #hash bookmarkability, pre-paint theme script, unified H1s, AA tokens & zero stale "80" Free Agents counts
+    const calcSrc = readFileSync(resolve(process.cwd(), "components/fm27/Fm27CalculatorClient.tsx"), "utf8");
+    const optSrc = readFileSync(resolve(process.cwd(), "components/fm27/Fm27OptimizerClient.tsx"), "utf8");
+    const backSrc = readFileSync(resolve(process.cwd(), "components/fm27/Fm27BackroomClient.tsx"), "utf8");
+    const persSrc = readFileSync(resolve(process.cwd(), "components/fm27/Fm27PersonalityClient.tsx"), "utf8");
+    const roleSrc = readFileSync(resolve(process.cwd(), "components/fm27/Fm27PlayerRoleClient.tsx"), "utf8");
+    const recSrc = readFileSync(resolve(process.cwd(), "components/fm27/Fm27RecruitmentClient.tsx"), "utf8");
+    const layoutSrc = readFileSync(resolve(process.cwd(), "app/layout.tsx"), "utf8");
+    const cssSrc = readFileSync(resolve(process.cwd(), "app/fm27-intelligent.css"), "utf8");
+    const llmsSrc = readFileSync(resolve(process.cwd(), "public/llms.txt"), "utf8");
+    const wkPageSrc = readFileSync(resolve(process.cwd(), "app/fm27-wonderkids/page.tsx"), "utf8");
+
+    expect(calcSrc).not.toContain("Exact 1–20 point formula");
+    expect(calcSrc).toContain("sendCurrentToAutoAssign");
+    expect(optSrc).toContain("FM27 Auto-Assign Staff");
+    expect(optSrc).toContain("importShortlistedCoaches");
+    expect(backSrc).toContain("FM27 Staff Hiring Checker");
+    for (const s of [calcSrc, backSrc, persSrc, roleSrc, recSrc]) {
+      expect(s).toContain("window.history.replaceState");
+    }
+    expect(layoutSrc).toContain("prePaintPrefsScript");
+    expect(cssSrc).toContain("--ink-4: #949494");
+    expect(cssSrc).toContain("--accent: #0b7d61");
+    expect(llmsSrc).toContain("82 verified players");
+    expect(wkPageSrc).toContain("sub-£3.5M bargains");
   });
 });

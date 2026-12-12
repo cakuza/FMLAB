@@ -121,6 +121,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
     left: number;
   } | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [hashReady, setHashReady] = useState<boolean>(false);
 
   const resultPanelRef = useRef<HTMLElement | null>(null);
   const imgFileRef = useRef<HTMLInputElement | null>(null);
@@ -191,7 +192,10 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
     const onHash = () => syncFromHash();
     syncFromHash();
     const raf = window.requestAnimationFrame(() => syncFromHash());
-    const t50 = window.setTimeout(() => syncFromHash(), 60);
+    const t50 = window.setTimeout(() => {
+      syncFromHash();
+      setHashReady(true);
+    }, 70);
     window.addEventListener("hashchange", onHash);
     window.addEventListener("popstate", onHash);
     window.addEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
@@ -203,6 +207,27 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
       window.removeEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
     };
   }, [pathname]);
+
+  useEffect(() => {
+    if (!hashReady) return;
+    const activeRoleId = inspectPhase === "oop" ? selectedOopId : selectedIpId;
+    const isInitialDefault =
+      pos === "w" && activePreset === "explosive_if" && !activeRoleId && inspectPhase === "ip";
+    if (isInitialDefault && !window.location.hash) return;
+    const params = new URLSearchParams();
+    params.set("pos", pos);
+    if (activeRoleId) params.set("role", activeRoleId);
+    params.set("phase", inspectPhase);
+    if (loadedPlayerRef) {
+      const basePlayer = loadedPlayerRef.split(" (")[0];
+      if (basePlayer) params.set("player", basePlayer);
+    }
+    try {
+      window.history.replaceState(null, "", `#${params.toString()}`);
+    } catch {
+      // ignore sandbox errors
+    }
+  }, [hashReady, pos, selectedIpId, selectedOopId, inspectPhase, activePreset, loadedPlayerRef]);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);

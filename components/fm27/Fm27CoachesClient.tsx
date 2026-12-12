@@ -672,14 +672,14 @@ export function Fm27CoachesClient({
         }
       }}
       theme={theme}
-      seoFooter={seoFooter}
+      seoFooter={viewTab === "shortlist" ? null : seoFooter}
     >
       <header className="iw-top-bar">
         <div className="iw-h1-wrap">
           <h1 className="iw-h1">{displayedHeading}</h1>
           <span className="iw-h1-sub tabular">
             {viewTab === "shortlist"
-              ? `${totalGlobalSavedCount} saved ${totalGlobalSavedCount === 1 ? "target" : "targets"} (${shortlist.length} ${shortlist.length === 1 ? "coach" : "coaches"} · ${savedRecItems.length} ${savedRecItems.length === 1 ? "player / staff" : "players & backroom staff"})`
+              ? `${totalGlobalSavedCount} saved ${totalGlobalSavedCount === 1 ? "target" : "targets"} (${shortlist.length} ${shortlist.length === 1 ? "coach" : "coaches"} · ${savedRecItems.length} ${savedRecItems.length === 1 ? "player / staff" : "players & backroom staff"} · stored in this browser)`
               : isLegends
                 ? `${filteredLegends.length} ${lsub === "pitch" ? (filteredLegends.length === 1 ? "signable legend coach" : "signable legend coaches") : (filteredLegends.length === 1 ? "football legend" : "football legends")}`
                 : `${filteredCoaches.length} ${filteredCoaches.length === 1 ? "specialist" : "specialists"}`}
@@ -899,11 +899,16 @@ export function Fm27CoachesClient({
                 </Link>
               </>
             )}
+            {shortlist.length > 0 && (
+              <Link href="/fm27-staff-optimizer" className="iw-chip is-active" style={{ textDecoration: "none" }}>
+                <span>Auto-Assign {shortlist.length} Saved {shortlist.length === 1 ? "Coach" : "Coaches"} →</span>
+              </Link>
+            )}
             <Link href="/fm27-wonderkids" className="iw-chip" style={{ textDecoration: "none" }}>
               <span>Wonderkids (91) →</span>
             </Link>
             <Link href="/fm27-best-free-agents" className="iw-chip" style={{ textDecoration: "none" }}>
-              <span>Free Agents (80) →</span>
+              <span>Free Agents ({FM27_FREE_AGENTS.length}) →</span>
             </Link>
             {totalGlobalSavedCount > 0 && (
               <button

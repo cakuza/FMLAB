@@ -37,12 +37,15 @@ export const metadata: Metadata = {
   }
 };
 
+const prePaintPrefsScript = `try{var p=JSON.parse(localStorage.getItem("fmwb_fm27_prefs_v1")||"{}");var t=p.theme==="light"?"light":"dark";document.documentElement.dataset.iwTheme=t;document.documentElement.style.colorScheme=t;}catch(e){}`;
+
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={inter.variable} suppressHydrationWarning>
       <head>
         <meta name="color-scheme" content="dark light" />
         <meta name="text-scale" content="scale" />
+        <script dangerouslySetInnerHTML={{ __html: prePaintPrefsScript }} />
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script
           async

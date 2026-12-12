@@ -17,12 +17,12 @@
   --line-strong: rgba(255, 255, 255, 0.15);
 
   --ink-1: #ececec;
-  --ink-2: #b8b8b8;
-  --ink-3: #949494;
-  --ink-4: #848484;
+  --ink-2: #c0c0c0;
+  --ink-3: #a3a3a3;
+  --ink-4: #949494;
 
-  --accent: #0e8f6f;
-  --accent-primary: #0e8f6f;
+  --accent: #0b7d61;
+  --accent-primary: #0b7d61;
   --accent-ink: #34d399;
   --accent-soft: rgba(16, 163, 127, 0.14);
   --accent-line: rgba(52, 211, 153, 0.30);
@@ -59,7 +59,8 @@
   -webkit-font-smoothing: antialiased;
 }
 
-.iw-root[data-iw-theme="light"] {
+.iw-root[data-iw-theme="light"],
+html[data-iw-theme="light"] .iw-root {
   color-scheme: light;
   --bg-rail: #f9f9f9;
   --bg-canvas: #ffffff;
@@ -2185,10 +2186,18 @@ html {
     max-width: 100%;
     scrollbar-width: none;
     padding-bottom: 2px;
+    padding-right: 14px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%);
   }
   .iw-smart-bar .iw-chips::-webkit-scrollbar { display: none; }
   .iw-smart-bar .iw-chip,
   .iw-smart-bar .iw-chips > span { flex-shrink: 0; }
+  .iw-quickstart-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
   .iw-quickstart-steps {
     flex-direction: column;
     align-items: flex-start;

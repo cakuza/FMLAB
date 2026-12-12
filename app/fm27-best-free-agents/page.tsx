@@ -6,7 +6,7 @@ import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Best Free Agents & Expiring Contracts (2027 List)";
 const pageDescription =
-  "Sign 80 verified Football Manager 27 free agents and 2027 Bosman stars — Karim Benzema, Riyad Mahrez, Lazola Maku, Harry Kane, Heung-Min Son, and Neymar.";
+  "Sign 82 Football Manager 27 (27.1.0) free agents and 2027 Bosman stars — Karim Benzema, Riyad Mahrez, Lazola Maku, Harry Kane, Heung-Min Son, and Neymar.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
@@ -39,7 +39,7 @@ const FREE_AGENTS_FAQS: SeoFaqItem[] = [
   },
   {
     q: "Who are the best young free agents and free goalkeepers in FM27?",
-    a: "South African midfielder Lazola Maku (19, fixed PA 150) and Spanish holding midfielder Javi Serrano (23, CA 114 / PA 146) lead the uncontracted under-23 pool alongside Danilo Busiello (18), Moïse Diarrassouba (17), Rodrigo Ramos (22), Ayman Benarous (22), Marcel Beifus (23), and Amourricho van Axel Dongen (21). Top free-agent goalkeepers include Simon Mignolet (38), Juan Carlos (38), Vicente Guaita (39), prime-age Sergio Rico (32), and U23 backup Tobi Oluwayemi (23)."
+    a: "South African midfielder Lazola Maku (19, fixed PA 150) and Spanish holding midfielder Javi Serrano (23, CA 114 / PA 146) lead the uncontracted under-23 pool alongside Danilo Busiello (18, PA 130–160), Moïse Diarrassouba (17, PA 130–160), Jadel Katongo (21), Sam Rak-Sakyi (21), Rodrigo Ramos (22), Ayman Benarous (22), Marcel Beifus (23), and Amourricho van Axel Dongen (21). Top free-agent goalkeepers include Simon Mignolet (38), Juan Carlos (38), Vicente Guaita (39), prime-age Sergio Rico (32), and U23 backup Tobi Oluwayemi (23)."
   },
   {
     q: "Which FM27 expiring contracts can be approached on Day 1 vs January 2027?",

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Command } from "cmdk";
 import {
   Award,
+  Bookmark,
   BookOpen,
   Brain,
   Calculator,
@@ -29,21 +30,22 @@ import { ATTR_ORDER_12, QUICK_COACH_INDEX, stripAccents } from "@/lib/fm27StaffO
 import { Fm27Flag } from "./Fm27Flag";
 
 const TOOL_ITEMS = [
-  { href: "/", title: "FM27 Coach Star Calculator", keywords: "coach calculator star rating words scan screenshot", meta: "9 Roles + Scan", icon: Calculator },
-  { href: "/fm27-staff-optimizer", title: "Auto-Assign Club Coaches", keywords: "auto assign squad table optimizer free agents", meta: "9-Role Lineup", icon: Wand2 },
-  { href: "/fm27-staff-calculator", title: "Staff Hiring Checker (Scout, Physio & HoYD)", keywords: "scout physio hoyd head of youth development analyst sports scientist loan manager hiring checker", meta: "6 Specialists", icon: Users },
-  { href: "/fm27-personality-calculator", title: "Personality & Hidden Attributes Decoder", keywords: "personality decoder media handling professionalism ambition youth intake", meta: "40 Personalities", icon: Brain },
-  { href: "/fm27-role-calculator", title: "Dual-Phase Player Role Fit Calculator", keywords: "dual phase player role fit in possession out of possession roles", meta: `${FM27_DUAL_ROLES.length} Roles`, icon: Compass },
-  { href: "/fm27-research-lab", title: "FM27 Meta Attributes & Training Guide", keywords: "meta attributes pace acceleration training intensity 4 gauge", meta: "82.7k+ Sims", icon: FlaskConical },
-  { href: "/fm27-best-coaches", title: "FM27 Best Coaches Database", keywords: "best coaches database 321 5 star free agents", meta: "321 Staff", icon: Sparkles },
-  { href: "/fm27-best-hoyd-scouts-physios", title: "FM27 Best HoYD, Scouts & Physios", keywords: "hoyd head of youth development scouts chief scout physio sports scientist free agents", meta: "55 Staff", icon: UserCheck },
-  { href: "/fm27-football-legends", title: "FM27 Signable Football Legends", keywords: "football legends ex players icons coaches", meta: "32 Legends", icon: Award },
-  { href: "/fm27-wonderkids", title: "FM27 Wonderkids & Cheap Bargains", keywords: "wonderkids bargains cheap young players u21 potential ability", meta: "91 U21s", icon: Gem },
-  { href: "/fm27-best-free-agents", title: "FM27 Best Free Agents & Bosman 2027", keywords: "free agents expiring contracts bosman benzema mahrez kane neymar son", meta: "80 Players", icon: UserPlus },
-  { href: "/fm27-free-agent-coaches-guide", title: "FM27 Free Agent Coaches Guide", keywords: "free agent coaches backroom staff guide zero compensation", meta: "Guide", icon: BookOpen },
-  { href: "/fm27-player-personalities-mentoring-guide", title: "FM27 Personalities & Mentoring Guide", keywords: "personalities media handling mentoring professionalism guide", meta: "Guide", icon: BookOpen },
-  { href: "/fm27-in-out-of-possession-roles-guide", title: "FM27 In & Out of Possession Roles Guide", keywords: "in possession out of possession dual phase roles guide", meta: "Guide", icon: BookOpen },
-  { href: "/fm27-hoyd-youth-intake-scouting-guide", title: "FM27 HoYD, Scouting & Medical Guide", keywords: "hoyd head of youth development scouting physio analyst guide", meta: "Guide", icon: BookOpen },
+  { href: "/", title: "Coach Calculator", keywords: "fm27 coach calculator star rating words scan screenshot training", meta: "9 Training Roles", icon: Calculator },
+  { href: "/fm27-staff-optimizer", title: "Auto-Assign Staff", keywords: "auto assign staff coaches squad table optimizer free agents", meta: "9-Slot Lineup", icon: Wand2 },
+  { href: "/fm27-staff-calculator", title: "Staff Hiring Checker", keywords: "staff hiring checker scout physio hoyd head of youth development analyst sports scientist loan manager", meta: "Scouts, HoYD & Medical", icon: Users },
+  { href: "/fm27-personality-calculator", title: "Personality Decoder", keywords: "personality decoder hidden attributes media handling professionalism ambition youth intake", meta: "40 Personalities", icon: Brain },
+  { href: "/fm27-role-calculator", title: "Player Role Fit", keywords: "player role fit dual phase in possession out of possession roles", meta: `${FM27_DUAL_ROLES.length} Roles`, icon: Compass },
+  { href: "/fm27-research-lab", title: "Meta & Training Guide", keywords: "meta attributes pace acceleration training intensity tactical effectiveness guide", meta: "Match Engine & Training", icon: FlaskConical },
+  { href: "/fm27-best-coaches", title: "Best Coaches (321)", keywords: "best coaches database 321 5 star free agent coaches", meta: "321 Coaches", icon: Sparkles },
+  { href: "/fm27-best-hoyd-scouts-physios", title: "HoYD, Scouts & Physios (55)", keywords: "hoyd head of youth development scouts chief scout physio sports scientist free agents", meta: "55 Specialists", icon: UserCheck },
+  { href: "/fm27-football-legends", title: "Football Legends (32)", keywords: "football legends ex players icons signable coaches", meta: "32 Legends", icon: Award },
+  { href: "/fm27-wonderkids", title: "Wonderkids & Bargains (91)", keywords: "wonderkids bargains cheap young players u21 potential ability", meta: "91 U21 Targets", icon: Gem },
+  { href: "/fm27-best-free-agents", title: `Free Agents & Bosman (${FM27_FREE_AGENTS.length})`, keywords: "free agents expiring contracts bosman 2027 benzema mahrez kane neymar son", meta: `${FM27_FREE_AGENTS.length} Players`, icon: UserPlus },
+  { href: "/fm27-best-coaches#shortlist", title: "Saved Shortlist", keywords: "saved shortlist bookmarks targets coaches wonderkids free agents", meta: "Browser Saved", icon: Bookmark },
+  { href: "/fm27-free-agent-coaches-guide", title: "Free Agent Staff Guide", keywords: "free agent coaches backroom staff guide zero compensation", meta: "Guide", icon: BookOpen },
+  { href: "/fm27-player-personalities-mentoring-guide", title: "Personalities & Mentoring Guide", keywords: "personalities media handling mentoring professionalism guide", meta: "Guide", icon: BookOpen },
+  { href: "/fm27-in-out-of-possession-roles-guide", title: "Dual-Phase Roles Guide", keywords: "in possession out of possession dual phase roles guide", meta: "Guide", icon: BookOpen },
+  { href: "/fm27-hoyd-youth-intake-scouting-guide", title: "HoYD & Scouting Guide", keywords: "hoyd head of youth development scouting physio analyst guide", meta: "Guide", icon: BookOpen },
   { href: "/methodology", title: "Methodology & Reference Guides", keywords: "methodology reference attributes star ratings guide", meta: "Docs", icon: BookOpen }
 ];
 
@@ -99,18 +101,23 @@ export function Fm27CommandPalette({
   };
 
   const qNorm = stripAccents(search);
+  const qTokens = useMemo(() => qNorm.split(/\s+/).filter(Boolean), [qNorm]);
+
+  const matchesAllTokens = (haystack: string) =>
+    qTokens.length > 0 && qTokens.every((tok) => haystack.includes(tok));
 
   const matchedTools = useMemo(() => {
     if (!qNorm) return TOOL_ITEMS;
-    return TOOL_ITEMS.filter(
-      (t) => stripAccents(t.title).includes(qNorm) || t.keywords.includes(qNorm)
+    return TOOL_ITEMS.filter((t) =>
+      matchesAllTokens(`${stripAccents(t.title)} ${t.keywords}`)
     );
-  }, [qNorm]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [qNorm, qTokens]);
 
   const matchedCoaches = useMemo(() => {
     if (!qNorm) return QUICK_COACH_INDEX.filter((c) => c.a12 !== null).slice(0, 10);
-    return QUICK_COACH_INDEX.filter(
-      (c) => c.normName.includes(qNorm) || stripAccents(c.club).includes(qNorm)
+    return QUICK_COACH_INDEX.filter((c) =>
+      matchesAllTokens(`${c.normName} ${stripAccents(c.club)} ${c.isFree ? "free agent" : ""}`)
     )
       .sort((a, b) => {
         const aStarts = a.normName.startsWith(qNorm) ? 0 : 1;
@@ -118,12 +125,14 @@ export function Fm27CommandPalette({
         return aStarts - bStarts || b.maxStars - a.maxStars;
       })
       .slice(0, 20);
-  }, [qNorm]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [qNorm, qTokens]);
 
   const matchedPersonalities = useMemo(() => {
     if (!qNorm) return PERSONALITIES.slice(0, 8);
-    return PERSONALITIES.filter((p) => stripAccents(p.label).includes(qNorm));
-  }, [qNorm]);
+    return PERSONALITIES.filter((p) => matchesAllTokens(stripAccents(p.label)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [qNorm, qTokens]);
 
   const matchedRoles = useMemo(() => {
     const all = FM27_DUAL_ROLES.map((r) => {
@@ -131,13 +140,14 @@ export function Fm27CommandPalette({
       return {
         id: r.id,
         label: `${r.name} (${pShort} · ${r.phase === "ip" ? "In Possession" : "Out of Possession"})`,
-        norm: stripAccents(`${r.name} ${pShort}`),
+        norm: stripAccents(`${r.name} ${pShort} ${r.phase === "ip" ? "in possession" : "out of possession"}`),
         href: `/fm27-role-calculator#pos=${r.pos}&role=${r.id}&phase=${r.phase}`
       };
     });
     if (!qNorm) return all.slice(0, 8);
-    return all.filter((r) => r.norm.includes(qNorm)).slice(0, 20);
-  }, [qNorm]);
+    return all.filter((r) => matchesAllTokens(r.norm)).slice(0, 20);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [qNorm, qTokens]);
 
   const matchedRecruitment = useMemo(() => {
     if (!qNorm) return [];
@@ -146,7 +156,7 @@ export function Fm27CommandPalette({
     const faOut: typeof out = [];
     const brOut: typeof out = [];
     for (const w of FM27_WONDERKIDS) {
-      if (stripAccents(`${w.name} ${w.club} ${w.clubAlias || ""} ${w.pos}`).includes(qNorm)) {
+      if (matchesAllTokens(stripAccents(`${w.name} ${w.club} ${w.clubAlias || ""} ${w.pos} wonderkid`))) {
         wkOut.push({
           id: `wk-${w.id}`,
           name: w.name,
@@ -158,7 +168,7 @@ export function Fm27CommandPalette({
       }
     }
     for (const f of FM27_FREE_AGENTS) {
-      if (stripAccents(`${f.name} ${f.club} ${f.clubAlias || ""} ${f.pos}`).includes(qNorm)) {
+      if (matchesAllTokens(stripAccents(`${f.name} ${f.club} ${f.clubAlias || ""} ${f.pos} free agent bosman`))) {
         faOut.push({
           id: `fa-${f.id}`,
           name: f.name,
@@ -170,7 +180,7 @@ export function Fm27CommandPalette({
       }
     }
     for (const s of FM27_BACKROOM_STAFF) {
-      if (stripAccents(`${s.name} ${s.club} ${s.clubAlias || ""} ${s.roleLabel} ${s.knownRegions || ""}`).includes(qNorm)) {
+      if (matchesAllTokens(stripAccents(`${s.name} ${s.club} ${s.clubAlias || ""} ${s.roleLabel} ${s.knownRegions || ""} staff`))) {
         const kb = s.keyBands[0];
         brOut.push({
           id: `br-${s.id}`,
@@ -183,7 +193,8 @@ export function Fm27CommandPalette({
       }
     }
     return [...wkOut.slice(0, 6), ...faOut.slice(0, 6), ...brOut.slice(0, 6)];
-  }, [qNorm]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [qNorm, qTokens]);
 
   const totalMatches =
     matchedTools.length +
@@ -217,7 +228,7 @@ export function Fm27CommandPalette({
               autoFocus
               value={search}
               onValueChange={setSearch}
-              placeholder={`Search tools, 330 coaches, 91 wonderkids, 80 free agents, 55 staff, or roles...`}
+              placeholder={`Search tools, 321 coaches, 32 legends, 91 wonderkids, ${FM27_FREE_AGENTS.length} free agents, 55 staff, or roles...`}
               className="iw-cmdk-input"
             />
             <button
@@ -233,7 +244,7 @@ export function Fm27CommandPalette({
           <Command.List className="iw-cmdk-list">
             {totalMatches === 0 && (
               <div className="iw-cmdk-empty">
-                No matching FM27 tool, coach, personality, or role found for &ldquo;{search}&rdquo;.
+                No matching FM27 tool, coach, wonderkid, free agent, staff member, personality, or role found for &ldquo;{search}&rdquo;.
               </div>
             )}
 
@@ -337,14 +348,14 @@ export function Fm27CommandPalette({
                       <Brain size={13} style={{ color: "var(--accent-ink)" }} />
                       <span>{p.label}</span>
                     </span>
-                    <span className="iw-cmdk-meta">Hidden Stats</span>
+                    <span className="iw-cmdk-meta">Personality</span>
                   </Command.Item>
                 ))}
               </Command.Group>
             )}
 
             {matchedRoles.length > 0 && (
-              <Command.Group heading="FM27 Dual-Phase Player Roles (40 IP + 39 OOP)" className="iw-cmdk-group">
+              <Command.Group heading="Player Tactical Roles (In & Out of Possession)" className="iw-cmdk-group">
                 {matchedRoles.map((r) => (
                   <Command.Item
                     key={r.id}

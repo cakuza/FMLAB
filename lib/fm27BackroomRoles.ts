@@ -141,8 +141,8 @@ export const HOYD_PERSONALITIES: {
   },
   {
     id: "poor",
-    label: "Unambitious / Casual / Mercenary",
-    note: "TRAP: Even with Elite stats, a poor HoYD personality drags down newgens' hidden Professionalism & Loyalty!"
+    label: "Unambitious / Low Det. / Easily Discouraged",
+    note: "TRAP: Even with Elite stats, a low-Professionalism HoYD personality drags down newgens' hidden work ethic & Determination!"
   }
 ];
 
