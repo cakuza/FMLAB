@@ -6,7 +6,7 @@ import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Best Wonderkids & Cheap Bargains List (27.1.0)";
 const pageDescription =
-  "Scout 91 verified Football Manager 27 wonderkids with starting transfer fee tiers — free U21s, sub-£3M steals like Däulet Orynbasar and Rui Araki, and 180+ PA stars.";
+  "Scout 91 verified Football Manager 27 wonderkids with starting transfer fee tiers — free U21s, sub-£3.5M bargains like Däulet Orynbasar and Rui Araki, and 180+ PA stars.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },

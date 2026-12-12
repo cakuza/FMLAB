@@ -168,6 +168,7 @@ export function Fm27RecruitmentClient({
   const [brMedSub, setBrMedSub] = useState<"all" | "physio" | "scientist">("all");
   const [brSort, setBrSort] = useState<"rank_asc" | "free_first" | "age_asc">("rank_asc");
   const [activeBr, setActiveBr] = useState<Fm27BackroomRecord | null>(null);
+  const [hashReady, setHashReady] = useState<boolean>(false);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -207,31 +208,50 @@ export function Fm27RecruitmentClient({
       try {
         const raw = typeof rawInput === "string" ? rawInput : window.location.hash || "";
         const h = raw.includes("#") ? raw.split("#")[1] || "" : raw.replace(/^#/, "");
-        if (h.includes("q=")) {
-          const hp = new URLSearchParams(h);
-          const qp = hp.get("q");
-          if (qp) {
-            setQ(qp);
-            setSavedOnly(false);
-            setFaWindow("all");
-            setFaPos("ALL");
-            setFaUnder27(false);
-            setFaLowWage(false);
-            setFaHideRet(false);
-            setWkTier("all");
-            setWkPos("ALL");
-            setWkSub5M(false);
-            setWkNoGiants(false);
-            setWkU17(false);
-            setWk180(false);
-            setWkReady(false);
-            setBrDept("all");
-            setBrFreeOnly(false);
-            setBrMidRepOk(false);
-            setBrElitePers(false);
-            setBrRoamingOnly(false);
-            setBrMedSub("all");
-          }
+        if (!h) return;
+        const hp = new URLSearchParams(h);
+        const qp = hp.get("q");
+        if (qp) {
+          setQ(qp);
+          setSavedOnly(false);
+          setFaWindow("all");
+          setFaPos("ALL");
+          setFaUnder27(false);
+          setFaLowWage(false);
+          setFaHideRet(false);
+          setWkTier("all");
+          setWkPos("ALL");
+          setWkSub5M(false);
+          setWkNoGiants(false);
+          setWkU17(false);
+          setWk180(false);
+          setWkReady(false);
+          setBrDept("all");
+          setBrFreeOnly(false);
+          setBrMidRepOk(false);
+          setBrElitePers(false);
+          setBrRoamingOnly(false);
+          setBrMedSub("all");
+        }
+        const winParam = hp.get("win") as FaWindowFilter | null;
+        if (
+          winParam &&
+          ["free_now", "young_free", "dec_2026", "jun_2027", "all"].includes(winParam)
+        ) {
+          setFaWindow(winParam);
+        }
+        const tierParam = hp.get("tier") as "all" | WonderkidBudgetTier | null;
+        if (tierParam && ["all", "free", "bargain", "mid", "elite"].includes(tierParam)) {
+          setWkTier(tierParam);
+        }
+        const deptParam = hp.get("dept") as "all" | BackroomDept | null;
+        if (deptParam && ["all", "hoyd", "scout", "medical"].includes(deptParam)) {
+          setBrDept(deptParam);
+        }
+        const posParam = hp.get("pos") as "ALL" | PlayerPosSlot | null;
+        if (posParam && ["ALL", "GK", "CB", "FB", "DM_CM", "AM_W", "ST"].includes(posParam)) {
+          setFaPos(posParam);
+          setWkPos(posParam);
         }
       } catch {
         // ignore
@@ -246,17 +266,45 @@ export function Fm27RecruitmentClient({
     };
 
     applyHashQuery();
+    const t70 = window.setTimeout(() => {
+      applyHashQuery();
+      setHashReady(true);
+    }, 70);
     window.addEventListener("hashchange", onHashChange);
     window.addEventListener("fmwb-cmdk-jump", onCmdkJump as EventListener);
     window.addEventListener("fmwb-prefs-sync", syncPrefs);
     window.addEventListener("fmwb-shortlist-sync", syncSaved);
     return () => {
+      window.clearTimeout(t70);
       window.removeEventListener("hashchange", onHashChange);
       window.removeEventListener("fmwb-cmdk-jump", onCmdkJump as EventListener);
       window.removeEventListener("fmwb-prefs-sync", syncPrefs);
       window.removeEventListener("fmwb-shortlist-sync", syncSaved);
     };
   }, []);
+
+  useEffect(() => {
+    if (!hashReady) return;
+    const params = new URLSearchParams();
+    if (mode === "freeagents") {
+      if (faWindow !== "free_now") params.set("win", faWindow);
+      if (faPos !== "ALL") params.set("pos", faPos);
+    } else if (mode === "wonderkids") {
+      if (wkTier !== "all") params.set("tier", wkTier);
+      if (wkPos !== "ALL") params.set("pos", wkPos);
+    } else {
+      if (brDept !== "all") params.set("dept", brDept);
+    }
+    if (q.trim()) params.set("q", q.trim());
+    const qs = params.toString();
+    if (!qs && !window.location.hash) return;
+    try {
+      const cleanPath = window.location.pathname + window.location.search;
+      window.history.replaceState(null, "", qs ? `#${qs}` : cleanPath);
+    } catch {
+      // ignore sandbox errors
+    }
+  }, [hashReady, mode, faWindow, faPos, wkTier, wkPos, brDept, q]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -502,11 +550,11 @@ export function Fm27RecruitmentClient({
   const countLabel =
     mode === "freeagents"
       ? faWindow === "free_now" && !qNorm && faPos === "ALL" && !faUnder27 && !faLowWage && !faHideRet && !savedOnly
-        ? `${filteredFa.length} unattached Day-1 free agents (${FM27_FREE_AGENTS.length} total incl. 2026/27 Bosman deals)`
-        : `${filteredFa.length} verified FM27 27.1.0 ${filteredFa.length === 1 ? "free agent / expiring contract" : "free agents & expiring contracts"}`
+        ? `${filteredFa.length} unattached Day-1 free agents (${FM27_FREE_AGENTS.length} total incl. 2026/27 Bosman · 27.1.0 Launch DB, est. wages)`
+        : `${filteredFa.length} FM27 27.1.0 ${filteredFa.length === 1 ? "free agent / expiring contract" : "free agents & expiring contracts"} (July 2026 DB · est. wages)`
       : mode === "wonderkids"
-        ? `${filteredWk.length} verified U21 ${filteredWk.length === 1 ? "wonderkid" : "wonderkids"} with starting fee & wage tiers`
-        : `${filteredBr.length} verified FM27 ${filteredBr.length === 1 ? "HoYD, Scout or Medical specialist" : "HoYDs, Scouts & Medical specialists"}`;
+        ? `${filteredWk.length} U21 ${filteredWk.length === 1 ? "wonderkid" : "wonderkids"} · FM27 27.1.0 Launch DB (est. market fee & wage tiers)`
+        : `${filteredBr.length} FM27 27.1.0 ${filteredBr.length === 1 ? "HoYD, Scout or Medical specialist" : "HoYDs, Scouts & Medical specialists"} (word-band attributes)`;
 
   const onSelectBackroomDept = (nextDept: "all" | BackroomDept) => {
     setBrDept(nextDept);
@@ -542,7 +590,7 @@ export function Fm27RecruitmentClient({
             }
             onClick={() => setSavedOnly(!savedOnly)}
           >
-            <span>Page Saved</span>
+            <span>Saved Here</span>
             <strong
               className="tabular"
               style={{ color: savedOnly ? "inherit" : "var(--accent-ink)" }}
@@ -663,7 +711,7 @@ export function Fm27RecruitmentClient({
               },
               {
                 id: "all" as const,
-                name: "All 80 Targets",
+                name: `All ${FM27_FREE_AGENTS.length} Targets`,
                 sub: "Free + 2026/27 Bosman",
                 cnt: FM27_FREE_AGENTS.length
               }
@@ -1787,7 +1835,7 @@ export function Fm27RecruitmentClient({
                       showToast(`Copied "${activeFa.name}" — paste into FM27 search`);
                     }}
                   >
-                    Copy Name (Ctrl+F)
+                    Copy Name for FM Search
                   </button>
                   <button
                     type="button"
@@ -1795,12 +1843,13 @@ export function Fm27RecruitmentClient({
                     aria-pressed={savedIds.includes(activeFa.id)}
                     onClick={() => toggleSaved(activeFa.id, activeFa.name)}
                   >
-                    {savedIds.includes(activeFa.id) ? "Saved ✓" : "Save Target"}
+                    {savedIds.includes(activeFa.id) ? "✓ Saved" : "Save to Shortlist"}
                   </button>
                   <Link
                     href={inferRoleCalcHref(activeFa.pos, activeFa.roleFit, activeFa.name)}
                     className="iw-chip"
                     style={{ textDecoration: "none" }}
+                    title="Opens Player Role Fit pre-selected on this role's Key & Preferable template"
                   >
                     {activeFa.roleFit} Role Template →
                   </Link>
@@ -1808,8 +1857,9 @@ export function Fm27RecruitmentClient({
                     href="/fm27-personality-calculator"
                     className="iw-chip"
                     style={{ textDecoration: "none" }}
+                    title="Open Personality Decoder to check your player's in-game Personality & Media Handling"
                   >
-                    Personality Decoder →
+                    Open Personality Decoder →
                   </Link>
                 </div>
               </>
@@ -1888,7 +1938,7 @@ export function Fm27RecruitmentClient({
                       showToast(`Copied "${activeWk.name}" — paste into FM27 search`);
                     }}
                   >
-                    Copy Name (Ctrl+F)
+                    Copy Name for FM Search
                   </button>
                   <button
                     type="button"
@@ -1896,12 +1946,13 @@ export function Fm27RecruitmentClient({
                     aria-pressed={savedIds.includes(activeWk.id)}
                     onClick={() => toggleSaved(activeWk.id, activeWk.name)}
                   >
-                    {savedIds.includes(activeWk.id) ? "Saved ✓" : "Save Target"}
+                    {savedIds.includes(activeWk.id) ? "✓ Saved" : "Save to Shortlist"}
                   </button>
                   <Link
                     href={inferRoleCalcHref(activeWk.pos, activeWk.roleFit, activeWk.name)}
                     className="iw-chip"
                     style={{ textDecoration: "none" }}
+                    title="Opens Player Role Fit pre-selected on this role's Key & Preferable template"
                   >
                     {activeWk.roleFit} Role Template →
                   </Link>
@@ -1909,8 +1960,9 @@ export function Fm27RecruitmentClient({
                     href="/fm27-personality-calculator"
                     className="iw-chip"
                     style={{ textDecoration: "none" }}
+                    title="Open Personality Decoder to check your player's in-game Personality & Media Handling"
                   >
-                    Check Hidden Pro →
+                    Open Personality Decoder →
                   </Link>
                 </div>
               </>
@@ -1995,7 +2047,7 @@ export function Fm27RecruitmentClient({
                       showToast(`Copied "${activeBr.name}" — paste into FM27 Staff Search`);
                     }}
                   >
-                    Copy Name (Ctrl+F)
+                    Copy Name for FM Search
                   </button>
                   <button
                     type="button"
@@ -2003,7 +2055,7 @@ export function Fm27RecruitmentClient({
                     aria-pressed={savedIds.includes(activeBr.id)}
                     onClick={() => toggleSaved(activeBr.id, activeBr.name)}
                   >
-                    {savedIds.includes(activeBr.id) ? "Saved ✓" : "Save Target"}
+                    {savedIds.includes(activeBr.id) ? "✓ Saved" : "Save to Shortlist"}
                   </button>
                   <Link
                     href={buildBackroomCheckerHref(activeBr)}

@@ -19,12 +19,16 @@ import {
 } from "@/lib/trainingCategories";
 import { Fm27Flag, Fm27Stars } from "./Fm27Flag";
 import {
+  buildImportedStaffMember,
+  buildStaffMemberFromDbCoach,
   calcExactNumericCategory,
   CALCULATOR_COACH_INDEX,
+  type ImportedStaffMember,
   parseCoachOcrText,
   QUICK_COACH_INDEX,
   type QuickCoachEntry,
   runDualPassBrowserOcr,
+  SAMPLE_CLUB_HTML_TSV,
   stripAccents
 } from "@/lib/fm27StaffOptimizer";
 import {
@@ -188,7 +192,7 @@ const PRESETS: Record<
     name: "Taffarel",
     nc: "BRA",
     role: "goalkeeping",
-    a12: [4, 5, 4, 19, 10, 2, 7, 11, 16, 18, 16, 8]
+    a12: [4, 5, 4, 19, 10, 2, 7, 11, 16, 17, 16, 8]
   }
 };
 
@@ -256,6 +260,12 @@ export function Fm27CalculatorClient({
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const resultPanelRef = useRef<HTMLElement | null>(null);
   const scanFileRef = useRef<HTMLInputElement | null>(null);
+  const hasUserInteractedRef = useRef<boolean>(false);
+
+  const loadedDbEntry = useMemo(
+    () => (loadedDbId ? QUICK_COACH_INDEX.find((c) => c.id === loadedDbId) ?? null : null),
+    [loadedDbId]
+  );
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -280,23 +290,32 @@ export function Fm27CalculatorClient({
             const nextNums = buildInitialNums(raw);
             setNums(nextNums);
             setLevels(buildLevelsFromNums(nextNums));
-            if (
-              params.get("scale") === "nums" ||
-              (params.get("scale") !== "words" && params.has("name"))
-            ) {
+            if (params.get("scale") === "words") {
+              setScale("words");
+            } else if (params.get("scale") === "nums" || params.has("name")) {
               setScale("nums");
             }
             const roleParam = params.get("role") as TrainingCategoryId | null;
             if (roleParam && trainingCategoryById[roleParam]) {
               setSelectedCat(roleParam);
             }
-            setActivePreset(null);
-            const importedName = params.get("name") || "Imported Coach";
-            setLoadedName(importedName);
-            const dbMatch = CALCULATOR_COACH_INDEX.find(
-              (c) => c.normName === stripAccents(importedName)
-            );
-            setLoadedDbId(dbMatch?.id ?? null);
+            const importedName = params.get("name");
+            if (importedName) {
+              const matchedPreset =
+                Object.entries(PRESETS).find(
+                  ([, p]) => stripAccents(p.name) === stripAccents(importedName)
+                )?.[0] ?? null;
+              setActivePreset(matchedPreset);
+              setLoadedName(importedName);
+              const dbMatch = CALCULATOR_COACH_INDEX.find(
+                (c) => c.normName === stripAccents(importedName)
+              );
+              setLoadedDbId(dbMatch?.id ?? null);
+            } else {
+              setActivePreset(null);
+              setLoadedName("Shared Coach");
+              setLoadedDbId(null);
+            }
           }
         }
       } catch {
@@ -313,12 +332,14 @@ export function Fm27CalculatorClient({
 
     applyHash();
     const raf = window.requestAnimationFrame(() => applyHash());
+    const t60 = window.setTimeout(() => applyHash(), 60);
     window.addEventListener("hashchange", onHashChange);
     window.addEventListener("popstate", onHashChange);
     window.addEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
     window.addEventListener("fmwb-shortlist-sync", syncShort);
     return () => {
       window.cancelAnimationFrame(raf);
+      window.clearTimeout(t60);
       window.removeEventListener("hashchange", onHashChange);
       window.removeEventListener("popstate", onHashChange);
       window.removeEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
@@ -363,6 +384,7 @@ export function Fm27CalculatorClient({
   }, [coachQuery]);
 
   const loadQuickCoach = (entry: QuickCoachEntry & { a12: number[] }) => {
+    hasUserInteractedRef.current = true;
     const nextNums = buildInitialNums(entry.a12);
     const nextLvls = buildLevelsFromNums(nextNums);
     setNums(nextNums);
@@ -375,7 +397,9 @@ export function Fm27CalculatorClient({
       setScale("nums");
     }
     setSelectedCat(entry.bestRole);
-    setActivePreset(null);
+    const matchedPreset =
+      Object.entries(PRESETS).find(([, p]) => stripAccents(p.name) === entry.normName)?.[0] ?? null;
+    setActivePreset(matchedPreset);
     setLoadedName(entry.name);
     setLoadedDbId(entry.id);
     setCoachQuery("");
@@ -402,6 +426,7 @@ export function Fm27CalculatorClient({
       );
       return false;
     }
+    hasUserInteractedRef.current = true;
     setNums((prev) => ({ ...prev, ...(res.nums as Record<AttributeKey, number>) }));
     setLevels((prev) => ({ ...prev, ...(res.levels as Record<AttributeKey, number>) }));
     setActivePreset(null);
@@ -454,10 +479,11 @@ export function Fm27CalculatorClient({
         score = r.score;
       } else {
         const nr = calcNumericCategory(cat, nums);
-        stars = nr.stars;
-        minStars = nr.stars;
-        maxStars = nr.stars;
-        score = nr.score;
+        const verified = loadedDbEntry?.verifiedRoles[cat.id];
+        stars = typeof verified === "number" ? verified : nr.stars;
+        minStars = stars;
+        maxStars = stars;
+        score = typeof verified === "number" ? Math.round(verified * 20) : nr.score;
       }
 
       let tip = `Maximum 5.0★ training ceiling reached for ${SHORT_ROLE_LABELS[cat.id]}.`;
@@ -526,7 +552,7 @@ export function Fm27CalculatorClient({
         tip
       };
     });
-  }, [scale, wordSelections, nums, levels]);
+  }, [scale, wordSelections, nums, levels, loadedDbEntry]);
 
   const byId = useMemo(
     () => Object.fromEntries(evaluated.map((e) => [e.id, e])) as Record<TrainingCategoryId, (typeof evaluated)[number]>,
@@ -545,6 +571,7 @@ export function Fm27CalculatorClient({
   const applyPreset = (key: string) => {
     const p = PRESETS[key];
     if (!p) return;
+    hasUserInteractedRef.current = true;
     const nextNums = buildInitialNums(p.a12);
     const nextLvls = buildLevelsFromNums(nextNums);
     setNums(nextNums);
@@ -586,6 +613,7 @@ export function Fm27CalculatorClient({
   }, []);
 
   const stepAttr = (key: AttributeKey, dir: -1 | 1) => {
+    hasUserInteractedRef.current = true;
     if (scale === "nums") {
       const next = Math.min(20, Math.max(1, nums[key] + dir));
       setNums((prev) => ({ ...prev, [key]: next }));
@@ -604,6 +632,7 @@ export function Fm27CalculatorClient({
   };
 
   const resetToAverage = () => {
+    hasUserInteractedRef.current = true;
     const avgNums = {} as Record<AttributeKey, number>;
     const avgLvls = {} as Record<AttributeKey, number>;
     HASH_KEYS_12.forEach((k) => {
@@ -617,14 +646,32 @@ export function Fm27CalculatorClient({
     setLoadedDbId(null);
   };
 
-  const copyShareProfile = () => {
+  const buildCurrentHash = () => {
     const arr = HASH_KEYS_12.map((k) =>
-      scale === "nums"
-        ? nums[k]
-        : Math.round(attributeLevels[levels[k]].estimatedValue)
+      scale === "nums" ? nums[k] : Math.round(attributeLevels[levels[k]].estimatedValue)
     );
-    const scaleSuffix = scale === "nums" ? "&scale=nums" : "";
-    const hash = `#attrs=${arr.join(",")}&role=${active.id}${scaleSuffix}`;
+    const scaleSuffix = scale === "nums" ? "&scale=nums" : "&scale=words";
+    const nameSuffix =
+      loadedName && loadedName !== "Shared Coach"
+        ? `&name=${encodeURIComponent(loadedName)}`
+        : "";
+    return `#attrs=${arr.join(",")}&role=${active.id}${scaleSuffix}${nameSuffix}`;
+  };
+
+  useEffect(() => {
+    if (!hasUserInteractedRef.current) return;
+    const hash = buildCurrentHash();
+    try {
+      window.history.replaceState(null, "", hash);
+    } catch {
+      // ignore sandbox errors
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nums, levels, scale, active.id, loadedName]);
+
+  const copyShareProfile = () => {
+    hasUserInteractedRef.current = true;
+    const hash = buildCurrentHash();
     try {
       window.history.replaceState(null, "", hash);
     } catch {
@@ -633,6 +680,50 @@ export function Fm27CalculatorClient({
     const base = (window.location.href || "").split("#")[0];
     copyPlainText(`${base}${hash}`);
     showToast("Copied shareable coach profile link");
+  };
+
+  const sendCurrentToAutoAssign = () => {
+    const OPT_KEY = "fmwb_fm27_opt_squad_v1";
+    const built: ImportedStaffMember = loadedDbEntry
+      ? buildStaffMemberFromDbCoach(loadedDbEntry)
+      : buildImportedStaffMember(
+          `calc_${Date.now()}`,
+          loadedName || "Custom Calculator Coach",
+          "Coach",
+          scale === "nums"
+            ? nums
+            : (Object.fromEntries(
+                HASH_KEYS_12.map((k) => [k, attributeLevels[levels[k]].label])
+              ) as Partial<Record<AttributeKey, string>>)
+        );
+    try {
+      const savedRaw = localStorage.getItem(OPT_KEY);
+      let nextRawText = "";
+      let nextExtra: ImportedStaffMember[] = [];
+      let nextLabel = "My Club Coaching Staff";
+      if (savedRaw) {
+        const parsed = JSON.parse(savedRaw);
+        if (parsed && typeof parsed.rawText === "string" && parsed.rawText !== SAMPLE_CLUB_HTML_TSV) {
+          nextRawText = parsed.rawText;
+        }
+        if (Array.isArray(parsed?.extraCoaches)) {
+          nextExtra = parsed.extraCoaches.filter(
+            (c: ImportedStaffMember) => stripAccents(c.name) !== stripAccents(built.name)
+          );
+        }
+        if (typeof parsed?.sourceLabel === "string" && parsed.sourceLabel && !parsed.sourceLabel.startsWith("Sample")) {
+          nextLabel = parsed.sourceLabel;
+        }
+      }
+      nextExtra.push(built);
+      localStorage.setItem(
+        OPT_KEY,
+        JSON.stringify({ rawText: nextRawText, extraCoaches: nextExtra, sourceLabel: nextLabel })
+      );
+      showToast(`Sent "${built.name}" (${built.bestStars.toFixed(1)}★) to Auto-Assign Staff`);
+    } catch {
+      showToast("Browser storage unavailable");
+    }
   };
 
   const renderAttrCard = (item: { key: AttributeKey; label: string }) => {
@@ -760,6 +851,14 @@ export function Fm27CalculatorClient({
           )}
           <button
             type="button"
+            onClick={sendCurrentToAutoAssign}
+            className="iw-chip"
+            title="Add this coach profile directly to your Auto-Assign Staff squad"
+          >
+            <span>+ Auto-Assign</span>
+          </button>
+          <button
+            type="button"
             onClick={copyShareProfile}
             className="iw-chip"
             title="Copy shareable link for these 12 attributes"
@@ -776,6 +875,7 @@ export function Fm27CalculatorClient({
               type="button"
               className={scale === "words" ? "is-active" : ""}
               onClick={() => {
+                hasUserInteractedRef.current = true;
                 setScale("words");
                 safeWritePrefs({ calcScale: "words" });
               }}
@@ -786,6 +886,7 @@ export function Fm27CalculatorClient({
               type="button"
               className={scale === "nums" ? "is-active" : ""}
               onClick={() => {
+                hasUserInteractedRef.current = true;
                 setScale("nums");
                 safeWritePrefs({ calcScale: "nums" });
               }}
@@ -852,7 +953,10 @@ export function Fm27CalculatorClient({
                 type="button"
                 className={`iw-zone-tile ${isZoneActive ? "is-active" : ""}`}
                 onMouseDown={(e) => e.preventDefault()}
-                onClick={() => setSelectedCat(zBest.id)}
+                onClick={() => {
+                  hasUserInteractedRef.current = true;
+                  setSelectedCat(zBest.id);
+                }}
               >
                 <div className="iw-zone-top">
                   <span className="iw-zone-icon">
@@ -890,7 +994,10 @@ export function Fm27CalculatorClient({
                 type="button"
                 className={`iw-style-pill ${active.id === activeZone.cats[0] ? "is-active" : ""}`}
                 onMouseDown={(e) => e.preventDefault()}
-                onClick={() => setSelectedCat(activeZone.cats[0])}
+                onClick={() => {
+                  hasUserInteractedRef.current = true;
+                  setSelectedCat(activeZone.cats[0]);
+                }}
               >
                 <span>Tactical</span>
                 <span className="tabular" style={{ opacity: 0.85 }}>
@@ -901,7 +1008,10 @@ export function Fm27CalculatorClient({
                 type="button"
                 className={`iw-style-pill ${active.id === activeZone.cats[1] ? "is-active" : ""}`}
                 onMouseDown={(e) => e.preventDefault()}
-                onClick={() => setSelectedCat(activeZone.cats[1])}
+                onClick={() => {
+                  hasUserInteractedRef.current = true;
+                  setSelectedCat(activeZone.cats[1]);
+                }}
               >
                 <span>Technical</span>
                 <span className="tabular" style={{ opacity: 0.85 }}>
@@ -1158,7 +1268,9 @@ export function Fm27CalculatorClient({
                 </div>
                 <div className="tabular" style={{ fontSize: "0.75rem", color: "var(--ink-3)", marginTop: 2 }}>
                   {scale === "nums" ? (
-                    "Exact 1–20 point formula"
+                    loadedDbEntry?.verifiedRoles[active.id] !== undefined
+                      ? "Recorded FM27 star · 300-pt on edit"
+                      : "300-pt 1–20 star estimate"
                   ) : active.minStars === active.maxStars ? (
                     <>
                       Word-band range:{" "}
@@ -1313,6 +1425,7 @@ export function Fm27CalculatorClient({
                       color: on ? "#fff" : "var(--ink-1)"
                     }}
                     onClick={() => {
+                      hasUserInteractedRef.current = true;
                       setNums((prev) => ({ ...prev, [popover.key]: n }));
                       setLevels((prev) => ({ ...prev, [popover.key]: numToLevelIdx(n) }));
                       setActivePreset(null);
@@ -1348,6 +1461,7 @@ export function Fm27CalculatorClient({
                     color: on ? "var(--accent-ink)" : "var(--ink-1)"
                   }}
                   onClick={() => {
+                    hasUserInteractedRef.current = true;
                     setLevels((prev) => ({ ...prev, [popover.key]: idx }));
                     setNums((prev) => ({
                       ...prev,

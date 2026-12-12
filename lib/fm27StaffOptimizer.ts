@@ -1,6 +1,6 @@
 // FM27 Staff Auto-Optimizer (Exact 2^9 Bitmask DP Bipartite Solver),
-// Staff Table Importer (.html / .csv / TSV), 20-Word Fuzzy Levenshtein OCR Parser, and 330-Specialist Index (321 Coaches + 32 Legends).
-// Zero fabricated 1–20 attributes ("calibrateA12FromRoles" deleted) and monotonic 300-point DDM numeric formula.
+// Staff Table Importer (.html / .csv / TSV), 20-Word Fuzzy Levenshtein OCR Parser, and 330-Specialist Index (321 Coaches + 32 Signable Legends, 23 shared).
+// Zero fabricated 1–20 attributes ("calibrateA12FromRoles" deleted) and 300-point 1–20 star rating estimate.
 
 import {
   type AttributeKey,
@@ -344,7 +344,15 @@ export function parseCoachOcrText(rawText: string): OcrParseResult {
 
     for (const entry of ATTR_ALIASES) {
       for (const al of entry.aliases) {
-        if (al.length <= 3) continue;
+        if (al.length < 3) continue;
+        if (al.length === 3) {
+          if (new RegExp(`^${al}\\b`).test(lowerClean)) {
+            foundKey = entry.key;
+            aliasUsed = al;
+            break;
+          }
+          continue;
+        }
         if (lowerClean.startsWith(al) || lowerClean.includes(`${al} `)) {
           foundKey = entry.key;
           aliasUsed = al;
@@ -369,9 +377,8 @@ export function parseCoachOcrText(rawText: string): OcrParseResult {
     const idxPos = lowerClean.indexOf(aliasUsed);
     const remainder = idxPos >= 0 ? lowerClean.slice(idxPos + aliasUsed.length).trim() : lowerClean;
 
-    const origTail = line.slice(Math.min(line.length, aliasUsed.length)).trim();
-    const numTail = origTail.match(/\b(20|1[0-9]|[1-9])\b/);
-    if (numTail && origTail.replace(/[^a-zA-Z]/g, "").length <= 3) {
+    const numTail = remainder.match(/\b(20|1[0-9]|[1-9])\b/);
+    if (numTail && remainder.replace(/[^a-z]/g, "").length <= 3) {
       const v = Number(numTail[1]);
       const lIdx = attributeLevels.findIndex((l) => v <= l.maxValue);
       nums[foundKey] = v;

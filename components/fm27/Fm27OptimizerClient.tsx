@@ -23,6 +23,7 @@ import {
   Fm27QuickStart,
   Fm27Shell,
   safeReadPrefs,
+  safeReadShortlist,
   safeWritePrefs
 } from "./Fm27Shell";
 
@@ -63,12 +64,16 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
   const [includeAssMan, setIncludeAssMan] = useState<boolean>(true);
   const [dbQuery, setDbQuery] = useState<string>("");
   const [dbFocused, setDbFocused] = useState<boolean>(false);
+  const [shortlistIds, setShortlistIds] = useState<string[]>([]);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     const prefs = safeReadPrefs();
     if (prefs.theme === "light") setTheme("light");
+    const syncShort = () => setShortlistIds(safeReadShortlist());
+    syncShort();
+    window.addEventListener("fmwb-shortlist-sync", syncShort);
     try {
       const savedRaw = localStorage.getItem(OPT_SQUAD_STORAGE_KEY);
       if (savedRaw) {
@@ -87,6 +92,7 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
       // ignore sandbox errors
     }
     setHydrated(true);
+    return () => window.removeEventListener("fmwb-shortlist-sync", syncShort);
   }, []);
 
   useEffect(() => {
@@ -132,6 +138,33 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
       }),
     [combinedCoaches, seniorOnly, enforceLocks, includeAssMan]
   );
+
+  const filledSlotStats = useMemo(() => {
+    const filled = opt.slots.filter((s) => s.assignedCoach !== null);
+    const avg = filled.length > 0 ? filled.reduce((acc, s) => acc + s.stars, 0) / filled.length : 0;
+    return { count: filled.length, avg };
+  }, [opt.slots]);
+
+  const unaddedShortlistCoaches = useMemo(() => {
+    const isDemo = rawText === SAMPLE_CLUB_HTML_TSV && extraCoaches.length === 0;
+    const existingNorms = new Set(
+      (isDemo ? extraCoaches : combinedCoaches).map((c) => stripAccents(c.name))
+    );
+    return QUICK_COACH_INDEX.filter(
+      (c) => shortlistIds.includes(c.id) && !existingNorms.has(c.normName)
+    );
+  }, [shortlistIds, combinedCoaches, extraCoaches, rawText]);
+
+  const importShortlistedCoaches = () => {
+    if (unaddedShortlistCoaches.length === 0) return;
+    if (rawText === SAMPLE_CLUB_HTML_TSV && extraCoaches.length === 0) {
+      setRawText("");
+      setSourceLabel("My Shortlisted Coaching Squad");
+    }
+    const builtBatch = unaddedShortlistCoaches.map((entry) => buildStaffMemberFromDbCoach(entry));
+    setExtraCoaches((prev) => [...prev, ...builtBatch]);
+    showToast(`Imported ${builtBatch.length} saved shortlist ${builtBatch.length === 1 ? "coach" : "coaches"}`);
+  };
 
   const dbMatches = useMemo(() => {
     const q = stripAccents(dbQuery);
@@ -237,9 +270,9 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
     <Fm27Shell activeNav="optimizer" theme={theme} seoFooter={seoFooter}>
       <header className="iw-top-bar">
         <div className="iw-h1-wrap">
-          <h1 className="iw-h1">FM27 Auto-Assign Coaches</h1>
+          <h1 className="iw-h1">FM27 Auto-Assign Staff</h1>
           <span className="iw-h1-sub">
-            Assign your club&apos;s best coach to all 9 training categories &amp; spot Free-Agent upgrades
+            Assign your club&apos;s best coach to all 9 training categories &amp; test Free-Agent upgrades
           </span>
         </div>
 
@@ -286,9 +319,9 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
 
       <Fm27QuickStart
         steps={[
-          "Add your club's coaches below (search, + Custom Coach, or import table)",
+          "Add your club's coaches below (search, + Import Shortlist, + Custom Coach, or import table)",
           "See the highest-star 1-to-1 coach assignment across all 9 categories",
-          "Click any green Free-Agent pill next to sub-4.0★ slots to copy upgrades"
+          "Click any Free-Agent upgrade pill to copy their name — or click + Test to add & re-solve"
         ]}
       />
 
@@ -381,6 +414,17 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
               </div>
             )}
           </div>
+
+          {unaddedShortlistCoaches.length > 0 && (
+            <button
+              type="button"
+              className="iw-chip is-active"
+              onClick={importShortlistedCoaches}
+              title="Add all coaches from your Saved Shortlist and auto-assign 9 slots"
+            >
+              <span>+ Import Shortlist ({unaddedShortlistCoaches.length})</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -706,8 +750,10 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
               <strong className="iw-kpi-val tabular" style={{ color: "var(--accent-ink)" }}>
                 {opt.averageStars.toFixed(2)} ★
               </strong>
-              <span className="iw-kpi-sub">
-                One dedicated lead coach per category for Light workload
+              <span className="iw-kpi-sub tabular">
+                {filledSlotStats.count > 0 && filledSlotStats.count < 9
+                  ? `Filled slots avg: ${filledSlotStats.avg.toFixed(2)}★ (${filledSlotStats.count}/9 assigned · empty = 0★)`
+                  : "One dedicated lead coach per category for Light workload"}
               </span>
             </div>
             <div className="iw-kpi-card">
@@ -808,23 +854,52 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
                         <td>
                           {slot.isWeakSlot && slot.recommendedFreeAgents.length > 0 ? (
                             <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
-                              {slot.recommendedFreeAgents.map((fa) => (
-                                <button
-                                  key={fa.id}
-                                  type="button"
-                                  className="iw-role-pill is-best"
-                                  style={{ cursor: "pointer" }}
-                                  title="Click to copy Free Agent name for FM search"
-                                  onClick={() => {
-                                    copyPlainText(fa.name);
-                                    showToast(`Copied Free Agent "${fa.name}" (${fa.stars.toFixed(1)}★)`);
-                                  }}
-                                >
-                                  <Fm27Flag code={fa.natCode} />
-                                  <span>{fa.name}</span>
-                                  <strong className="tabular">{fa.stars.toFixed(1)}★ Free</strong>
-                                </button>
-                              ))}
+                              {slot.recommendedFreeAgents.map((fa) => {
+                                const dbEntry = QUICK_COACH_INDEX.find(
+                                  (x) => x.id === fa.id || x.normName === stripAccents(fa.name)
+                                );
+                                return (
+                                  <span
+                                    key={fa.id}
+                                    style={{
+                                      display: "inline-flex",
+                                      alignItems: "center",
+                                      gap: 2
+                                    }}
+                                  >
+                                    <button
+                                      type="button"
+                                      className="iw-role-pill is-best"
+                                      style={{ cursor: "pointer" }}
+                                      title="Click to copy Free Agent name for FM search"
+                                      onClick={() => {
+                                        copyPlainText(fa.name);
+                                        showToast(`Copied Free Agent "${fa.name}" (${fa.stars.toFixed(1)}★)`);
+                                      }}
+                                    >
+                                      <Fm27Flag code={fa.natCode} />
+                                      <span>{fa.name}</span>
+                                      <strong className="tabular">{fa.stars.toFixed(1)}★ Free</strong>
+                                    </button>
+                                    {dbEntry && (
+                                      <button
+                                        type="button"
+                                        className="iw-role-pill"
+                                        style={{
+                                          cursor: "pointer",
+                                          fontWeight: 600,
+                                          color: "var(--accent-ink)",
+                                          borderColor: "var(--accent-line)"
+                                        }}
+                                        title={`Test signing ${fa.name} and re-solve all 9 training slots`}
+                                        onClick={() => addCoachFromDb(dbEntry)}
+                                      >
+                                        + Test
+                                      </button>
+                                    )}
+                                  </span>
+                                );
+                              })}
                             </div>
                           ) : (
                             <span style={{ fontSize: 12, color: "var(--ink-3)" }}>
