@@ -229,7 +229,7 @@ const adjustAverageForCalibration = (
 
   if (
     category.id === "defendingTactical" &&
-    mentalAverage >= 8 &&
+    mentalAverage > 7 &&
     primaryValue <= 8 &&
     tactical >= 13
   ) {
@@ -511,24 +511,92 @@ const rawCalibratedForValueKey = (
     valueKey
   );
 
+const DP_TABLE_CACHE = new Map<string, { keys: AttributeKey[]; strides: number[]; dp: Float64Array }>();
+
+const getOrBuildCategoryDp = (
+  category: ResolvedCategory,
+  valueKey: AttributeValueKey
+) => {
+  const cacheKey = `${category.id}:${valueKey}`;
+  const cached = DP_TABLE_CACHE.get(cacheKey);
+  if (cached) return cached;
+
+  const keys = Object.keys(category.weights) as AttributeKey[];
+  const n = keys.length;
+  const strides = new Array<number>(n);
+  let total = 1;
+  for (let d = n - 1; d >= 0; d--) {
+    strides[d] = total;
+    total *= 8;
+  }
+
+  const dp = new Float64Array(total);
+  const probe: AttributeSelectionInput = {};
+  const coords = new Array<number>(n).fill(0);
+
+  for (let flat = 0; flat < total; flat++) {
+    let rem = flat;
+    for (let d = 0; d < n; d++) {
+      const c = Math.floor(rem / strides[d]);
+      rem -= c * strides[d];
+      coords[d] = c;
+      probe[keys[d]] = ORDERED_LEVEL_IDS[c];
+    }
+    let best = rawCalibratedForValueKey(category, probe, valueKey);
+    for (let d = 0; d < n; d++) {
+      if (coords[d] > 0) {
+        const prev = dp[flat - strides[d]];
+        if (prev > best) best = prev;
+      }
+    }
+    dp[flat] = best;
+  }
+
+  const entry = { keys, strides, dp };
+  DP_TABLE_CACHE.set(cacheKey, entry);
+  return entry;
+};
+
 const monotonicCalibratedForValueKey = (
   category: ResolvedCategory,
   selections: AttributeSelectionInput,
   valueKey: AttributeValueKey
 ) => {
-  let best = rawCalibratedForValueKey(category, selections, valueKey);
-  const activeKeys = Object.keys(category.weights) as AttributeKey[];
-  for (const key of activeKeys) {
-    const curId = resolveAttributeLevel(selections, key).id;
-    const curIdx = ORDERED_LEVEL_IDS.indexOf(curId);
-    for (let j = 0; j < curIdx; j++) {
-      const lower = rawCalibratedForValueKey(
-        category,
-        { ...selections, [key]: ORDERED_LEVEL_IDS[j] },
-        valueKey
-      );
-      if (lower > best) {
-        best = lower;
+  if (category.id !== "setPieces") {
+    const { keys, strides, dp } = getOrBuildCategoryDp(category, valueKey);
+    let flat = 0;
+    for (let d = 0; d < keys.length; d++) {
+      const curId = resolveAttributeLevel(selections, keys[d]).id;
+      const idx = ORDERED_LEVEL_IDS.indexOf(curId);
+      flat += (idx >= 0 ? idx : 3) * strides[d];
+    }
+    return dp[flat];
+  }
+
+  // For setPieces, tacticalKnowledge, tactical & technical are already non-decreasing in rawCalibratedForValueKey;
+  // evaluate exact transitive max over the 4 thresholded keys (setPieces, discipline, determination, motivating).
+  const spMax = Math.max(0, ORDERED_LEVEL_IDS.indexOf(resolveAttributeLevel(selections, "setPieces").id));
+  const dMax = Math.max(0, ORDERED_LEVEL_IDS.indexOf(resolveAttributeLevel(selections, "discipline").id));
+  const detMax = Math.max(0, ORDERED_LEVEL_IDS.indexOf(resolveAttributeLevel(selections, "determination").id));
+  const mMax = Math.max(0, ORDERED_LEVEL_IDS.indexOf(resolveAttributeLevel(selections, "motivating").id));
+  const baseSel: AttributeSelectionInput = {
+    tacticalKnowledge: resolveAttributeLevel(selections, "tacticalKnowledge").id,
+    tactical: resolveAttributeLevel(selections, "tactical").id,
+    technical: resolveAttributeLevel(selections, "technical").id
+  };
+
+  let best = -Infinity;
+  for (let sp = 0; sp <= spMax; sp++) {
+    baseSel.setPieces = ORDERED_LEVEL_IDS[sp];
+    for (let d = 0; d <= dMax; d++) {
+      baseSel.discipline = ORDERED_LEVEL_IDS[d];
+      for (let det = 0; det <= detMax; det++) {
+        baseSel.determination = ORDERED_LEVEL_IDS[det];
+        for (let m = 0; m <= mMax; m++) {
+          baseSel.motivating = ORDERED_LEVEL_IDS[m];
+          const val = rawCalibratedForValueKey(category, baseSel, valueKey);
+          if (val > best) best = val;
+        }
       }
     }
   }

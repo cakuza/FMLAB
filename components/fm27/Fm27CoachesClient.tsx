@@ -432,6 +432,7 @@ export function Fm27CoachesClient({
   };
 
   const scoreForItem = (item: StaffRecord): number => {
+    if (viewTab === "shortlist") return item.maxStars;
     const cats = activeCatsForZone();
     if (!cats) return item.maxStars;
     const m = item.r9 || item.roles || {};
@@ -648,6 +649,7 @@ export function Fm27CoachesClient({
       shortlistCountOverride={totalGlobalSavedCount}
       onSelectShortlistTab={() => {
         const nextTab = viewTab === "shortlist" ? initialMode : "shortlist";
+        if (nextTab === "shortlist") setQ("");
         setViewTab(nextTab);
         try {
           window.history.replaceState(
@@ -677,10 +679,10 @@ export function Fm27CoachesClient({
           <h1 className="iw-h1">{displayedHeading}</h1>
           <span className="iw-h1-sub tabular">
             {viewTab === "shortlist"
-              ? `${totalGlobalSavedCount} saved targets (${shortlist.length} coaches · ${savedRecItems.length} players & backroom staff)`
+              ? `${totalGlobalSavedCount} saved ${totalGlobalSavedCount === 1 ? "target" : "targets"} (${shortlist.length} ${shortlist.length === 1 ? "coach" : "coaches"} · ${savedRecItems.length} ${savedRecItems.length === 1 ? "player / staff" : "players & backroom staff"})`
               : isLegends
-                ? `${filteredLegends.length} ${lsub === "pitch" ? "signable legend coaches" : "football legends"}`
-                : `${filteredCoaches.length} specialists`}
+                ? `${filteredLegends.length} ${lsub === "pitch" ? (filteredLegends.length === 1 ? "signable legend coach" : "signable legend coaches") : (filteredLegends.length === 1 ? "football legend" : "football legends")}`
+                : `${filteredCoaches.length} ${filteredCoaches.length === 1 ? "specialist" : "specialists"}`}
           </span>
         </div>
 
@@ -861,20 +863,42 @@ export function Fm27CoachesClient({
               <span>All Saved Targets</span>
               <span className="tabular">{totalGlobalSavedCount}</span>
             </span>
-            <button
-              type="button"
-              className="iw-chip"
-              onClick={() => {
-                setViewTab(initialMode);
-                try {
-                  window.history.replaceState(null, "", window.location.pathname);
-                } catch {
-                  // ignore
-                }
-              }}
-            >
-              <span>Browse 321 Coaches →</span>
-            </button>
+            {initialMode === "coaches" ? (
+              <button
+                type="button"
+                className="iw-chip"
+                onClick={() => {
+                  setViewTab("coaches");
+                  try {
+                    window.history.replaceState(null, "", window.location.pathname);
+                  } catch {
+                    // ignore
+                  }
+                }}
+              >
+                <span>Browse 321 Coaches →</span>
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="iw-chip"
+                  onClick={() => {
+                    setViewTab("legends");
+                    try {
+                      window.history.replaceState(null, "", window.location.pathname);
+                    } catch {
+                      // ignore
+                    }
+                  }}
+                >
+                  <span>← Back to 32 Legends</span>
+                </button>
+                <Link href="/fm27-best-coaches" className="iw-chip" style={{ textDecoration: "none" }}>
+                  <span>Browse 321 Coaches →</span>
+                </Link>
+              </>
+            )}
             <Link href="/fm27-wonderkids" className="iw-chip" style={{ textDecoration: "none" }}>
               <span>Wonderkids (91) →</span>
             </Link>
@@ -1607,7 +1631,7 @@ export function Fm27CoachesClient({
               </div>
               {modalCoach.a12 ? (
                 <Link
-                  href={`/#attrs=${modalCoach.a12.join(",")}&role=${CALC_MAP[modalCoach.bestCat] || "attackingTechnical"}&name=${encodeURIComponent(modalCoach.name)}`}
+                  href={`/#attrs=${modalCoach.a12.join(",")}&role=${CALC_MAP[modalCoach.bestCat] || "attackingTechnical"}&scale=nums&name=${encodeURIComponent(modalCoach.name)}`}
                   className="iw-chip is-active"
                 >
                   <span>Open in Calculator →</span>

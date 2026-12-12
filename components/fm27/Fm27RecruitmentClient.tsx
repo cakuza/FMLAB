@@ -139,7 +139,7 @@ export function Fm27RecruitmentClient({
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
-  // Free Agents state — defaults to "free_now" (42 verified unattached Day-1 free agents so Benzema & Mahrez lead Row #1)
+  // Free Agents state — defaults to "free_now" (40 verified unattached Day-1 free agents so Benzema & Mahrez lead Row #1)
   const [faWindow, setFaWindow] = useState<FaWindowFilter>("free_now");
   const [faPos, setFaPos] = useState<"ALL" | PlayerPosSlot>("ALL");
   const [faUnder27, setFaUnder27] = useState(false);
@@ -488,7 +488,14 @@ export function Fm27RecruitmentClient({
     showToast(`Copied ${lines.length} saved FM27 targets`);
   };
 
-  const lowWageChipLabel = curr === "EUR" ? "Wage ≤ €30k/wk" : "Wage ≤ £25k/wk";
+  const lowWageChipLabel =
+    period === "yr"
+      ? curr === "EUR"
+        ? "Wage ≤ €1.5M/yr"
+        : "Wage ≤ £1.3M/yr"
+      : curr === "EUR"
+        ? "Wage ≤ €30k/wk"
+        : "Wage ≤ £25k/wk";
   const sub5MChipLabel = curr === "EUR" ? "Asking ≤ €6M" : "Asking ≤ £5M";
   const bargainSubLabel = curr === "EUR" ? "Verified ≤ €9.5M fee" : "Verified ≤ £8M fee";
 
@@ -496,10 +503,10 @@ export function Fm27RecruitmentClient({
     mode === "freeagents"
       ? faWindow === "free_now" && !qNorm && faPos === "ALL" && !faUnder27 && !faLowWage && !faHideRet && !savedOnly
         ? `${filteredFa.length} unattached Day-1 free agents (${FM27_FREE_AGENTS.length} total incl. 2026/27 Bosman deals)`
-        : `${filteredFa.length} verified FM27 27.1.0 free agents & expiring contracts`
+        : `${filteredFa.length} verified FM27 27.1.0 ${filteredFa.length === 1 ? "free agent / expiring contract" : "free agents & expiring contracts"}`
       : mode === "wonderkids"
-        ? `${filteredWk.length} verified U21 wonderkids with starting fee & wage tiers`
-        : `${filteredBr.length} verified FM27 HoYDs, Scouts & Medical specialists`;
+        ? `${filteredWk.length} verified U21 ${filteredWk.length === 1 ? "wonderkid" : "wonderkids"} with starting fee & wage tiers`
+        : `${filteredBr.length} verified FM27 ${filteredBr.length === 1 ? "HoYD, Scout or Medical specialist" : "HoYDs, Scouts & Medical specialists"}`;
 
   const onSelectBackroomDept = (nextDept: "all" | BackroomDept) => {
     setBrDept(nextDept);
@@ -1010,8 +1017,8 @@ export function Fm27RecruitmentClient({
               className="iw-search-pill"
               placeholder={
                 mode === "backroom"
-                  ? "Search staff, club, region, 4-2-3-1..."
-                  : "Search player, club, position..."
+                  ? "Search staff, club, region..."
+                  : "Search player, club, role..."
               }
               aria-label="Search directory"
             />

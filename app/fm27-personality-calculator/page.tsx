@@ -91,7 +91,7 @@ export default function Fm27PersonalityPage() {
           ["Perfectionist", "14 – 20", "14+ Amb & Det, 1 – 9 Tem", "Strong training ethic; low Temperament (≤9)"],
           ["Resolute", "15 – 20", "15 – 17 Determination", "Guaranteed 15+ Professionalism"],
           ["Fairly Professional", "15 – 20", "1 – 14 Determination", "Underrated 15+ Professionalism bargain"],
-          ["Spirited + Evasive", "15 – 17", "15+ Pressure, 10 – 15 Tem, ≤14 Con", "Proven 15–17 Professionalism & big-match Pressure"],
+          ["Spirited + Evasive", "15 – 17", "15+ Pressure, 10 – 14 Tem, ≤14 Con", "Proven 15–17 Professionalism & big-match Pressure"],
           ["Fickle + Evasive (Regen)", "15 – 20", "16+ Ambition, 4 – 6 Loyalty", "High Professionalism, but lock into a long contract"],
           ["Slack / Casual (Regen)", "1 – 4", "1 – 9 Determination", "Severe training stagnation — avoid signing"]
         ]

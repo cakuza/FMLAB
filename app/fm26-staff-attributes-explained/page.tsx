@@ -65,10 +65,10 @@ export default function StaffAttributesExplainedPage() {
           },
           {
             "@type": "Question",
-            name: "Can I still see the 1–20 numbers for staff in FM26?",
+            name: "Can I still see the 1–20 numbers for staff in FM27 and FM26?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "No, the official user interface in FM26 exclusively uses the qualitative descriptive bands for staff attributes. The underlying 1-20 numbers are hidden to provide a more realistic scouting and evaluation experience."
+              text: "No, the official user interface in FM27 and FM26 exclusively uses qualitative descriptive bands for staff attributes on default profiles. The underlying 1–20 numbers remain hidden unless viewed through external pre-game or in-game editors."
             }
           },
           {
@@ -250,8 +250,8 @@ export default function StaffAttributesExplainedPage() {
             </div>
             
             <div className="faq-item mb-6">
-              <h3 className="text-lg font-semibold mb-2">Can I still see the 1–20 numbers for staff in FM26?</h3>
-              <p>No, the official user interface in FM26 exclusively uses the qualitative descriptive bands for staff attributes. The underlying 1-20 numbers are hidden to provide a more realistic scouting and evaluation experience.</p>
+              <h3 className="text-lg font-semibold mb-2">Can I still see the 1–20 numbers for staff in FM27 and FM26?</h3>
+              <p>No, the official user interface in FM27 and FM26 exclusively uses qualitative descriptive bands for staff attributes on default profiles. The underlying 1–20 numbers remain hidden unless viewed through external pre-game or in-game editors.</p>
             </div>
             
             <div className="faq-item mb-6">
@@ -273,7 +273,7 @@ export default function StaffAttributesExplainedPage() {
           <hr className="my-8" />
           
           <p className="text-sm text-gray-400">
-            For more information on how assignments work, read our <Link href="/fm26-coach-star-ratings-guide" className="text-[var(--accent-primary)] hover:underline">FM26 Coach Star Ratings Guide</Link> or view our <Link href="/methodology" className="text-[var(--accent-primary)] hover:underline">Methodology notes</Link>.
+            For more information on how assignments work, read our <Link href="/fm26-coach-star-ratings-guide" className="text-[var(--accent-primary)] hover:underline">FM27 &amp; FM26 Coach Star Ratings Guide</Link> or view our <Link href="/methodology" className="text-[var(--accent-primary)] hover:underline">Methodology notes</Link>.
           </p>
 
           <div className="mt-8 text-xs text-gray-500">

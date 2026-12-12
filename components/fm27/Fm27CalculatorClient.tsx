@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   type AttributeKey,
   type AttributeLevelId,
@@ -224,21 +225,22 @@ export function Fm27CalculatorClient({
 }: {
   seoFooter: React.ReactNode;
 }) {
+  const pathname = usePathname();
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [scale, setScale] = useState<"words" | "nums">("words");
-  const [selectedCat, setSelectedCat] = useState<TrainingCategoryId>("attackingTechnical");
-  const [activePreset, setActivePreset] = useState<string | null>("borrell");
-  const [loadedName, setLoadedName] = useState<string | null>("Rodolfo Borrell");
+  const [selectedCat, setSelectedCat] = useState<TrainingCategoryId>("defendingTactical");
+  const [activePreset, setActivePreset] = useState<string | null>("pepe");
+  const [loadedName, setLoadedName] = useState<string | null>("Pepe");
   const [loadedDbId, setLoadedDbId] = useState<string | null>(() => {
-    const found = CALCULATOR_COACH_INDEX.find((c) => c.normName === "rodolfo borrell");
+    const found = CALCULATOR_COACH_INDEX.find((c) => c.normName === "pepe");
     return found?.id ?? null;
   });
   const [shortlistIds, setShortlistIds] = useState<string[]>([]);
   const [nums, setNums] = useState<Record<AttributeKey, number>>(() =>
-    buildInitialNums(PRESETS.borrell.a12)
+    buildInitialNums(PRESETS.pepe.a12)
   );
   const [levels, setLevels] = useState<Record<AttributeKey, number>>(() =>
-    buildLevelsFromNums(buildInitialNums(PRESETS.borrell.a12))
+    buildLevelsFromNums(buildInitialNums(PRESETS.pepe.a12))
   );
   const [popover, setPopover] = useState<{
     key: AttributeKey;
@@ -278,7 +280,10 @@ export function Fm27CalculatorClient({
             const nextNums = buildInitialNums(raw);
             setNums(nextNums);
             setLevels(buildLevelsFromNums(nextNums));
-            if (params.get("scale") === "nums") {
+            if (
+              params.get("scale") === "nums" ||
+              (params.get("scale") !== "words" && params.has("name"))
+            ) {
               setScale("nums");
             }
             const roleParam = params.get("role") as TrainingCategoryId | null;
@@ -307,15 +312,19 @@ export function Fm27CalculatorClient({
     const onHashChange = () => applyHash();
 
     applyHash();
+    const raf = window.requestAnimationFrame(() => applyHash());
     window.addEventListener("hashchange", onHashChange);
+    window.addEventListener("popstate", onHashChange);
     window.addEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
     window.addEventListener("fmwb-shortlist-sync", syncShort);
     return () => {
+      window.cancelAnimationFrame(raf);
       window.removeEventListener("hashchange", onHashChange);
+      window.removeEventListener("popstate", onHashChange);
       window.removeEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
       window.removeEventListener("fmwb-shortlist-sync", syncShort);
     };
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -355,8 +364,16 @@ export function Fm27CalculatorClient({
 
   const loadQuickCoach = (entry: QuickCoachEntry & { a12: number[] }) => {
     const nextNums = buildInitialNums(entry.a12);
+    const nextLvls = buildLevelsFromNums(nextNums);
     setNums(nextNums);
-    setLevels(buildLevelsFromNums(nextNums));
+    setLevels(nextLvls);
+    const nextWords = {} as Record<AttributeKey, AttributeLevelId>;
+    HASH_KEYS_12.forEach((k) => {
+      nextWords[k] = attributeLevels[nextLvls[k]]?.id ?? "average";
+    });
+    if (calculateRating(entry.bestRole, nextWords).stars !== entry.maxStars) {
+      setScale("nums");
+    }
     setSelectedCat(entry.bestRole);
     setActivePreset(null);
     setLoadedName(entry.name);
@@ -529,8 +546,17 @@ export function Fm27CalculatorClient({
     const p = PRESETS[key];
     if (!p) return;
     const nextNums = buildInitialNums(p.a12);
+    const nextLvls = buildLevelsFromNums(nextNums);
     setNums(nextNums);
-    setLevels(buildLevelsFromNums(nextNums));
+    setLevels(nextLvls);
+    const nextWords = {} as Record<AttributeKey, AttributeLevelId>;
+    HASH_KEYS_12.forEach((k) => {
+      nextWords[k] = attributeLevels[nextLvls[k]]?.id ?? "average";
+    });
+    const numStars = calcExactNumericCategory(p.role, nextNums).stars;
+    if (calculateRating(p.role, nextWords).stars !== numStars) {
+      setScale("nums");
+    }
     setSelectedCat(p.role);
     setActivePreset(key);
     setLoadedName(p.name);
@@ -946,53 +972,61 @@ export function Fm27CalculatorClient({
                 setCoachQuery(e.target.value);
                 setSearchFocused(true);
               }}
-              placeholder={`Search ${QUICK_COACH_INDEX.length} coaches & legends...`}
+              placeholder={`Search ${QUICK_COACH_INDEX.length} coaches...`}
               aria-label="Quick search all 330 verified coaches and legends"
               className="iw-search-pill"
-              style={{ width: 228 }}
+              style={{ width: 216 }}
             />
-            {searchFocused && quickSearchMatches.length > 0 && (
+            {searchFocused && coachQuery.trim().length > 0 && (
               <div className="iw-quick-dropdown" role="listbox">
-                {quickSearchMatches.map((entry) =>
-                  entry.a12 ? (
-                    <button
-                      key={entry.id}
-                      type="button"
-                      className="iw-quick-opt"
-                      onClick={() => loadQuickCoach(entry as QuickCoachEntry & { a12: number[] })}
-                    >
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: 7, minWidth: 0 }}>
-                        <Fm27Flag code={entry.natCode} />
-                        <strong style={{ fontSize: 12.5, color: "var(--ink-1)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                          {entry.name}
-                        </strong>
-                      </span>
-                      <span className="tabular" style={{ fontSize: 11.5, color: "var(--accent-ink)", fontWeight: 600, flexShrink: 0 }}>
-                        Load {entry.maxStars.toFixed(1)}★
-                      </span>
-                    </button>
-                  ) : (
-                    <Link
-                      key={entry.id}
-                      href={`/fm27-best-coaches#q=${encodeURIComponent(entry.name)}`}
-                      className="iw-quick-opt"
-                      style={{ textDecoration: "none" }}
-                      onClick={() => {
-                        setCoachQuery("");
-                        setSearchFocused(false);
-                      }}
-                    >
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: 7, minWidth: 0 }}>
-                        <Fm27Flag code={entry.natCode} />
-                        <strong style={{ fontSize: 12.5, color: "var(--ink-1)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                          {entry.name}
-                        </strong>
-                      </span>
-                      <span className="tabular" style={{ fontSize: 11, color: "var(--ink-3)", fontWeight: 600, flexShrink: 0 }}>
-                        {entry.maxStars.toFixed(1)}★ in Best Coaches →
-                      </span>
-                    </Link>
+                {quickSearchMatches.length > 0 ? (
+                  quickSearchMatches.map((entry) =>
+                    entry.a12 ? (
+                      <button
+                        key={entry.id}
+                        type="button"
+                        className="iw-quick-opt"
+                        onClick={() => loadQuickCoach(entry as QuickCoachEntry & { a12: number[] })}
+                      >
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 7, minWidth: 0 }}>
+                          <Fm27Flag code={entry.natCode} />
+                          <strong style={{ fontSize: 12.5, color: "var(--ink-1)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                            {entry.name}
+                          </strong>
+                        </span>
+                        <span className="tabular" style={{ fontSize: 11.5, color: "var(--accent-ink)", fontWeight: 600, flexShrink: 0 }}>
+                          Load {entry.maxStars.toFixed(1)}★
+                        </span>
+                      </button>
+                    ) : (
+                      <Link
+                        key={entry.id}
+                        href={`/fm27-best-coaches#q=${encodeURIComponent(entry.name)}`}
+                        className="iw-quick-opt"
+                        style={{ textDecoration: "none" }}
+                        onClick={() => {
+                          setCoachQuery("");
+                          setSearchFocused(false);
+                        }}
+                      >
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 7, minWidth: 0 }}>
+                          <Fm27Flag code={entry.natCode} />
+                          <strong style={{ fontSize: 12.5, color: "var(--ink-1)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                            {entry.name}
+                          </strong>
+                        </span>
+                        <span className="tabular" style={{ fontSize: 11, color: "var(--ink-3)", fontWeight: 600, flexShrink: 0 }}>
+                          {entry.maxStars.toFixed(1)}★ in Best Coaches →
+                        </span>
+                      </Link>
+                    )
                   )
+                ) : (
+                  <div style={{ padding: "8px 10px", fontSize: 12, color: "var(--ink-3)", lineHeight: 1.45 }}>
+                    No match in 330-specialist index for &ldquo;{coachQuery.trim()}&rdquo;. Click{" "}
+                    <strong style={{ color: "var(--ink-1)" }}>New Custom Coach</strong> or{" "}
+                    <strong style={{ color: "var(--ink-1)" }}>Scan Screenshot</strong> to rate any coach.
+                  </div>
                 )}
               </div>
             )}
@@ -1123,11 +1157,21 @@ export function Fm27CalculatorClient({
                   {active.stars.toFixed(1)} / 5.0 ★
                 </div>
                 <div className="tabular" style={{ fontSize: "0.75rem", color: "var(--ink-3)", marginTop: 2 }}>
-                  {scale === "nums"
-                    ? "Exact 1–20 point formula"
-                    : active.minStars === active.maxStars
-                    ? `Word-band range: ${active.minStars.toFixed(1)} ★`
-                    : `Word-band range: ${active.minStars.toFixed(1)} – ${active.maxStars.toFixed(1)} ★`}
+                  {scale === "nums" ? (
+                    "Exact 1–20 point formula"
+                  ) : active.minStars === active.maxStars ? (
+                    <>
+                      Word-band range:{" "}
+                      <span style={{ whiteSpace: "nowrap" }}>{active.minStars.toFixed(1)}★</span>
+                    </>
+                  ) : (
+                    <>
+                      Word-band range:{" "}
+                      <span style={{ whiteSpace: "nowrap" }}>
+                        {active.minStars.toFixed(1)}★–{active.maxStars.toFixed(1)}★
+                      </span>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
@@ -1364,7 +1408,7 @@ export function Fm27CalculatorClient({
               <div style={{ flex: "1 1 220px" }}>
                 <div style={{ fontSize: "0.84375rem", fontWeight: 600 }}>Drop or Choose Coach Screenshot</div>
                 <div style={{ fontSize: "0.75rem", color: "var(--ink-3)", marginTop: 2 }}>
-                  Crop around the Coaching &amp; Mental columns for fastest accuracy (runs locally in your browser).
+                  Crop around the Coaching &amp; Mental columns for fastest accuracy (loads OCR engine on first scan; image stays in your browser).
                 </div>
               </div>
               <input

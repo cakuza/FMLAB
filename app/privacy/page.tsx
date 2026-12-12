@@ -42,12 +42,16 @@ export default function PrivacyPage() {
         <h3>Calculator inputs &amp; local browser preferences</h3>
         <p>
           The attribute values, pasted staff/squad tables, and screenshots you inspect in
-          the tools run exclusively inside your browser and are never sent to any server
-          operated by FM Workbench. To remember your theme, currency/scale preferences, and
-          bookmarked coaches on your own device, FM Workbench stores small preference keys
-          (<code>fmwb_fm27_prefs_v1</code> and <code>fmwb_fm27_shortlist_v1</code>) in your
-          browser&apos;s local storage (<code>localStorage</code>), which you can clear at
-          any time through your browser settings.
+          the tools are processed inside your browser and are never uploaded to any server
+          operated by FM Workbench (if you use the optional screenshot OCR scanner, your
+          browser downloads open-source Tesseract.js worker assets from jsDelivr CDN on
+          first scan while image pixels remain in local browser memory). To remember your
+          theme, currency/scale preferences, custom optimizer squad, and bookmarked
+          shortlists on your own device, FM Workbench stores four local storage keys
+          (<code>fmwb_fm27_prefs_v1</code>, <code>fmwb_fm27_shortlist_v1</code>,{" "}
+          <code>fmwb_fm27_rec_saved_v1</code>, and <code>fmwb_fm27_opt_squad_v1</code>) in
+          your browser&apos;s <code>localStorage</code>, which you can clear at any time
+          through your browser settings.
         </p>
 
         <h3>Hosting and server logs</h3>

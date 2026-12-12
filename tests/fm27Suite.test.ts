@@ -508,4 +508,47 @@ describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Te
     expect(legendsPageSrc).not.toContain("Henrik Larsson");
     expect(legendsPageSrc).not.toContain("Miroslav Klose");
   });
+
+  it("Phase 8: Pre-panel transitive multi-dimensional monotonicity, a12 best-role parity, and cross-page SSR truth guards", () => {
+    // 1. Exact 5D counterexample in defendingTactical across the 7..8 mentalAverage gap must be strictly non-decreasing
+    const defTacLow = {
+      ...createDefaultSelections(),
+      defending: "reasonable" as const,
+      tactical: "very-good" as const,
+      determination: "reasonable" as const,
+      discipline: "competent" as const,
+      motivating: "very-good" as const
+    };
+    const defTacHigh = { ...defTacLow, determination: "competent" as const };
+    expect(calculateRating("defendingTactical", defTacHigh).stars).toBeGreaterThanOrEqual(
+      calculateRating("defendingTactical", defTacLow).stars
+    );
+
+    // 2. All 33 verified 1–20 (a12) coaches & legends match their listed bestRole star rating in 1–20 Numbers mode
+    for (const c of CALCULATOR_COACH_INDEX) {
+      const nums = {} as Record<AttributeKey, number>;
+      ATTR_ORDER_12.forEach((k, idx) => {
+        nums[k] = c.a12[idx];
+      });
+      const exactBest = calcExactNumericCategory(c.bestRole, nums).stars;
+      expect(exactBest, `${c.name} bestRole ${c.bestRole} 1–20 stars (${exactBest}) != maxStars (${c.maxStars})`).toBe(
+        c.maxStars
+      );
+    }
+
+    // 3. David Ebberson JPP band matches 17 (Very Good), About lists 11 tools, Privacy discloses all 4 localStorage keys, zero ghost Kyle Macaulay
+    const ebberson = FM27_BACKROOM_STAFF.find((s) => s.id === "sc_ebberson")!;
+    expect(ebberson.keyBands[1].band).toBe("Very Good");
+
+    const aboutSrc = readFileSync(resolve(process.cwd(), "app/about/page.tsx"), "utf8");
+    const privacySrc = readFileSync(resolve(process.cwd(), "app/privacy/page.tsx"), "utf8");
+    const hoydGuideSrc = readFileSync(resolve(process.cwd(), "app/fm27-hoyd-youth-intake-scouting-guide/page.tsx"), "utf8");
+    const persPageSrc = readFileSync(resolve(process.cwd(), "app/fm27-personality-calculator/page.tsx"), "utf8");
+
+    expect(aboutSrc).toContain("eleven integrated tools and databases");
+    expect(privacySrc).toContain("fmwb_fm27_rec_saved_v1");
+    expect(privacySrc).toContain("fmwb_fm27_opt_squad_v1");
+    expect(hoydGuideSrc).not.toContain("Kyle Macaulay");
+    expect(persPageSrc).toContain("10 – 14 Tem");
+  });
 });

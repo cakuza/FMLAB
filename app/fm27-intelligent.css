@@ -395,10 +395,21 @@ html {
 }
 
 /* ── Recruitment Directory Responsive Columns ── */
-.iw-rec-table .iw-col-rec-ability { width: 108px; white-space: nowrap; }
-.iw-rec-table .iw-col-rec-role { width: 132px; }
-.iw-rec-table .iw-col-rec-wage { width: 152px; }
-.iw-rec-table .iw-col-rec-act { width: 48px; }
+.iw-rec-table th,
+.iw-rec-table td {
+  padding-left: 0.4375rem;
+  padding-right: 0.4375rem;
+}
+.iw-rec-table .iw-role-pill {
+  font-size: 0.71875rem;
+  padding: 0.125rem 0.45rem;
+}
+.iw-rec-table .iw-col-coach { width: 224px; }
+.iw-rec-table .iw-col-club { width: 128px; }
+.iw-rec-table .iw-col-rec-ability { width: 98px; white-space: nowrap; }
+.iw-rec-table .iw-col-rec-role { width: 108px; }
+.iw-rec-table .iw-col-rec-wage { width: 136px; }
+.iw-rec-table .iw-col-rec-act { width: 42px; }
 .iw-mobile-wage-inline { display: none; }
 @media (max-width: 640px) {
   .iw-rec-table .iw-col-rec-wage { display: none; }
@@ -842,17 +853,18 @@ html {
 
 .iw-sticky-live { display: none; }
 @media (max-width: 1040px) {
-  .iw-workspace { padding-bottom: 4.5rem; }
+  .iw-workspace { padding-bottom: 5.25rem; }
+  .iw-calc-split > div:first-child { padding-bottom: 3.25rem; }
   .iw-sticky-live {
     position: fixed;
-    left: 14px;
-    right: 14px;
-    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    bottom: 10px;
     z-index: 45;
     margin-top: 0;
-    padding: 0.5625rem 0.875rem;
+    padding: 0.475rem 0.8125rem;
     border-radius: 999px;
-    background: color-mix(in oklab, var(--bg-rail) 92%, transparent);
+    background: color-mix(in oklab, var(--bg-rail) 94%, transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--accent-line);
@@ -1354,8 +1366,9 @@ html {
   position: absolute;
   top: calc(100% + 5px);
   right: 0;
-  width: 268px;
-  max-width: calc(100vw - 28px);
+  min-width: 310px;
+  width: max-content;
+  max-width: min(360px, calc(100vw - 28px));
   z-index: 85;
   background: var(--bg-canvas);
   border: 1px solid var(--line-strong);

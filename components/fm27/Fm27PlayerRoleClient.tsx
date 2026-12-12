@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import {
   FM27_DUAL_ROLES,
   GK_TECH_KEYS,
@@ -94,6 +95,7 @@ function buildPlayerAttrs(patch?: Partial<Record<PlayerAttrKey, number>>): Recor
 }
 
 export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode }) {
+  const pathname = usePathname();
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [pos, setPos] = useState<PlayerPosGroup>("w");
   const [attrs, setAttrs] = useState<Record<PlayerAttrKey, number>>(() =>
@@ -188,13 +190,19 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
     };
     const onHash = () => syncFromHash();
     syncFromHash();
+    const raf = window.requestAnimationFrame(() => syncFromHash());
+    const t50 = window.setTimeout(() => syncFromHash(), 60);
     window.addEventListener("hashchange", onHash);
+    window.addEventListener("popstate", onHash);
     window.addEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
     return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(t50);
       window.removeEventListener("hashchange", onHash);
+      window.removeEventListener("popstate", onHash);
       window.removeEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
     };
-  }, []);
+  }, [pathname]);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -204,6 +212,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
   const applySquadPlayer = (sp: ImportedSquadPlayer, label: string) => {
     setAttrs((prev) => ({ ...prev, ...(sp.patch as Record<PlayerAttrKey, number>) }));
     setActivePreset(null);
+    setLoadedPlayerRef(null);
     setSelectedSquadId(sp.id);
     showToast(`Loaded ${sp.name} (${sp.matched} attributes · ${label})`);
   };
@@ -226,6 +235,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
     setSquadPlayers([]);
     setAttrs((prev) => ({ ...prev, ...(res.patch as Record<PlayerAttrKey, number>) }));
     setActivePreset(null);
+    setLoadedPlayerRef(null);
     setImportOpen(false);
     setPasteRaw("");
     setScanStatus("");
@@ -235,7 +245,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
 
   const runPlayerImageOcr = async (file: File) => {
     setScanBusy(true);
-    setScanStatus("Scanning player screenshot locally in browser...");
+    setScanStatus("Scanning player screenshot in your browser...");
     try {
       const { invertedText, rawText } = await runDualPassBrowserOcr(file, (msg) => setScanStatus(msg));
       const invCnt = parsePastedPlayerAttributes(invertedText).matched;
@@ -321,12 +331,14 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
     setSelectedIpId(null);
     setSelectedOopId(null);
     setSelectedSquadId("");
+    setLoadedPlayerRef(null);
     setActivePreset(a.id);
   };
 
   const resetAll12 = () => {
     setAttrs(buildPlayerAttrs());
     setSelectedSquadId("");
+    setLoadedPlayerRef(null);
     setActivePreset(null);
   };
 
@@ -606,6 +618,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
                   setPos(g.id);
                   setSelectedIpId(null);
                   setSelectedOopId(null);
+                  setLoadedPlayerRef(null);
                 }}
               >
                 <div className="iw-zone-top">

@@ -39,7 +39,7 @@ const LEGENDS_FAQS: SeoFaqItem[] = [
   },
   {
     q: "Which former football legends are best for Defending, Attacking, and Goalkeeping in FM27?",
-    a: "Giuseppe Baresi (Inter) and free agent Pepe both reach the 5.0★ ceiling in Defending Tactical, with Adrien Silva at 4.5★ and John Terry, Kolo Touré, and Mauro Tassotti at 4.0★. Víctor Valdés (free agent) and Cláudio Taffarel reach 4.5★ in Goalkeeping, while Bobby Zamora, Alexander Zickler, and Marek Mintál hit 4.0★ in Attacking."
+    a: "Giuseppe Baresi (Inter) and free agent Pepe both reach the 5.0★ ceiling in Defending Tactical, with Adrien Silva at 4.5★ and John Terry, Kolo Touré, and Mauro Tassotti at 4.0★. Víctor Valdés (free agent) and Taffarel (Brazil Nat. Team) reach 4.5★ in Goalkeeping, while Bobby Zamora, Alexander Zickler, and Marek Mintál hit 4.0★ in Attacking."
   },
   {
     q: "Can ex-player coaches improve their star ratings during a long save?",
@@ -84,8 +84,8 @@ export default function Fm27FootballLegendsPage() {
         rows: [
           ["Defending", "Pepe (5.0★), Adrien Silva (4.5★), Kolo Touré (4.0★), Luisão (4.0★), Ashley Cole (3.5★)", "Giuseppe Baresi (5.0★ · Inter), John Terry (4.0★ · Chelsea), Mauro Tassotti (4.0★ · Milan), Paulo Ferreira (4.0★ · Lyon)"],
           ["Attacking", "Bobby Zamora (4.0★), Ruud van Nistelrooij (3.5★), Patrick Kluivert (3.5★), Javier Saviola (3.5★)", "Alexander Zickler (4.0★ · Al Shabab), Marek Mintál (4.0★ · Nürnberg), Alexander Meier (4.0★ · Frankfurt), Ariel Ortega (4.0★ · River Plate)"],
-          ["Possession & Technical", "Franck Ribéry (4.0★), Gerald Vanenburg (4.0★), Pablo Aimar (3.5★), Nicky Butt (3.5★)", "Steve McManaman (4.0★ · Liverpool), Oliver Neuville (4.0★ · M'gladbach II), Lucho González (4.0★ · Porto)"],
-          ["Goalkeeping & Set Pieces", "Víctor Valdés (4.5★ GK), Rodrigo Caio (4.0★ Set Pieces)", "Cláudio Taffarel (4.5★ GK · Brazil Nat. Team), Robert Kovač (4.0★ Defending & Set Pieces · Dortmund)"]
+          ["Possession & Technical", "Franck Ribéry (4.0★), Gerald Vanenburg (4.0★), Pablo Aimar (3.5★), Nicky Butt (3.5★)", "Steve McManaman (4.0★ · Liverpool), Oliver Neuville (4.0★ · M'gladbach II), Paulo Ferreira (3.5★ Poss. · Lyon)"],
+          ["Goalkeeping & Set Pieces", "Víctor Valdés (4.5★ GK), Rodrigo Caio (4.0★ Set Pieces)", "Taffarel (4.5★ GK · Brazil Nat. Team), Lucho González (4.0★ Set Pieces & Att. Tech · Porto), Robert Kovač (4.0★ Defending & Set Pieces · Dortmund)"]
         ]
       }}
       faqs={LEGENDS_FAQS}
