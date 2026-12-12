@@ -21,6 +21,7 @@ import {
   calcExactNumericCategory,
   CALCULATOR_COACH_INDEX,
   parseCoachOcrText,
+  QUICK_COACH_INDEX,
   type QuickCoachEntry,
   runDualPassBrowserOcr,
   stripAccents
@@ -263,36 +264,57 @@ export function Fm27CalculatorClient({
     const prefs = safeReadPrefs();
     if (prefs.theme === "light") setTheme("light");
     if (prefs.calcScale === "nums") setScale("nums");
-    setShortlistIds(safeReadShortlist());
+    const syncShort = () => setShortlistIds(safeReadShortlist());
+    syncShort();
 
-    try {
-      const h = window.location.hash || "";
-      if (h.includes("attrs=")) {
-        const params = new URLSearchParams(h.slice(1));
-        const raw = (params.get("attrs") || "").split(",").map(Number);
-        if (raw.length === 12 && raw.every((n) => n >= 1 && n <= 20)) {
-          const nextNums = buildInitialNums(raw);
-          setNums(nextNums);
-          setLevels(buildLevelsFromNums(nextNums));
-          if (params.get("scale") === "nums") {
-            setScale("nums");
+    const applyHash = (rawHash?: string) => {
+      try {
+        const h = typeof rawHash === "string" ? rawHash : window.location.hash || "";
+        const clean = h.startsWith("#") ? h.slice(1) : h;
+        if (clean.includes("attrs=")) {
+          const params = new URLSearchParams(clean);
+          const raw = (params.get("attrs") || "").split(",").map(Number);
+          if (raw.length === 12 && raw.every((n) => n >= 1 && n <= 20)) {
+            const nextNums = buildInitialNums(raw);
+            setNums(nextNums);
+            setLevels(buildLevelsFromNums(nextNums));
+            if (params.get("scale") === "nums") {
+              setScale("nums");
+            }
+            const roleParam = params.get("role") as TrainingCategoryId | null;
+            if (roleParam && trainingCategoryById[roleParam]) {
+              setSelectedCat(roleParam);
+            }
+            setActivePreset(null);
+            const importedName = params.get("name") || "Imported Coach";
+            setLoadedName(importedName);
+            const dbMatch = CALCULATOR_COACH_INDEX.find(
+              (c) => c.normName === stripAccents(importedName)
+            );
+            setLoadedDbId(dbMatch?.id ?? null);
           }
-          const roleParam = params.get("role") as TrainingCategoryId | null;
-          if (roleParam && trainingCategoryById[roleParam]) {
-            setSelectedCat(roleParam);
-          }
-          setActivePreset(null);
-          const importedName = params.get("name") || "Imported Coach";
-          setLoadedName(importedName);
-          const dbMatch = CALCULATOR_COACH_INDEX.find(
-            (c) => c.normName === stripAccents(importedName)
-          );
-          setLoadedDbId(dbMatch?.id ?? null);
         }
+      } catch {
+        // ignore hash errors
       }
-    } catch {
-      // ignore hash errors
-    }
+    };
+
+    const onCmdk = (ev: Event) => {
+      const d = (ev as CustomEvent).detail;
+      const hashStr = typeof d === "string" ? d.split("#")[1] || "" : d?.hash || "";
+      if (hashStr) applyHash(hashStr);
+    };
+    const onHashChange = () => applyHash();
+
+    applyHash();
+    window.addEventListener("hashchange", onHashChange);
+    window.addEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
+    window.addEventListener("fmwb-shortlist-sync", syncShort);
+    return () => {
+      window.removeEventListener("hashchange", onHashChange);
+      window.removeEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
+      window.removeEventListener("fmwb-shortlist-sync", syncShort);
+    };
   }, []);
 
   useEffect(() => {
@@ -318,9 +340,17 @@ export function Fm27CalculatorClient({
   const quickSearchMatches = useMemo(() => {
     const nq = stripAccents(coachQuery);
     if (!nq) return [];
-    return CALCULATOR_COACH_INDEX.filter(
+    return QUICK_COACH_INDEX.filter(
       (c) => c.normName.includes(nq) || stripAccents(c.club).includes(nq)
-    ).slice(0, 7);
+    )
+      .sort((a, b) => {
+        const aHas12 = a.a12 ? 0 : 1;
+        const bHas12 = b.a12 ? 0 : 1;
+        const aStarts = a.normName.startsWith(nq) ? 0 : 1;
+        const bStarts = b.normName.startsWith(nq) ? 0 : 1;
+        return aStarts - bStarts || aHas12 - bHas12 || b.maxStars - a.maxStars;
+      })
+      .slice(0, 8);
   }, [coachQuery]);
 
   const loadQuickCoach = (entry: QuickCoachEntry & { a12: number[] }) => {
@@ -668,7 +698,6 @@ export function Fm27CalculatorClient({
   return (
     <Fm27Shell
       activeNav="calculator"
-      shortlistCountOverride={shortlistIds.length}
       theme={theme}
       seoFooter={seoFooter}
     >
@@ -677,12 +706,22 @@ export function Fm27CalculatorClient({
           <h1 className="iw-h1">FM27 Coach Calculator</h1>
           <span className="iw-h1-sub">
             {loadedName
-              ? `9 training categories · Viewing ${loadedName}`
-              : "Evaluate 0.5★–5.0★ ratings across all 9 FM27 training categories"}
+              ? `9 training categories · ${activePreset ? "Sample profile: " : "Viewing "}${loadedName}`
+              : "Custom coach profile · 0.5★–5.0★ ratings across all 9 FM27 training categories"}
           </span>
         </div>
 
         <div className="iw-pill-toggles">
+          {loadedName && (
+            <button
+              type="button"
+              onClick={resetToAverage}
+              className="iw-chip"
+              title="Clear loaded coach and start a blank Average profile for your own coach"
+            >
+              <span>New Custom Coach</span>
+            </button>
+          )}
           {loadedDbId && (
             <button
               type="button"
@@ -849,8 +888,10 @@ export function Fm27CalculatorClient({
               <span className="iw-style-subbar-lbl">{active.displayLabel} specialist:</span>
               <span style={{ color: "var(--ink-3)", fontSize: 11.5 }}>
                 {active.id === "setPieces"
-                  ? "Set Pieces + Tactical Knowledge + Authority, Determination & Motivating"
-                  : `Specialist ${active.displayLabel} attribute + Authority, Determination & Motivating`}
+                  ? scale === "nums"
+                    ? "Key: Set Pieces & Tactical Knowledge · Support: Authority, Determination & Motivating"
+                    : "Key: Set Pieces & Tactical Knowledge · Support: Authority, Determination, Motivating, Tactical & Technical"
+                  : `Key: ${active.displayLabel} · Support: Authority, Determination & Motivating`}
               </span>
             </>
           )}
@@ -905,31 +946,54 @@ export function Fm27CalculatorClient({
                 setCoachQuery(e.target.value);
                 setSearchFocused(true);
               }}
-              placeholder={`Load verified coach (${CALCULATOR_COACH_INDEX.length})...`}
-              aria-label="Quick search coaches with verified 1–20 attributes"
+              placeholder={`Search ${QUICK_COACH_INDEX.length} coaches & legends...`}
+              aria-label="Quick search all 330 verified coaches and legends"
               className="iw-search-pill"
-              style={{ width: 222 }}
+              style={{ width: 228 }}
             />
             {searchFocused && quickSearchMatches.length > 0 && (
               <div className="iw-quick-dropdown" role="listbox">
-                {quickSearchMatches.map((entry) => (
-                  <button
-                    key={entry.id}
-                    type="button"
-                    className="iw-quick-opt"
-                    onClick={() => loadQuickCoach(entry)}
-                  >
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 7, minWidth: 0 }}>
-                      <Fm27Flag code={entry.natCode} />
-                      <strong style={{ fontSize: 12.5, color: "var(--ink-1)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                        {entry.name}
-                      </strong>
-                    </span>
-                    <span className="tabular" style={{ fontSize: 11.5, color: "var(--accent-ink)", fontWeight: 600, flexShrink: 0 }}>
-                      {entry.maxStars.toFixed(1)}★
-                    </span>
-                  </button>
-                ))}
+                {quickSearchMatches.map((entry) =>
+                  entry.a12 ? (
+                    <button
+                      key={entry.id}
+                      type="button"
+                      className="iw-quick-opt"
+                      onClick={() => loadQuickCoach(entry as QuickCoachEntry & { a12: number[] })}
+                    >
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: 7, minWidth: 0 }}>
+                        <Fm27Flag code={entry.natCode} />
+                        <strong style={{ fontSize: 12.5, color: "var(--ink-1)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                          {entry.name}
+                        </strong>
+                      </span>
+                      <span className="tabular" style={{ fontSize: 11.5, color: "var(--accent-ink)", fontWeight: 600, flexShrink: 0 }}>
+                        Load {entry.maxStars.toFixed(1)}★
+                      </span>
+                    </button>
+                  ) : (
+                    <Link
+                      key={entry.id}
+                      href={`/fm27-best-coaches#q=${encodeURIComponent(entry.name)}`}
+                      className="iw-quick-opt"
+                      style={{ textDecoration: "none" }}
+                      onClick={() => {
+                        setCoachQuery("");
+                        setSearchFocused(false);
+                      }}
+                    >
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: 7, minWidth: 0 }}>
+                        <Fm27Flag code={entry.natCode} />
+                        <strong style={{ fontSize: 12.5, color: "var(--ink-1)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                          {entry.name}
+                        </strong>
+                      </span>
+                      <span className="tabular" style={{ fontSize: 11, color: "var(--ink-3)", fontWeight: 600, flexShrink: 0 }}>
+                        {entry.maxStars.toFixed(1)}★ in Best Coaches →
+                      </span>
+                    </Link>
+                  )
+                )}
               </div>
             )}
           </div>
@@ -1060,10 +1124,10 @@ export function Fm27CalculatorClient({
                 </div>
                 <div className="tabular" style={{ fontSize: "0.75rem", color: "var(--ink-3)", marginTop: 2 }}>
                   {scale === "nums"
-                    ? "1–20 attribute estimate"
+                    ? "Exact 1–20 point formula"
                     : active.minStars === active.maxStars
-                    ? `Possible range: ${active.minStars.toFixed(1)} ★`
-                    : `Possible range: ${active.minStars.toFixed(1)} – ${active.maxStars.toFixed(1)} ★`}
+                    ? `Word-band range: ${active.minStars.toFixed(1)} ★`
+                    : `Word-band range: ${active.minStars.toFixed(1)} – ${active.maxStars.toFixed(1)} ★`}
                 </div>
               </div>
             </div>

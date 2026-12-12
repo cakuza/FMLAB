@@ -20,6 +20,20 @@ import {
   safeWriteShortlist
 } from "./Fm27Shell";
 
+const NATIONAL_TEAMS = new Set([
+  "Brazil",
+  "England",
+  "U.S.A.",
+  "Argentina",
+  "Morocco",
+  "Paraguay",
+  "Algeria",
+  "Mexico",
+  "Venezuela",
+  "Norway",
+  "Slovenia",
+  "Portugal"
+]);
 const CAT_ORDER: RawRoleKey[] = [
   "def_tac",
   "def_tech",
@@ -308,6 +322,8 @@ export function Fm27CoachesClient({
         const h = (typeof rawHash === "string" ? rawHash : window.location.hash || "").replace(/^#/, "");
         if (h === "shortlist") {
           setViewTab("shortlist");
+        } else if (h === "") {
+          setViewTab(initialMode);
         } else if (h.includes("zone=") || h.includes("q=")) {
           setViewTab(initialMode);
           const hp = new URLSearchParams(h);
@@ -325,18 +341,19 @@ export function Fm27CoachesClient({
     const onCmdk = (ev: Event) => {
       const d = (ev as CustomEvent).detail;
       const hashStr = typeof d === "string" ? d.split("#")[1] || "" : d?.hash || "";
-      if (hashStr) applyHash(hashStr);
+      applyHash(hashStr);
     };
+    const onHashChange = () => applyHash();
 
     syncPrefs();
     syncSaved();
     applyHash();
-    window.addEventListener("hashchange", () => applyHash());
+    window.addEventListener("hashchange", onHashChange);
     window.addEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
     window.addEventListener("fmwb-prefs-sync", syncPrefs);
     window.addEventListener("fmwb-shortlist-sync", syncSaved);
     return () => {
-      window.removeEventListener("hashchange", () => applyHash());
+      window.removeEventListener("hashchange", onHashChange);
       window.removeEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
       window.removeEventListener("fmwb-prefs-sync", syncPrefs);
       window.removeEventListener("fmwb-shortlist-sync", syncSaved);
@@ -354,11 +371,14 @@ export function Fm27CoachesClient({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const fmtWage = (wageK: number, isFree: boolean) => {
+  const fmtWage = (wageK: number, isFree: boolean, club?: string) => {
     if (isFree) {
       return <span style={{ color: "var(--accent-ink)", fontWeight: 600, fontSize: 12.5 }}>Free</span>;
     }
     if (!wageK || wageK <= 0) {
+      if (club && NATIONAL_TEAMS.has(club)) {
+        return <span style={{ color: "var(--ink-3)", fontSize: 11.5 }}>Nat. Team</span>;
+      }
       return <span style={{ color: "var(--ink-4)" }}>—</span>;
     }
     const sym = curr === "EUR" ? "€" : "£";
@@ -441,20 +461,22 @@ export function Fm27CoachesClient({
   const isLegends = viewTab === "legends";
 
   const filteredCoaches = useMemo(() => {
-    const pool =
-      viewTab === "shortlist"
-        ? shortlist.map((id) => BY_ID.get(id)).filter((x): x is StaffRecord => Boolean(x))
-        : COACHES;
-    const cats = activeCatsForZone();
+    const isShortlistView = viewTab === "shortlist";
+    const pool = isShortlistView
+      ? shortlist.map((id) => BY_ID.get(id)).filter((x): x is StaffRecord => Boolean(x))
+      : COACHES;
+    const cats = isShortlistView ? null : activeCatsForZone();
     const qLow = q.trim().toLowerCase();
 
     return pool
       .filter((c) => {
-        if (cats && Math.max(...cats.map((k) => (c.roles && c.roles[k]) || 0)) < 4.0) return false;
-        if (freeOnly && !c.isFree) return false;
-        if (multiOnly && c.roleCount < 3) return false;
-        if (safe55 && c.age >= 55) return false;
-        if (minStars > 0 && scoreForItem(c) < minStars) return false;
+        if (!isShortlistView) {
+          if (cats && Math.max(...cats.map((k) => (c.roles && c.roles[k]) || 0)) < 4.0) return false;
+          if (freeOnly && !c.isFree) return false;
+          if (multiOnly && c.roleCount < 3) return false;
+          if (safe55 && c.age >= 55) return false;
+          if (minStars > 0 && scoreForItem(c) < minStars) return false;
+        }
         if (qLow) {
           const hay = `${c.name} ${c.club} ${c.nat} ${c.natCode} ${c.eraClubs || ""}`.toLowerCase();
           if (!hay.includes(qLow)) return false;
@@ -610,13 +632,43 @@ export function Fm27CoachesClient({
     showToast(`Removed "${name}" from Saved Shortlist`);
   };
 
+  const filteredSavedRecItems = useMemo(() => {
+    const qLow = q.trim().toLowerCase();
+    if (!qLow) return savedRecItems;
+    return savedRecItems.filter((it) =>
+      `${it.name} ${it.club} ${it.sub} ${it.kind} ${it.badge}`.toLowerCase().includes(qLow)
+    );
+  }, [savedRecItems, q]);
+
   const totalGlobalSavedCount = shortlist.length + savedRecItems.length;
 
   return (
     <Fm27Shell
       activeNav={viewTab}
       shortlistCountOverride={totalGlobalSavedCount}
-      onSelectShortlistTab={() => setViewTab(viewTab === "shortlist" ? initialMode : "shortlist")}
+      onSelectShortlistTab={() => {
+        const nextTab = viewTab === "shortlist" ? initialMode : "shortlist";
+        setViewTab(nextTab);
+        try {
+          window.history.replaceState(
+            null,
+            "",
+            nextTab === "shortlist" ? `${window.location.pathname}#shortlist` : window.location.pathname
+          );
+        } catch {
+          // ignore
+        }
+      }}
+      onSelectPrimaryNav={(target) => {
+        if (target === initialMode && viewTab === "shortlist") {
+          setViewTab(initialMode);
+          try {
+            window.history.replaceState(null, "", window.location.pathname);
+          } catch {
+            // ignore
+          }
+        }
+      }}
       theme={theme}
       seoFooter={seoFooter}
     >
@@ -734,74 +786,118 @@ export function Fm27CoachesClient({
         </div>
       </header>
 
-      <section aria-label="Training area filters">
-        <div className="iw-zones-7">
-          {ZONES.map((z) => {
-            const minTh = isLegends ? 3.0 : 4.0;
-            const cnt =
-              z.id === "all"
-                ? baseForCounts.length
-                : baseForCounts.filter((c) => {
-                    const m = c.r9 || c.roles || {};
-                    return z.cats!.some((k) => (m[k] || 0) >= minTh);
-                  }).length;
-            return (
-              <button
-                key={z.id}
-                type="button"
-                className={`iw-zone-tile ${zone === z.id ? "is-active" : ""}`}
-                onClick={() => {
-                  setZone(z.id);
-                  setSubStyle("both");
-                }}
-              >
-                <div className="iw-zone-top">
-                  <span className="iw-zone-icon">
-                    <ZoneSvg id={z.id} />
-                  </span>
-                  <span className="iw-zone-cnt tabular">{cnt}</span>
-                </div>
-                <div>
-                  <div className="iw-zone-name">{z.name}</div>
-                  <div className="iw-zone-sub">{z.sub}</div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+      {viewTab !== "shortlist" && (
+        <section aria-label="Training area filters">
+          <div className="iw-zones-7">
+            {ZONES.map((z) => {
+              const minTh = isLegends ? 3.0 : 4.0;
+              const cnt =
+                z.id === "all"
+                  ? baseForCounts.length
+                  : baseForCounts.filter((c) => {
+                      const m = c.r9 || c.roles || {};
+                      return z.cats!.some((k) => (m[k] || 0) >= minTh);
+                    }).length;
+              return (
+                <button
+                  key={z.id}
+                  type="button"
+                  className={`iw-zone-tile ${zone === z.id ? "is-active" : ""}`}
+                  onClick={() => {
+                    setZone(z.id);
+                    setSubStyle("both");
+                  }}
+                >
+                  <div className="iw-zone-top">
+                    <span className="iw-zone-icon">
+                      <ZoneSvg id={z.id} />
+                    </span>
+                    <span className="iw-zone-cnt tabular">{cnt}</span>
+                  </div>
+                  <div>
+                    <div className="iw-zone-name">{z.name}</div>
+                    <div className="iw-zone-sub">{z.sub}</div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
 
-        {["def", "poss", "att"].includes(zone) && (
-          <div className="iw-style-subbar">
-            <span className="iw-style-subbar-lbl">
-              {ZONES.find((x) => x.id === zone)?.name} focus:
+          {["def", "poss", "att"].includes(zone) && (
+            <div className="iw-style-subbar">
+              <span className="iw-style-subbar-lbl">
+                {ZONES.find((x) => x.id === zone)?.name} focus:
+              </span>
+              <button
+                type="button"
+                className={`iw-style-pill ${subStyle === "both" ? "is-active" : ""}`}
+                onClick={() => setSubStyle("both")}
+              >
+                Both (Tactical &amp; Technical)
+              </button>
+              <button
+                type="button"
+                className={`iw-style-pill ${subStyle === "tac" ? "is-active" : ""}`}
+                onClick={() => setSubStyle("tac")}
+              >
+                Tactical only
+              </button>
+              <button
+                type="button"
+                className={`iw-style-pill ${subStyle === "tech" ? "is-active" : ""}`}
+                onClick={() => setSubStyle("tech")}
+              >
+                Technical only
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+
+      <section className="iw-smart-bar">
+        {viewTab === "shortlist" ? (
+          <div className="iw-chips">
+            <span className="iw-chip is-active">
+              <span>All Saved Targets</span>
+              <span className="tabular">{totalGlobalSavedCount}</span>
             </span>
             <button
               type="button"
-              className={`iw-style-pill ${subStyle === "both" ? "is-active" : ""}`}
-              onClick={() => setSubStyle("both")}
+              className="iw-chip"
+              onClick={() => {
+                setViewTab(initialMode);
+                try {
+                  window.history.replaceState(null, "", window.location.pathname);
+                } catch {
+                  // ignore
+                }
+              }}
             >
-              Both (Tactical &amp; Technical)
+              <span>Browse 321 Coaches →</span>
             </button>
-            <button
-              type="button"
-              className={`iw-style-pill ${subStyle === "tac" ? "is-active" : ""}`}
-              onClick={() => setSubStyle("tac")}
-            >
-              Tactical only
-            </button>
-            <button
-              type="button"
-              className={`iw-style-pill ${subStyle === "tech" ? "is-active" : ""}`}
-              onClick={() => setSubStyle("tech")}
-            >
-              Technical only
-            </button>
+            <Link href="/fm27-wonderkids" className="iw-chip" style={{ textDecoration: "none" }}>
+              <span>Wonderkids (91) →</span>
+            </Link>
+            <Link href="/fm27-best-free-agents" className="iw-chip" style={{ textDecoration: "none" }}>
+              <span>Free Agents (80) →</span>
+            </Link>
+            {totalGlobalSavedCount > 0 && (
+              <button
+                type="button"
+                className="iw-reset-btn"
+                onClick={() => {
+                  setShortlist([]);
+                  setRecSavedIds([]);
+                  safeWriteShortlist([]);
+                  safeWriteRecSaved([]);
+                  showToast("Cleared all saved shortlist targets");
+                }}
+              >
+                Clear All Saved ✕
+              </button>
+            )}
           </div>
-        )}
-      </section>
-
-      <section className="iw-smart-bar">
-        {!isLegends ? (
+        ) : !isLegends ? (
           <div className="iw-chips">
             <button
               type="button"
@@ -1010,7 +1106,14 @@ export function Fm27CoachesClient({
                             Free Agent
                           </span>
                         ) : (
-                          <span style={{ color: "var(--ink-2)", fontSize: 13 }}>{c.club}</span>
+                          <span style={{ color: "var(--ink-2)", fontSize: 13 }}>
+                            {c.club}
+                            {NATIONAL_TEAMS.has(c.club) && (
+                              <span style={{ color: "var(--ink-4)", fontSize: 11, marginLeft: 4 }}>
+                                (Nat. Team)
+                              </span>
+                            )}
+                          </span>
                         )}
                       </td>
                       <td className="iw-col-roles">
@@ -1035,7 +1138,7 @@ export function Fm27CoachesClient({
                           )}
                         </div>
                       </td>
-                      <td className="iw-col-wage" style={{ textAlign: "right", whiteSpace: "nowrap" }}>{fmtWage(c.wageK, c.isFree)}</td>
+                      <td className="iw-col-wage" style={{ textAlign: "right", whiteSpace: "nowrap" }}>{fmtWage(c.wageK, c.isFree, c.club)}</td>
                       <td className="iw-col-act" style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                         <button
                           type="button"
@@ -1237,10 +1340,10 @@ export function Fm27CoachesClient({
         </section>
       )}
 
-      {viewTab === "shortlist" && savedRecItems.length > 0 && (
-        <section className="iw-table-wrap" style={{ marginTop: shortlist.length > 0 ? 18 : 0 }}>
+      {viewTab === "shortlist" && filteredSavedRecItems.length > 0 && (
+        <section className="iw-table-wrap" style={{ marginTop: filteredCoaches.length > 0 ? 18 : 0 }}>
           <div style={{ fontSize: 12.5, fontWeight: 600, color: "var(--ink-2)", marginBottom: 8 }}>
-            Saved Players, Wonderkids &amp; Backroom Specialists ({savedRecItems.length})
+            Saved Players, Wonderkids &amp; Backroom Specialists ({filteredSavedRecItems.length})
           </div>
           <table className="iw-clean-table iw-rec-table">
             <thead>
@@ -1253,7 +1356,7 @@ export function Fm27CoachesClient({
               </tr>
             </thead>
             <tbody>
-              {savedRecItems.map((item) => (
+              {filteredSavedRecItems.map((item) => (
                 <tr key={item.id}>
                   <td className="iw-col-rec-role">
                     <Link href={item.href} className="iw-role-pill" style={{ textDecoration: "none", fontWeight: 600 }}>

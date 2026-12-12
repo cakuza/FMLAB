@@ -589,15 +589,25 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
           <div className="iw-sec-head">
             <h2 className="iw-sec-title">
               {posFilter === "squad"
-                ? "Full Starting XI: League Points Gained per +1 Attribute (38 Matches · 32,700-Match Sim)"
-                : "Single Position: League Points Gained per +1 Attribute (38 Matches · 50,000-Match Sim)"}
+                ? "Full Starting XI: League Points Gained per +1 Attribute across All 11 Starters (38 Matches · 32,700-Match Sim)"
+                : "Single Starter: League Points Gained per +1 Attribute on 1 Position Only (38 Matches · 50,000-Match Sim)"}
             </h2>
-            <Link
-              href="/fm27-role-calculator"
-              style={{ fontSize: 12, fontWeight: 600, color: "var(--accent-ink)", textDecoration: "none" }}
-            >
-              Test a specific player in Role Fit →
-            </Link>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+              <a
+                href="https://github.com/caiograco289/Fm-Match-Lab"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ fontSize: 11.5, color: "var(--ink-3)", textDecoration: "underline" }}
+              >
+                Source: Fm-Match-Lab Open Sim Dataset (FM27 27.0) ↗
+              </a>
+              <Link
+                href="/fm27-role-calculator"
+                style={{ fontSize: 12, fontWeight: 600, color: "var(--accent-ink)", textDecoration: "none" }}
+              >
+                Test a specific player in Role Fit →
+              </Link>
+            </span>
           </div>
 
           {posFilter === "gk" ? (
@@ -646,7 +656,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
             </div>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {visibleOutfieldRows.map((row, idx) => {
+              {visibleOutfieldRows.map((row) => {
                 const val =
                   posFilter === "squad" ? row.squadPtsPer1 : row.slotPtsPer1[posFilter];
                 const maxScale = posFilter === "squad" ? 2.65 : 0.34;
@@ -658,9 +668,15 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
                   ? "Role-Specific"
                   : val === null
                   ? "Squad Only"
-                  : idx < 2
+                  : posFilter === "squad"
+                  ? val >= 1.3
+                    ? "S-Tier"
+                    : val >= 0.85
+                    ? "A-Tier"
+                    : "B-Tier"
+                  : val >= 0.17
                   ? "S-Tier"
-                  : idx < 5
+                  : val >= 0.08
                   ? "A-Tier"
                   : "B-Tier";
 

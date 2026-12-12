@@ -181,10 +181,9 @@ const adjustAverageForCalibration = (
     category.id === "attackingTactical" &&
     mentalAverage <= 7 &&
     primaryValue > attributeLevelById.average[valueKey] &&
-    primaryValue < 20 &&
-    tactical >= 16
+    primaryValue < 20
   ) {
-    // Low mental support can drag down otherwise strong tactical attacking profiles.
+    // Low mental support drags down otherwise strong tactical attacking profiles monotonically.
     calibratedAverage -= 1.5;
   }
 
@@ -344,7 +343,7 @@ const adjustAverageForCalibration = (
     category.id === "possessionTechnical" &&
     mentalAverage >= 15 &&
     possession >= 16 &&
-    resolveAttributeLevel(selections, "technical")[valueKey] >= 16
+    resolveAttributeLevel(selections, "technical")[valueKey] >= 10
   ) {
     calibratedAverage += 0.9;
   }
@@ -353,7 +352,7 @@ const adjustAverageForCalibration = (
     category.id === "possessionTechnical" &&
     mentalAverage >= 15 &&
     possession >= 16 &&
-    resolveAttributeLevel(selections, "technical")[valueKey] <= 8
+    resolveAttributeLevel(selections, "technical").id === "competent"
   ) {
     calibratedAverage += 1.1;
   }
@@ -410,19 +409,14 @@ const adjustAverageForCalibration = (
   if (
     category.id === "setPieces" &&
     mentalAverage >= 8 &&
-    setPieces === attributeLevelById.average[valueKey] &&
-    tactical <= 8
+    !allMentalElite &&
+    setPieces === attributeLevelById.average[valueKey]
   ) {
-    calibratedAverage += 0.9;
-  }
-
-  if (
-    category.id === "setPieces" &&
-    mentalAverage >= 8 &&
-    setPieces === attributeLevelById.average[valueKey] &&
-    resolveAttributeLevel(selections, "technical")[valueKey] <= 8
-  ) {
-    calibratedAverage += 0.9;
+    const avgVal = attributeLevelById.average[valueKey];
+    const techVal = resolveAttributeLevel(selections, "technical")[valueKey];
+    calibratedAverage +=
+      Math.max(0, (avgVal - tactical) * 0.08) +
+      Math.max(0, (avgVal - techVal) * 0.08);
   }
 
   if (
@@ -489,43 +483,74 @@ const getImprovementTip = (
   return `Improving ${attributeLabels[attributeKey]} should have the clearest impact on this category.`;
 };
 
+const ORDERED_LEVEL_IDS = [
+  "unsuited",
+  "reasonable",
+  "competent",
+  "average",
+  "good",
+  "very-good",
+  "outstanding",
+  "elite"
+] as const;
+
+const rawCalibratedForValueKey = (
+  category: ResolvedCategory,
+  selections: AttributeSelectionInput,
+  valueKey: AttributeValueKey
+) =>
+  adjustAverageForCalibration(
+    adjustAverageForMentalSupport(
+      weightedAverage(selections, category.weights, valueKey),
+      category,
+      selections,
+      valueKey
+    ),
+    category,
+    selections,
+    valueKey
+  );
+
+const monotonicCalibratedForValueKey = (
+  category: ResolvedCategory,
+  selections: AttributeSelectionInput,
+  valueKey: AttributeValueKey
+) => {
+  let best = rawCalibratedForValueKey(category, selections, valueKey);
+  const activeKeys = Object.keys(category.weights) as AttributeKey[];
+  for (const key of activeKeys) {
+    const curId = resolveAttributeLevel(selections, key).id;
+    const curIdx = ORDERED_LEVEL_IDS.indexOf(curId);
+    for (let j = 0; j < curIdx; j++) {
+      const lower = rawCalibratedForValueKey(
+        category,
+        { ...selections, [key]: ORDERED_LEVEL_IDS[j] },
+        valueKey
+      );
+      if (lower > best) {
+        best = lower;
+      }
+    }
+  }
+  return best;
+};
+
 export const calculateRating = (
   categoryId: TrainingCategoryId | string,
   selections: AttributeSelections | AttributeSelectionInput
 ): RatingResult => {
   const category = resolveCategory(categoryId);
-  const average = adjustAverageForMentalSupport(
-    weightedAverage(selections, category.weights, "estimatedValue"),
+  const calibratedAverage = monotonicCalibratedForValueKey(
     category,
     selections,
     "estimatedValue"
   );
-  const minAverage = adjustAverageForMentalSupport(
-    weightedAverage(selections, category.weights, "minValue"),
+  const calibratedMinAverage = monotonicCalibratedForValueKey(
     category,
     selections,
     "minValue"
   );
-  const maxAverage = adjustAverageForMentalSupport(
-    weightedAverage(selections, category.weights, "maxValue"),
-    category,
-    selections,
-    "maxValue"
-  );
-  const calibratedAverage = adjustAverageForCalibration(
-    average,
-    category,
-    selections,
-    "estimatedValue"
-  );
-  const calibratedMinAverage = adjustAverageForCalibration(
-    minAverage,
-    category,
-    selections,
-    "minValue"
-  );
-  const calibratedMaxAverage = adjustAverageForCalibration(
-    maxAverage,
+  const calibratedMaxAverage = monotonicCalibratedForValueKey(
     category,
     selections,
     "maxValue"

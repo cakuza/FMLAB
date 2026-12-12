@@ -31,9 +31,9 @@ import { Fm27Flag } from "./Fm27Flag";
 const TOOL_ITEMS = [
   { href: "/", title: "FM27 Coach Star Calculator", keywords: "coach calculator star rating words scan screenshot", meta: "9 Roles + Scan", icon: Calculator },
   { href: "/fm27-staff-optimizer", title: "Auto-Assign Club Coaches", keywords: "auto assign squad table optimizer free agents", meta: "9-Role Lineup", icon: Wand2 },
-  { href: "/fm27-staff-calculator", title: "Scout, Physio & HoYD Checker", keywords: "scout physio hoyd head of youth development analyst sports scientist loan manager", meta: "6 Specialists", icon: Users },
+  { href: "/fm27-staff-calculator", title: "Staff Hiring Checker (Scout, Physio & HoYD)", keywords: "scout physio hoyd head of youth development analyst sports scientist loan manager hiring checker", meta: "6 Specialists", icon: Users },
   { href: "/fm27-personality-calculator", title: "Personality & Hidden Attributes Decoder", keywords: "personality decoder media handling professionalism ambition youth intake", meta: "40 Personalities", icon: Brain },
-  { href: "/fm27-role-calculator", title: "Dual-Phase Player Role Fit Calculator", keywords: "dual phase player role fit in possession out of possession 79 roles", meta: "79 Roles", icon: Compass },
+  { href: "/fm27-role-calculator", title: "Dual-Phase Player Role Fit Calculator", keywords: "dual phase player role fit in possession out of possession roles", meta: `${FM27_DUAL_ROLES.length} Roles`, icon: Compass },
   { href: "/fm27-research-lab", title: "FM27 Meta Attributes & Training Guide", keywords: "meta attributes pace acceleration training intensity 4 gauge", meta: "82.7k+ Sims", icon: FlaskConical },
   { href: "/fm27-best-coaches", title: "FM27 Best Coaches Database", keywords: "best coaches database 321 5 star free agents", meta: "321 Staff", icon: Sparkles },
   { href: "/fm27-best-hoyd-scouts-physios", title: "FM27 Best HoYD, Scouts & Physios", keywords: "hoyd head of youth development scouts chief scout physio sports scientist free agents", meta: "55 Staff", icon: UserCheck },
@@ -84,13 +84,17 @@ export function Fm27CommandPalette({
     }
   }, [open]);
 
+  const lastNavRef = useRef<number>(0);
   const navigateTo = (href: string) => {
+    const now = Date.now();
+    if (now - lastNavRef.current < 120) return;
+    lastNavRef.current = now;
     onOpenChange(false);
     router.push(href);
     if (typeof window !== "undefined" && href.includes("#")) {
       window.setTimeout(() => {
         window.dispatchEvent(new CustomEvent("fmwb-cmdk-jump", { detail: href }));
-      }, 20);
+      }, 25);
     }
   };
 
@@ -138,9 +142,12 @@ export function Fm27CommandPalette({
   const matchedRecruitment = useMemo(() => {
     if (!qNorm) return [];
     const out: { id: string; name: string; sub: string; meta: string; natCode: string; href: string }[] = [];
+    const wkOut: typeof out = [];
+    const faOut: typeof out = [];
+    const brOut: typeof out = [];
     for (const w of FM27_WONDERKIDS) {
-      if (stripAccents(`${w.name} ${w.club} ${w.clubAlias || ""}`).includes(qNorm)) {
-        out.push({
+      if (stripAccents(`${w.name} ${w.club} ${w.clubAlias || ""} ${w.pos}`).includes(qNorm)) {
+        wkOut.push({
           id: `wk-${w.id}`,
           name: w.name,
           sub: `${w.pos} · ${w.club}`,
@@ -151,8 +158,8 @@ export function Fm27CommandPalette({
       }
     }
     for (const f of FM27_FREE_AGENTS) {
-      if (stripAccents(`${f.name} ${f.club} ${f.clubAlias || ""}`).includes(qNorm)) {
-        out.push({
+      if (stripAccents(`${f.name} ${f.club} ${f.clubAlias || ""} ${f.pos}`).includes(qNorm)) {
+        faOut.push({
           id: `fa-${f.id}`,
           name: f.name,
           sub: `${f.pos} · ${f.club === "Free Agent" ? "Free Agent" : `Ends ${f.expiryLabel}`}`,
@@ -165,7 +172,7 @@ export function Fm27CommandPalette({
     for (const s of FM27_BACKROOM_STAFF) {
       if (stripAccents(`${s.name} ${s.club} ${s.clubAlias || ""} ${s.roleLabel} ${s.knownRegions || ""}`).includes(qNorm)) {
         const kb = s.keyBands[0];
-        out.push({
+        brOut.push({
           id: `br-${s.id}`,
           name: s.name,
           sub: `${s.roleLabel} · ${s.club}`,
@@ -175,7 +182,7 @@ export function Fm27CommandPalette({
         });
       }
     }
-    return out.slice(0, 15);
+    return [...wkOut.slice(0, 6), ...faOut.slice(0, 6), ...brOut.slice(0, 6)];
   }, [qNorm]);
 
   const totalMatches =
@@ -210,7 +217,7 @@ export function Fm27CommandPalette({
               autoFocus
               value={search}
               onValueChange={setSearch}
-              placeholder={`Search tools, ${QUICK_COACH_INDEX.length} coaches & legends, 40 personalities, or 79 roles...`}
+              placeholder={`Search tools, 330 coaches, 91 wonderkids, 80 free agents, 55 staff, or roles...`}
               className="iw-cmdk-input"
             />
             <button
@@ -237,6 +244,7 @@ export function Fm27CommandPalette({
                     key={c.id}
                     value={`coach-${c.id}`}
                     onSelect={() => navigateTo(buildCoachHref(c))}
+                    onClick={() => navigateTo(buildCoachHref(c))}
                     className="iw-cmdk-item"
                   >
                     <span className="iw-cmdk-item-left">
@@ -257,6 +265,7 @@ export function Fm27CommandPalette({
                     key={r.id}
                     value={`rec-${r.id}`}
                     onSelect={() => navigateTo(r.href)}
+                    onClick={() => navigateTo(r.href)}
                     className="iw-cmdk-item"
                   >
                     <span className="iw-cmdk-item-left">
@@ -279,6 +288,7 @@ export function Fm27CommandPalette({
                       key={t.href}
                       value={`tool-${t.href}`}
                       onSelect={() => navigateTo(t.href)}
+                      onClick={() => navigateTo(t.href)}
                       className="iw-cmdk-item"
                     >
                       <span className="iw-cmdk-item-left">
@@ -299,6 +309,7 @@ export function Fm27CommandPalette({
                     key={c.id}
                     value={`coach-def-${c.id}`}
                     onSelect={() => navigateTo(buildCoachHref(c))}
+                    onClick={() => navigateTo(buildCoachHref(c))}
                     className="iw-cmdk-item"
                   >
                     <span className="iw-cmdk-item-left">
@@ -319,6 +330,7 @@ export function Fm27CommandPalette({
                     key={p.id}
                     value={`pers-${p.id}`}
                     onSelect={() => navigateTo(`/fm27-personality-calculator#pers=${p.id}`)}
+                    onClick={() => navigateTo(`/fm27-personality-calculator#pers=${p.id}`)}
                     className="iw-cmdk-item"
                   >
                     <span className="iw-cmdk-item-left">
@@ -338,6 +350,7 @@ export function Fm27CommandPalette({
                     key={r.id}
                     value={`role-${r.id}`}
                     onSelect={() => navigateTo(r.href)}
+                    onClick={() => navigateTo(r.href)}
                     className="iw-cmdk-item"
                   >
                     <span className="iw-cmdk-item-left">

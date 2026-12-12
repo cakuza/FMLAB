@@ -73,9 +73,9 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
     const prefs = safeReadPrefs();
     if (prefs.theme === "light") setTheme("light");
     if (prefs.calcScale === "nums") setScale("nums");
-    const syncRoleHash = () => {
+    const syncRoleHash = (rawHash?: string) => {
       try {
-        const h = (window.location.hash || "").slice(1);
+        const h = (typeof rawHash === "string" ? rawHash : window.location.hash || "").replace(/^#/, "");
         if (!h) return;
         const hp = new URLSearchParams(h);
         const r = hp.get("role") as BackroomRoleId | null;
@@ -129,9 +129,19 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
         // ignore hash
       }
     };
+    const onCmdk = (ev: Event) => {
+      const d = (ev as CustomEvent).detail;
+      const hashStr = typeof d === "string" ? d.split("#")[1] || "" : d?.hash || "";
+      if (hashStr) syncRoleHash(hashStr);
+    };
+    const onHash = () => syncRoleHash();
     syncRoleHash();
-    window.addEventListener("hashchange", syncRoleHash);
-    return () => window.removeEventListener("hashchange", syncRoleHash);
+    window.addEventListener("hashchange", onHash);
+    window.addEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
+    return () => {
+      window.removeEventListener("hashchange", onHash);
+      window.removeEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
+    };
   }, []);
 
   useEffect(() => {
@@ -158,6 +168,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
     setNums(base);
     setLevels(buildDefaultLevels(base));
     setHoydPers("model_citizen");
+    setLoadedStaffName(null);
     setHoydFormationMatch(true);
   };
 

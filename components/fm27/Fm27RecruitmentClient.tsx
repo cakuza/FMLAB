@@ -60,12 +60,15 @@ function inferRoleCalcHref(posStr: string, roleName: string, playerName: string)
   const preferredOrder: PlayerPosGroup[] = [];
   if (pUpper.includes("GK")) preferredOrder.push("gk");
   if (pUpper.includes("ST")) preferredOrder.push("st");
+  const primaryToken = pUpper.split(",")[0]?.trim() || "";
+  if (primaryToken.startsWith("DM")) preferredOrder.push("dm");
+  if (primaryToken.startsWith("M (C)")) preferredOrder.push("cm");
   if (pUpper.includes("AM (L)") || pUpper.includes("AM (R)") || pUpper.includes("M (L)") || pUpper.includes("M (R)")) {
     preferredOrder.push("w");
   }
   if (pUpper.includes("AM (C)")) preferredOrder.push("am");
-  if (pUpper.includes("M (C)")) preferredOrder.push("cm");
-  if (pUpper.includes("DM")) preferredOrder.push("dm");
+  if (pUpper.includes("M (C)") && !preferredOrder.includes("cm")) preferredOrder.push("cm");
+  if (pUpper.includes("DM") && !preferredOrder.includes("dm")) preferredOrder.push("dm");
   if (pUpper.includes("WB") || pUpper.includes("D (L)") || pUpper.includes("D (R)")) preferredOrder.push("fb");
   if (pUpper.includes("D (C)")) preferredOrder.push("cb");
 
@@ -360,7 +363,7 @@ export function Fm27RecruitmentClient({
       if (savedOnly && !savedIds.includes(p.id)) return false;
       if (wkTier !== "all" && p.tier !== wkTier) return false;
       if (!matchesPosSlot(p.pos, p.posSlot, wkPos)) return false;
-      if (wkSub5M && p.askMaxM > 5) return false;
+      if (wkSub5M && p.askMinM > (curr === "EUR" ? 6 / 1.17 : 5)) return false;
       if (wkNoGiants && p.isGiantClub) return false;
       if (wkU17 && p.age > 17) return false;
       if (wk180 && p.paCeiling < 175) return false;
@@ -383,7 +386,7 @@ export function Fm27RecruitmentClient({
       }
       return a.age - b.age || b.paSort - a.paSort;
     });
-  }, [savedOnly, savedIds, wkTier, wkPos, wkSub5M, wkNoGiants, wkU17, wk180, wkReady, qNorm, wkSort]);
+  }, [savedOnly, savedIds, wkTier, wkPos, wkSub5M, wkNoGiants, wkU17, wk180, wkReady, qNorm, wkSort, curr]);
 
   const filteredBr = useMemo(() => {
     return FM27_BACKROOM_STAFF.filter((s) => {
@@ -532,7 +535,7 @@ export function Fm27RecruitmentClient({
             }
             onClick={() => setSavedOnly(!savedOnly)}
           >
-            <span>Saved</span>
+            <span>Page Saved</span>
             <strong
               className="tabular"
               style={{ color: savedOnly ? "inherit" : "var(--accent-ink)" }}
@@ -1324,7 +1327,14 @@ export function Fm27RecruitmentClient({
                   const saved = savedIds.includes(p.id);
                   const isFree = p.club === "Free Agent";
                   const feeText = fmtAskingFeeText(p);
-                  const wageText = isFree ? "Est. ~£1k–£4k/wk" : p.wageK > 0 ? fmtSingleWageText(p.wageK) : "Youth deal";
+                  const linkedFa = isFree ? FM27_FREE_AGENTS.find((f) => f.id === p.id) : undefined;
+                  const wageText = isFree
+                    ? linkedFa
+                      ? fmtFreeAgentWageText(linkedFa)
+                      : fmtSingleWageText(2.5)
+                    : p.wageK > 0
+                      ? fmtSingleWageText(p.wageK)
+                      : "Youth deal";
                   return (
                     <tr
                       key={p.id}
@@ -1785,7 +1795,7 @@ export function Fm27RecruitmentClient({
                     className="iw-chip"
                     style={{ textDecoration: "none" }}
                   >
-                    Test {activeFa.roleFit} →
+                    {activeFa.roleFit} Role Template →
                   </Link>
                   <Link
                     href="/fm27-personality-calculator"
@@ -1886,7 +1896,7 @@ export function Fm27RecruitmentClient({
                     className="iw-chip"
                     style={{ textDecoration: "none" }}
                   >
-                    Test {activeWk.roleFit} →
+                    {activeWk.roleFit} Role Template →
                   </Link>
                   <Link
                     href="/fm27-personality-calculator"
@@ -1997,7 +2007,7 @@ export function Fm27RecruitmentClient({
                   </Link>
                   {activeBr.personalitySlug && (
                     <Link
-                      href={`/fm27-personality-calculator#pers=${activeBr.personalitySlug}`}
+                      href={`/fm27-personality-calculator#pers=${activeBr.personalitySlug}&age=23plus&real=1`}
                       className="iw-chip"
                       style={{ textDecoration: "none" }}
                     >

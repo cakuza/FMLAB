@@ -1,5 +1,5 @@
 // FM27 Staff Auto-Optimizer (Exact 2^9 Bitmask DP Bipartite Solver),
-// Staff Table Importer (.html / .csv / TSV), 20-Word Fuzzy Levenshtein OCR Parser, and Verified 330-Coach Index.
+// Staff Table Importer (.html / .csv / TSV), 20-Word Fuzzy Levenshtein OCR Parser, and 330-Specialist Index (321 Coaches + 32 Legends).
 // Zero fabricated 1–20 attributes ("calibrateA12FromRoles" deleted) and monotonic 300-point DDM numeric formula.
 
 import {
@@ -459,7 +459,7 @@ export function classifyStaffJobEligibility(jobRaw: string): {
   };
 }
 
-// Football Manager's exact monotonic 300-point DDM 1–20 integer star formula:
+// Monotonic 300-point DDM 1–20 integer star formula:
 // - Outfield Tactical/Technical: Primary*6 + Style*3 + (Discipline+Determination+Motivating)*2 (max 300)
 // - Goalkeeping / Fitness: Specialist*9 + (Discipline+Determination+Motivating)*2 (max 300)
 // - Set Pieces: SetPieces*6 + TacticalKnowledge*3 + (Discipline+Determination+Motivating)*2 (max 300)
@@ -509,7 +509,7 @@ export async function runDualPassBrowserOcr(
   file: File,
   onStatus?: (s: string) => void
 ): Promise<{ invertedText: string; rawText: string }> {
-  onStatus?.("Preparing high-contrast screenshot canvas (100% local in browser)...");
+  onStatus?.("Preparing high-contrast screenshot canvas in your browser...");
   const bmpUrl = URL.createObjectURL(file);
   const img = await new Promise<HTMLImageElement>((resolve, reject) => {
     const el = new Image();
@@ -637,13 +637,15 @@ export function buildImportedStaffMember(
     const r = useExactNums
       ? calcExactNumericCategory(cat.id, nums)
       : calculateRating(cat.id, wordSel);
-    ratings[cat.id] = { stars: r.stars, score: r.score };
+    // Normalize tie-break score onto 0–100 scale across both word and 1–20 paths
+    const normScore = useExactNums ? Math.round(r.score / 3) : r.score;
+    ratings[cat.id] = { stars: r.stars, score: normScore };
     if (
       allowedSet.has(cat.id) &&
-      (r.stars > bestStars || (r.stars === bestStars && r.score > bestScore))
+      (r.stars > bestStars || (r.stars === bestStars && normScore > bestScore))
     ) {
       bestStars = r.stars;
-      bestScore = r.score;
+      bestScore = normScore;
       bestRole = cat.id;
     }
   }
@@ -675,10 +677,10 @@ export function buildStaffMemberFromDbCoach(entry: QuickCoachEntry): ImportedSta
       rawMap[k] = entry.a12![idx] ?? 10;
     });
     const built = buildImportedStaffMember(`db_${entry.id}_${Date.now()}`, entry.name, jobGuess, rawMap);
-    // Override with exact verified FM27 role stars where recorded in FM27_RAW_PAYLOAD
+    // Override with recorded FM27 role stars where present in FM27_RAW_PAYLOAD (0–100 tie-break scale)
     for (const [cid, st] of Object.entries(entry.verifiedRoles) as [TrainingCategoryId, number][]) {
       if (typeof st === "number") {
-        built.ratings[cid] = { stars: st, score: Math.round(st * 60) };
+        built.ratings[cid] = { stars: st, score: Math.round(st * 20) };
       }
     }
     let bestRole = built.bestRole;
@@ -695,12 +697,12 @@ export function buildStaffMemberFromDbCoach(entry: QuickCoachEntry): ImportedSta
     return built;
   }
 
-  // Star-only verified DB coach: use exact recorded stars (4.0★–5.0★) and conservative 2.0★ on unrecorded off-specialist roles
+  // Star-only DB coach: use recorded 4.0★–5.0★ specialty ratings and conservative 2.5★ baseline on unlisted off-specialty categories
   const elig = classifyStaffJobEligibility(jobGuess);
   const ratings = {} as Record<TrainingCategoryId, { stars: number; score: number }>;
   for (const cat of trainingCategories) {
-    const st = entry.verifiedRoles[cat.id] ?? 2.0;
-    ratings[cat.id] = { stars: st, score: Math.round(st * 60) };
+    const st = entry.verifiedRoles[cat.id] ?? 2.5;
+    ratings[cat.id] = { stars: st, score: Math.round(st * 20) };
   }
 
   return {

@@ -20,6 +20,12 @@ import {
   Wand2
 } from "lucide-react";
 import { Fm27CommandPalette } from "./Fm27CommandPalette";
+import { FM27_RAW_PAYLOAD } from "@/lib/fm27StaffData";
+import {
+  FM27_BACKROOM_STAFF,
+  FM27_FREE_AGENTS,
+  FM27_WONDERKIDS
+} from "@/lib/fm27RecruitmentData";
 
 export type Fm27ActiveNav =
   | "calculator"
@@ -50,10 +56,22 @@ const PREFS_KEY = "fmwb_fm27_prefs_v1";
 const SHORTLIST_KEY = "fmwb_fm27_shortlist_v1";
 export const REC_SAVED_KEY = "fmwb_fm27_rec_saved_v1";
 
+const VALID_COACH_IDS = new Set<string>([
+  ...FM27_RAW_PAYLOAD.coaches.map((c) => c.id),
+  ...FM27_RAW_PAYLOAD.extraIcons.map((l) => l.id)
+]);
+
+const VALID_REC_IDS = new Set<string>([
+  ...FM27_WONDERKIDS.map((w) => w.id),
+  ...FM27_FREE_AGENTS.map((f) => f.id),
+  ...FM27_BACKROOM_STAFF.map((b) => b.id)
+]);
+
 export function safeReadRecSaved(): string[] {
   try {
     const arr = JSON.parse(localStorage.getItem(REC_SAVED_KEY) || "[]");
-    return Array.isArray(arr) ? arr : [];
+    if (!Array.isArray(arr)) return [];
+    return Array.from(new Set(arr.filter((id): id is string => typeof id === "string" && VALID_REC_IDS.has(id))));
   } catch {
     return [];
   }
@@ -61,7 +79,8 @@ export function safeReadRecSaved(): string[] {
 
 export function safeWriteRecSaved(ids: string[]) {
   try {
-    localStorage.setItem(REC_SAVED_KEY, JSON.stringify(ids));
+    const clean = Array.from(new Set(ids.filter((id) => VALID_REC_IDS.has(id))));
+    localStorage.setItem(REC_SAVED_KEY, JSON.stringify(clean));
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("fmwb-shortlist-sync"));
     }
@@ -93,7 +112,8 @@ export function safeWritePrefs(patch: Record<string, string>) {
 export function safeReadShortlist(): string[] {
   try {
     const arr = JSON.parse(localStorage.getItem(SHORTLIST_KEY) || "[]");
-    return Array.isArray(arr) ? arr : [];
+    if (!Array.isArray(arr)) return [];
+    return Array.from(new Set(arr.filter((id): id is string => typeof id === "string" && VALID_COACH_IDS.has(id))));
   } catch {
     return [];
   }
@@ -101,7 +121,8 @@ export function safeReadShortlist(): string[] {
 
 export function safeWriteShortlist(ids: string[]) {
   try {
-    localStorage.setItem(SHORTLIST_KEY, JSON.stringify(ids));
+    const clean = Array.from(new Set(ids.filter((id) => VALID_COACH_IDS.has(id))));
+    localStorage.setItem(SHORTLIST_KEY, JSON.stringify(clean));
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("fmwb-shortlist-sync"));
     }
@@ -151,7 +172,7 @@ const MOBILE_DRAWER_ITEMS: {
   { href: "/fm27-best-hoyd-scouts-physios", nav: "backroomdb", title: "Best HoYD, Scouts & Physios (55)", desc: "Verified academy leads, scouts & Elite physios (incl. free agents)" },
   { href: "/fm27-football-legends", nav: "legends", title: "Football Legends (32)", desc: "Iconic ex-players signable as first-team coaches" },
   { href: "/fm27-staff-optimizer", nav: "optimizer", title: "Auto-Assign Club Staff", desc: "Add coaches or import a staff table to solve all 9 roles" },
-  { href: "/fm27-staff-calculator", nav: "staffcalc", title: "Scout, Physio & HoYD Checker", desc: "Check Scout, HoYD youth intake, Physio & Analyst key stats" },
+  { href: "/fm27-staff-calculator", nav: "staffcalc", title: "Staff Hiring Checker", desc: "Evaluate Scout, HoYD youth intake, Physio & Analyst key stats" },
   { href: "/fm27-wonderkids", nav: "wonderkids", title: "Wonderkids & Bargains (91)", desc: "Verified 27.1.0 U21 wonderkids filtered by budget & free gems" },
   { href: "/fm27-best-free-agents", nav: "freeagents", title: "Free Agents & Bosman 2027 (80)", desc: "Day-1 free stars (Benzema, Mahrez) & 2026/27 expiring deals" },
   { href: "/fm27-personality-calculator", nav: "personality", title: "Personality Decoder", desc: "Pick Personality + Media Style to reveal hidden Professionalism" },
@@ -234,6 +255,7 @@ export function Fm27Shell({
   activeNav,
   shortlistCountOverride,
   onSelectShortlistTab,
+  onSelectPrimaryNav,
   theme,
   children,
   seoFooter
@@ -241,6 +263,7 @@ export function Fm27Shell({
   activeNav: Fm27ActiveNav;
   shortlistCountOverride?: number;
   onSelectShortlistTab?: () => void;
+  onSelectPrimaryNav?: (target: "coaches" | "legends") => void;
   theme: "dark" | "light";
   children: React.ReactNode;
   seoFooter?: React.ReactNode;
@@ -355,12 +378,13 @@ export function Fm27Shell({
               </Link>
               <Link
                 href="/fm27-best-coaches"
+                onClick={() => onSelectPrimaryNav?.("coaches")}
                 className={`iw-rail-item ${activeNav === "coaches" ? "is-active" : ""}`}
                 aria-current={activeNav === "coaches" ? "page" : undefined}
               >
                 <span className="iw-rail-item-lbl">
                   <Sparkles size={14} strokeWidth={1.85} />
-                  <span>Best Coaches</span>
+                  <span>Best Coaches (321)</span>
                 </span>
               </Link>
               <Link
@@ -370,17 +394,18 @@ export function Fm27Shell({
               >
                 <span className="iw-rail-item-lbl">
                   <UserCheck size={14} strokeWidth={1.85} />
-                  <span>HoYD, Scouts &amp; Physios</span>
+                  <span>Best HoYD, Scouts &amp; Physios</span>
                 </span>
               </Link>
               <Link
                 href="/fm27-football-legends"
+                onClick={() => onSelectPrimaryNav?.("legends")}
                 className={`iw-rail-item ${activeNav === "legends" ? "is-active" : ""}`}
                 aria-current={activeNav === "legends" ? "page" : undefined}
               >
                 <span className="iw-rail-item-lbl">
                   <Award size={14} strokeWidth={1.85} />
-                  <span>Football Legends</span>
+                  <span>Football Legends (32)</span>
                 </span>
               </Link>
               <Link
@@ -400,7 +425,7 @@ export function Fm27Shell({
               >
                 <span className="iw-rail-item-lbl">
                   <Users size={14} strokeWidth={1.85} />
-                  <span>Scout, Physio &amp; HoYD</span>
+                  <span>Staff Hiring Checker</span>
                 </span>
               </Link>
               {onSelectShortlistTab ? (
