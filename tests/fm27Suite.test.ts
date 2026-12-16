@@ -626,4 +626,23 @@ describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Te
     expect(llmsSrc).toContain("82 verified players");
     expect(wkPageSrc).toContain("sub-£3.5M bargains");
   });
+
+  it("Phase 10: Vercel Web Analytics is wired in package/layout/privacy and /fm27-best-coaches caps initial SSR table rows", () => {
+    const pkg = JSON.parse(readFileSync(resolve(process.cwd(), "package.json"), "utf8"));
+    const layoutSrc = readFileSync(resolve(process.cwd(), "app/layout.tsx"), "utf8");
+    const privacySrc = readFileSync(resolve(process.cwd(), "app/privacy/page.tsx"), "utf8");
+    const coachesSrc = readFileSync(resolve(process.cwd(), "components/fm27/Fm27CoachesClient.tsx"), "utf8");
+
+    expect(pkg.dependencies["@vercel/analytics"]).toBeDefined();
+    expect(layoutSrc).toContain("@vercel/analytics");
+    expect(layoutSrc).toContain("<Analytics");
+    expect(layoutSrc).toContain("NEXT_PUBLIC_CLARITY_ID");
+    expect(privacySrc).toContain("Vercel Web Analytics");
+
+    const limitMatch = coachesSrc.match(/INITIAL_VISIBLE_COACHES\s*=\s*(\d+)/);
+    expect(limitMatch).not.toBeNull();
+    expect(Number(limitMatch![1])).toBeLessThanOrEqual(80);
+    expect(coachesSrc).toContain("hasActiveCoachFilter");
+    expect(coachesSrc).toContain("Show All {filteredCoaches.length} Coaches");
+  });
 });

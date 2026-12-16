@@ -271,6 +271,8 @@ const ScaleIcon = () => (
   </svg>
 );
 
+const INITIAL_VISIBLE_COACHES = 60;
+
 export function Fm27CoachesClient({
   initialMode,
   h1Title,
@@ -296,6 +298,7 @@ export function Fm27CoachesClient({
   const [shortlist, setShortlist] = useState<string[]>([]);
   const [recSavedIds, setRecSavedIds] = useState<string[]>([]);
   const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({});
+  const [showAllRows, setShowAllRows] = useState<boolean>(false);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
   const [modalId, setModalId] = useState<string | null>(null);
@@ -642,6 +645,19 @@ export function Fm27CoachesClient({
   }, [savedRecItems, q]);
 
   const totalGlobalSavedCount = shortlist.length + savedRecItems.length;
+
+  const hasActiveCoachFilter =
+    viewTab === "shortlist" ||
+    q.trim().length > 0 ||
+    zone !== "all" ||
+    freeOnly ||
+    multiOnly ||
+    safe55 ||
+    minStars > 0;
+  const visibleCoaches =
+    showAllRows || hasActiveCoachFilter
+      ? filteredCoaches
+      : filteredCoaches.slice(0, INITIAL_VISIBLE_COACHES);
 
   return (
     <Fm27Shell
@@ -1072,7 +1088,7 @@ export function Fm27CoachesClient({
                 </tr>
               </thead>
               <tbody>
-                {filteredCoaches.map((c) => {
+                {visibleCoaches.map((c) => {
                   const sc = scoreForItem(c);
                   const saved = shortlist.includes(c.id);
                   const inCmp = compareIds.includes(c.id);
@@ -1206,6 +1222,19 @@ export function Fm27CoachesClient({
                 })}
               </tbody>
             </table>
+            {visibleCoaches.length < filteredCoaches.length && (
+              <div style={{ padding: "14px 16px", textAlign: "center", borderTop: "1px solid var(--line)" }}>
+                <button
+                  type="button"
+                  className="iw-chip is-active"
+                  onClick={() => setShowAllRows(true)}
+                >
+                  <span>
+                    Show All {filteredCoaches.length} Coaches (+{filteredCoaches.length - visibleCoaches.length} more)
+                  </span>
+                </button>
+              </div>
+            )}
           </section>
         ) : viewTab === "shortlist" && savedRecItems.length > 0 ? null : (
           <div style={{ padding: "48px 16px", textAlign: "center", color: "var(--ink-3)" }}>

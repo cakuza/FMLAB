@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   }
 };
 
-const LAST_UPDATED = "9 December 2026";
+const LAST_UPDATED = "16 December 2026";
 
 export default function PrivacyPage() {
   return (
@@ -65,6 +65,13 @@ export default function PrivacyPage() {
           for details of what Vercel retains.
         </p>
 
+        <h3>Web analytics</h3>
+        <p>
+          FM Workbench uses Vercel Web Analytics to measure aggregate traffic, popular
+          tools, referring websites, countries, and device categories. It does not set
+          first-party tracking cookies or collect personally identifiable user profiles.
+        </p>
+
         <h2>Google AdSense and advertising</h2>
         <p>
           FM Workbench uses Google AdSense to display advertisements. Google AdSense may
@@ -106,7 +113,8 @@ export default function PrivacyPage() {
         <h2>Third-party services</h2>
         <ul>
           <li>
-            <strong>Vercel</strong> — hosting and CDN.{" "}
+            <strong>Vercel &amp; Vercel Web Analytics</strong> — hosting, CDN, and
+            cookie-free aggregate usage analytics.{" "}
             <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">
               Privacy policy
             </a>
