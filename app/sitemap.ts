@@ -8,6 +8,7 @@ const routes = [
   { path: "/fm27-football-legends",                      changeFrequency: "weekly",  priority: 0.9, lastModified: "2026-12-11" },
   { path: "/fm27-wonderkids",                            changeFrequency: "weekly",  priority: 0.9, lastModified: "2026-12-11" },
   { path: "/fm27-best-free-agents",                      changeFrequency: "weekly",  priority: 0.9, lastModified: "2026-12-11" },
+  { path: "/fm27-teams-to-manage",                       changeFrequency: "weekly",  priority: 0.9, lastModified: "2026-12-16" },
   { path: "/fm27-staff-optimizer",                       changeFrequency: "weekly",  priority: 0.9, lastModified: "2026-12-09" },
   { path: "/fm27-staff-calculator",                      changeFrequency: "weekly",  priority: 0.9, lastModified: "2026-12-09" },
   { path: "/fm27-personality-calculator",                changeFrequency: "weekly",  priority: 0.9, lastModified: "2026-12-09" },

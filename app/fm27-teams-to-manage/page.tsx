@@ -1,0 +1,125 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Fm27ClubPlannerClient } from "@/components/fm27/Fm27ClubPlannerClient";
+import { buildFaqJsonLd, Fm27SeoGuide, type SeoFaqItem } from "@/components/fm27/Fm27SeoGuide";
+import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
+
+const pageTitle = "FM27 Teams to Manage, Save Ideas & Transfer Budgets (2026–27)";
+const pageDescription =
+  "Explore 34 Football Manager 27 save ideas and 2026–27 club transfer budgets — Leicester & Sheffield Wednesday in League One, Bursaspor, Como (£25.8M), Paris FC & Arsenal (£152.7M) with matched signings.";
+
+export const metadata: Metadata = {
+  title: { absolute: pageTitle },
+  description: pageDescription,
+  alternates: { canonical: "/fm27-teams-to-manage" },
+  openGraph: {
+    type: "website",
+    url: "/fm27-teams-to-manage",
+    siteName,
+    title: pageTitle,
+    description: pageDescription,
+    images: [defaultOgImage]
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: pageTitle,
+    description: pageDescription,
+    images: [defaultOgImage.url]
+  }
+};
+
+const FAQS: SeoFaqItem[] = [
+  {
+    q: "Which club has the biggest starting transfer budget in Football Manager 27?",
+    a: "Arsenal leads FM27 (27.1) globally with a £152.7M starting transfer budget alongside Max Dowman (170–200 PA) and Myles Lewis-Skelly (172 PA), followed by Brighton & Hove Albion (£67.7M), Como 1907 (topping Serie A at £25.8M), and Championship leader West Ham United (£25.0M)."
+  },
+  {
+    q: "Who are the best Fallen Giant saves to manage in FM27 (2026–27)?",
+    a: "Top 2026–27 fallen-giant storylines include Leicester City and Sheffield Wednesday in EFL League One, Bursaspor back in TFF 1. Lig (with Kerem Matışlı), FC Nantes and AS Saint-Étienne in Ligue 2, UC Sampdoria in Serie B, Hertha BSC in 2. Bundesliga, Real Zaragoza in Primera Federación, and 7-time early Italian champions Pro Vercelli in Serie C."
+  },
+  {
+    q: "Can I manage Bucaspor 1928 or lower-league youth-factory saves out of the box in FM27?",
+    a: "Athletic Club (£20.3M, Basque-only policy), AFC Ajax (£8.5M), FC Nordsjælland, RC Lens, Cruzeiro, and Bursaspor are playable out of the box. Bucaspor 1928 competes in TFF 3. Lig (Tier 4) in 2026–27 and requires a community Türkiye lower-league database pack in FM27."
+  },
+  {
+    q: "How should I approach a £0 budget save like Sheffield Wednesday, Leeds United, or Adana Demirspor?",
+    a: "On Day 1, keep transfer spend at £0: invite uncontracted under-23 academy releases on trial, target affordable Day-1 free agents (Lazola Maku, Danilo Busiello, Jadel Katongo, Sam Rak-Sakyi, or Oleksandr Zinchenko / Simon Mignolet at Premier League level), fill coaching gaps with zero-compensation free-agent staff, and borrow Big-6 U21s on zero-wage loans."
+  },
+  {
+    q: "Does the Day-1 Club Planner match real signings to my club's actual transfer budget?",
+    a: "Yes. Every club and budget tier filters our 91-wonderkid, 82-free-agent, 95-free-agent-coach, and 55-backroom databases strictly by your club's starting budget ceiling and tier reputation — and honors Athletic Club's Basque-only recruitment policy."
+  }
+];
+
+const structuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "FM27 Teams to Manage & Day-1 Club Save Planner",
+    applicationCategory: "GameApplication",
+    operatingSystem: "Web",
+    description: pageDescription,
+    url: `${siteUrl}/fm27-teams-to-manage`,
+    isAccessibleForFree: true,
+    creator: { "@type": "Organization", name: siteName, url: siteUrl }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: "FM27 2026–27 Save Ideas, Fallen Giants & Transfer Budgets Database",
+    description: pageDescription,
+    url: `${siteUrl}/fm27-teams-to-manage`,
+    isAccessibleForFree: true,
+    license: "https://creativecommons.org/licenses/by-nc/4.0/",
+    creator: { "@type": "Organization", name: siteName, url: siteUrl }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "FM Workbench", item: `${siteUrl}/` },
+      { "@type": "ListItem", position: 2, name: "Teams & Save Ideas (34)", item: `${siteUrl}/fm27-teams-to-manage` }
+    ]
+  },
+  buildFaqJsonLd(FAQS)
+];
+
+export default function Fm27TeamsToManagePage() {
+  const seoFooter = (
+    <Fm27SeoGuide
+      faqGroupId="teams-to-manage"
+      heading="FM27 Save Archetypes, Starting Transfer Budgets & Rebuilds"
+      table={{
+        caption: "Headline FM27 (27.1) Save Ideas Across All 5 Club Tiers",
+        headers: ["Club Tier / Budget", "Representative 2026–27 Clubs", "Core Day-1 Recruitment Move"],
+        rows: [
+          ["Elite Giants (£20M–£153M)", "Arsenal (£152.7M), Brighton (£67.7M), Barcelona (£21.5M), Athletic Club (£20.3M)", "4.5★–5.0★ Free Staff + Jun '27 Bosman Targets"],
+          ["Moneyball & Europe (£7M–£26M)", "Como (£25.8M), Man Utd (£14.4M), Galatasaray (£8.5M), Ajax (£8.5M), Fenerbahçe (£7.5M)", "Sub-£8M High-PA Wonderkids + Dec '26 Expiries"],
+          ["Tight Top-Flight (£0–£11M)", "Sunderland (£10.8M), Paris FC (£4.3M), Deportivo (£3.0M), Schalke (£2.5M), Aston Villa (£0.86M), Leeds (£0)", "Day-1 Free Agents + Outstanding Physios + U21 Loans"],
+          ["2nd-Tier Climb (£0.8M–£25M)", "West Ham (£25.0M), Birmingham (£4.5M), Sampdoria (£3.6M), Palermo (£3.5M), Nantes (£1M), Bursaspor (£0.8M)", "£0–£3M Bargain Wonderkids + Set Piece Specialist"],
+          ["Lower-League & Youth (£0–£0.8M)", "Leicester (£0.5M), Zaragoza (£0.4M), Pro Vercelli (£0.1M), Sheff Wed (£0), Adana Demirspor (£0), Bucaspor 1928 (£0)", "Free U23 Academy Releases + £0 Free-Agent Staff"]
+        ]
+      }}
+      faqs={FAQS}
+      summaryNote={
+        <>
+          Connects 34 authentic 2026–27 Football Manager 27 club saves with live targets from{" "}
+          <Link href="/fm27-wonderkids">FM27 Wonderkids (91)</Link>,{" "}
+          <Link href="/fm27-best-free-agents">Free Agents &amp; Bosman (82)</Link>,{" "}
+          <Link href="/fm27-staff-optimizer">Auto-Assign Staff</Link>, and{" "}
+          <Link href="/fm27-role-calculator">Player Role Fit</Link>.
+        </>
+      }
+    />
+  );
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
+      <Fm27ClubPlannerClient seoFooter={seoFooter} />
+    </>
+  );
+}

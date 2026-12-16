@@ -79,6 +79,7 @@ export function LayoutChrome({ children }: { children: React.ReactNode }) {
               <Link href="/fm27-football-legends">Football Legends (32)</Link>
               <Link href="/fm27-wonderkids">Wonderkids (91)</Link>
               <Link href="/fm27-best-free-agents">Free Agents &amp; Bosman (82)</Link>
+              <Link href="/fm27-teams-to-manage">Teams &amp; Save Ideas (34)</Link>
               <Link href="/methodology">Methodology</Link>
               <Link href="/about">About</Link>
               <Link href="/privacy">Privacy</Link>

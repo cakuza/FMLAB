@@ -52,7 +52,7 @@ export default function AboutPage() {
 
         <h2>The FM27 Workspace Suite</h2>
         <p>
-          FM Workbench provides eleven integrated tools and databases alongside reference guides:
+          FM Workbench provides twelve integrated tools and databases alongside reference guides:
         </p>
         <ul>
           <li>
@@ -79,6 +79,10 @@ export default function AboutPage() {
           <li>
             <Link href="/fm27-best-free-agents">Free Agents &amp; Bosman (82)</Link> — browse
             82 unattached Day-1 free-agent players and 2026/27 expiring contracts with estimated wage bands.
+          </li>
+          <li>
+            <Link href="/fm27-teams-to-manage">Teams &amp; Save Ideas (34)</Link> — explore
+            34 2026–27 club storylines (fallen giants, youth factories &amp; war chests) with starting budgets, Day-1 checklists, and budget-matched targets.
           </li>
           <li>
             <Link href="/fm27-staff-optimizer">Auto-Assign Staff</Link> — assign your club&apos;s

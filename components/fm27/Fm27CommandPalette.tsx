@@ -14,6 +14,7 @@ import {
   Gem,
   Search,
   Sparkles,
+  Trophy,
   UserCheck,
   UserPlus,
   Users,
@@ -26,6 +27,7 @@ import {
   FM27_FREE_AGENTS,
   FM27_WONDERKIDS
 } from "@/lib/fm27RecruitmentData";
+import { FM27_SAVE_CLUBS } from "@/lib/fm27ClubPlannerData";
 import { ATTR_ORDER_12, QUICK_COACH_INDEX, stripAccents } from "@/lib/fm27StaffOptimizer";
 import { Fm27Flag } from "./Fm27Flag";
 
@@ -41,6 +43,7 @@ const TOOL_ITEMS = [
   { href: "/fm27-football-legends", title: "Football Legends (32)", keywords: "football legends ex players icons signable coaches", meta: "32 Legends", icon: Award },
   { href: "/fm27-wonderkids", title: "Wonderkids & Bargains (91)", keywords: "wonderkids bargains cheap young players u21 potential ability", meta: "91 U21 Targets", icon: Gem },
   { href: "/fm27-best-free-agents", title: `Free Agents & Bosman (${FM27_FREE_AGENTS.length})`, keywords: "free agents expiring contracts bosman 2027 benzema mahrez kane neymar son", meta: `${FM27_FREE_AGENTS.length} Players`, icon: UserPlus },
+  { href: "/fm27-teams-to-manage", title: "Teams & Save Ideas (34)", keywords: "teams to manage save ideas fallen giants transfer budgets club planner rebuild lower league youth academy", meta: "34 Clubs", icon: Trophy },
   { href: "/fm27-best-coaches#shortlist", title: "Saved Shortlist", keywords: "saved shortlist bookmarks targets coaches wonderkids free agents", meta: "Browser Saved", icon: Bookmark },
   { href: "/fm27-free-agent-coaches-guide", title: "Free Agent Staff Guide", keywords: "free agent coaches backroom staff guide zero compensation", meta: "Guide", icon: BookOpen },
   { href: "/fm27-player-personalities-mentoring-guide", title: "Personalities & Mentoring Guide", keywords: "personalities media handling mentoring professionalism guide", meta: "Guide", icon: BookOpen },
@@ -192,7 +195,20 @@ export function Fm27CommandPalette({
         });
       }
     }
-    return [...wkOut.slice(0, 6), ...faOut.slice(0, 6), ...brOut.slice(0, 6)];
+    const clOut: typeof out = [];
+    for (const c of FM27_SAVE_CLUBS) {
+      if (matchesAllTokens(stripAccents(`${c.name} ${c.clubAlias || ""} ${c.league} ${c.country} ${c.storyTag} save budget`))) {
+        clOut.push({
+          id: `cl-${c.id}`,
+          name: c.name,
+          sub: `${c.league} · ${c.storyTag}`,
+          meta: c.budgetM <= 0 ? "£0" : `£${c.budgetM}M`,
+          natCode: c.natCode,
+          href: `/fm27-teams-to-manage#club=${c.id}`
+        });
+      }
+    }
+    return [...clOut.slice(0, 5), ...wkOut.slice(0, 6), ...faOut.slice(0, 6), ...brOut.slice(0, 6)];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [qNorm, qTokens]);
 

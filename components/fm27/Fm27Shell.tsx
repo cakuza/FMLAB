@@ -14,6 +14,7 @@ import {
   Menu,
   Search,
   Sparkles,
+  Trophy,
   UserCheck,
   UserPlus,
   Users,
@@ -36,6 +37,7 @@ export type Fm27ActiveNav =
   | "backroomdb"
   | "freeagents"
   | "wonderkids"
+  | "saves"
   | "shortlist"
   | "personality"
   | "rolecalc"
@@ -181,6 +183,7 @@ const MOBILE_DRAWER_ITEMS: {
   { href: "/fm27-staff-calculator", nav: "staffcalc", title: "Staff Hiring Checker", desc: "Evaluate Scout, HoYD youth intake, Physio & Analyst key stats" },
   { href: "/fm27-wonderkids", nav: "wonderkids", title: "Wonderkids & Bargains (91)", desc: "27.1.0 U21 wonderkids filtered by budget & free gems" },
   { href: "/fm27-best-free-agents", nav: "freeagents", title: `Free Agents & Bosman (${FM27_FREE_AGENTS.length})`, desc: "Day-1 free players (Benzema, Mahrez) & 2026/27 Bosman deals" },
+  { href: "/fm27-teams-to-manage", nav: "saves", title: "Teams & Save Ideas (34)", desc: "Fallen giants, youth factories, starting budgets & Day-1 blueprints" },
   { href: "/fm27-personality-calculator", nav: "personality", title: "Personality Decoder", desc: "Pick Personality + Media Style to reveal hidden Professionalism" },
   { href: "/fm27-role-calculator", nav: "rolecalc", title: "Player Role Fit", desc: "1–20 Key & Preferable averages across In & Out of Possession roles" },
   { href: "/fm27-research-lab", nav: "research", title: "Meta & Training Guide", desc: "Published sim attribute gains, Training Intensity & Tactical guide" },
@@ -355,7 +358,7 @@ export function Fm27Shell({
                   aria-label="Open all FM27 tools menu"
                 >
                   <Menu size={13} strokeWidth={2.2} />
-                  <span>Tools (11)</span>
+                  <span>Tools (12)</span>
                 </button>
               </div>
             </div>
@@ -458,6 +461,16 @@ export function Fm27Shell({
                 <span className="iw-rail-item-lbl">
                   <UserPlus size={14} strokeWidth={1.85} />
                   <span>Free Agents &amp; Bosman ({FM27_FREE_AGENTS.length})</span>
+                </span>
+              </Link>
+              <Link
+                href="/fm27-teams-to-manage"
+                className={`iw-rail-item ${activeNav === "saves" ? "is-active" : ""}`}
+                aria-current={activeNav === "saves" ? "page" : undefined}
+              >
+                <span className="iw-rail-item-lbl">
+                  <Trophy size={14} strokeWidth={1.85} />
+                  <span>Teams &amp; Save Ideas (34)</span>
                 </span>
               </Link>
               <Link
