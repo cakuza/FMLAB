@@ -50,6 +50,7 @@ import {
   FM27_FREE_AGENTS,
   FM27_WONDERKIDS
 } from "@/lib/fm27RecruitmentData";
+import { buildClubSaveRecommendations, FM27_SAVE_CLUBS } from "@/lib/fm27ClubPlannerData";
 
 describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Tests", () => {
   it("Phase 1: Spirited + Evasive + Unflappable pins Temperament to exact 15 without redundant 15–15 text", () => {
@@ -357,6 +358,7 @@ describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Te
       "components/fm27/Fm27PlayerRoleClient.tsx",
       "components/fm27/Fm27ResearchLabClient.tsx",
       "components/fm27/Fm27RecruitmentClient.tsx",
+      "components/fm27/Fm27ClubPlannerClient.tsx",
       "components/fm27/Fm27CommandPalette.tsx"
     ];
     const forbiddenInlineHex = ["#93c5fd", "#fbbf24", "#fca5a5", "#f87171", "#60a5fa"];
@@ -548,7 +550,7 @@ describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Te
     const hoydGuideSrc = readFileSync(resolve(process.cwd(), "app/fm27-hoyd-youth-intake-scouting-guide/page.tsx"), "utf8");
     const persPageSrc = readFileSync(resolve(process.cwd(), "app/fm27-personality-calculator/page.tsx"), "utf8");
 
-    expect(aboutSrc).toContain("eleven integrated tools and databases");
+    expect(aboutSrc).toContain("twelve integrated tools and databases");
     expect(privacySrc).toContain("fmwb_fm27_rec_saved_v1");
     expect(privacySrc).toContain("fmwb_fm27_opt_squad_v1");
     expect(hoydGuideSrc).not.toContain("Kyle Macaulay");
@@ -644,5 +646,46 @@ describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Te
     expect(Number(limitMatch![1])).toBeLessThanOrEqual(80);
     expect(coachesSrc).toContain("hasActiveCoachFilter");
     expect(coachesSrc).toContain("Show All {filteredCoaches.length} Coaches");
+  });
+
+  it("Phase 11: Teams to Manage (34 clubs) enforces 2026–27 data truth, flag/role validity, budget-strict target filtering & hash sync", () => {
+    expect(FM27_SAVE_CLUBS.length).toBe(34);
+    expect(new Set(FM27_SAVE_CLUBS.map((c) => c.id)).size).toBe(34);
+    expect(FM27_SAVE_CLUBS.some((c) => c.name.includes("Altınordu"))).toBe(false);
+
+    const bucaspor = FM27_SAVE_CLUBS.find((c) => c.id === "cl_bucaspor")!;
+    expect(bucaspor.playableOutOfBox).toBe(false);
+    expect(bucaspor.league).toBe("TFF 3. Lig");
+
+    const bursaspor = FM27_SAVE_CLUBS.find((c) => c.id === "cl_bursaspor")!;
+    expect(buildClubSaveRecommendations(bursaspor).inHouseWonderkids.some((w) => w.name === "Kerem Matışlı")).toBe(true);
+
+    const como = FM27_SAVE_CLUBS.find((c) => c.id === "cl_como")!;
+    expect(buildClubSaveRecommendations(como).inHouseWonderkids.some((w) => w.name === "Nico Paz")).toBe(true);
+
+    for (const c of FM27_SAVE_CLUBS) {
+      expect(FM27_FLAGS_SVG[c.natCode], `Missing SVG flag for club ${c.name}: ${c.natCode}`).toBeDefined();
+      expect(c.budgetM).toBeGreaterThanOrEqual(0);
+      expect(c.whyManage.length).toBeGreaterThan(20);
+      expect(c.threeYearGoal.length).toBeGreaterThan(15);
+      expect(c.day1Priority.length).toBeGreaterThan(15);
+
+      const bundle = buildClubSaveRecommendations(c);
+      expect(bundle.tactical.rolePairs.length).toBeGreaterThanOrEqual(2);
+      for (const rp of bundle.tactical.rolePairs) {
+        expect(rp.ipRole.phase).toBe("ip");
+        expect(rp.oopRole.phase).toBe("oop");
+      }
+      for (const wt of bundle.wonderkidTargets) {
+        if (c.budgetM === 0) expect(wt.askMaxM).toBe(0);
+        else expect(wt.askMaxM, `${wt.name} exceeds ${c.name} budget`).toBeLessThanOrEqual(c.budgetM);
+      }
+    }
+
+    const clientSrc = readFileSync(resolve(process.cwd(), "components/fm27/Fm27ClubPlannerClient.tsx"), "utf8");
+    const routeSrc = readFileSync(resolve(process.cwd(), "app/fm27-teams-to-manage/page.tsx"), "utf8");
+    expect(clientSrc).toContain("window.history.replaceState");
+    expect(routeSrc).toContain('"@type": "Dataset"');
+    expect(routeSrc).not.toContain("noindex");
   });
 });

@@ -518,9 +518,9 @@ describe("SEO structure", () => {
     }
   });
 
-  it("sitemap contains all 21 canonical pages (11 tools/DBs + 6 editorial guides + 4 trust/reference pages) with accurate lastmod dates", () => {
+  it("sitemap contains all 22 canonical pages (12 tools/DBs + 6 editorial guides + 4 trust/reference pages) with accurate lastmod dates", () => {
     const entries = sitemap();
-    expect(entries.length).toBe(21);
+    expect(entries.length).toBe(22);
     const urls = entries.map((e) => e.url);
     for (const requiredPath of [
       "https://www.fmworkbench.com",
@@ -529,6 +529,7 @@ describe("SEO structure", () => {
       "/fm27-football-legends",
       "/fm27-wonderkids",
       "/fm27-best-free-agents",
+      "/fm27-teams-to-manage",
       "/fm27-staff-optimizer",
       "/fm27-staff-calculator",
       "/fm27-personality-calculator",
@@ -675,6 +676,17 @@ describe("SEO structure", () => {
         expect(src).not.toContain(phrase);
       }
     }
+  });
+
+  it("public/ads.txt is pure ASCII without UTF-8/UTF-16 BOM so Google AdSense parses google.com seller domain", () => {
+    const buf = readFileSync(resolve(process.cwd(), "public/ads.txt"));
+    expect(buf.length).toBeGreaterThan(0);
+    // Must start directly with ASCII 'g' (0x67) — never UTF-8 BOM (0xef 0xbb 0xbf) or UTF-16 BOM
+    expect(buf[0]).toBe(0x67);
+    expect(buf.every((byte) => byte === 0x0a || byte === 0x0d || (byte >= 0x20 && byte <= 0x7e))).toBe(true);
+    expect(buf.toString("utf8").trim()).toBe(
+      "google.com, pub-2198254554444215, DIRECT, f08c47fec0942fa0"
+    );
   });
 
 });
