@@ -678,4 +678,15 @@ describe("SEO structure", () => {
     }
   });
 
+  it("public/ads.txt is pure ASCII without UTF-8/UTF-16 BOM so Google AdSense parses google.com seller domain", () => {
+    const buf = readFileSync(resolve(process.cwd(), "public/ads.txt"));
+    expect(buf.length).toBeGreaterThan(0);
+    // Must start directly with ASCII 'g' (0x67) — never UTF-8 BOM (0xef 0xbb 0xbf) or UTF-16 BOM
+    expect(buf[0]).toBe(0x67);
+    expect(buf.every((byte) => byte === 0x0a || byte === 0x0d || (byte >= 0x20 && byte <= 0x7e))).toBe(true);
+    expect(buf.toString("utf8").trim()).toBe(
+      "google.com, pub-2198254554444215, DIRECT, f08c47fec0942fa0"
+    );
+  });
+
 });
