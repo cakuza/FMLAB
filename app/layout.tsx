@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import Script from "next/script";
+import { Analytics } from "@vercel/analytics/next";
 import { Inter } from "next/font/google";
 import { defaultDescription, defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
 import { LayoutChrome } from "@/components/LayoutChrome";
@@ -40,6 +42,7 @@ export const metadata: Metadata = {
 const prePaintPrefsScript = `try{var p=JSON.parse(localStorage.getItem("fmwb_fm27_prefs_v1")||"{}");var t=p.theme==="light"?"light":"dark";document.documentElement.dataset.iwTheme=t;document.documentElement.style.colorScheme=t;}catch(e){}`;
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+  const clarityId = process.env.NEXT_PUBLIC_CLARITY_ID?.trim();
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
       <head>
@@ -55,6 +58,12 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       </head>
       <body className="antialiased">
         <LayoutChrome>{children}</LayoutChrome>
+        <Analytics />
+        {clarityId ? (
+          <Script id="ms-clarity" strategy="afterInteractive">
+            {`(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script",${JSON.stringify(clarityId)});`}
+          </Script>
+        ) : null}
       </body>
     </html>
   );
