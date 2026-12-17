@@ -28,6 +28,7 @@ import {
   FM27_WONDERKIDS
 } from "@/lib/fm27RecruitmentData";
 import { FM27_SAVE_CLUBS } from "@/lib/fm27ClubPlannerData";
+import { trackCommandPaletteSelect, trackToolInteract } from "@/lib/fm27Analytics";
 import { ATTR_ORDER_12, QUICK_COACH_INDEX, stripAccents } from "@/lib/fm27StaffOptimizer";
 import { Fm27Flag } from "./Fm27Flag";
 
@@ -67,6 +68,7 @@ export function Fm27CommandPalette({
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
+        if (!open) trackToolInteract("cmdk", "shortcut_open", 2000);
         onOpenChange(!open);
       }
     };
@@ -94,6 +96,7 @@ export function Fm27CommandPalette({
     const now = Date.now();
     if (now - lastNavRef.current < 120) return;
     lastNavRef.current = now;
+    trackCommandPaletteSelect(href);
     onOpenChange(false);
     router.push(href);
     if (typeof window !== "undefined" && href.includes("#")) {

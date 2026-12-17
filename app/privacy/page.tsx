@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   }
 };
 
-const LAST_UPDATED = "16 December 2026";
+const LAST_UPDATED = "17 December 2026";
 
 export default function PrivacyPage() {
   return (
@@ -67,9 +67,12 @@ export default function PrivacyPage() {
 
         <h3>Web analytics</h3>
         <p>
-          FM Workbench uses Vercel Web Analytics to measure aggregate traffic, popular
-          tools, referring websites, countries, and device categories. It does not set
-          first-party tracking cookies or collect personally identifiable user profiles.
+          FM Workbench uses Vercel Web Analytics to measure aggregate page traffic, anonymous
+          tool interaction counts (such as which calculators, filters, or club save blueprints
+          are used), referring websites, countries, and device categories. Custom interaction
+          events never transmit your pasted staff tables, uploaded screenshots, or typed search
+          text, and Vercel Web Analytics does not set first-party tracking cookies or build
+          personally identifiable user profiles.
         </p>
 
         <h2>Google AdSense and advertising</h2>
