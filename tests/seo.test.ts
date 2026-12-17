@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "fs";
+import { existsSync, readFileSync } from "fs";
 import { resolve } from "path";
+import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 
 describe("SEO structure", () => {
@@ -687,6 +688,14 @@ describe("SEO structure", () => {
     expect(buf.toString("utf8").trim()).toBe(
       "google.com, pub-2198254554444215, DIRECT, f08c47fec0942fa0"
     );
+  });
+
+  it("uses app/robots.ts as the sole robots source without a duplicate static public/robots.txt", () => {
+    expect(existsSync(resolve(process.cwd(), "public/robots.txt"))).toBe(false);
+    expect(robots()).toEqual({
+      rules: { userAgent: "*", allow: "/" },
+      sitemap: "https://www.fmworkbench.com/sitemap.xml"
+    });
   });
 
 });
