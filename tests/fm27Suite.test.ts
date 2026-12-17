@@ -51,6 +51,21 @@ import {
   FM27_WONDERKIDS
 } from "@/lib/fm27RecruitmentData";
 import { buildClubSaveRecommendations, FM27_SAVE_CLUBS } from "@/lib/fm27ClubPlannerData";
+import {
+  classifyCommandPaletteHref,
+  classifyCopyFormat,
+  classifyFileImportAction,
+  emitFm27Event,
+  normalizeButtonActionLabel,
+  sanitizeEventProps,
+  trackClubSelect,
+  trackCommandPaletteSelect,
+  trackCrossToolJump,
+  trackNavSwitch,
+  trackShareCopy,
+  trackShortlistSave,
+  trackToolInteract
+} from "@/lib/fm27Analytics";
 
 describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Tests", () => {
   it("Phase 1: Spirited + Evasive + Unflappable pins Temperament to exact 15 without redundant 15–15 text", () => {
@@ -687,5 +702,136 @@ describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Te
     expect(clientSrc).toContain("window.history.replaceState");
     expect(routeSrc).toContain('"@type": "Dataset"');
     expect(routeSrc).not.toContain("noindex");
+  });
+
+  it("Phase 12: Vercel Pro custom event telemetry enforces <=2 flat properties, SSR safety, anti-spam cooldowns & cross-tool wiring", () => {
+    // 1. SSR safety in pure Node (window === undefined)
+    expect(typeof window).toBe("undefined");
+    expect(emitFm27Event("tool_interact", { tool: "calculator", action: "ssr_probe" }, 0)).toBe(false);
+    expect(trackToolInteract("calculator", "ssr_probe", 0)).toBe(false);
+
+    // 2. 2-property Vercel Pro enforcement & flat sanitization
+    const capped = sanitizeEventProps({ a: "  hello\nworld  ", b: 2, c: true, nul: null });
+    expect(Object.keys(capped).length).toBe(2);
+    expect(capped).toEqual({ a: "hello world", b: 2 });
+
+    // 3. Pure classifiers
+    expect(normalizeButtonActionLabel("Very Good")).toBe("attr_change");
+    expect(normalizeButtonActionLabel("17")).toBe("attr_change");
+    expect(normalizeButtonActionLabel("Increase Determination")).toBe("attr_change");
+    expect(normalizeButtonActionLabel("Show All 321 Coaches")).toBe("Show All Coaches");
+    expect(normalizeButtonActionLabel("Fallen Giants (10)")).toBe("Fallen Giants");
+    expect(normalizeButtonActionLabel("zone:All 34 Clubs")).toBe("zone:All Clubs");
+    expect(normalizeButtonActionLabel("Save to shortlist")).toBeNull();
+    expect(normalizeButtonActionLabel("Copy Link")).toBeNull();
+    expect(normalizeButtonActionLabel("Hide quick steps")).toBeNull();
+    expect(normalizeButtonActionLabel("Dark")).toBe("pref_toggle");
+    expect(normalizeButtonActionLabel("Clear search")).toBe("clear_search");
+
+    expect(classifyFileImportAction("image/*")).toBe("screenshot_ocr");
+    expect(classifyFileImportAction(".html,.htm,.txt")).toBe("staff_table_import");
+    expect(classifyFileImportAction(".json")).toBe("file_import");
+
+    expect(classifyCopyFormat("https://www.fmworkbench.com/#role=fitness")).toBe("share_url");
+    expect(classifyCopyFormat("Line 1\nLine 2")).toBe("export_list");
+    expect(classifyCopyFormat("Parma")).toBe("fm_search_name");
+
+    expect(classifyCommandPaletteHref("/fm27-teams-to-manage#club=cl_parma")).toEqual({
+      kind: "club",
+      target: "cl_parma"
+    });
+    expect(classifyCommandPaletteHref("/fm27-wonderkids#q=Lamine%20Yamal")).toEqual({
+      kind: "wonderkid",
+      target: "Lamine Yamal"
+    });
+    expect(classifyCommandPaletteHref("/fm27-best-free-agents#q=Karim%20Benzema")).toEqual({
+      kind: "free_agent",
+      target: "Karim Benzema"
+    });
+    expect(classifyCommandPaletteHref("/fm27-best-hoyd-scouts-physios#q=Per%20Mertesacker")).toEqual({
+      kind: "staff",
+      target: "Per Mertesacker"
+    });
+    expect(classifyCommandPaletteHref("/#attrs=18,16&role=fitness&name=Abel%20Ferreira")).toEqual({
+      kind: "coach",
+      target: "Abel Ferreira"
+    });
+    expect(classifyCommandPaletteHref("/fm27-role-calculator#pos=st&role=af&phase=ip")).toEqual({
+      kind: "role",
+      target: "af"
+    });
+    expect(classifyCommandPaletteHref("/fm27-personality-calculator#pers=model_citizen")).toEqual({
+      kind: "personality",
+      target: "model_citizen"
+    });
+    expect(classifyCommandPaletteHref("/fm27-research-lab")).toEqual({
+      kind: "tool",
+      target: "research"
+    });
+
+    // 4. End-to-end @vercel/analytics track() dispatch & anti-spam cooldown via temporary window mock
+    const emitted: { kind: string; payload: { name: string; data?: Record<string, unknown> } }[] = [];
+    const g = globalThis as { window?: unknown };
+    const hadWindow = Object.prototype.hasOwnProperty.call(g, "window");
+    const prevWindow = g.window;
+
+    try {
+      g.window = {
+        va: (kind: string, payload: { name: string; data?: Record<string, unknown> }) => {
+          emitted.push({ kind, payload });
+        }
+      };
+
+      // 12 rapid attr_change calls at t=1000..1100 on calculator emit only 1 event
+      for (let i = 0; i < 12; i += 1) {
+        trackToolInteract("calculator", "attr_change", 10_000, 1000 + i * 10);
+      }
+      expect(emitted.length).toBe(1);
+      expect(emitted[0].payload.name).toBe("tool_interact");
+      expect(emitted[0].payload.data).toEqual({ tool: "calculator", action: "attr_change" });
+
+      // Another tool emits independently at t=1050, and calculator re-emits after cooldown at t=12_000
+      expect(trackToolInteract("staffcalc", "attr_change", 10_000, 1050)).toBe(true);
+      expect(trackToolInteract("calculator", "attr_change", 10_000, 12_000)).toBe(true);
+      expect(emitted.length).toBe(3);
+
+      // All domain helpers emit with <= 2 flat properties
+      expect(trackClubSelect("Parma", "top5_underdog", "pick", 20_000)).toBe(true);
+      expect(trackShortlistSave("coach", 3, 20_000)).toBe(true);
+      expect(trackShareCopy("https://www.fmworkbench.com/#role=fitness", "calculator", 20_000)).toBe(true);
+      expect(trackCommandPaletteSelect("/fm27-teams-to-manage#club=cl_parma", 20_000)).toBe(true);
+      expect(trackCrossToolJump("saves", "rolecalc", 20_000)).toBe(true);
+      expect(trackNavSwitch("rail", "/fm27-wonderkids", "calculator", 20_000)).toBe(true);
+      // Same-nav / same-tool jump is suppressed
+      expect(trackCrossToolJump("saves", "saves", 20_000)).toBe(false);
+      expect(trackNavSwitch("rail", "/fm27-wonderkids", "wonderkids", 20_000)).toBe(false);
+
+      expect(emitted.length).toBe(9);
+      for (const ev of emitted) {
+        expect(ev.kind).toBe("event");
+        const keys = Object.keys(ev.payload.data || {});
+        expect(keys.length).toBeGreaterThan(0);
+        expect(keys.length).toBeLessThanOrEqual(2);
+      }
+    } finally {
+      if (!hadWindow) delete g.window;
+      else g.window = prevWindow;
+    }
+
+    // 5. Source wiring checks across Shell, CommandPalette, ClubPlanner, and Privacy
+    const shellSrc = readFileSync(resolve(process.cwd(), "components/fm27/Fm27Shell.tsx"), "utf8");
+    const cmdkSrc = readFileSync(resolve(process.cwd(), "components/fm27/Fm27CommandPalette.tsx"), "utf8");
+    const clubSrc = readFileSync(resolve(process.cwd(), "components/fm27/Fm27ClubPlannerClient.tsx"), "utf8");
+    const privacySrc = readFileSync(resolve(process.cwd(), "app/privacy/page.tsx"), "utf8");
+
+    expect(shellSrc).toContain("handleWorkspaceClickCapture");
+    expect(shellSrc).toContain("handleWorkspaceChangeCapture");
+    expect(shellSrc).toContain("trackNavSwitch");
+    expect(shellSrc).toContain("trackShortlistSave");
+    expect(shellSrc).toContain("trackShareCopy");
+    expect(cmdkSrc).toContain("trackCommandPaletteSelect");
+    expect(clubSrc).toContain("trackClubSelect");
+    expect(clubSrc).toContain('data-fm-track="skip"');
+    expect(privacySrc.replace(/\s+/g, " ")).toContain("anonymous tool interaction counts");
   });
 });

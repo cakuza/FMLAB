@@ -14,6 +14,7 @@ import {
   STORY_ARCHETYPES
 } from "@/lib/fm27ClubPlannerData";
 import { stripAccents } from "@/lib/fm27StaffOptimizer";
+import { trackClubSelect } from "@/lib/fm27Analytics";
 import { Fm27Flag } from "./Fm27Flag";
 import {
   copyPlainText,
@@ -198,12 +199,14 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
     const chosen = candidates[Math.floor(Math.random() * candidates.length)] || pool[0];
     if (!chosen) return;
     setSelectedClubId(chosen.id);
+    trackClubSelect(chosen.name, chosen.tier, "random");
     showToast(`Selected save idea: ${chosen.name} (${chosen.league})`);
     blueprintRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   };
 
   const selectClub = (club: Fm27SaveClubRecord) => {
     setSelectedClubId(club.id);
+    trackClubSelect(club.name, club.tier, "pick");
     blueprintRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   };
 
@@ -221,6 +224,7 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
           <button
             type="button"
             className="iw-chip is-active"
+            data-fm-track="skip"
             onClick={pickRandomSave}
             title="Pick a random club storyline from the current filter"
           >
@@ -450,6 +454,7 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
               <button
                 type="button"
                 className="iw-chip"
+                data-fm-track="skip"
                 onClick={() => {
                   const target = activeClub.clubAlias || activeClub.name;
                   copyPlainText(target);
@@ -723,7 +728,7 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
 
       {/* Clean 34-Club Directory Table */}
       <section className="iw-table-wrap" aria-label="FM27 Teams to Manage directory">
-        <table className="iw-clean-table">
+        <table className="iw-clean-table" data-fm-track="skip">
           <thead>
             <tr>
               <th>Club &amp; 2026–27 Division</th>

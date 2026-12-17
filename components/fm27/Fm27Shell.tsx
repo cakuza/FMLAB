@@ -21,6 +21,14 @@ import {
   Wand2
 } from "lucide-react";
 import { Fm27CommandPalette } from "./Fm27CommandPalette";
+import {
+  handleWorkspaceChangeCapture,
+  handleWorkspaceClickCapture,
+  trackNavSwitch,
+  trackShareCopy,
+  trackShortlistSave,
+  trackToolInteract
+} from "@/lib/fm27Analytics";
 import { FM27_RAW_PAYLOAD } from "@/lib/fm27StaffData";
 import {
   FM27_BACKROOM_STAFF,
@@ -81,8 +89,12 @@ export function safeReadRecSaved(): string[] {
 
 export function safeWriteRecSaved(ids: string[]) {
   try {
+    const prevLen = safeReadRecSaved().length;
     const clean = Array.from(new Set(ids.filter((id) => VALID_REC_IDS.has(id))));
     localStorage.setItem(REC_SAVED_KEY, JSON.stringify(clean));
+    if (clean.length > prevLen) {
+      trackShortlistSave("recruitment", clean.length);
+    }
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("fmwb-shortlist-sync"));
     }
@@ -129,8 +141,12 @@ export function safeReadShortlist(): string[] {
 
 export function safeWriteShortlist(ids: string[]) {
   try {
+    const prevLen = safeReadShortlist().length;
     const clean = Array.from(new Set(ids.filter((id) => VALID_COACH_IDS.has(id))));
     localStorage.setItem(SHORTLIST_KEY, JSON.stringify(clean));
+    if (clean.length > prevLen) {
+      trackShortlistSave("coach", clean.length);
+    }
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("fmwb-shortlist-sync"));
     }
@@ -140,6 +156,7 @@ export function safeWriteShortlist(ids: string[]) {
 }
 
 export function copyPlainText(txt: string) {
+  trackShareCopy(txt);
   const fallbackCopy = (val: string) => {
     try {
       const ta = document.createElement("textarea");
@@ -345,7 +362,10 @@ export function Fm27Shell({
                 <button
                   type="button"
                   className="iw-mobile-all-btn"
-                  onClick={() => setCmdkOpen(true)}
+                  onClick={() => {
+                    trackToolInteract(activeNav, "cmdk_open", 2000);
+                    setCmdkOpen(true);
+                  }}
                   aria-label="Quick search all tools, coaches, personalities, and roles"
                 >
                   <Search size={12} strokeWidth={2.2} />
@@ -367,7 +387,10 @@ export function Fm27Shell({
             <button
               type="button"
               className="iw-cmdk-trigger"
-              onClick={() => setCmdkOpen(true)}
+              onClick={() => {
+                trackToolInteract(activeNav, "cmdk_open", 2000);
+                setCmdkOpen(true);
+              }}
               aria-label="Open global FM27 search palette (Ctrl+K or Command+K)"
             >
               <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
@@ -378,7 +401,15 @@ export function Fm27Shell({
             </button>
 
             <div className="iw-rail-lbl">Coaching &amp; Staff</div>
-            <nav ref={navRef} className="iw-rail-nav" aria-label="Primary workspace navigation">
+            <nav
+              ref={navRef}
+              className="iw-rail-nav"
+              aria-label="Primary workspace navigation"
+              onClickCapture={(e) => {
+                const a = (e.target as Element | null)?.closest?.("a[href]");
+                if (a) trackNavSwitch("rail", a.getAttribute("href") || "", activeNav);
+              }}
+            >
               <Link
                 href="/"
                 className={`iw-rail-item ${activeNav === "calculator" ? "is-active" : ""}`}
@@ -533,7 +564,13 @@ export function Fm27Shell({
               )}
             </nav>
 
-            <div className="iw-rail-footer">
+            <div
+              className="iw-rail-footer"
+              onClickCapture={(e) => {
+                const a = (e.target as Element | null)?.closest?.("a[href]");
+                if (a) trackNavSwitch("rail_guide", a.getAttribute("href") || "", activeNav);
+              }}
+            >
               <div className="iw-rail-lbl">Guides &amp; Reference</div>
               <Link
                 href="/fm27-free-agent-coaches-guide"
@@ -594,7 +631,11 @@ export function Fm27Shell({
             </div>
           </aside>
 
-          <main className="iw-workspace">
+          <main
+            className="iw-workspace"
+            onClickCapture={(e) => handleWorkspaceClickCapture(e.target, activeNav)}
+            onChangeCapture={(e) => handleWorkspaceChangeCapture(e.target, activeNav)}
+          >
             {children}
             {seoFooter}
           </main>
@@ -610,7 +651,14 @@ export function Fm27Shell({
             aria-modal="true"
             aria-label="All FM27 tools and reference guides"
           >
-            <div className="iw-mobile-sheet" onClick={(e) => e.stopPropagation()}>
+            <div
+              className="iw-mobile-sheet"
+              onClick={(e) => e.stopPropagation()}
+              onClickCapture={(e) => {
+                const a = (e.target as Element | null)?.closest?.("a[href]");
+                if (a) trackNavSwitch("mobile_drawer", a.getAttribute("href") || "", activeNav);
+              }}
+            >
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                 <strong style={{ fontSize: 15, color: "var(--ink-1)" }}>All FM27 Tools &amp; Guides</strong>
                 <button
