@@ -59,7 +59,6 @@ const structuredData = [
     description: pageDescription,
     url: `${siteUrl}/fm27-wonderkids`,
     isAccessibleForFree: true,
-    license: "https://creativecommons.org/licenses/by-nc/4.0/",
     creator: { "@type": "Organization", name: siteName, url: siteUrl }
   },
   {
@@ -78,6 +77,29 @@ export default function Fm27WonderkidsPage() {
     <Fm27SeoGuide
       faqGroupId="wonderkids-db"
       heading="FM27 Wonderkids by Position, Budget Tier & Common Questions"
+      sections={[
+        {
+          heading: "Separating Affordable Transfer Fees From Low Weekly Wages",
+          paragraphs: [
+            "Wonderkid lists often blur two very different financial numbers: weekly wage and actual club asking price. A teenager earning £4.3k per week at Ajax or Barcelona looks cheap on salary screens, yet clubs still demand £34M to £51M or massive sell-on clauses to release a dynamic 160–190 Potential Ability asset like Abdellah Ouazane. Filtering by starting transfer fee tier keeps smaller clubs focused on genuinely reachable signings.",
+            "Inside the FM27 Patch 27.1 snapshot, standout sub-£3.5M transfer bargains include Däulet Orynbasar (Qaırat-Jastar, ~£1.2M), Rui Araki (Gamba Osaka, ~£2.9M), Adnan Efe Fettahoğlu (Fenerbahçe, ~£360k), Belal Ateya (Al Ahly, fixed PA 165, under £3M), Laciné Megnan (Montpellier, ~£2.7M), and Matteo Cocchi (Inter U23, ~£2.5M). For zero-budget saves, unattached 19-year-old Lazola Maku (fixed PA 150) headlines the true free-agent U21 group."
+          ]
+        },
+        {
+          heading: "Understanding Fixed Potential Versus Negative PA Ranges",
+          paragraphs: [
+            "Players assigned fixed Potential Ability ratings — such as Lamine Yamal at 195, Pau Cubarsí and Yan Diomandé at 185, or Désiré Doué at 184 — carry identical ceilings across every new career save. Negative database brackets operate differently: a -10 youngster rolls anywhere between 170 and 200 PA when you create your save, while -95 spans 160 to 190 and -85 spans 140 to 170.",
+            "Because dynamic brackets vary by up to 30 points from save to save, never rely blindly on internet reputation when buying dynamic prospects mid-save. Always pair database potential bands with repeated in-game scout reports and coach assessments before triggering an eight-figure bid."
+          ]
+        },
+        {
+          heading: "Turning Teenage Potential Into Senior First-Team Output",
+          paragraphs: [
+            "Between ages 15 and 18, training facilities, quality coaching stars, and high hidden Professionalism carry the heaviest developmental load. From age 18 onward, competitive senior match minutes accelerate growth far faster than staying in U21 reserve fixtures — even when loaned to a lower division where the teenager starts every week.",
+            "Before promoting a bargain wonderkid straight into your rotation, verify their Personality and Media Handling combination for weak Professionalism and inspect their key dual-phase attributes inside the Role Fit calculator so individual training focuses target real positional weaknesses."
+          ]
+        }
+      ]}
       table={{
         caption: "Standout FM27 27.1.0 Wonderkids by Position (Elite vs. Low-Wage Bargain)",
         headers: ["Position Group", "Highest-PA Elite Wonderkid", "Best Low-Wage / Bargain Alternative"],

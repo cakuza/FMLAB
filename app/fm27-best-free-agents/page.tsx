@@ -59,7 +59,6 @@ const structuredData = [
     description: pageDescription,
     url: `${siteUrl}/fm27-best-free-agents`,
     isAccessibleForFree: true,
-    license: "https://creativecommons.org/licenses/by-nc/4.0/",
     creator: { "@type": "Organization", name: siteName, url: siteUrl }
   },
   {
@@ -78,6 +77,29 @@ export default function Fm27BestFreeAgentsPage() {
     <Fm27SeoGuide
       faqGroupId="free-agents-players"
       heading="FM27 Free Agents, Young Free Prospects & 2027 Bosman Windows"
+      sections={[
+        {
+          heading: "Distinguishing One-Season Finishers From Multi-Year Free Value",
+          paragraphs: [
+            "Opening day on July 13, 2026 presents an unusually strong crop of unattached veterans, headlined by Karim Benzema and Riyad Mahrez sharing CA 145 alongside Christian Eriksen (144), Francesco Acerbi (143), Raphaël Guerreiro (142), Solly March (142), and Oleksandr Zinchenko (141). Treating every veteran equally wastes wage budget: Benzema carries an active Ret tag confirming he retires after Season 1, while Eriksen and Matías Vecino open the save carrying active injury flags.",
+            "Before locking high signing-on bonuses or Star Player promises onto aging free agents, confirm medical recovery length and expected physical decline. Prime-age options such as goalkeeper Sergio Rico (32) and development-ready U23 releases like Lazola Maku (19, PA 150) or Javi Serrano (23, PA 146) often return far stronger resale and multi-season value."
+          ]
+        },
+        {
+          heading: "Navigating December 2026 and June 2027 Pre-Contract Rules",
+          paragraphs: [
+            "Contract expiry calendars create two distinct Bosman windows in the first year of an FM27 save. Players expiring on December 31, 2026 — including Heung-Min Son, Neymar, Arthur, Thiago Silva, and Evander — sit inside their final six months on Day 1, though MLS-based options require careful contract-option checks before planning January arrivals.",
+            "European stars expiring on June 30, 2027 — led by Harry Kane, Thibaut Courtois, Bruno Fernandes, Virgil van Dijk, and Alisson — open for foreign club pre-contract talks on January 1, 2027. English domestic clubs must wait until one month before expiry (May 31, 2027) to approach rivals within England, and expiring U23 or U24 talents can still trigger statutory training or tribunal compensation even without a transfer fee."
+          ]
+        },
+        {
+          heading: "Managing Hidden Wage Demands, Loyalty, and Squad Hierarchy",
+          paragraphs: [
+            "A zero transfer fee rarely means zero financial impact. High-reputation free agents routinely compensate for unattached status by requesting elevated signing-on fees, agent payments, and guaranteed Playing Time promises that quickly destabilize dressing-room morale if they drop behind younger starters.",
+            "Negotiate shorter one-plus-one optional extension contracts for players over 32, preserve strict wage-structure tiers, and pair incoming veteran mentors with academy prospects inside compatible Personality mentoring groups so your club extracts long-term value even after the veteran declines."
+          ]
+        }
+      ]}
       table={{
         caption: "FM27 Contract Expiry & Free Transfer Approach Windows (27.1.0 Database)",
         headers: ["Signing Window", "When You Can Offer Contract", "Standout FM27 27.1.0 Targets"],

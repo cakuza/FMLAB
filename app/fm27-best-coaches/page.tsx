@@ -63,7 +63,6 @@ const structuredData = [
     description: pageDescription,
     url: `${siteUrl}/fm27-best-coaches`,
     isAccessibleForFree: true,
-    license: "https://creativecommons.org/licenses/by-nc/4.0/",
     creator: { "@type": "Organization", name: siteName, url: siteUrl }
   },
   {
@@ -82,6 +81,29 @@ export default function Fm27BestCoachesPage() {
     <Fm27SeoGuide
       faqGroupId="best-coaches"
       heading="FM27 Best Coaches by All 9 Training Categories & Common Questions"
+      sections={[
+        {
+          heading: "Structuring a Zero-Compensation Backroom Rebuild on Day One",
+          paragraphs: [
+            "Before paying six- or seven-figure compensation to poach coaches from rival clubs, check the 95 unattached specialists inside this database. A fresh save opens with immediate five-star and four-and-a-half-star quality available for zero transfer fee: Ulf Häfelinger, Holger Broich, Mário Monteiro, and Scott Piri cover Fitness at the ceiling, Pepe anchors Defending Tactical, Víctor Valdés and Adriano Bonaiuti lock down Goalkeeping, and Rodolfo Borrell stretches across both Possession and Attacking Technical.",
+            "Saving compensation early preserves transfer budget for players while upgrading training session quality from week one of pre-season. Always filter by your club's weakest category first and sort by wage band so smaller clubs avoid wasting time negotiating with Elite earners who will reject lower-tier reputation."
+          ]
+        },
+        {
+          heading: "Prioritizing Scarce Set Piece and Attacking Technical Specialists",
+          paragraphs: [
+            "Most saves quickly flood with defensive and fitness coaches, whereas elite Set Piece and Attacking Technical staff stay genuinely scarce across Football Manager 27. Club-contracted leaders such as Nicolas Jover and Aaron Danks sit at 4.5★ for Set Pieces, while free agents Daniele Baldini, Aaron Briggs, Rodrigo Caio, and Grant Leadbitter provide dependable 4.0★ value without buyout clauses.",
+            "Because Set Pieces relies heavily on Tactical Knowledge alongside Set Pieces coaching, verify whether your shortlisted candidate can lead Attacking or Defending slots as secondary cover too. A versatile 4.0★ Set Piece coach who double-covers Attacking Tactical often outperforms a pure specialist at Championship or mid-table European clubs."
+          ]
+        },
+        {
+          heading: "How Database Size and Licence Badges Affect Staff Search",
+          paragraphs: [
+            "Every profile in this 321-coach directory is verified against the FM27 Patch 27.1 database, yet individual names only appear in your save search when their nation or league tier is loaded. Using a Large custom database with major European and South American nations active ensures the widest pool of free agents and multi-role assistants.",
+            "For younger managers under 45 who still carry National A or Continental B licences, remember that displayed stars are only a Day-1 snapshot. Funding coaching badges over two seasons routinely lifts promising four-star hires into permanent four-and-a-half-star club pillars."
+          ]
+        }
+      ]}
       table={{
         caption: "FM27 Top Free-Agent & Club Specialists Across All 9 Training Categories",
         headers: ["FM27 Training Category", "Top Free-Agent Targets (€0 Compensation)", "Top Club-Contracted Specialists"],

@@ -89,6 +89,29 @@ export default function HomePage() {
     <Fm27SeoGuide
       faqGroupId="home-calc"
       heading="FM27 Coach Star Ratings & Common Questions"
+      sections={[
+        {
+          heading: "Why Word-Band Profiles Hide True Coaching Quality",
+          paragraphs: [
+            "On modern Football Manager 27 and FM26 staff screens, coaching abilities appear as eight qualitative word labels rather than bare numbers: Unsuited, Reasonable, Competent, Average, Good, Very Good, Outstanding, and Elite. When you are comparing two free-agent defenders or debating whether an existing assistant manager can drop into Possession Tactical, those broad labels blur together unless you view all nine training assignments side by side.",
+            "Every assignment evaluates its own combination of coaching craft and mental leadership. Defending Tactical, for example, asks a very different question from Attacking Technical or Set Pieces, while Goalkeeping and Fitness stay strictly specialist tracks. Entering the visible words from a coach profile lets you compare strengths immediately before committing club wage budget or signing-on fees."
+          ]
+        },
+        {
+          heading: "Reading a Defensive Specialist Across Nine Training Slots",
+          paragraphs: [
+            "Consider a retired centre-back applying for a first-team role with Outstanding Defending, Very Good Tactical, Competent Attacking, Average Technical, and strong mental traits across Authority, Determination, and Motivating. On paper, that profile looks modest inside a general staff search table. Evaluated across all nine assignments, the coach clears high stars in Defending Tactical while sitting noticeably lower in Attacking Technical and Set Pieces, where Tactical Knowledge plays a direct supporting role.",
+            "Checking the full nine-slot profile also prevents wasted contracts when a board limits your senior coaching allowance. Rather than hiring a second mediocre generalist, you can pair that defensive specialist with a complementary Attacking Technical coach and a single Set Pieces leader, raising ceiling quality on the training pitch without expanding payroll."
+          ]
+        },
+        {
+          heading: "Managing Training Workload and Word-Edge Rounding",
+          paragraphs: [
+            "When two coaches share similar word labels in-game, actual displayed stars can sit half a star apart because each word spans several underlying points. One coach near the bottom of Very Good and another near the top of Very Good both look identical on the profile card until you place them onto the pitch inside your active save.",
+            "Always check the Training screen after hiring to keep each category at Light workload. Even a five-star specialist delivers reduced session quality if left carrying three or four categories alone during a congested fixture week, whereas assigning spare general coaches as support staff preserves full ceiling output across your senior squad."
+          ]
+        }
+      ]}
       table={{
         caption: "9 FM27 & FM26 Training Assignments & Relevant Inputs",
         headers: ["Training Assignment", "Primary Coaching Skill", "Style / Knowledge Input", "Supporting Mental Inputs"],

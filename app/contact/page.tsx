@@ -33,12 +33,18 @@ export default function ContactPage() {
 
         <h2>Get in touch</h2>
         <p>
-          FM Workbench is a small fan-made project. If you have found a bug,
-          noticed a result that looks wrong, or have a suggestion, you can reach
-          us by email:
+          FM Workbench is built and maintained independently by the{" "}
+          <strong>FM Workbench Team</strong>. If you have spotted a bug, found a rating
+          or player profile that looks out of date after a patch, or want to suggest an
+          FM27 tool improvement, reach us directly by email:
         </p>
         <p>
           <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+        </p>
+        <p>
+          We review incoming reports regularly as part of ongoing Patch 27.1 database
+          maintenance. You can read how we verify tools and update logs on our{" "}
+          <Link href="/about">About page</Link>.
         </p>
 
         <h2>Bug reports</h2>
@@ -57,6 +63,34 @@ export default function ContactPage() {
           squad size, or attributes sitting at the edge of their word band.
           See the <Link href="/methodology">Methodology page</Link> for more
           detail on known accuracy limits.
+        </p>
+
+        <h2>Patch 27.1 Database Corrections</h2>
+        <p>
+          Player contracts, club budgets, staff roles, and free-agent availability shift
+          after official Football Manager updates and transfers. When flagging an entry in
+          our coaches, legends, wonderkids, free-agent, or club save directories, please
+          mention the person or club name, the FM27 page URL, and what your active game
+          database displays (for example, club transfer fee, wage demand, or retirement
+          notice).
+        </p>
+
+        <h2>General &amp; Editorial Inquiries</h2>
+        <p>
+          Questions about calculator calibration, site policies, citation permissions for
+          content creators, or accessibility feedback are also welcome at{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Please review our{" "}
+          <Link href="/terms">Terms of Use</Link> and{" "}
+          <Link href="/privacy">Privacy Policy</Link> before emailing about reuse or
+          privacy topics.
+        </p>
+        <p>
+          If you are reporting a dual-phase role mismatch or an unexpected hidden
+          attribute range inside the Personality Decoder, attach the exact role name,
+          formation shape, Personality label, and Media Handling Style shown on the
+          player profile so the FM Workbench Team can reproduce it cleanly inside
+          Football Manager 27 Patch 27.1 and note any verified update on our{" "}
+          <Link href="/about">release log</Link>.
         </p>
 
         <h2>Disclaimer</h2>

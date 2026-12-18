@@ -79,7 +79,30 @@ export default function Fm27StaffOptimizerPage() {
   const seoFooter = (
     <Fm27SeoGuide
       faqGroupId="opt"
-      heading="Reference & Common Questions"
+      heading="Building an Optimal Nine-Slot Senior Coaching Team"
+      sections={[
+        {
+          heading: "One-to-One Lead Assignment Beats Redundant Generalists",
+          paragraphs: [
+            "Football Manager calculates each training category's star ceiling strictly from the single strongest coach assigned to it. Putting two average coaches on Attacking Tactical reduces their workload, but it never raises the session ceiling above the better coach's individual rating. In practice, your first priority at any club size is placing one dedicated specialist onto each of the nine senior categories.",
+            "Once all nine lead seats are filled, any remaining coaching slots granted by the board become workload-relief seats. Assign your assistant manager or extra general coaches to the heaviest tactical or physical categories so every star rating runs at Light workload during double-match weeks without forcing your top specialist to dilute focus."
+          ]
+        },
+        {
+          heading: "Balancing Six Outfield Slots Against Specialist Contracts",
+          paragraphs: [
+            "Suppose a mid-table club has room for nine senior coaches alongside an assistant manager, and your existing backroom already includes a dedicated Goalkeeping coach and a Fitness coach. Because specialist Goalkeeping, Fitness, and Set Piece contracts restrict which categories those staff can lead, locking their assignments first reveals where real gaps remain inside the six outfield Attacking, Defending, and Possession slots.",
+            "Running the optimizer after pasting your current staff table highlights immediate swaps. A coach stuck on Possession Technical may actually be half a star stronger on Defending Tactical, freeing you to spend your single open vacancy on a free-agent Attacking Technical specialist rather than replacing two staff members at once."
+          ]
+        },
+        {
+          heading: "Separating First-Team Eligibility From Youth and Scouting Staff",
+          paragraphs: [
+            "A common mistake when exporting a raw FM27 staff screen is accidentally including U21 managers, U19 coaches, Heads of Youth Development, Scouts, Analysts, or Physiotherapists in your senior planning sheet. Those roles cannot lead first-team training sessions inside the game, so mixing them into a manual spreadsheet creates invalid recommendations you cannot execute on the Training screen.",
+            "By filtering non-eligible roles out automatically and keeping your imported squad saved locally in browser storage, you can test free-agent upgrades alongside existing staff as you negotiate new contracts across pre-season and mid-season windows."
+          ]
+        }
+      ]}
       table={{
         caption: "All 9 FM27 Senior Training Categories & Eligible Contracts",
         headers: ["Training Category", "Eligible Contract Types", "Primary Coaching Attributes"],

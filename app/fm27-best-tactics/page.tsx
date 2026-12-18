@@ -88,6 +88,29 @@ export default function Fm27BestTacticsPage() {
     <Fm27SeoGuide
       faqGroupId="best-tactics"
       heading="FM27 Dual-Phase Tactical Archetypes & Shape Pairs"
+      sections={[
+        {
+          heading: "Designing Rest Defence Through Paired Formation Shapes",
+          paragraphs: [
+            "In Football Manager 27 (27.1), a formation is no longer a single static diagram tweaked with Defend, Support, and Attack duties. Every tactic runs two synchronized phases: an In-Possession shape defining passing lanes, width, and box occupation with the ball, and an Out-of-Possession shape governing pressing triggers, screening layers, and counter-attacking outlets the moment possession flips.",
+            "Strong systems protect against direct counters before attacking moves finish. Pairing a 4-2-3-1 DM Wide attack with an Inside Full-Back tucking beside two centre-backs establishes a secure 3-2 rest-defence base behind a five-man frontline, then snaps cleanly into a compact 4-4-1-1 double-DM block whenever the opponent clears long."
+          ]
+        },
+        {
+          heading: "Translating Familiar FM24 Roles Into Verified FM27 Equivalents",
+          paragraphs: [
+            "Managers upgrading from FM24 often stall inside the tactics screen searching for legacy labels that changed names or split across phases. Mezzala maps to Channel Midfielder in possession paired with Pressing CM out of possession; Segundo Volante translates to a Box-to-Box Midfielder paired with Pressing DM inside a two-DM base; and Inverted Full-Back is now Inside Full-Back on the ball before defending wide out of possession.",
+            "Remember that FM27 strictly locks several roles behind formation counts. You will not see Wide Centre-Back or Overlapping Centre-Back unless playing a back three, Box-to-Box Midfielder requires two defensive midfielders, and Splitting Outlet Centre-Forward unlocks strictly inside two-striker frontlines."
+          ]
+        },
+        {
+          heading: "Adapting High-Press Systems for Underdogs and Mobile Saves",
+          paragraphs: [
+            "An aggressive 4-2-4 Gegenpress thrives when your squad dominates Acceleration, Stamina, and Work Rate across the front line, yet it drains newly promoted or semi-professional squads quickly over winter fixtures. Dropping into a compact 4-4-2 Mid Block or 4-5-1 Away Low Block pairs direct passing into space with outlet forwards who punish high defensive lines without burning squad condition.",
+            "If you play FM27 Mobile, borrow the In-Possession base shape, Mentality, and core Passing/Pressing instruction tiles from each blueprint directly inside Mobile's classic single-phase screen while reserving dual-phase Out-of-Possession pairs for PC, Console, and Touch."
+          ]
+        }
+      ]}
       table={{
         caption: "FM27 Tactical Blueprints: In-Possession vs Out-of-Possession Shapes",
         headers: ["Tactic Blueprint", "IP -> OOP Shape Pair", "Core Match-Engine Focus"],

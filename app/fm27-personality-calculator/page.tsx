@@ -80,7 +80,30 @@ export default function Fm27PersonalityPage() {
   const seoFooter = (
     <Fm27SeoGuide
       faqGroupId="pers"
-      heading="Reference & Common Questions"
+      heading="Solving Hidden Mental Attributes From Visible Clues"
+      sections={[
+        {
+          heading: "Why Professionalism Governs Long-Term Player Growth",
+          paragraphs: [
+            "Current and Potential Ability ceilings set how good a wonderkid could become, but hidden Professionalism largely decides whether that player actually reaches the ceiling. Two 17-year-olds with identical visible Determination and identical star potential can finish their mid-twenties 25 Current Ability points apart simply because one trains relentlessly at high Professionalism while the other stagnates.",
+            "Visible personality labels alone leave wide uncertainty. Broad tags such as Balanced or Fairly Determined mask huge swings in Ambition, Pressure, Temperament, and Loyalty, which is why serious squad builders read Personality alongside Media Handling Style before approving a seven-figure transfer or awarding a five-year contract."
+          ]
+        },
+        {
+          heading: "Intersecting Fickle or Spirited Labels With Media Tags",
+          paragraphs: [
+            "Consider a South American regen labeled Fickle with Evasive media handling. Many managers skip the scouting report on sight, assuming Fickle means lazy attitude. In reality, Fickle proves high Ambition paired with low Loyalty — while Evasive guarantees hidden Professionalism sits at 15 or higher alongside controlled Controversy. That prospect trains like a model pro; you simply protect against release-clause poaching with a longer contract.",
+            "The same logic separates Spirited prospects into two very different tiers. A Spirited youngster with Outspoken media handling can carry volatile Controversy and erratic Pressure, whereas Spirited paired with Evasive confirms strong Professionalism and big-match composure worth fast-tracking into senior cup fixtures."
+          ]
+        },
+        {
+          heading: "Running Youth Intake Batches Before Offering Contracts",
+          paragraphs: [
+            "On Youth Intake Day, reviewing fifteen or twenty academy trialists one by one is slow when you only have budget to retain the strongest prospects. Pasting your intake view or importing an exported table lets you flag guaranteed Slack, Casual, or Unambitious profiles immediately while isolating Resolute, Model Citizen, Fairly Professional, and high-Professionalism Evasive players.",
+            "Once promoted, group your strongest prospects inside mentoring units led by senior first-team regulars holding Model Professional, Model Citizen, or Resolute personalities. Mentoring operates smoothly only when the mentor holds higher squad hierarchy and plays regularly alongside the youngsters."
+          ]
+        }
+      ]}
       table={{
         caption: "Common FM27 Wonderkid & Mentor Personalities (1–20 Bounds)",
         headers: ["Personality", "Hidden Professionalism", "Key Secondary Bound", "Mentoring / Scouting Note"],

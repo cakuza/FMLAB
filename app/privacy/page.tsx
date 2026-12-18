@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   }
 };
 
-const LAST_UPDATED = "17 December 2026";
+const LAST_UPDATED = "18 December 2026";
 
 export default function PrivacyPage() {
   return (
@@ -104,6 +104,16 @@ export default function PrivacyPage() {
           </a>
           .
         </p>
+        <h3>EEA, UK &amp; Switzerland Consent Management (CMP)</h3>
+        <p>
+          Before personalised or ad-funded third-party scripts are served to visitors in
+          the European Economic Area (EEA), the United Kingdom, or Switzerland, FM
+          Workbench intends to present a Google-certified Consent Management Platform
+          (CMP) aligned with the IAB Transparency and Consent Framework (TCF), offering
+          clear Consent, Manage Options, and Do Not Consent choices. Visitors may update
+          or withdraw ad-consent preferences at any time via that privacy link when
+          advertising is active.
+        </p>
 
         <h2>Cookies</h2>
         <p>
@@ -156,8 +166,9 @@ export default function PrivacyPage() {
 
         <h2>Contact</h2>
         <p>
-          For privacy questions or data inquiries, email us directly at{" "}
-          <a href="mailto:contact@fmworkbench.com">contact@fmworkbench.com</a> or see our{" "}
+          For privacy questions or data inquiries, email the FM Workbench Team directly
+          at <a href="mailto:contact@fmworkbench.com">contact@fmworkbench.com</a>, or
+          review our <Link href="/terms">Terms of Use</Link> and{" "}
           <Link href="/contact">Contact page</Link>.
         </p>
 
