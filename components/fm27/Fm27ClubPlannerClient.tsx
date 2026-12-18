@@ -11,6 +11,7 @@ import {
   type ClubStoryArchetype,
   FM27_SAVE_CLUBS,
   type Fm27SaveClubRecord,
+  localizeCurrencyText,
   STORY_ARCHETYPES
 } from "@/lib/fm27ClubPlannerData";
 import { stripAccents } from "@/lib/fm27StaffOptimizer";
@@ -50,11 +51,26 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
   const [hashReady, setHashReady] = useState<boolean>(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const blueprintRef = useRef<HTMLElement | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
   const showToast = (msg: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToastMsg(msg);
-    window.setTimeout(() => setToastMsg(null), 2200);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMsg(null);
+      toastTimerRef.current = null;
+    }, 2200);
   };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const syncPrefs = () => {
@@ -123,24 +139,6 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
     };
   }, [pathname]);
 
-  useEffect(() => {
-    if (!hashReady) return;
-    const params = new URLSearchParams();
-    if (selectedClubId && selectedClubId !== "cl_leicester") params.set("club", selectedClubId);
-    if (tier !== "all") params.set("tier", tier);
-    if (story !== "all") params.set("story", story);
-    if (country !== "ALL") params.set("country", country);
-    if (q.trim()) params.set("q", q.trim());
-    const qs = params.toString();
-    if (!qs && !window.location.hash) return;
-    try {
-      const basePath = window.location.pathname + window.location.search;
-      window.history.replaceState(null, "", qs ? `#${qs}` : basePath);
-    } catch {
-      // ignore sandbox history errors
-    }
-  }, [hashReady, selectedClubId, tier, story, country, q]);
-
   const sym = curr === "EUR" ? "€" : "£";
   const rate = curr === "EUR" ? 1.17 : 1;
 
@@ -158,22 +156,42 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
     return lo === hi ? `~${sym}${hi}M` : `${sym}${lo}M–${sym}${hi}M`;
   };
 
+  const matchesClubFilters = (
+    c: Fm27SaveClubRecord,
+    nextTier: "all" | ClubBudgetTierId,
+    nextStory: "all" | ClubStoryArchetype,
+    nextCountry: CountryFilterId,
+    nextQ: string
+  ) => {
+    if (nextTier !== "all" && c.tier !== nextTier) return false;
+    if (nextStory !== "all" && c.story !== nextStory) return false;
+    if (nextCountry === "ENG_WAL" && c.natCode !== "ENG" && c.natCode !== "WAL") return false;
+    else if (nextCountry === "OTHER_EU_SA" && !["NED", "DEN", "BRA"].includes(c.natCode)) return false;
+    else if (nextCountry !== "ALL" && nextCountry !== "ENG_WAL" && nextCountry !== "OTHER_EU_SA" && c.country !== nextCountry) {
+      return false;
+    }
+    const nq = stripAccents(nextQ);
+    if (nq) {
+      const hay = stripAccents(`${c.name} ${c.clubAlias || ""} ${c.league} ${c.country} ${c.storyTag} ${c.whyManage}`);
+      if (!hay.includes(nq)) return false;
+    }
+    return true;
+  };
+
+  const applyFilterUpdate = (
+    nextTier: "all" | ClubBudgetTierId,
+    nextStory: "all" | ClubStoryArchetype,
+    nextCountry: CountryFilterId,
+    nextQ: string
+  ) => {
+    const nextList = FM27_SAVE_CLUBS.filter((c) => matchesClubFilters(c, nextTier, nextStory, nextCountry, nextQ));
+    if (nextList.length > 0 && !nextList.some((c) => c.id === selectedClubId)) {
+      setSelectedClubId(nextList[0].id);
+    }
+  };
+
   const filteredClubs = useMemo(() => {
-    const nq = stripAccents(q);
-    return FM27_SAVE_CLUBS.filter((c) => {
-      if (tier !== "all" && c.tier !== tier) return false;
-      if (story !== "all" && c.story !== story) return false;
-      if (country === "ENG_WAL" && c.natCode !== "ENG" && c.natCode !== "WAL") return false;
-      else if (country === "OTHER_EU_SA" && !["NED", "DEN", "BRA"].includes(c.natCode)) return false;
-      else if (country !== "ALL" && country !== "ENG_WAL" && country !== "OTHER_EU_SA" && c.country !== country) {
-        return false;
-      }
-      if (nq) {
-        const hay = stripAccents(`${c.name} ${c.clubAlias || ""} ${c.league} ${c.country} ${c.storyTag} ${c.whyManage}`);
-        if (!hay.includes(nq)) return false;
-      }
-      return true;
-    }).sort((a, b) => {
+    return FM27_SAVE_CLUBS.filter((c) => matchesClubFilters(c, tier, story, country, q)).sort((a, b) => {
       if (sortBy === "budget_desc") return b.budgetM - a.budgetM || a.tierLevel - b.tierLevel;
       if (sortBy === "budget_asc") return a.budgetM - b.budgetM || b.tierLevel - a.tierLevel;
       if (sortBy === "tier_desc") return b.tierLevel - a.tierLevel || a.budgetM - b.budgetM;
@@ -187,6 +205,24 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
     if (filteredClubs.length > 0) return filteredClubs[0];
     return null;
   }, [filteredClubs, selectedClubId]);
+
+  useEffect(() => {
+    if (!hashReady) return;
+    const params = new URLSearchParams();
+    if (activeClub && activeClub.id !== "cl_leicester") params.set("club", activeClub.id);
+    if (tier !== "all") params.set("tier", tier);
+    if (story !== "all") params.set("story", story);
+    if (country !== "ALL") params.set("country", country);
+    if (q.trim()) params.set("q", q.trim());
+    const qs = params.toString();
+    if (!qs && !window.location.hash) return;
+    try {
+      const basePath = window.location.pathname + window.location.search;
+      window.history.replaceState(null, "", qs ? `#${qs}` : basePath);
+    } catch {
+      // ignore sandbox history errors
+    }
+  }, [hashReady, activeClub, tier, story, country, q]);
 
   const blueprint = useMemo(
     () => buildClubSaveRecommendations(activeClub, tier === "all" ? "second_tier_climb" : tier),
@@ -235,6 +271,7 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
           <div className="iw-soft-seg" role="group" aria-label="Currency">
             <button
               type="button"
+              aria-pressed={curr === "GBP"}
               className={curr === "GBP" ? "is-active" : ""}
               onClick={() => {
                 setCurr("GBP");
@@ -245,6 +282,7 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
             </button>
             <button
               type="button"
+              aria-pressed={curr === "EUR"}
               className={curr === "EUR" ? "is-active" : ""}
               onClick={() => {
                 setCurr("EUR");
@@ -258,6 +296,7 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
           <div className="iw-soft-seg" role="group" aria-label="Theme">
             <button
               type="button"
+              aria-pressed={theme === "dark"}
               className={theme === "dark" ? "is-active" : ""}
               onClick={() => {
                 setTheme("dark");
@@ -268,6 +307,7 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
             </button>
             <button
               type="button"
+              aria-pressed={theme === "light"}
               className={theme === "light" ? "is-active" : ""}
               onClick={() => {
                 setTheme("light");
@@ -295,7 +335,10 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
             type="button"
             aria-pressed={tier === "all"}
             className={`iw-zone-tile ${tier === "all" ? "is-active" : ""}`}
-            onClick={() => setTier("all")}
+            onClick={() => {
+              setTier("all");
+              applyFilterUpdate("all", story, country, q);
+            }}
           >
             <div className="iw-zone-top">
               <span className="iw-zone-name">All {FM27_SAVE_CLUBS.length} Clubs</span>
@@ -312,14 +355,17 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
                 type="button"
                 aria-pressed={tier === pb.id}
                 className={`iw-zone-tile ${tier === pb.id ? "is-active" : ""}`}
-                onClick={() => setTier(pb.id)}
+                onClick={() => {
+                  setTier(pb.id);
+                  applyFilterUpdate(pb.id, story, country, q);
+                }}
               >
                 <div className="iw-zone-top">
                   <span className="iw-zone-name">{pb.shortName}</span>
                   <span className="iw-zone-cnt tabular">{cnt}</span>
                 </div>
                 <div className="iw-zone-sub">
-                  {curr === "EUR" ? pb.budgetBandLabel.replaceAll("£", "€") : pb.budgetBandLabel}
+                  {localizeCurrencyText(pb.budgetBandLabel, curr)}
                 </div>
               </button>
             );
@@ -339,8 +385,12 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
               <button
                 key={st.id}
                 type="button"
+                aria-pressed={story === st.id}
                 className={`iw-chip ${story === st.id ? "is-active" : ""}`}
-                onClick={() => setStory(st.id)}
+                onClick={() => {
+                  setStory(st.id);
+                  applyFilterUpdate(tier, st.id, country, q);
+                }}
               >
                 <span>
                   {st.label} ({cnt})
@@ -353,7 +403,11 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
         <div className="iw-search-sort">
           <select
             value={country}
-            onChange={(e) => setCountry(e.target.value as CountryFilterId)}
+            onChange={(e) => {
+              const nextCountry = e.target.value as CountryFilterId;
+              setCountry(nextCountry);
+              applyFilterUpdate(tier, story, nextCountry, q);
+            }}
             aria-label="Filter by country"
             className="iw-sort-pill"
           >
@@ -372,7 +426,7 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
           >
             <option value="featured">Featured Storylines</option>
             <option value="budget_desc">Highest Budget</option>
-            <option value="budget_asc">Lowest Budget (£0 First)</option>
+            <option value="budget_asc">{`Lowest Budget (${sym}0 First)`}</option>
             <option value="tier_desc">Lower Divisions First</option>
           </select>
 
@@ -424,7 +478,7 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
               )}
               {activeClub && (
                 <span className="iw-pers-tag" style={{ color: "var(--accent-ink)", borderColor: "var(--accent-line)" }}>
-                  {activeClub.storyTag}
+                  {localizeCurrencyText(activeClub.storyTag, curr)}
                 </span>
               )}
               {activeClub && !activeClub.playableOutOfBox && activeClub.customDbNote && (
@@ -436,7 +490,7 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
             <div style={{ fontSize: 12.5, color: "var(--ink-3)", marginTop: 4 }}>
               {activeClub
                 ? `${activeClub.league} (${activeClub.country}) · ${blueprint.playbook.name}`
-                : `${blueprint.playbook.budgetBandLabel} · Generic tier strategy blueprint`}
+                : `${localizeCurrencyText(blueprint.playbook.budgetBandLabel, curr)} · Generic tier strategy blueprint`}
             </div>
           </div>
 
@@ -471,16 +525,16 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
           <div style={{ marginTop: 10, fontSize: 13, color: "var(--ink-2)", lineHeight: 1.55 }}>
             <p style={{ margin: "0 0 6px" }}>
               <strong style={{ color: "var(--ink-1)" }}>Why manage {activeClub.name}:</strong>{" "}
-              {activeClub.whyManage}
+              {localizeCurrencyText(activeClub.whyManage, curr)}
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 18px", fontSize: 12.5 }}>
               <span>
                 <strong style={{ color: "var(--accent-ink)" }}>3-Year Goal:</strong>{" "}
-                {activeClub.threeYearGoal}
+                {localizeCurrencyText(activeClub.threeYearGoal, curr)}
               </span>
               <span>
                 <strong style={{ color: "var(--gold-ink)" }}>Day-1 Focus:</strong>{" "}
-                {activeClub.day1Priority}
+                {localizeCurrencyText(activeClub.day1Priority, curr)}
               </span>
             </div>
           </div>
@@ -509,7 +563,7 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
             </div>
             <ol style={{ margin: 0, paddingLeft: 17, fontSize: 12, color: "var(--ink-2)", lineHeight: 1.5, display: "flex", flexDirection: "column", gap: 5 }}>
               {blueprint.playbook.day1Checklist.map((step, idx) => (
-                <li key={idx}>{step}</li>
+                <li key={idx}>{localizeCurrencyText(step, curr)}</li>
               ))}
             </ol>
           </div>
@@ -627,7 +681,7 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
 
             <div>
               <div style={{ fontSize: 11, color: "var(--ink-3)", fontWeight: 600, marginBottom: 4 }}>
-                Free-Agent Coaches (£0 Comp)
+                {`Free-Agent Coaches (${sym}0 Comp)`}
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
                 {blueprint.freeCoachTargets.map((fc) => (
@@ -709,7 +763,7 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
               {blueprint.tactical.rolePairs.map((rp) => (
                 <Link
                   key={`${rp.label}-${rp.ipRole.id}`}
-                  href={`/fm27-role-calculator#pos=${rp.pos}&role=${rp.ipRole.id}&phase=ip`}
+                  href={`/fm27-role-calculator#pos=${rp.pos}&role=${rp.ipRole.id}&phase=ip&template=1`}
                   className="iw-role-pill"
                   style={{ textDecoration: "none", justifyContent: "space-between" }}
                 >
@@ -788,13 +842,13 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
                       </div>
                     </td>
                     <td>
-                      <span className="iw-role-pill">{c.storyTag}</span>
+                      <span className="iw-role-pill">{localizeCurrencyText(c.storyTag, curr)}</span>
                     </td>
                     <td className="tabular" style={{ textAlign: "right", fontWeight: 700, color: c.budgetM >= 20 ? "var(--accent-ink)" : "var(--ink-1)", whiteSpace: "nowrap" }}>
                       {fmtBudget(c.budgetM)}
                     </td>
                     <td className="iw-col-club" style={{ fontSize: 12, color: "var(--ink-2)" }}>
-                      {c.threeYearGoal}
+                      {localizeCurrencyText(c.threeYearGoal, curr)}
                     </td>
                     <td className="iw-col-act" style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                       <button

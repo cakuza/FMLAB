@@ -6,7 +6,7 @@ import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Best Tactics, Formations & Dual-Phase Roles (27.1)";
 const pageDescription =
-  "Interactive Football Manager 27 tactics board: 8 tested In-Possession & Out-of-Possession formation pairs (4-2-3-1, 4-2-4, 4-3-3, 3-4-2-1, 4-4-2), exact team instruction tiles & FM24->FM27 role converter.";
+  "Interactive Football Manager 27 tactics board: 8 dual-phase In-Possession & Out-of-Possession formation pairs (4-2-3-1, 4-2-4, 4-3-3, 3-4-2-1, 4-4-2, 5-1-2-2), exact team instruction tiles & FM24->FM27 role converter.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
@@ -70,7 +70,6 @@ const structuredData = [
     description: pageDescription,
     url: `${siteUrl}/fm27-best-tactics`,
     isAccessibleForFree: true,
-    license: "https://creativecommons.org/licenses/by-nc/4.0/",
     creator: { "@type": "Organization", name: siteName, url: siteUrl }
   },
   {
@@ -93,11 +92,14 @@ export default function Fm27BestTacticsPage() {
         caption: "FM27 Tactical Blueprints: In-Possession vs Out-of-Possession Shapes",
         headers: ["Tactic Blueprint", "IP -> OOP Shape Pair", "Core Match-Engine Focus"],
         rows: [
-          ["Asymmetric 3-2-5 Gegenpress", "4-2-3-1 DM Wide -> 4-4-1-1 2 DM", "Inside Full-Back + AWB rest defence & high counter-press"],
-          ["Front-Four Pin Overload", "4-2-4 DM Wide -> 4-2-2-2 DM Wide", "Pins back 4 while IWB stabilizes 2-DM central pivot"],
-          ["3-2-5 Control Possession", "4-3-3 DM Wide -> 4-1-4-1 DM", "Lone DLP + half-space #8s breaking stubborn low blocks"],
-          ["Back-Three Box Midfield", "3-4-2-1 DM AM -> 5-2-2-1 DM WB", "2 DMs + 2 AMCs box overload with Wide CB recovery"],
-          ["Compact 4-4-2 Direct Counter", "4-4-2 -> 4-4-2 Mid Block", "Target Forward knockdowns + Channel Forward counter sprints"]
+          ["4-2-3-1 Asymmetric Gegenpress (3-2-5 Build-Up)", "4-2-3-1 DM Wide -> 4-4-1-1 2 DM", "Inside Full-Back + AWB rest defence & high counter-press"],
+          ["4-2-4 Front-Four Pin & Speed Press", "4-2-4 DM Wide -> 4-2-2-2 DM Wide", "Pins back 4 while Inside Wing-Back stabilizes 2-DM central pivot"],
+          ["4-3-3 Control Possession (3-2-5 Build-Up)", "4-3-3 DM Wide -> 4-1-4-1 DM", "Lone DLP + half-space #8s breaking stubborn low blocks"],
+          ["3-4-2-1 Back-Three Box-Midfield Overload", "3-4-2-1 DM AM -> 5-2-2-1 DM WB", "2 DMs + 2 AMCs box overload with Wide CB recovery"],
+          ["4-4-2 Narrow Diamond Half-Back Overload", "4-4-2 Diamond Narrow -> 4-1-3-2 DM", "Dropping Half-Back splits CBs so both Wing-Backs provide width"],
+          ["4-4-2 Compact Direct Underdog Counter", "4-4-2 -> 4-4-2 Mid Block", "Target Forward knockdowns + Channel Forward counter sprints"],
+          ["5-1-2-2 (3-5-2) Wing-Play & Target Pair", "5-1-2-2 DM WB -> 5-3-2 Mid Block", "Overlapping CB + Wing-Backs delivering early crosses to twin strikers"],
+          ["4-3-3 / 4-5-1 Away Low-Block Counter", "4-3-3 DM Wide -> 4-5-1 Low Block", "Dropping DM shields the box while Wide Outlet Winger springs counters"]
         ]
       }}
       faqs={FAQS}

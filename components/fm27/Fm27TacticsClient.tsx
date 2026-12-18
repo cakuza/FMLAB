@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRightLeft, Copy, Layers, Shield, Sparkles } from "lucide-react";
@@ -13,6 +13,7 @@ import {
   type Fm27TacticBlueprint,
   formatTacticClipboardSummary,
   resolveTacticRole,
+  shortRoleLabel,
   TACTIC_ARCHETYPES,
   type TacticArchetypeId
 } from "@/lib/fm27TacticsData";
@@ -33,16 +34,32 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
   const [view, setView] = useState<"board" | "converter">("board");
   const [archetype, setArchetype] = useState<"all" | TacticArchetypeId>("all");
   const [tacticId, setTacticId] = useState<string>("tac_4231_gegenpress");
-  const [phaseView, setPhaseView] = useState<"ip" | "oop" | "both">("both");
-  const [selectedSlotIdx, setSelectedSlotIdx] = useState<number>(10);
+  const [phaseView, setPhaseView] = useState<"ip" | "oop" | "both">("ip");
+  const [selectedSlotCode, setSelectedSlotCode] = useState<string>("STC");
   const [convQuery, setConvQuery] = useState<string>("");
   const [hashReady, setHashReady] = useState<boolean>(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const inspectorRef = useRef<HTMLDivElement | null>(null);
 
   const showToast = (msg: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToastMsg(msg);
-    window.setTimeout(() => setToastMsg(null), 2200);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMsg(null);
+      toastTimerRef.current = null;
+    }, 2200);
   };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const syncPrefs = () => {
@@ -106,23 +123,6 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
     };
   }, [pathname]);
 
-  useEffect(() => {
-    if (!hashReady) return;
-    const params = new URLSearchParams();
-    if (view !== "board") params.set("view", view);
-    if (tacticId !== "tac_4231_gegenpress") params.set("tactic", tacticId);
-    if (phaseView !== "both") params.set("phase", phaseView);
-    if (convQuery.trim()) params.set("q", convQuery.trim());
-    const qs = params.toString();
-    if (!qs && !window.location.hash) return;
-    try {
-      const basePath = window.location.pathname + window.location.search;
-      window.history.replaceState(null, "", qs ? `#${qs}` : basePath);
-    } catch {
-      // ignore sandbox history errors
-    }
-  }, [hashReady, view, tacticId, phaseView, convQuery]);
-
   const filteredTactics = useMemo(() => {
     if (archetype === "all") return FM27_TACTICS;
     return FM27_TACTICS.filter((t) => t.archetype === archetype);
@@ -136,13 +136,32 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
     );
   }, [filteredTactics, tacticId]);
 
-  const safeSlotIdx =
-    selectedSlotIdx >= 0 && selectedSlotIdx < activeTactic.slots.length
-      ? selectedSlotIdx
-      : 10;
-  const activeSlot = activeTactic.slots[safeSlotIdx];
+  useEffect(() => {
+    if (!hashReady) return;
+    const params = new URLSearchParams();
+    if (view !== "board") params.set("view", view);
+    if (view === "board" && activeTactic.id !== "tac_4231_gegenpress") {
+      params.set("tactic", activeTactic.id);
+    }
+    if (view === "board" && phaseView !== "ip") params.set("phase", phaseView);
+    if (view === "converter" && convQuery.trim()) params.set("q", convQuery.trim());
+    const qs = params.toString();
+    if (!qs && !window.location.hash) return;
+    try {
+      const basePath = window.location.pathname + window.location.search;
+      window.history.replaceState(null, "", qs ? `#${qs}` : basePath);
+    } catch {
+      // ignore sandbox history errors
+    }
+  }, [hashReady, view, activeTactic.id, phaseView, convQuery]);
+
+  const activeSlot =
+    activeTactic.slots.find((s) => s.slotCode === selectedSlotCode) ??
+    activeTactic.slots[activeTactic.slots.length - 1];
   const activeIpRole = resolveTacticRole(activeSlot.ipRoleId);
   const activeOopRole = resolveTacticRole(activeSlot.oopRoleId);
+  const fitTargetRole = phaseView === "oop" ? activeOopRole : activeIpRole;
+  const fitTargetPhase = phaseView === "oop" ? "oop" : "ip";
 
   const matchedClubs = activeTactic.recommendedClubIds
     .map((cid) => CLUB_BY_ID.get(cid))
@@ -167,7 +186,7 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
         <div className="iw-h1-wrap">
           <h1 className="iw-h1">FM27 Best Tactics &amp; Dual-Phase Formations</h1>
           <span className="iw-h1-sub">
-            8 verified In-Possession &amp; Out-of-Possession shape pairs · exact instruction tiles &amp; 16 FM24→FM27 role conversions
+            8 dual-phase In-Possession &amp; Out-of-Possession shape pairs · exact instruction tiles &amp; 16 FM24→FM27 role conversions
           </span>
         </div>
 
@@ -175,6 +194,7 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
           <div className="iw-soft-seg" role="group" aria-label="Tactics Tool Mode">
             <button
               type="button"
+              aria-pressed={view === "board"}
               className={view === "board" ? "is-active" : ""}
               onClick={() => setView("board")}
             >
@@ -182,6 +202,7 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
             </button>
             <button
               type="button"
+              aria-pressed={view === "converter"}
               className={view === "converter" ? "is-active" : ""}
               onClick={() => setView("converter")}
             >
@@ -192,6 +213,7 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
           <div className="iw-soft-seg" role="group" aria-label="Theme">
             <button
               type="button"
+              aria-pressed={theme === "dark"}
               className={theme === "dark" ? "is-active" : ""}
               onClick={() => {
                 setTheme("dark");
@@ -202,6 +224,7 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
             </button>
             <button
               type="button"
+              aria-pressed={theme === "light"}
               className={theme === "light" ? "is-active" : ""}
               onClick={() => {
                 setTheme("light");
@@ -215,11 +238,19 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
       </header>
 
       <Fm27QuickStart
-        steps={[
-          "Filter by tactical style or pick one of 8 dual-phase IP / OOP setups",
-          "Toggle In-Possession, Out-of-Possession, or Transition Shift arrows on the pitch",
-          "Click any starter to inspect exact 1–20 Key attributes or test in Role Fit"
-        ]}
+        steps={
+          view === "board"
+            ? [
+                "Filter by tactical style or pick one of 8 dual-phase IP / OOP setups",
+                "Switch between In Possession, Transition Shift arrows, and Out of Possession",
+                "Click any starter to inspect 1–20 Key attributes or open Player Role Fit"
+              ]
+            : [
+                "Search any legacy FM24 role (Mezzala, Segundo Volante, Carrilero, Anchor...)",
+                "See its exact FM27 In-Possession + Out-of-Possession dual-phase equivalent",
+                "Check shape-lock requirements (2 DMs / Back-3) or open 1–20 Role Fit"
+              ]
+        }
       />
 
       {view === "board" ? (
@@ -238,7 +269,16 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
                     type="button"
                     aria-pressed={archetype === a.id}
                     className={`iw-zone-tile ${archetype === a.id ? "is-active" : ""}`}
-                    onClick={() => setArchetype(a.id)}
+                    onClick={() => {
+                      setArchetype(a.id);
+                      if (
+                        a.id !== "all" &&
+                        !FM27_TACTICS.some((t) => t.archetype === a.id && t.id === tacticId)
+                      ) {
+                        const firstMatch = FM27_TACTICS.find((t) => t.archetype === a.id);
+                        if (firstMatch) setTacticId(firstMatch.id);
+                      }
+                    }}
                   >
                     <div className="iw-zone-top">
                       <span className="iw-zone-name">{a.shortName}</span>
@@ -260,6 +300,7 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
                   <button
                     key={t.id}
                     type="button"
+                    aria-pressed={isSel}
                     className={`iw-chip ${isSel ? "is-active" : ""}`}
                     onClick={() => setTacticId(t.id)}
                   >
@@ -328,21 +369,27 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
               <div className="iw-soft-seg" role="group" aria-label="Pitch phase view">
                 <button
                   type="button"
+                  aria-pressed={phaseView === "ip"}
                   className={phaseView === "ip" ? "is-active" : ""}
+                  style={{ minHeight: 34 }}
                   onClick={() => setPhaseView("ip")}
                 >
                   In Possession
                 </button>
                 <button
                   type="button"
+                  aria-pressed={phaseView === "both"}
                   className={phaseView === "both" ? "is-active" : ""}
+                  style={{ minHeight: 34 }}
                   onClick={() => setPhaseView("both")}
                 >
                   Transition Shift
                 </button>
                 <button
                   type="button"
+                  aria-pressed={phaseView === "oop"}
                   className={phaseView === "oop" ? "is-active" : ""}
+                  style={{ minHeight: 34 }}
                   onClick={() => setPhaseView("oop")}
                 >
                   Out of Possession
@@ -411,13 +458,12 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
               </div>
 
               <div
-                role="img"
+                role="group"
                 aria-label={`${activeTactic.name} tactical pitch showing 11 players`}
                 style={{
                   position: "relative",
                   width: "100%",
                   aspectRatio: "4 / 5",
-                  minHeight: 370,
                   borderRadius: 12,
                   overflow: "hidden",
                   background:
@@ -427,10 +473,9 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
                   border: "1px solid var(--accent-line)"
                 }}
               >
-                {/* SVG Pitch Markings + Transition Vectors */}
+                {/* SVG Pitch Markings + Transition Vectors (strict 4:5 aspect matching container) */}
                 <svg
-                  viewBox="0 0 100 100"
-                  preserveAspectRatio="none"
+                  viewBox="0 0 100 125"
                   style={{
                     position: "absolute",
                     inset: 0,
@@ -460,25 +505,25 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
                     strokeWidth="0.45"
                     fill="none"
                   >
-                    <rect x="4" y="4" width="92" height="92" rx="1.5" />
-                    <line x1="4" y1="50" x2="96" y2="50" />
-                    <circle cx="50" cy="50" r="10.5" />
-                    <rect x="26" y="4" width="48" height="14" />
-                    <rect x="37" y="4" width="26" height="5.5" />
-                    <rect x="26" y="82" width="48" height="14" />
-                    <rect x="37" y="90.5" width="26" height="5.5" />
+                    <rect x="4" y="5" width="92" height="115" rx="1.8" />
+                    <line x1="4" y1="62.5" x2="96" y2="62.5" />
+                    <circle cx="50" cy="62.5" r="11.5" />
+                    <rect x="26" y="5" width="48" height="17.5" />
+                    <rect x="37" y="5" width="26" height="6.8" />
+                    <rect x="26" y="102.5" width="48" height="17.5" />
+                    <rect x="37" y="113.2" width="26" height="6.8" />
                   </g>
 
                   {phaseView === "both" &&
                     activeTactic.slots.map((s) => {
-                      const dist = Math.hypot(s.oopX - s.ipX, s.oopY - s.ipY);
+                      const dist = Math.hypot(s.oopX - s.ipX, (s.oopY - s.ipY) * 1.25);
                       if (dist < 2.2) return null;
                       return (
                         <g key={`vec-${s.slotCode}`}>
                           <circle
                             cx={s.oopX}
-                            cy={s.oopY}
-                            r="2.2"
+                            cy={s.oopY * 1.25}
+                            r="2.5"
                             fill="none"
                             stroke={theme === "dark" ? "rgba(125,211,252,0.75)" : "#0284c7"}
                             strokeWidth="0.6"
@@ -486,9 +531,9 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
                           />
                           <line
                             x1={s.ipX}
-                            y1={s.ipY}
+                            y1={s.ipY * 1.25}
                             x2={s.oopX}
-                            y2={s.oopY}
+                            y2={s.oopY * 1.25}
                             stroke={theme === "dark" ? "rgba(125,211,252,0.72)" : "#0284c7"}
                             strokeWidth="0.55"
                             strokeDasharray="1.6 1.2"
@@ -500,19 +545,24 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
                 </svg>
 
                 {/* 11 Interactive Player Nodes */}
-                {activeTactic.slots.map((s, idx) => {
+                {activeTactic.slots.map((s) => {
                   const ipRole = resolveTacticRole(s.ipRoleId);
                   const oopRole = resolveTacticRole(s.oopRoleId);
-                  const isSel = idx === safeSlotIdx;
+                  const isSel = s.slotCode === activeSlot.slotCode;
                   const px = phaseView === "oop" ? s.oopX : s.ipX;
                   const py = phaseView === "oop" ? s.oopY : s.ipY;
-                  const activeRoleName = phaseView === "oop" ? oopRole.name : ipRole.name;
+                  const activeRoleCompact = shortRoleLabel(phaseView === "oop" ? oopRole : ipRole);
 
                   return (
                     <button
                       key={s.slotCode}
                       type="button"
-                      onClick={() => setSelectedSlotIdx(idx)}
+                      onClick={() => {
+                        setSelectedSlotCode(s.slotCode);
+                        if (typeof window !== "undefined" && window.innerWidth < 768) {
+                          inspectorRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                        }
+                      }}
                       aria-pressed={isSel}
                       title={`${s.slotCode}: IP ${ipRole.name} / OOP ${oopRole.name}`}
                       style={{
@@ -570,19 +620,16 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
                           fontSize: 9.5,
                           fontWeight: 600,
                           lineHeight: 1.15,
-                          maxWidth: 88,
-                          padding: "1px 4px",
+                          padding: "1px 5px",
                           borderRadius: 4,
                           textAlign: "center",
                           whiteSpace: "nowrap",
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
                           color: theme === "dark" ? "#e2e8f0" : "#0f172a",
                           background:
-                            theme === "dark" ? "rgba(10, 14, 18, 0.72)" : "rgba(255, 255, 255, 0.85)"
+                            theme === "dark" ? "rgba(10, 14, 18, 0.76)" : "rgba(255, 255, 255, 0.88)"
                         }}
                       >
-                        {activeRoleName}
+                        {activeRoleCompact}
                       </span>
                     </button>
                   );
@@ -591,7 +638,7 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
             </div>
 
             {/* Right: Selected Starter Dual-Phase Inspector + Demands */}
-            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <div ref={inspectorRef} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <div
                 style={{
                   padding: "14px 16px",
@@ -626,11 +673,11 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
                     )}
                   </div>
                   <Link
-                    href={`/fm27-role-calculator#pos=${activeSlot.pos}&role=${activeIpRole.id}&phase=ip`}
+                    href={`/fm27-role-calculator#pos=${activeSlot.pos}&role=${fitTargetRole.id}&phase=${fitTargetPhase}&template=1`}
                     className="iw-chip is-active"
                     style={{ textDecoration: "none", minHeight: "1.7rem", fontSize: 12 }}
                   >
-                    <span>Test Role Fit →</span>
+                    <span>Test {fitTargetPhase.toUpperCase()} Fit →</span>
                   </Link>
                 </div>
 
@@ -692,7 +739,7 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
                     </div>
                     <div style={{ marginTop: 8 }}>
                       <Link
-                        href={`/fm27-role-calculator#pos=${activeSlot.pos}&role=${activeOopRole.id}&phase=oop`}
+                        href={`/fm27-role-calculator#pos=${activeSlot.pos}&role=${activeOopRole.id}&phase=oop&template=1`}
                         style={{ fontSize: 11.5, color: "var(--info-ink)", textDecoration: "none", fontWeight: 600 }}
                       >
                         Check OOP Key Fit in Calculator →
@@ -833,14 +880,14 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
                 </tr>
               </thead>
               <tbody>
-                {activeTactic.slots.map((s, idx) => {
+                {activeTactic.slots.map((s) => {
                   const ip = resolveTacticRole(s.ipRoleId);
                   const oop = resolveTacticRole(s.oopRoleId);
-                  const isSel = idx === safeSlotIdx;
+                  const isSel = s.slotCode === activeSlot.slotCode;
                   return (
                     <tr
                       key={s.slotCode}
-                      onClick={() => setSelectedSlotIdx(idx)}
+                      onClick={() => setSelectedSlotCode(s.slotCode)}
                       style={{
                         cursor: "pointer",
                         background: isSel ? "var(--accent-soft)" : undefined
@@ -862,7 +909,7 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
                       </td>
                       <td className="iw-col-act" style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                         <Link
-                          href={`/fm27-role-calculator#pos=${s.pos}&role=${ip.id}&phase=ip`}
+                          href={`/fm27-role-calculator#pos=${s.pos}&role=${ip.id}&phase=ip&template=1`}
                           onClick={(e) => e.stopPropagation()}
                           className="iw-chip"
                           style={{ textDecoration: "none" }}
@@ -958,7 +1005,7 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
                         </td>
                         <td className="iw-col-act" style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                           <Link
-                            href={`/fm27-role-calculator#pos=${m.pos}&role=${ip.id}&phase=ip`}
+                            href={`/fm27-role-calculator#pos=${m.pos}&role=${ip.id}&phase=ip&template=1`}
                             className="iw-chip"
                             style={{ textDecoration: "none" }}
                           >

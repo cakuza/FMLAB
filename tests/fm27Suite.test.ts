@@ -50,12 +50,13 @@ import {
   FM27_FREE_AGENTS,
   FM27_WONDERKIDS
 } from "@/lib/fm27RecruitmentData";
-import { buildClubSaveRecommendations, FM27_SAVE_CLUBS } from "@/lib/fm27ClubPlannerData";
+import { buildClubSaveRecommendations, FM27_SAVE_CLUBS, localizeCurrencyText } from "@/lib/fm27ClubPlannerData";
 import {
   FM27_LEGACY_ROLE_MAP,
   FM27_TACTICS,
   formatTacticClipboardSummary,
-  resolveTacticRole
+  resolveTacticRole,
+  shortRoleLabel
 } from "@/lib/fm27TacticsData";
 import {
   classifyCommandPaletteHref,
@@ -938,5 +939,74 @@ describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Te
     expect(tacticsRouteSrc).toContain('"@type": "BreadcrumbList"');
     expect(tacticsRouteSrc).toContain("buildFaqJsonLd");
     expect(tacticsRouteSrc).not.toContain("noindex");
+  });
+
+  it("Phase 14: Remediated pitch label lengths, non-colliding IP/OOP spacing, instruction truth, EUR prose localization & role deep-link fixes hold", () => {
+    for (const role of FM27_DUAL_ROLES) {
+      const compact = shortRoleLabel(role);
+      expect(compact.length, `${role.name} -> "${compact}" exceeds 14 chars`).toBeLessThanOrEqual(14);
+      expect(compact).not.toContain("…");
+    }
+
+    for (const tac of FM27_TACTICS) {
+      for (let i = 0; i < tac.slots.length; i += 1) {
+        const a = tac.slots[i];
+        expect(a.ipX, `${tac.id} ${a.slotCode} ipX`).toBeGreaterThanOrEqual(16);
+        expect(a.ipX, `${tac.id} ${a.slotCode} ipX`).toBeLessThanOrEqual(84);
+        expect(a.oopX, `${tac.id} ${a.slotCode} oopX`).toBeGreaterThanOrEqual(16);
+        expect(a.oopX, `${tac.id} ${a.slotCode} oopX`).toBeLessThanOrEqual(84);
+        expect(a.ipY, `${tac.id} ${a.slotCode} ipY`).toBeGreaterThanOrEqual(13);
+        expect(a.ipY, `${tac.id} ${a.slotCode} ipY`).toBeLessThanOrEqual(91);
+        expect(a.oopY, `${tac.id} ${a.slotCode} oopY`).toBeGreaterThanOrEqual(13);
+        expect(a.oopY, `${tac.id} ${a.slotCode} oopY`).toBeLessThanOrEqual(91);
+
+        for (let j = i + 1; j < tac.slots.length; j += 1) {
+          const b = tac.slots[j];
+          const ipSeparated = Math.abs(a.ipX - b.ipX) >= 22 || Math.abs(a.ipY - b.ipY) >= 9;
+          const oopSeparated = Math.abs(a.oopX - b.oopX) >= 22 || Math.abs(a.oopY - b.oopY) >= 9;
+          expect(ipSeparated, `${tac.id} IP collision: ${a.slotCode} vs ${b.slotCode}`).toBe(true);
+          expect(oopSeparated, `${tac.id} OOP collision: ${a.slotCode} vs ${b.slotCode}`).toBe(true);
+        }
+      }
+
+      for (const inst of [...tac.ipInstructions, ...tac.oopInstructions]) {
+        expect(inst.tile).not.toBe(inst.setting);
+        if (inst.tile === "Passing Directness") {
+          expect(inst.setting).not.toBe("Balanced");
+        }
+      }
+      expect(tac.weaknessAndFix).not.toContain("Passing Trap");
+    }
+
+    // Verified real FM27 rules that must stay intact
+    const diamond = FM27_TACTICS.find((t) => t.id === "tac_442_diamond")!;
+    expect(diamond.ipInstructions.find((i) => i.tile === "Pass Reception")?.setting).toBe("Balanced");
+    const gegenpress = FM27_TACTICS.find((t) => t.id === "tac_4231_gegenpress")!;
+    expect(gegenpress.oopInstructions.find((i) => i.tile === "Short Goalkeeper Distribution")?.setting).toBe("Yes");
+    const control = FM27_TACTICS.find((t) => t.id === "tac_433_control")!;
+    expect(control.ipInstructions.find((i) => i.tile === "Patience")?.setting).toBe("Work Ball Into Box");
+
+    // EUR prose conversion parity
+    expect(localizeCurrencyText("£0", "EUR")).toBe("€0");
+    expect(localizeCurrencyText("£25.8M", "EUR")).toBe("€30.2M");
+    expect(localizeCurrencyText("~£860k", "EUR")).toBe("~€1.01M");
+    expect(localizeCurrencyText("£10k–£25k/wk", "EUR")).toBe("€12k–€29k/wk");
+    expect(localizeCurrencyText("£20M – £153M", "EUR")).toBe("€23M – €179M");
+    expect(localizeCurrencyText("£25.8M", "GBP")).toBe("£25.8M");
+
+    const cmdkSrc = readFileSync(resolve(process.cwd(), "components/fm27/Fm27CommandPalette.tsx"), "utf8");
+    const tacticsClientSrc = readFileSync(resolve(process.cwd(), "components/fm27/Fm27TacticsClient.tsx"), "utf8");
+    const tacticsRouteSrc2 = readFileSync(resolve(process.cwd(), "app/fm27-best-tactics/page.tsx"), "utf8");
+    const clubsRouteSrc = readFileSync(resolve(process.cwd(), "app/fm27-teams-to-manage/page.tsx"), "utf8");
+    const clubsClientSrc = readFileSync(resolve(process.cwd(), "components/fm27/Fm27ClubPlannerClient.tsx"), "utf8");
+
+    expect(cmdkSrc).toContain('"79 Roles"');
+    expect(cmdkSrc).not.toContain("${FM27_DUAL_ROLES.length} Roles");
+    expect(tacticsRouteSrc2).not.toContain("creativecommons.org");
+    expect(clubsRouteSrc).not.toContain("creativecommons.org");
+    expect(tacticsClientSrc).toContain('viewBox="0 0 100 125"');
+    expect(tacticsClientSrc).toContain("activeTactic.id");
+    expect(clubsClientSrc).toContain("localizeCurrencyText");
+    expect(clubsClientSrc).not.toContain('.replaceAll("£", "€")');
   });
 });
