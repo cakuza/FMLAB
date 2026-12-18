@@ -4,7 +4,7 @@ import { defaultOgImage, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Wonderkid Bargains, Negative PA Brackets & Fee-vs-Wage Study | FM Workbench";
 const pageDescription =
-  "Patch 27.1 data study of 91 verified FM27 wonderkids: 6 free U21s, 34 sub-£3.5M bargains, fee-vs-wage traps, and how negative PA brackets roll on save creation.";
+  "Patch 27.1 data study of 91 verified FM27 wonderkids: 6 free U21s, 34 bargain targets up to £8M (15 at or below £3.5M), fee-vs-wage traps, and negative PA brackets.";
 const canonicalUrl = `${siteUrl}/fm27-wonderkid-bargains-pa-brackets-guide`;
 
 export const metadata: Metadata = {
@@ -92,7 +92,7 @@ export default function WonderkidBargainsStudyPage() {
             name: "What is the cheapest verified wonderkid transfer fee tier to target in Season 1?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Focus on the 34 tracked sub-£3.5M bargains operating outside Europe's richest academies — including Däulet Orynbasar (~£1.2M), Rui Araki (~£2.9M), Adnan Efe Fettahoğlu (~£360k), Belal Ateya (fixed PA 165 under £3M), Laciné Megnan (~£2.7M), and Matteo Cocchi (~£2.5M)."
+              text: "Focus on the 34 tracked bargain-tier prospects priced up to £8M — 15 of which sit at or below £3.5M, including Däulet Orynbasar (~£1.2M), Rui Araki (~£2.9M), Adnan Efe Fettahoğlu (~£360k), Belal Ateya (fixed PA 165 under £3M), Laciné Megnan (~£2.7M), and Matteo Cocchi (~£2.5M)."
             }
           },
           {
@@ -124,7 +124,7 @@ export default function WonderkidBargainsStudyPage() {
 
           <h2>Cohort Breakdown: All 91 Tracked U21 Prospects by Transfer Tier</h2>
           <p>
-            Across the July 13, 2026 Patch 27.1 snapshot, tracked wonderkids cluster into four distinct budget cohorts. Nearly half of the entire cohort sits inside the uncontracted or sub-£3.5M bargain tiers — yet most of those names remain invisible if scouts search only top-five European leagues.
+            Across the July 13, 2026 Patch 27.1 snapshot, tracked wonderkids cluster into four distinct budget cohorts. Nearly half of the entire cohort sits inside the uncontracted or bargain (up to £8M) tiers — including 15 transfer targets capped at £3.5M or lower — yet most of those names remain invisible if scouts search only top-five European leagues.
           </p>
           <div className="overflow-x-auto my-6">
             <table className="w-full text-left border-collapse min-w-[600px]">
@@ -144,21 +144,21 @@ export default function WonderkidBargainsStudyPage() {
                   <td className="py-3 px-4">Lazola Maku (fixed PA 150), Danilo Busiello (130–160), Moïse Diarrassouba (130–160), Jadel Katongo</td>
                 </tr>
                 <tr>
-                  <td className="py-3 px-4 font-medium">Sub-£3.5M Bargains</td>
+                  <td className="py-3 px-4 font-medium">Bargain Tier (≤ £8M)</td>
                   <td className="py-3 px-4">34 players</td>
-                  <td className="py-3 px-4">£360k – £3.5M</td>
-                  <td className="py-3 px-4">Däulet Orynbasar (~£1.2M), Rui Araki (~£2.9M), Adnan Efe Fettahoğlu (~£360k), Belal Ateya (&lt;£3M), Matteo Cocchi (~£2.5M)</td>
+                  <td className="py-3 px-4">£350k – £8M (15 ≤ £3.5M)</td>
+                  <td className="py-3 px-4">Däulet Orynbasar (~£1.2M), Rui Araki (~£2.9M), Adnan Efe Fettahoğlu (~£360k), Belal Ateya (&lt;£3M), Matteo Cocchi (~£2.5M), Saba Kharebashvili (£5.5M–£8M), Zé Lucas (£5.5M–£8M)</td>
                 </tr>
                 <tr>
-                  <td className="py-3 px-4 font-medium">Mid-Tier European &amp; SA</td>
+                  <td className="py-3 px-4 font-medium">Mid-Tier High-Value Assets</td>
                   <td className="py-3 px-4">21 players</td>
-                  <td className="py-3 px-4">£3.5M – £15M</td>
-                  <td className="py-3 px-4">Saba Kharebashvili (~£6.5M), Zé Lucas (~£6.5M), high-ceiling Ligue 1 and Eredivisie targets</td>
+                  <td className="py-3 px-4">£8M – £55M</td>
+                  <td className="py-3 px-4">Ebrima Tunkara (£8M–£15M), Jacobo Ramón (£14M–£22M), Reggie Walsh (£25M–£42M), Luca Williams-Barnett (£28M–£45M), Abdellah Ouazane (£34M–£51M), Rio Ngumoha (£35M–£55M)</td>
                 </tr>
                 <tr>
                   <td className="py-3 px-4 font-medium">Elite High-Valuation</td>
                   <td className="py-3 px-4">30 players</td>
-                  <td className="py-3 px-4">£20M – £100M+</td>
+                  <td className="py-3 px-4">£20M – £250M</td>
                   <td className="py-3 px-4">Lamine Yamal (PA 195), Pau Cubarsí (185), Yan Diomandé (185), Désiré Doué (184), Ayyoub Bouaddi (170–200), Max Dowman (170–200)</td>
                 </tr>
               </tbody>
@@ -184,7 +184,7 @@ export default function WonderkidBargainsStudyPage() {
             <li><strong>-10 Bracket (170–200 PA):</strong> World-class generational ceiling seen on Ayyoub Bouaddi and Max Dowman — rolls anywhere from strong Champions League starter (170) to global icon (200).</li>
             <li><strong>-95 Bracket (160–190 PA):</strong> Elite European starter range where lower rolls still anchor top-four sides while upper rolls rival Ballon d&apos;Or contenders.</li>
             <li><strong>-9 Bracket (150–180 PA):</strong> Backbone tier for Moneyball clubs, producing reliable first-team regulars on high resale margins.</li>
-            <li><strong>-85 Bracket (140–170 PA):</strong> Sweet spot for sub-£3.5M bargains where even a modest roll comfortably outperforms Championship or mid-table top-flight levels.</li>
+            <li><strong>-85 Bracket (140–170 PA):</strong> Sweet spot for bargain-tier targets under £8M where even a modest roll comfortably outperforms Championship or mid-table top-flight levels.</li>
           </ul>
           <p>
             Because a negative bracket can shift by 30 points between two saves, never pay elite asking prices purely on pre-save hype. Pair database bands with repeated in-game scout reports from high Judging Player Potential staff listed in our <Link href="/fm27-best-hoyd-scouts-physios">HoYD, Scouts &amp; Physios (55)</Link> directory before making an eight-figure bid.
@@ -233,7 +233,7 @@ export default function WonderkidBargainsStudyPage() {
 
             <div className="faq-item mb-6">
               <h3 className="text-lg font-semibold mb-2">What is the cheapest verified wonderkid transfer fee tier to target in Season 1?</h3>
-              <p>Focus on the 34 tracked sub-£3.5M bargains operating outside Europe&apos;s richest academies — including Däulet Orynbasar (~£1.2M), Rui Araki (~£2.9M), Adnan Efe Fettahoğlu (~£360k), Belal Ateya (fixed PA 165 under £3M), Laciné Megnan (~£2.7M), and Matteo Cocchi (~£2.5M).</p>
+              <p>Focus on the 34 tracked bargain-tier prospects priced up to £8M — 15 of which sit at or below £3.5M, including Däulet Orynbasar (~£1.2M), Rui Araki (~£2.9M), Adnan Efe Fettahoğlu (~£360k), Belal Ateya (fixed PA 165 under £3M), Laciné Megnan (~£2.7M), and Matteo Cocchi (~£2.5M).</p>
             </div>
 
             <div className="faq-item mb-6">

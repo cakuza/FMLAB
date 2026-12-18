@@ -164,7 +164,7 @@ export default function DayOneClubRebuildStudyPage() {
                 <tr>
                   <td className="py-3 px-4 font-medium">Lower-League &amp; Youth Rebuilds</td>
                   <td className="py-3 px-4">6 clubs</td>
-                  <td className="py-3 px-4">£0 – £800k</td>
+                  <td className="py-3 px-4">£0 – £500k</td>
                   <td className="py-3 px-4">Leicester (£500k), Zaragoza (£400k), Pro Vercelli (£100k), Sheffield Wednesday (£0), Adana Demirspor (£0), Bucaspor 1928 (Tier 4 DB)</td>
                 </tr>
               </tbody>
@@ -179,7 +179,7 @@ export default function DayOneClubRebuildStudyPage() {
             <li><strong>Clear deadwood wages via TransferRoom first:</strong> Offer non-first-team fringe earners early so freed wage room converts directly into flexible scouting and contract headroom — especially vital for PSR-constrained clubs such as Aston Villa (£860k) or fallen giants cutting top-flight salaries in second tiers.</li>
             <li><strong>Replace weak coaches with zero-comp specialists:</strong> Import your inherited backroom into <Link href="/fm27-staff-optimizer">Auto-Assign Staff</Link> and lock 4.5★–5.0★ free-agent coaches in Fitness, Goalkeeping, and Defending before paying transfer fees for players. Upgrading training quality on July 13 benefits every player across the entire squad immediately.</li>
             <li><strong>Lock your Head of Youth Development &amp; medical anchors:</strong> Sign a high-Professionalism HoYD (such as Model Citizen free agent Per Mertesacker when reputation permits) and zero-compensation medical staff like Lieven Maesschalck or Maik Liesbrock to protect winter fixture availability.</li>
-            <li><strong>Aim recruitment at the right financial window:</strong> War-chest clubs mix December 2026 expiries with January 2027 Bosman pre-contracts; Moneyball clubs buy sub-£3.5M high-PA wonderkids; and £0 clubs rely on trials, uncontracted U23 releases, and zero-wage U21 loans.</li>
+            <li><strong>Aim recruitment at the right financial window:</strong> War-chest clubs mix December 2026 expiries with January 2027 Bosman pre-contracts; Moneyball clubs buy bargain-tier high-PA wonderkids up to £8M; and £0 clubs rely on trials, uncontracted U23 releases, and zero-wage U21 loans.</li>
           </ol>
 
           <h2>Matching Dual-Phase Tactical Shapes to Tier Stamina Realities</h2>
