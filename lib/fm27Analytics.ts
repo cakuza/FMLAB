@@ -32,6 +32,7 @@ export const ROUTE_TO_TOOL: Record<string, string> = {
   "/fm27-wonderkids": "wonderkids",
   "/fm27-best-free-agents": "freeagents",
   "/fm27-teams-to-manage": "saves",
+  "/fm27-best-tactics": "tactics",
   "/fm27-personality-calculator": "personality",
   "/fm27-role-calculator": "rolecalc",
   "/fm27-research-lab": "research",
@@ -171,6 +172,10 @@ export function classifyCommandPaletteHref(href: string): {
   const club = hp.get("club");
   if (pathPart === "/fm27-teams-to-manage" && club) {
     return { kind: "club", target: sanitizeAnalyticsToken(club, 44) };
+  }
+  const tactic = hp.get("tactic");
+  if (pathPart === "/fm27-best-tactics" && tactic) {
+    return { kind: "tactic", target: sanitizeAnalyticsToken(tactic, 44) };
   }
   const q = hp.get("q");
   if (pathPart === "/fm27-wonderkids" && q) {

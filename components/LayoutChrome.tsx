@@ -17,6 +17,8 @@ const SELF_SHELLED_ROUTES = new Set([
   "/fm27-best-hoyd-scouts-physios",
   "/fm27-best-free-agents",
   "/fm27-wonderkids",
+  "/fm27-teams-to-manage",
+  "/fm27-best-tactics",
   "/fm27-personality-calculator",
   "/fm27-staff-optimizer",
   "/fm27-staff-calculator",
@@ -80,6 +82,7 @@ export function LayoutChrome({ children }: { children: React.ReactNode }) {
               <Link href="/fm27-wonderkids">Wonderkids (91)</Link>
               <Link href="/fm27-best-free-agents">Free Agents &amp; Bosman (82)</Link>
               <Link href="/fm27-teams-to-manage">Teams &amp; Save Ideas (34)</Link>
+              <Link href="/fm27-best-tactics">Best Tactics &amp; Shapes (8)</Link>
               <Link href="/methodology">Methodology</Link>
               <Link href="/about">About</Link>
               <Link href="/privacy">Privacy</Link>

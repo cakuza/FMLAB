@@ -12,6 +12,7 @@ import {
   Compass,
   FlaskConical,
   Gem,
+  Layers,
   Search,
   Sparkles,
   Trophy,
@@ -28,6 +29,7 @@ import {
   FM27_WONDERKIDS
 } from "@/lib/fm27RecruitmentData";
 import { FM27_SAVE_CLUBS } from "@/lib/fm27ClubPlannerData";
+import { FM27_LEGACY_ROLE_MAP, FM27_TACTICS, resolveTacticRole } from "@/lib/fm27TacticsData";
 import { trackCommandPaletteSelect, trackToolInteract } from "@/lib/fm27Analytics";
 import { ATTR_ORDER_12, QUICK_COACH_INDEX, stripAccents } from "@/lib/fm27StaffOptimizer";
 import { Fm27Flag } from "./Fm27Flag";
@@ -45,6 +47,7 @@ const TOOL_ITEMS = [
   { href: "/fm27-wonderkids", title: "Wonderkids & Bargains (91)", keywords: "wonderkids bargains cheap young players u21 potential ability", meta: "91 U21 Targets", icon: Gem },
   { href: "/fm27-best-free-agents", title: `Free Agents & Bosman (${FM27_FREE_AGENTS.length})`, keywords: "free agents expiring contracts bosman 2027 benzema mahrez kane neymar son", meta: `${FM27_FREE_AGENTS.length} Players`, icon: UserPlus },
   { href: "/fm27-teams-to-manage", title: "Teams & Save Ideas (34)", keywords: "teams to manage save ideas fallen giants transfer budgets club planner rebuild lower league youth academy", meta: "34 Clubs", icon: Trophy },
+  { href: "/fm27-best-tactics", title: "Best Tactics & Shapes (8)", keywords: "best tactics formations 4231 433 424 3421 442 gegenpress possession counter dual phase instructions role converter", meta: "8 Blueprints", icon: Layers },
   { href: "/fm27-best-coaches#shortlist", title: "Saved Shortlist", keywords: "saved shortlist bookmarks targets coaches wonderkids free agents", meta: "Browser Saved", icon: Bookmark },
   { href: "/fm27-free-agent-coaches-guide", title: "Free Agent Staff Guide", keywords: "free agent coaches backroom staff guide zero compensation", meta: "Guide", icon: BookOpen },
   { href: "/fm27-player-personalities-mentoring-guide", title: "Personalities & Mentoring Guide", keywords: "personalities media handling mentoring professionalism guide", meta: "Guide", icon: BookOpen },
@@ -157,7 +160,7 @@ export function Fm27CommandPalette({
 
   const matchedRecruitment = useMemo(() => {
     if (!qNorm) return [];
-    const out: { id: string; name: string; sub: string; meta: string; natCode: string; href: string }[] = [];
+    const out: { id: string; name: string; sub: string; meta: string; natCode?: string; href: string }[] = [];
     const wkOut: typeof out = [];
     const faOut: typeof out = [];
     const brOut: typeof out = [];
@@ -211,7 +214,33 @@ export function Fm27CommandPalette({
         });
       }
     }
-    return [...clOut.slice(0, 5), ...wkOut.slice(0, 6), ...faOut.slice(0, 6), ...brOut.slice(0, 6)];
+    const tacOut: typeof out = [];
+    for (const t of FM27_TACTICS) {
+      if (matchesAllTokens(stripAccents(`${t.name} ${t.ipShape} ${t.oopShape} ${t.inGameStyle} tactic formation`))) {
+        tacOut.push({
+          id: `tac-${t.id}`,
+          name: t.name,
+          sub: `${t.ipShape} → ${t.oopShape}`,
+          meta: t.inGameStyle,
+          href: `/fm27-best-tactics#tactic=${t.id}`
+        });
+      }
+    }
+    const convOut: typeof out = [];
+    for (const m of FM27_LEGACY_ROLE_MAP) {
+      const ip = resolveTacticRole(m.ipRoleId);
+      const oop = resolveTacticRole(m.oopRoleId);
+      if (matchesAllTokens(stripAccents(`${m.oldRole} ${ip.name} ${oop.name} fm24 role converter`))) {
+        convOut.push({
+          id: `conv-${m.oldRole}`,
+          name: `${m.oldRole} → ${ip.name}`,
+          sub: `OOP: ${oop.name}`,
+          meta: "FM24→27",
+          href: `/fm27-best-tactics#view=converter&q=${encodeURIComponent(m.oldRole)}`
+        });
+      }
+    }
+    return [...tacOut.slice(0, 4), ...convOut.slice(0, 4), ...clOut.slice(0, 5), ...wkOut.slice(0, 6), ...faOut.slice(0, 6), ...brOut.slice(0, 6)];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [qNorm, qTokens]);
 
@@ -289,7 +318,7 @@ export function Fm27CommandPalette({
             )}
 
             {qNorm && matchedRecruitment.length > 0 && (
-              <Command.Group heading={`Wonderkids, Free Agents & Backroom (${matchedRecruitment.length})`} className="iw-cmdk-group">
+              <Command.Group heading={`Clubs, Tactics, Wonderkids & Staff (${matchedRecruitment.length})`} className="iw-cmdk-group">
                 {matchedRecruitment.map((r) => (
                   <Command.Item
                     key={r.id}
@@ -299,7 +328,11 @@ export function Fm27CommandPalette({
                     className="iw-cmdk-item"
                   >
                     <span className="iw-cmdk-item-left">
-                      <Fm27Flag code={r.natCode} />
+                      {r.natCode ? (
+                        <Fm27Flag code={r.natCode} />
+                      ) : (
+                        <Layers size={13} style={{ color: "var(--accent-ink)" }} />
+                      )}
                       <span>{r.name}</span>
                       <span style={{ fontSize: 11, color: "var(--ink-4)" }}>· {r.sub}</span>
                     </span>

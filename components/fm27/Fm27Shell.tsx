@@ -11,6 +11,7 @@ import {
   Compass,
   FlaskConical,
   Gem,
+  Layers,
   Menu,
   Search,
   Sparkles,
@@ -46,6 +47,7 @@ export type Fm27ActiveNav =
   | "freeagents"
   | "wonderkids"
   | "saves"
+  | "tactics"
   | "shortlist"
   | "personality"
   | "rolecalc"
@@ -201,6 +203,7 @@ const MOBILE_DRAWER_ITEMS: {
   { href: "/fm27-wonderkids", nav: "wonderkids", title: "Wonderkids & Bargains (91)", desc: "27.1.0 U21 wonderkids filtered by budget & free gems" },
   { href: "/fm27-best-free-agents", nav: "freeagents", title: `Free Agents & Bosman (${FM27_FREE_AGENTS.length})`, desc: "Day-1 free players (Benzema, Mahrez) & 2026/27 Bosman deals" },
   { href: "/fm27-teams-to-manage", nav: "saves", title: "Teams & Save Ideas (34)", desc: "Fallen giants, youth factories, starting budgets & Day-1 blueprints" },
+  { href: "/fm27-best-tactics", nav: "tactics", title: "Best Tactics & Shapes (8)", desc: "Dual-phase IP/OOP pitch board, team instructions & FM24→27 role converter" },
   { href: "/fm27-personality-calculator", nav: "personality", title: "Personality Decoder", desc: "Pick Personality + Media Style to reveal hidden Professionalism" },
   { href: "/fm27-role-calculator", nav: "rolecalc", title: "Player Role Fit", desc: "1–20 Key & Preferable averages across In & Out of Possession roles" },
   { href: "/fm27-research-lab", nav: "research", title: "Meta & Training Guide", desc: "Published sim attribute gains, Training Intensity & Tactical guide" },
@@ -378,7 +381,7 @@ export function Fm27Shell({
                   aria-label="Open all FM27 tools menu"
                 >
                   <Menu size={13} strokeWidth={2.2} />
-                  <span>Tools (12)</span>
+                  <span>Tools (13)</span>
                 </button>
               </div>
             </div>
@@ -502,6 +505,16 @@ export function Fm27Shell({
                 <span className="iw-rail-item-lbl">
                   <Trophy size={14} strokeWidth={1.85} />
                   <span>Teams &amp; Save Ideas (34)</span>
+                </span>
+              </Link>
+              <Link
+                href="/fm27-best-tactics"
+                className={`iw-rail-item ${activeNav === "tactics" ? "is-active" : ""}`}
+                aria-current={activeNav === "tactics" ? "page" : undefined}
+              >
+                <span className="iw-rail-item-lbl">
+                  <Layers size={14} strokeWidth={1.85} />
+                  <span>Best Tactics &amp; Shapes (8)</span>
                 </span>
               </Link>
               <Link

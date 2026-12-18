@@ -519,9 +519,9 @@ describe("SEO structure", () => {
     }
   });
 
-  it("sitemap contains all 22 canonical pages (12 tools/DBs + 6 editorial guides + 4 trust/reference pages) with accurate lastmod dates", () => {
+  it("sitemap contains all 23 canonical pages (13 tools/DBs + 6 editorial guides + 4 trust/reference pages) with accurate lastmod dates", () => {
     const entries = sitemap();
-    expect(entries.length).toBe(22);
+    expect(entries.length).toBe(23);
     const urls = entries.map((e) => e.url);
     for (const requiredPath of [
       "https://www.fmworkbench.com",
@@ -531,6 +531,7 @@ describe("SEO structure", () => {
       "/fm27-wonderkids",
       "/fm27-best-free-agents",
       "/fm27-teams-to-manage",
+      "/fm27-best-tactics",
       "/fm27-staff-optimizer",
       "/fm27-staff-calculator",
       "/fm27-personality-calculator",
