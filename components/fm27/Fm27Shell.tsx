@@ -59,6 +59,10 @@ export type Fm27ActiveNav =
   | "mentoringguide"
   | "rolesguide"
   | "hoydguide"
+  | "guides"
+  | "wonderkidstudy"
+  | "bosmanstudy"
+  | "rebuildstudy"
   | "about"
   | "contact"
   | "privacy"
@@ -587,6 +591,38 @@ export function Fm27Shell({
             >
               <div className="iw-rail-lbl">Guides &amp; Reference</div>
               <Link
+                href="/guides"
+                className={`iw-rail-item ${activeNav === "guides" ? "is-active" : ""}`}
+                aria-current={activeNav === "guides" ? "page" : undefined}
+                style={{ fontSize: 12.5, fontWeight: 600, color: activeNav === "guides" ? "var(--ink-1)" : "var(--ink-2)" }}
+              >
+                <span>All Guides &amp; Studies (10)</span>
+              </Link>
+              <Link
+                href="/fm27-wonderkid-bargains-pa-brackets-guide"
+                className={`iw-rail-item ${activeNav === "wonderkidstudy" ? "is-active" : ""}`}
+                aria-current={activeNav === "wonderkidstudy" ? "page" : undefined}
+                style={{ fontSize: 12.5, color: activeNav === "wonderkidstudy" ? "var(--ink-1)" : "var(--ink-3)" }}
+              >
+                <span>Wonderkid Bargains Study</span>
+              </Link>
+              <Link
+                href="/fm27-bosman-expiring-contracts-calendar-guide"
+                className={`iw-rail-item ${activeNav === "bosmanstudy" ? "is-active" : ""}`}
+                aria-current={activeNav === "bosmanstudy" ? "page" : undefined}
+                style={{ fontSize: 12.5, color: activeNav === "bosmanstudy" ? "var(--ink-1)" : "var(--ink-3)" }}
+              >
+                <span>Bosman &amp; Expiry Calendar</span>
+              </Link>
+              <Link
+                href="/fm27-day-one-club-rebuild-budgets-guide"
+                className={`iw-rail-item ${activeNav === "rebuildstudy" ? "is-active" : ""}`}
+                aria-current={activeNav === "rebuildstudy" ? "page" : undefined}
+                style={{ fontSize: 12.5, color: activeNav === "rebuildstudy" ? "var(--ink-1)" : "var(--ink-3)" }}
+              >
+                <span>Day-1 Club Rebuild Study</span>
+              </Link>
+              <Link
                 href="/fm27-free-agent-coaches-guide"
                 className={`iw-rail-item ${activeNav === "freeagentguide" ? "is-active" : ""}`}
                 aria-current={activeNav === "freeagentguide" ? "page" : undefined}
@@ -716,6 +752,10 @@ export function Fm27Shell({
                 })}
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8, paddingTop: 6, borderTop: "1px solid var(--line)", fontSize: 12 }}>
+                <Link href="/guides" onClick={() => setMobileMenuOpen(false)} style={{ color: "var(--ink-1)", fontWeight: 600 }}>
+                  All Guides (10)
+                </Link>
+                <span style={{ color: "var(--ink-4)" }}>·</span>
                 <Link href="/fm27-free-agent-coaches-guide" onClick={() => setMobileMenuOpen(false)} style={{ color: "var(--ink-3)" }}>
                   Free Agent Staff
                 </Link>

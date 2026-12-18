@@ -519,9 +519,9 @@ describe("SEO structure", () => {
     }
   });
 
-  it("sitemap contains all 24 canonical pages (13 tools/DBs + 6 editorial guides + 5 trust/reference pages) with accurate lastmod dates", () => {
+  it("sitemap contains all 28 canonical pages (13 tools/DBs + /guides hub + 9 editorial guides + 5 trust/reference pages) with accurate lastmod dates", () => {
     const entries = sitemap();
-    expect(entries.length).toBe(24);
+    expect(entries.length).toBe(28);
     const urls = entries.map((e) => e.url);
     for (const requiredPath of [
       "https://www.fmworkbench.com",
@@ -537,6 +537,10 @@ describe("SEO structure", () => {
       "/fm27-personality-calculator",
       "/fm27-role-calculator",
       "/fm27-research-lab",
+      "/guides",
+      "/fm27-wonderkid-bargains-pa-brackets-guide",
+      "/fm27-bosman-expiring-contracts-calendar-guide",
+      "/fm27-day-one-club-rebuild-budgets-guide",
       "/fm27-free-agent-coaches-guide",
       "/fm27-player-personalities-mentoring-guide",
       "/fm27-in-out-of-possession-roles-guide",
@@ -756,6 +760,45 @@ describe("SEO structure", () => {
     ]) {
       const src = readFileSync(resolve(process.cwd(), p), "utf8");
       expect(src.toLowerCase()).not.toContain("whiteland");
+    }
+  });
+
+  it("all 3 Patch 27.1 data-study guides and /guides hub have complete JSON-LD, 5=5 FAQ parity, zero forbidden phrases, and zero Whiteland leakage", () => {
+    const hubSrc = readFileSync(resolve(process.cwd(), "app/guides/page.tsx"), "utf8");
+    expect(hubSrc).not.toContain("noindex");
+    expect(hubSrc).toContain('alternates: { canonical: "/guides" }');
+    expect(hubSrc).toContain('"@type": "CollectionPage"');
+    expect(hubSrc).toContain('"@type": "BreadcrumbList"');
+    expect(hubSrc).toContain("defaultOgImage");
+    expect(hubSrc).toContain('card: "summary_large_image"');
+    expect(hubSrc).toContain("FM Workbench Team");
+    expect(hubSrc.toLowerCase()).not.toContain("whiteland");
+
+    const newForbidden = ["0.42", "0.24", "0.08", "0.06", "0.7", "8%", "6%", "70%", "42%", "24%", "96.7", "0.017", "174"];
+    const studyGuides = [
+      "app/fm27-wonderkid-bargains-pa-brackets-guide/page.tsx",
+      "app/fm27-bosman-expiring-contracts-calendar-guide/page.tsx",
+      "app/fm27-day-one-club-rebuild-budgets-guide/page.tsx"
+    ];
+    for (const p of studyGuides) {
+      const src = readFileSync(resolve(process.cwd(), p), "utf8");
+      expect(src).not.toContain("noindex");
+      expect(src).not.toContain('import Script from "next/script"');
+      expect(src).toContain("defaultOgImage");
+      expect(src).toContain('card: "summary_large_image"');
+      expect(src).toContain("FM Workbench Team");
+      expect(src.toLowerCase()).not.toContain("whiteland");
+      expect((src.match(/"@type": "Article"/g) || []).length).toBe(1);
+      expect((src.match(/"@type": "BreadcrumbList"/g) || []).length).toBe(1);
+      expect((src.match(/"@type": "FAQPage"/g) || []).length).toBe(1);
+      const visibleCount = (src.match(/<div className="faq-item mb-6">/g) || []).length;
+      const jsonLdCount = (src.match(/"@type": "Question"/g) || []).length;
+      expect(visibleCount).toBe(5);
+      expect(visibleCount).toBe(jsonLdCount);
+      for (const phrase of newForbidden) {
+        expect(src).not.toContain(phrase);
+      }
+      expect(hubSrc).toContain(`/${p.split("/")[1]}`);
     }
   });
 

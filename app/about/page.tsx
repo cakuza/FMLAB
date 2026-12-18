@@ -129,8 +129,13 @@ export default function AboutPage() {
         </ul>
         <p>
           The coach calculator model uses 12 visible attributes with role-specific weights per
-          assignment. <Link href="/methodology">Read the methodology</Link> for full details, or
-          explore our in-depth editorial guides on{" "}
+          assignment. <Link href="/methodology">Read the methodology</Link> for full details,
+          browse the complete <Link href="/guides">Guides &amp; Data Studies hub (10)</Link>, or
+          jump directly to our Patch 27.1 studies on{" "}
+          <Link href="/fm27-wonderkid-bargains-pa-brackets-guide">Wonderkid Bargains &amp; PA Brackets</Link>,{" "}
+          <Link href="/fm27-bosman-expiring-contracts-calendar-guide">Bosman &amp; Free-Agent Calendars</Link>, and{" "}
+          <Link href="/fm27-day-one-club-rebuild-budgets-guide">Day-1 Club Rebuild Budgets</Link>{" "}
+          alongside our guides on{" "}
           <Link href="/fm27-free-agent-coaches-guide">Free Agent Coaches</Link>,{" "}
           <Link href="/fm27-player-personalities-mentoring-guide">Personalities &amp; Mentoring</Link>,{" "}
           <Link href="/fm27-in-out-of-possession-roles-guide">Dual-Phase Roles</Link>, and{" "}

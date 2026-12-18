@@ -58,6 +58,10 @@ export function LayoutChrome({ children }: { children: React.ReactNode }) {
   else if (cleanPath === "/fm27-player-personalities-mentoring-guide") activeNav = "mentoringguide";
   else if (cleanPath === "/fm27-in-out-of-possession-roles-guide") activeNav = "rolesguide";
   else if (cleanPath === "/fm27-hoyd-youth-intake-scouting-guide") activeNav = "hoydguide";
+  else if (cleanPath === "/guides") activeNav = "guides";
+  else if (cleanPath === "/fm27-wonderkid-bargains-pa-brackets-guide") activeNav = "wonderkidstudy";
+  else if (cleanPath === "/fm27-bosman-expiring-contracts-calendar-guide") activeNav = "bosmanstudy";
+  else if (cleanPath === "/fm27-day-one-club-rebuild-budgets-guide") activeNav = "rebuildstudy";
   else if (cleanPath === "/about") activeNav = "about";
   else if (cleanPath === "/contact") activeNav = "contact";
   else if (cleanPath === "/privacy") activeNav = "privacy";
@@ -84,6 +88,7 @@ export function LayoutChrome({ children }: { children: React.ReactNode }) {
               <Link href="/fm27-best-free-agents">Free Agents &amp; Bosman (82)</Link>
               <Link href="/fm27-teams-to-manage">Teams &amp; Save Ideas (34)</Link>
               <Link href="/fm27-best-tactics">Best Tactics &amp; Shapes (8)</Link>
+              <Link href="/guides">Guides (10)</Link>
               <Link href="/methodology">Methodology</Link>
               <Link href="/about">About</Link>
               <Link href="/privacy">Privacy</Link>
