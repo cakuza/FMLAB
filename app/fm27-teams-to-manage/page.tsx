@@ -70,7 +70,6 @@ const structuredData = [
     description: pageDescription,
     url: `${siteUrl}/fm27-teams-to-manage`,
     isAccessibleForFree: true,
-    license: "https://creativecommons.org/licenses/by-nc/4.0/",
     creator: { "@type": "Organization", name: siteName, url: siteUrl }
   },
   {
@@ -94,7 +93,7 @@ export default function Fm27TeamsToManagePage() {
         headers: ["Club Tier / Budget", "Representative 2026–27 Clubs", "Core Day-1 Recruitment Move"],
         rows: [
           ["Elite Giants (£20M–£153M)", "Arsenal (£152.7M), Brighton (£67.7M), Barcelona (£21.5M), Athletic Club (£20.3M)", "4.5★–5.0★ Free Staff + Jun '27 Bosman Targets"],
-          ["Moneyball & Europe (£7M–£26M)", "Como (£25.8M), Man Utd (£14.4M), Galatasaray (£8.5M), Ajax (£8.5M), Fenerbahçe (£7.5M)", "Sub-£8M High-PA Wonderkids + Dec '26 Expiries"],
+          ["Moneyball & Europe (£3.5M–£26M)", "Como (£25.8M), Man Utd (£14.4M), Galatasaray (£8.5M), Ajax (£8.5M), Fenerbahçe (£7.5M)", "Sub-£8M High-PA Wonderkids + Dec '26 Expiries"],
           ["Tight Top-Flight (£0–£11M)", "Sunderland (£10.8M), Paris FC (£4.3M), Deportivo (£3.0M), Schalke (£2.5M), Aston Villa (£0.86M), Leeds (£0)", "Day-1 Free Agents + Outstanding Physios + U21 Loans"],
           ["2nd-Tier Climb (£0.8M–£25M)", "West Ham (£25.0M), Birmingham (£4.5M), Sampdoria (£3.6M), Palermo (£3.5M), Nantes (£1M), Bursaspor (£0.8M)", "£0–£3M Bargain Wonderkids + Set Piece Specialist"],
           ["Lower-League & Youth (£0–£0.8M)", "Leicester (£0.5M), Zaragoza (£0.4M), Pro Vercelli (£0.1M), Sheff Wed (£0), Adana Demirspor (£0), Bucaspor 1928 (£0)", "Free U23 Academy Releases + £0 Free-Agent Staff"]

@@ -88,10 +88,70 @@ export function resolveTacticRole(roleId: string): DualRoleDef {
   return found;
 }
 
+const SHORT_ROLE_LABELS: Record<string, string> = {
+  "Ball-Playing Goalkeeper": "Ball-Play GK",
+  "No-Nonsense Goalkeeper": "No-Nonsense GK",
+  "Line-Holding Keeper": "Line-Hold GK",
+  "Ball-Playing Centre-Back": "Ball-Play CB",
+  "No-Nonsense Centre-Back": "No-Nonsense CB",
+  "Wide Centre-Back": "Wide CB",
+  "Advanced Centre-Back": "Advanced CB",
+  "Overlapping Centre-Back": "Overlapping CB",
+  "Covering Centre-Back": "Covering CB",
+  "Stopping Centre-Back": "Stopping CB",
+  "Covering Wide Centre-Back": "Cover Wide CB",
+  "Stopping Wide Centre-Back": "Stop Wide CB",
+  "Inside Full-Back": "Inside FB",
+  "Inside Wing-Back": "Inside WB",
+  "Playmaking Wing-Back": "Playmaking WB",
+  "Advanced Wing-Back": "Adv Wing-Back",
+  "Holding Full-Back": "Holding FB",
+  "Pressing Full-Back": "Pressing FB",
+  "Holding Wing-Back": "Holding WB",
+  "Pressing Wing-Back": "Pressing WB",
+  "Defensive Midfielder": "Defensive Mid",
+  "Box-to-Box Midfielder": "Box-to-Box",
+  "Box-to-Box Playmaker": "B2B Playmaker",
+  "Deep-Lying Playmaker": "Deep Playmaker",
+  "Dropping Defensive Midfielder": "Dropping DM",
+  "Pressing Defensive Midfielder": "Pressing DM",
+  "Screening Defensive Midfielder": "Screening DM",
+  "Wide Covering Defensive Midfielder": "Wide Cover DM",
+  "Central Midfielder": "Central Mid",
+  "Midfield Playmaker": "Mid Playmaker",
+  "Wide Central Midfielder": "Wide CM",
+  "Channel Midfielder": "Channel Mid",
+  "Advanced Playmaker": "Adv Playmaker",
+  "Attacking Midfielder": "Attacking Mid",
+  "Pressing Central Midfielder": "Pressing CM",
+  "Screening Central Midfielder": "Screening CM",
+  "Wide Covering Central Midfielder": "Wide Cover CM",
+  "Central Outlet Attacking Mid": "Central Out AM",
+  "Splitting Outlet Attacking Mid": "Split Out AMC",
+  "Tracking Attacking Midfielder": "Tracking AMC",
+  "Wide Midfielder": "Wide Mid",
+  "Playmaking Winger": "Playmaking W",
+  "Tracking Wide Midfielder": "Tracking WM",
+  "Wide Outlet Wide Midfielder": "Outlet WM",
+  "Tracking Winger": "Tracking W",
+  "Wide Outlet Winger": "Wide Outlet W",
+  "Inside Outlet Winger": "Inside Out W",
+  "Channel Forward": "Channel Fwd",
+  "Deep-Lying Forward": "Deep-Lying Fwd",
+  "Central Outlet Centre Forward": "Outlet CF",
+  "Splitting Outlet Centre Forward": "Split Out CF",
+  "Tracking Centre Forward": "Tracking CF"
+};
+
+/** Compact <=14-char label for 2D pitch node badges so labels never truncate or clip. */
+export function shortRoleLabel(role: DualRoleDef): string {
+  return SHORT_ROLE_LABELS[role.name] ?? role.name;
+}
+
 export const FM27_TACTICS: Fm27TacticBlueprint[] = [
   {
     id: "tac_4231_gegenpress",
-    name: "Asymmetric 3-2-5 High-Press Gegenpress",
+    name: "4-2-3-1 Asymmetric Gegenpress (3-2-5 Build-Up)",
     archetype: "high_press",
     ipShape: "4-2-3-1 DM Wide",
     oopShape: "4-4-1-1 2 DM",
@@ -102,7 +162,7 @@ export const FM27_TACTICS: Fm27TacticBlueprint[] = [
     summary:
       "Builds in a 3-2-5 shape by tucking the right Inside Full-Back alongside two CBs while the left Advanced Wing-Back holds touchline width behind an Inside Forward, then snaps cleanly into two compact 4-4-1-1 pressing banks on turnovers.",
     keyAthleticDemands:
-      "Centre-backs need 14+ Pace & Acceleration to cover counters behind the Advanced Wing-Back; both DMs and wingers need strong Work Rate and Stamina.",
+      "High Pace & Acceleration for your division on both centre-backs to cover counters behind the Advanced Wing-Back; strong Work Rate and Stamina on both DMs and wingers.",
     weaknessAndFix:
       "Vulnerable in the channel behind the Advanced Wing-Back when transitions break; drop Defensive Line to Standard or swap Pressing Full-Back to Holding Full-Back away from home.",
     ipInstructions: [
@@ -122,22 +182,22 @@ export const FM27_TACTICS: Fm27TacticBlueprint[] = [
       { tile: "Short Goalkeeper Distribution", setting: "Yes" }
     ],
     slots: [
-      { slotCode: "GK", pos: "gk", ipRoleId: "gk_ip_bpg", oopRoleId: "gk_oop_sk", ipX: 50, ipY: 90, oopX: 50, oopY: 88, note: "Sweeps direct balls behind the Higher defensive line." },
-      { slotCode: "DR", pos: "fb", ipRoleId: "fb_ip_ifb", oopRoleId: "fb_oop_fb", ipX: 74, ipY: 73, oopX: 84, oopY: 71, note: "Tucks inside into a build-up back three, then recovers wide to RB out of possession." },
-      { slotCode: "DCR", pos: "cb", ipRoleId: "cb_ip_cb", oopRoleId: "cb_oop_stop", ipX: 54, ipY: 75, oopX: 60, oopY: 73, note: "Steps aggressively onto dropping strikers to break counters early." },
-      { slotCode: "DCL", pos: "cb", ipRoleId: "cb_ip_bpcb", oopRoleId: "cb_oop_cov", ipX: 33, ipY: 75, oopX: 39, oopY: 74, note: "Progresses through the left half-space and sweeps behind the overlapping LB." },
-      { slotCode: "DL", pos: "fb", ipRoleId: "fb_ip_awb", oopRoleId: "fb_oop_pfb", ipX: 11, ipY: 46, oopX: 16, oopY: 70, note: "Pushes high outside the Inside Forward in possession, then sprints back to press." },
-      { slotCode: "DMCR", pos: "dm", ipRoleId: "dm_ip_dlp", oopRoleId: "dm_oop_sdm", ipX: 61, ipY: 56, oopX: 61, oopY: 54, note: "Orchestrates tempo in possession and screens the pocket without the ball." },
-      { slotCode: "DMCL", pos: "dm", ipRoleId: "dm_ip_bbm", oopRoleId: "dm_oop_pdm", ipX: 39, ipY: 52, oopX: 39, oopY: 52, note: "Uses 2-DM lock to surge forward in support and lead midfield counter-pressing." },
-      { slotCode: "AMR", pos: "w", ipRoleId: "w_ip_w", oopRoleId: "w_oop_tw", ipX: 88, ipY: 32, oopX: 85, oopY: 49, note: "Stretches the right touchline and tracks back into the 4-4-1-1 second bank." },
-      { slotCode: "AMC", pos: "am", ipRoleId: "am_ip_ap", oopRoleId: "am_oop_am", ipX: 55, ipY: 33, oopX: 50, oopY: 34, note: "Receives between the lines and shadows the opposition #6." },
-      { slotCode: "AML", pos: "w", ipRoleId: "w_ip_if", oopRoleId: "w_oop_tw", ipX: 29, ipY: 28, oopX: 15, oopY: 49, note: "Attacks the left half-space in the front five before locking the left flank OOP." },
+      { slotCode: "GK", pos: "gk", ipRoleId: "gk_ip_bpg", oopRoleId: "gk_oop_sk", ipX: 50, ipY: 90, oopX: 50, oopY: 89, note: "Sweeps direct balls behind the Higher defensive line." },
+      { slotCode: "DR", pos: "fb", ipRoleId: "fb_ip_ifb", oopRoleId: "fb_oop_fb", ipX: 76, ipY: 73, oopX: 84, oopY: 71, note: "Tucks inside into a build-up back three, then recovers wide to RB out of possession." },
+      { slotCode: "DCR", pos: "cb", ipRoleId: "cb_ip_cb", oopRoleId: "cb_oop_stop", ipX: 53, ipY: 76, oopX: 62, oopY: 74, note: "Steps aggressively onto dropping strikers to break counters early." },
+      { slotCode: "DCL", pos: "cb", ipRoleId: "cb_ip_bpcb", oopRoleId: "cb_oop_cov", ipX: 30, ipY: 74, oopX: 38, oopY: 74, note: "Progresses through the left half-space and sweeps behind the overlapping LB." },
+      { slotCode: "DL", pos: "fb", ipRoleId: "fb_ip_awb", oopRoleId: "fb_oop_pfb", ipX: 16, ipY: 46, oopX: 16, oopY: 71, note: "Pushes high outside the Inside Forward in possession, then sprints back to press." },
+      { slotCode: "DMCR", pos: "dm", ipRoleId: "dm_ip_dlp", oopRoleId: "dm_oop_sdm", ipX: 62, ipY: 56, oopX: 62, oopY: 55, note: "Orchestrates tempo in possession and screens the pocket without the ball." },
+      { slotCode: "DMCL", pos: "dm", ipRoleId: "dm_ip_bbm", oopRoleId: "dm_oop_pdm", ipX: 38, ipY: 52, oopX: 38, oopY: 53, note: "Uses 2-DM lock to surge forward in support and lead midfield counter-pressing." },
+      { slotCode: "AMR", pos: "w", ipRoleId: "w_ip_w", oopRoleId: "w_oop_tw", ipX: 84, ipY: 32, oopX: 84, oopY: 46, note: "Stretches the right touchline and tracks back into the 4-4-1-1 second bank." },
+      { slotCode: "AMC", pos: "am", ipRoleId: "am_ip_ap", oopRoleId: "am_oop_am", ipX: 56, ipY: 33, oopX: 50, oopY: 34, note: "Receives between the lines and shadows the opposition #6." },
+      { slotCode: "AML", pos: "w", ipRoleId: "w_ip_if", oopRoleId: "w_oop_tw", ipX: 32, ipY: 28, oopX: 16, oopY: 46, note: "Attacks the left half-space in the front five before locking the left flank OOP." },
       { slotCode: "STC", pos: "st", ipRoleId: "st_ip_chf", oopRoleId: "st_oop_cocf", ipX: 50, ipY: 14, oopX: 50, oopY: 17, note: "Works the channels in possession and stays central as the first outlet on turnovers." }
     ]
   },
   {
     id: "tac_424_overload",
-    name: "Front-Four Pin & Direct Speed Press",
+    name: "4-2-4 Front-Four Pin & Speed Press",
     archetype: "high_press",
     ipShape: "4-2-4 DM Wide",
     oopShape: "4-2-2-2 DM Wide",
@@ -146,14 +206,14 @@ export const FM27_TACTICS: Fm27TacticBlueprint[] = [
     bestForSquad: "Squads with two starting-caliber strikers and pacey wide forwards against back-four teams",
     recommendedClubIds: ["cl_man_utd", "cl_fenerbahce", "cl_leicester"],
     summary:
-      "Pins all four opposition defenders simultaneously with two strikers and two inside attackers while an Inverted Wing-Back steps beside two DMs to protect transitions, collapsing cleanly into a 4-2-2-2 box press OOP.",
+      "Pins all four opposition defenders simultaneously with two strikers and two inside attackers while an Inside Wing-Back steps beside two DMs to protect transitions, collapsing cleanly into a 4-2-2-2 box press OOP.",
     keyAthleticDemands:
       "Pace & Acceleration across the front four plus strong Anticipation and Work Rate on your 2 DMs.",
     weaknessAndFix:
-      "Can get outnumbered 3v2 in central midfield against 4-3-3 systems; rely on Passing Trap: Trap Outside and let the Pressing DM jump into midfield.",
+      "Can get outnumbered 3v2 in central midfield against 4-3-3 systems; rely on Pressing Trap: Trap Outside and let the Pressing DM jump into midfield.",
     ipInstructions: [
       { tile: "Build-Up Strategy", setting: "Play Through Press" },
-      { tile: "Passing Directness", setting: "Balanced" },
+      { tile: "Passing Directness", setting: "Standard" },
       { tile: "Tempo", setting: "Much Higher" },
       { tile: "Pass Reception", setting: "Pass Into Space" },
       { tile: "Attacking Transition", setting: "Counter-Attack" },
@@ -168,22 +228,22 @@ export const FM27_TACTICS: Fm27TacticBlueprint[] = [
       { tile: "Short Goalkeeper Distribution", setting: "Yes" }
     ],
     slots: [
-      { slotCode: "GK", pos: "gk", ipRoleId: "gk_ip_bpg", oopRoleId: "gk_oop_sk", ipX: 50, ipY: 90, oopX: 50, oopY: 88, note: "Distributes quickly to DMs or launches counters into behind-the-line channels." },
-      { slotCode: "DR", pos: "fb", ipRoleId: "fb_ip_wb", oopRoleId: "fb_oop_pfb", ipX: 86, ipY: 60, oopX: 84, oopY: 71, note: "Overlaps outside the right Inside Forward, then steps onto their winger OOP." },
-      { slotCode: "DCR", pos: "cb", ipRoleId: "cb_ip_bpcb", oopRoleId: "cb_oop_cov", ipX: 61, ipY: 75, oopX: 60, oopY: 74, note: "Feeds direct vertical passes to the front four and covers behind the RB." },
-      { slotCode: "DCL", pos: "cb", ipRoleId: "cb_ip_cb", oopRoleId: "cb_oop_stop", ipX: 39, ipY: 75, oopX: 39, oopY: 73, note: "Aggressive stopper clearing early aerial balls into the half-space." },
-      { slotCode: "DL", pos: "fb", ipRoleId: "fb_ip_iwb", oopRoleId: "fb_oop_hfb", ipX: 25, ipY: 61, oopX: 16, oopY: 71, note: "Steps inward during build-up so your midfield isn't overrun 2v3, then holds LB OOP." },
-      { slotCode: "DMCR", pos: "dm", ipRoleId: "dm_ip_dm", oopRoleId: "dm_oop_sdm", ipX: 62, ipY: 54, oopX: 61, oopY: 54, note: "Disciplined anchor in possession who blocks passes into the #10 pocket OOP." },
-      { slotCode: "DMCL", pos: "dm", ipRoleId: "dm_ip_bbp", oopRoleId: "dm_oop_pdm", ipX: 40, ipY: 48, oopX: 39, oopY: 52, note: "Bridges the gap behind the front four with 2-DM Box-to-Box Playmaker bursts." },
-      { slotCode: "AMR", pos: "w", ipRoleId: "w_ip_if", oopRoleId: "w_oop_tw", ipX: 73, ipY: 28, oopX: 84, oopY: 44, note: "Cuts inside to join the two strikers, then drops to ML/MR height OOP." },
-      { slotCode: "AML", pos: "w", ipRoleId: "w_ip_wf", oopRoleId: "w_oop_tw", ipX: 16, ipY: 27, oopX: 16, oopY: 44, note: "Attacks the far post relentlessly before recovering wide into the 4-2-2-2." },
-      { slotCode: "STCR", pos: "st", ipRoleId: "st_ip_cf", oopRoleId: "st_oop_tcf", ipX: 60, ipY: 16, oopX: 60, oopY: 24, note: "Tracks back slightly on the ball-side opposition pivot to force mistakes." },
+      { slotCode: "GK", pos: "gk", ipRoleId: "gk_ip_bpg", oopRoleId: "gk_oop_sk", ipX: 50, ipY: 90, oopX: 50, oopY: 89, note: "Distributes quickly to DMs or launches counters into behind-the-line channels." },
+      { slotCode: "DR", pos: "fb", ipRoleId: "fb_ip_wb", oopRoleId: "fb_oop_pfb", ipX: 84, ipY: 60, oopX: 84, oopY: 71, note: "Overlaps outside the right Inside Forward, then steps onto their winger OOP." },
+      { slotCode: "DCR", pos: "cb", ipRoleId: "cb_ip_bpcb", oopRoleId: "cb_oop_cov", ipX: 62, ipY: 75, oopX: 62, oopY: 74, note: "Feeds direct vertical passes to the front four and covers behind the RB." },
+      { slotCode: "DCL", pos: "cb", ipRoleId: "cb_ip_cb", oopRoleId: "cb_oop_stop", ipX: 38, ipY: 75, oopX: 38, oopY: 74, note: "Aggressive stopper clearing early aerial balls into the half-space." },
+      { slotCode: "DL", pos: "fb", ipRoleId: "fb_ip_iwb", oopRoleId: "fb_oop_hfb", ipX: 18, ipY: 61, oopX: 16, oopY: 71, note: "Steps inward during build-up so your midfield isn't overrun 2v3, then holds LB OOP." },
+      { slotCode: "DMCR", pos: "dm", ipRoleId: "dm_ip_dm", oopRoleId: "dm_oop_sdm", ipX: 62, ipY: 54, oopX: 62, oopY: 55, note: "Disciplined anchor in possession who blocks passes into the #10 pocket OOP." },
+      { slotCode: "DMCL", pos: "dm", ipRoleId: "dm_ip_bbp", oopRoleId: "dm_oop_pdm", ipX: 39, ipY: 48, oopX: 38, oopY: 53, note: "Bridges the gap behind the front four with 2-DM Box-to-Box Playmaker bursts." },
+      { slotCode: "AMR", pos: "w", ipRoleId: "w_ip_if", oopRoleId: "w_oop_tw", ipX: 76, ipY: 27, oopX: 84, oopY: 43, note: "Cuts inside to join the two strikers, then drops to ML/MR height OOP." },
+      { slotCode: "AML", pos: "w", ipRoleId: "w_ip_wf", oopRoleId: "w_oop_tw", ipX: 16, ipY: 26, oopX: 16, oopY: 43, note: "Attacks the far post relentlessly before recovering wide into the 4-2-2-2." },
+      { slotCode: "STCR", pos: "st", ipRoleId: "st_ip_cf", oopRoleId: "st_oop_tcf", ipX: 61, ipY: 15, oopX: 62, oopY: 23, note: "Tracks back slightly on the ball-side opposition pivot to force mistakes." },
       { slotCode: "STCL", pos: "st", ipRoleId: "st_ip_chf", oopRoleId: "st_oop_socf", ipX: 38, ipY: 13, oopX: 38, oopY: 17, note: "Splits wide toward the corner flags on counters using 2-ST Splitting Outlet." }
     ]
   },
   {
     id: "tac_433_control",
-    name: "3-2-5 Patient Control Possession",
+    name: "4-3-3 Control Possession (3-2-5 Build-Up)",
     archetype: "possession",
     ipShape: "4-3-3 DM Wide",
     oopShape: "4-1-4-1 DM",
@@ -214,22 +274,22 @@ export const FM27_TACTICS: Fm27TacticBlueprint[] = [
       { tile: "Cross Engagement", setting: "Stop Crosses" }
     ],
     slots: [
-      { slotCode: "GK", pos: "gk", ipRoleId: "gk_ip_bpg", oopRoleId: "gk_oop_sk", ipX: 50, ipY: 90, oopX: 50, oopY: 88, note: "Bait-the-press distributor into CBs and sweeps over-the-top through-balls." },
-      { slotCode: "DR", pos: "fb", ipRoleId: "fb_ip_ifb", oopRoleId: "fb_oop_hfb", ipX: 72, ipY: 73, oopX: 84, oopY: 71, note: "Turns the back four into a back three in possession and holds shape wide OOP." },
-      { slotCode: "DCR", pos: "cb", ipRoleId: "cb_ip_cb", oopRoleId: "cb_oop_cb", ipX: 50, ipY: 76, oopX: 60, oopY: 73, note: "Central pillar of the build-up back three." },
-      { slotCode: "DCL", pos: "cb", ipRoleId: "cb_ip_bpcb", oopRoleId: "cb_oop_cov", ipX: 28, ipY: 73, oopX: 39, oopY: 74, note: "Steps out to progress passes into the left half-space and sweeps behind LB." },
-      { slotCode: "DL", pos: "fb", ipRoleId: "fb_ip_iwb", oopRoleId: "fb_oop_fb", ipX: 35, ipY: 57, oopX: 16, oopY: 71, note: "Steps alongside the Deep-Lying Playmaker to create a 3-2 rest-defense base." },
-      { slotCode: "DM", pos: "dm", ipRoleId: "dm_ip_dlp", oopRoleId: "dm_oop_sdm", ipX: 56, ipY: 57, oopX: 50, oopY: 57, note: "Lone DM (respects FM27's 1-DM role pool) dictating tempo and screening the D." },
-      { slotCode: "MCR", pos: "cm", ipRoleId: "cm_ip_chm", oopRoleId: "cm_oop_pcm", ipX: 68, ipY: 36, oopX: 63, oopY: 44, note: "Attacks the right half-space inside your touchline winger and presses the pivot OOP." },
-      { slotCode: "MCL", pos: "cm", ipRoleId: "cm_ip_ap", oopRoleId: "cm_oop_cm", ipX: 33, ipY: 36, oopX: 37, oopY: 44, note: "Primary #10-zone creator between the lines, flattening into the four-man midfield bank OOP." },
-      { slotCode: "AMR", pos: "w", ipRoleId: "w_ip_w", oopRoleId: "w_oop_twm", ipX: 88, ipY: 28, oopX: 85, oopY: 44, note: "Holds right-wing width against low blocks, then drops deep to MR height OOP." },
-      { slotCode: "AML", pos: "w", ipRoleId: "w_ip_iw", oopRoleId: "w_oop_twm", ipX: 16, ipY: 28, oopX: 15, oopY: 44, note: "Isolates full-backs 1v1 on the left touchline and tracks back into the 4-1-4-1." },
-      { slotCode: "STC", pos: "st", ipRoleId: "st_ip_dlf", oopRoleId: "st_oop_cf", ipX: 50, ipY: 16, oopX: 50, oopY: 18, note: "Drops off CBs to bounce triangles for the Channel Midfielder and Inside Winger." }
+      { slotCode: "GK", pos: "gk", ipRoleId: "gk_ip_bpg", oopRoleId: "gk_oop_sk", ipX: 50, ipY: 90, oopX: 50, oopY: 89, note: "Bait-the-press distributor into CBs and sweeps over-the-top through-balls." },
+      { slotCode: "DR", pos: "fb", ipRoleId: "fb_ip_ifb", oopRoleId: "fb_oop_hfb", ipX: 75, ipY: 73, oopX: 84, oopY: 72, note: "Turns the back four into a back three in possession and holds shape wide OOP." },
+      { slotCode: "DCR", pos: "cb", ipRoleId: "cb_ip_cb", oopRoleId: "cb_oop_cb", ipX: 50, ipY: 76, oopX: 62, oopY: 74, note: "Central pillar of the build-up back three." },
+      { slotCode: "DCL", pos: "cb", ipRoleId: "cb_ip_bpcb", oopRoleId: "cb_oop_cov", ipX: 25, ipY: 73, oopX: 38, oopY: 74, note: "Steps out to progress passes into the left half-space and sweeps behind LB." },
+      { slotCode: "DL", pos: "fb", ipRoleId: "fb_ip_iwb", oopRoleId: "fb_oop_fb", ipX: 36, ipY: 57, oopX: 16, oopY: 72, note: "Steps alongside the Deep-Lying Playmaker to create a 3-2 rest-defense base." },
+      { slotCode: "DM", pos: "dm", ipRoleId: "dm_ip_dlp", oopRoleId: "dm_oop_sdm", ipX: 60, ipY: 57, oopX: 50, oopY: 58, note: "Lone DM (respects FM27's 1-DM role pool) dictating tempo and screening the D." },
+      { slotCode: "MCR", pos: "cm", ipRoleId: "cm_ip_chm", oopRoleId: "cm_oop_pcm", ipX: 68, ipY: 36, oopX: 62, oopY: 45, note: "Attacks the right half-space inside your touchline winger and presses the pivot OOP." },
+      { slotCode: "MCL", pos: "cm", ipRoleId: "cm_ip_ap", oopRoleId: "cm_oop_cm", ipX: 32, ipY: 36, oopX: 38, oopY: 45, note: "Primary #10-zone creator between the lines, flattening into the four-man midfield bank OOP." },
+      { slotCode: "AMR", pos: "w", ipRoleId: "w_ip_w", oopRoleId: "w_oop_twm", ipX: 84, ipY: 25, oopX: 84, oopY: 43, note: "Holds right-wing width against low blocks, then drops deep to MR height OOP." },
+      { slotCode: "AML", pos: "w", ipRoleId: "w_ip_iw", oopRoleId: "w_oop_twm", ipX: 16, ipY: 25, oopX: 16, oopY: 43, note: "Isolates full-backs 1v1 on the left touchline and tracks back into the 4-1-4-1." },
+      { slotCode: "STC", pos: "st", ipRoleId: "st_ip_dlf", oopRoleId: "st_oop_cf", ipX: 50, ipY: 15, oopX: 50, oopY: 18, note: "Drops off CBs to bounce triangles for the Channel Midfielder and Inside Winger." }
     ]
   },
   {
     id: "tac_3421_box",
-    name: "Back-Three Box-Midfield Overload",
+    name: "3-4-2-1 Back-Three Box-Midfield Overload",
     archetype: "back_three",
     ipShape: "3-4-2-1 DM AM",
     oopShape: "5-2-2-1 DM WB",
@@ -240,7 +300,7 @@ export const FM27_TACTICS: Fm27TacticBlueprint[] = [
     summary:
       "Forms an automatic 3-2-4-1 box midfield with two DMs and two narrow AMCs unlocking central pockets while Wing-Backs own the flanks, dropping into an impenetrable 5-2-2-1 back five out of possession.",
     keyAthleticDemands:
-      "High Acceleration, Pace & Stamina on both Wing-Backs; Jumping Reach 15+ on the central CB.",
+      "High Acceleration, Pace & Stamina on both Wing-Backs; commanding Jumping Reach on the central CB.",
     weaknessAndFix:
       "Against teams overloading wide flanks, use Cross Engagement: Stop Crosses and keep both outer CBs on Covering/Stopping Wide CB assignments.",
     ipInstructions: [
@@ -258,22 +318,22 @@ export const FM27_TACTICS: Fm27TacticBlueprint[] = [
       { tile: "Pressing Trap", setting: "Trap Inside" }
     ],
     slots: [
-      { slotCode: "GK", pos: "gk", ipRoleId: "gk_ip_bpg", oopRoleId: "gk_oop_sk", ipX: 50, ipY: 90, oopX: 50, oopY: 88, note: "Starts build-up calmly across the three centre-backs." },
-      { slotCode: "DCR", pos: "cb", ipRoleId: "cb_ip_wcb", oopRoleId: "cb_oop_stopw", ipX: 74, ipY: 73, oopX: 69, oopY: 74, note: "Back-3 Wide CB steps wide in possession and shuts down inside forwards OOP." },
-      { slotCode: "DC", pos: "cb", ipRoleId: "cb_ip_bpcb", oopRoleId: "cb_oop_cov", ipX: 50, ipY: 76, oopX: 50, oopY: 75, note: "Stepping sweeper breaking the press centrally and covering behind the back five." },
-      { slotCode: "DCL", pos: "cb", ipRoleId: "cb_ip_wcb", oopRoleId: "cb_oop_covw", ipX: 26, ipY: 73, oopX: 31, oopY: 74, note: "Back-3 Wide CB supports the left wing-back and covers the left half-space OOP." },
-      { slotCode: "WBR", pos: "fb", ipRoleId: "fb_ip_awb", oopRoleId: "fb_oop_pwb", ipX: 89, ipY: 42, oopX: 87, oopY: 66, note: "Sole source of right-flank width in possession before dropping to RWB OOP." },
-      { slotCode: "WBL", pos: "fb", ipRoleId: "fb_ip_wb", oopRoleId: "fb_oop_wb", ipX: 11, ipY: 45, oopX: 13, oopY: 66, note: "Balances flank width and forms the back five without ball." },
-      { slotCode: "DMCR", pos: "dm", ipRoleId: "dm_ip_dlp", oopRoleId: "dm_oop_sdm", ipX: 61, ipY: 56, oopX: 60, oopY: 55, note: "Receives from the back three and guards the right pivot pocket OOP." },
-      { slotCode: "DMCL", pos: "dm", ipRoleId: "dm_ip_bbm", oopRoleId: "dm_oop_pdm", ipX: 39, ipY: 51, oopX: 40, oopY: 54, note: "Makes late box runs (2-DM lock) and triggers midfield presses OOP." },
-      { slotCode: "AMCR", pos: "am", ipRoleId: "am_ip_ap", oopRoleId: "am_oop_tam", ipX: 63, ipY: 32, oopX: 62, oopY: 37, note: "Top-right corner of the box midfield, dropping to block the passing lane OOP." },
-      { slotCode: "AMCL", pos: "am", ipRoleId: "am_ip_ss", oopRoleId: "am_oop_soam", ipX: 37, ipY: 28, oopX: 38, oopY: 26, note: "Explodes past the CF in possession and splits wide as a 2-AMC outlet OOP." },
-      { slotCode: "STC", pos: "st", ipRoleId: "st_ip_cf", oopRoleId: "st_oop_cf", ipX: 50, ipY: 14, oopX: 50, oopY: 16, note: "Occupies both centre-backs to open space for the Second Striker and AMCs." }
+      { slotCode: "GK", pos: "gk", ipRoleId: "gk_ip_bpg", oopRoleId: "gk_oop_sk", ipX: 50, ipY: 90, oopX: 50, oopY: 91, note: "Starts build-up calmly across the three centre-backs." },
+      { slotCode: "DCR", pos: "cb", ipRoleId: "cb_ip_wcb", oopRoleId: "cb_oop_stopw", ipX: 75, ipY: 73, oopX: 67, oopY: 72, note: "Back-3 Wide CB steps wide in possession and shuts down inside forwards OOP." },
+      { slotCode: "DC", pos: "cb", ipRoleId: "cb_ip_bpcb", oopRoleId: "cb_oop_cov", ipX: 50, ipY: 76, oopX: 50, oopY: 81, note: "Stepping sweeper breaking the press centrally and covering behind the back five." },
+      { slotCode: "DCL", pos: "cb", ipRoleId: "cb_ip_wcb", oopRoleId: "cb_oop_covw", ipX: 25, ipY: 73, oopX: 33, oopY: 72, note: "Back-3 Wide CB supports the left wing-back and covers the left half-space OOP." },
+      { slotCode: "WBR", pos: "fb", ipRoleId: "fb_ip_awb", oopRoleId: "fb_oop_pwb", ipX: 84, ipY: 42, oopX: 84, oopY: 63, note: "Sole source of right-flank width in possession before dropping to RWB OOP." },
+      { slotCode: "WBL", pos: "fb", ipRoleId: "fb_ip_wb", oopRoleId: "fb_oop_wb", ipX: 16, ipY: 44, oopX: 16, oopY: 63, note: "Balances flank width and forms the back five without ball." },
+      { slotCode: "DMCR", pos: "dm", ipRoleId: "dm_ip_dlp", oopRoleId: "dm_oop_sdm", ipX: 62, ipY: 56, oopX: 62, oopY: 54, note: "Receives from the back three and guards the right pivot pocket OOP." },
+      { slotCode: "DMCL", pos: "dm", ipRoleId: "dm_ip_bbm", oopRoleId: "dm_oop_pdm", ipX: 38, ipY: 53, oopX: 38, oopY: 54, note: "Makes late box runs (2-DM lock) and triggers midfield presses OOP." },
+      { slotCode: "AMCR", pos: "am", ipRoleId: "am_ip_ap", oopRoleId: "am_oop_tam", ipX: 63, ipY: 31, oopX: 63, oopY: 37, note: "Top-right corner of the box midfield, dropping to block the passing lane OOP." },
+      { slotCode: "AMCL", pos: "am", ipRoleId: "am_ip_ss", oopRoleId: "am_oop_soam", ipX: 37, ipY: 28, oopX: 37, oopY: 27, note: "Explodes past the CF in possession and splits wide as a 2-AMC outlet OOP." },
+      { slotCode: "STC", pos: "st", ipRoleId: "st_ip_cf", oopRoleId: "st_oop_cf", ipX: 50, ipY: 14, oopX: 50, oopY: 15, note: "Occupies both centre-backs to open space for the Second Striker and AMCs." }
     ]
   },
   {
     id: "tac_442_diamond",
-    name: "Narrow Diamond Half-Back Overload",
+    name: "4-4-2 Narrow Diamond Half-Back Overload",
     archetype: "possession",
     ipShape: "4-4-2 Diamond Narrow",
     oopShape: "4-1-3-2 DM",
@@ -302,22 +362,22 @@ export const FM27_TACTICS: Fm27TacticBlueprint[] = [
       { tile: "Defensive Transition", setting: "Counter-Press" }
     ],
     slots: [
-      { slotCode: "GK", pos: "gk", ipRoleId: "gk_ip_bpg", oopRoleId: "gk_oop_sk", ipX: 50, ipY: 90, oopX: 50, oopY: 88, note: "Finds the dropping Half-Back or pushes direct passes to feet in midfield." },
-      { slotCode: "DR", pos: "fb", ipRoleId: "fb_ip_wb", oopRoleId: "fb_oop_pfb", ipX: 88, ipY: 49, oopX: 84, oopY: 70, note: "Provides the entire right touchline width while the diamond overloads centrally." },
-      { slotCode: "DCR", pos: "cb", ipRoleId: "cb_ip_cb", oopRoleId: "cb_oop_stop", ipX: 64, ipY: 74, oopX: 60, oopY: 73, note: "Splits wide slightly around the Half-Back during build-up." },
-      { slotCode: "DCL", pos: "cb", ipRoleId: "cb_ip_bpcb", oopRoleId: "cb_oop_cov", ipX: 36, ipY: 74, oopX: 40, oopY: 74, note: "Breaks lines vertically into the #10 or dropping DLF." },
-      { slotCode: "DL", pos: "fb", ipRoleId: "fb_ip_wb", oopRoleId: "fb_oop_pfb", ipX: 12, ipY: 49, oopX: 16, oopY: 70, note: "Provides left touchline overlaps and tracks wingers sharply OOP." },
-      { slotCode: "DM", pos: "dm", ipRoleId: "dm_ip_hb", oopRoleId: "dm_oop_sdm", ipX: 50, ipY: 66, oopX: 50, oopY: 58, note: "Drops between split CBs in build-up, then screens central zones OOP." },
-      { slotCode: "MCR", pos: "cm", ipRoleId: "cm_ip_wcm", oopRoleId: "cm_oop_wccm", ipX: 69, ipY: 46, oopX: 70, oopY: 45, note: "Covers the right flank channel in both build-up and out-of-possession defending." },
-      { slotCode: "MCL", pos: "cm", ipRoleId: "cm_ip_mp", oopRoleId: "cm_oop_pcm", ipX: 31, ipY: 46, oopX: 31, oopY: 45, note: "Creates from left central midfield and presses the opposition pivot aggressively." },
-      { slotCode: "AMC", pos: "am", ipRoleId: "am_ip_chm", oopRoleId: "am_oop_am", ipX: 50, ipY: 31, oopX: 50, oopY: 37, note: "Drifts into channels behind the strikers, then compacts into the 4-1-3-2." },
-      { slotCode: "STCR", pos: "st", ipRoleId: "st_ip_dlf", oopRoleId: "st_oop_tcf", ipX: 61, ipY: 18, oopX: 61, oopY: 22, note: "Links central combinations and drops onto opposition #6 OOP." },
-      { slotCode: "STCL", pos: "st", ipRoleId: "st_ip_chf", oopRoleId: "st_oop_socf", ipX: 39, ipY: 13, oopX: 39, oopY: 17, note: "Runs diagonals behind the back line using 2-ST Splitting Outlet." }
+      { slotCode: "GK", pos: "gk", ipRoleId: "gk_ip_bpg", oopRoleId: "gk_oop_sk", ipX: 50, ipY: 90, oopX: 50, oopY: 90, note: "Finds the dropping Half-Back or pushes direct passes to feet in midfield." },
+      { slotCode: "DR", pos: "fb", ipRoleId: "fb_ip_wb", oopRoleId: "fb_oop_pfb", ipX: 84, ipY: 54, oopX: 84, oopY: 71, note: "Provides the entire right touchline width while the diamond overloads centrally." },
+      { slotCode: "DCR", pos: "cb", ipRoleId: "cb_ip_cb", oopRoleId: "cb_oop_stop", ipX: 65, ipY: 75, oopX: 62, oopY: 74, note: "Splits wide slightly around the Half-Back during build-up." },
+      { slotCode: "DCL", pos: "cb", ipRoleId: "cb_ip_bpcb", oopRoleId: "cb_oop_cov", ipX: 35, ipY: 75, oopX: 38, oopY: 74, note: "Breaks lines vertically into the #10 or dropping DLF." },
+      { slotCode: "DL", pos: "fb", ipRoleId: "fb_ip_wb", oopRoleId: "fb_oop_pfb", ipX: 16, ipY: 54, oopX: 16, oopY: 71, note: "Provides left touchline overlaps and tracks wingers sharply OOP." },
+      { slotCode: "DM", pos: "dm", ipRoleId: "dm_ip_hb", oopRoleId: "dm_oop_sdm", ipX: 50, ipY: 64, oopX: 50, oopY: 58, note: "Drops between split CBs in build-up, then screens central zones OOP." },
+      { slotCode: "MCR", pos: "cm", ipRoleId: "cm_ip_wcm", oopRoleId: "cm_oop_wccm", ipX: 66, ipY: 44, oopX: 72, oopY: 45, note: "Covers the right flank channel in both build-up and out-of-possession defending." },
+      { slotCode: "MCL", pos: "cm", ipRoleId: "cm_ip_mp", oopRoleId: "cm_oop_pcm", ipX: 34, ipY: 44, oopX: 28, oopY: 45, note: "Creates from left central midfield and presses the opposition pivot aggressively." },
+      { slotCode: "AMC", pos: "am", ipRoleId: "am_ip_chm", oopRoleId: "am_oop_am", ipX: 50, ipY: 31, oopX: 50, oopY: 40, note: "Drifts into channels behind the strikers, then compacts into the 4-1-3-2." },
+      { slotCode: "STCR", pos: "st", ipRoleId: "st_ip_dlf", oopRoleId: "st_oop_tcf", ipX: 62, ipY: 18, oopX: 62, oopY: 23, note: "Links central combinations and drops onto opposition #6 OOP." },
+      { slotCode: "STCL", pos: "st", ipRoleId: "st_ip_chf", oopRoleId: "st_oop_socf", ipX: 38, ipY: 13, oopX: 38, oopY: 17, note: "Runs diagonals behind the back line using 2-ST Splitting Outlet." }
     ]
   },
   {
     id: "tac_442_underdog",
-    name: "Compact 4-4-2 Direct Underdog Counter",
+    name: "4-4-2 Compact Direct Underdog Counter",
     archetype: "underdog_counter",
     ipShape: "4-4-2",
     oopShape: "4-4-2 Mid Block",
@@ -328,9 +388,9 @@ export const FM27_TACTICS: Fm27TacticBlueprint[] = [
     summary:
       "Absorbs pressure in two disciplined banks of four on Cautious mentality without exhausting players in high presses, then hits a Target Forward and rapid Channel Forward directly into space behind high lines.",
     keyAthleticDemands:
-      "Jumping Reach 15+ & Strength on your Target Forward; Pace & Off The Ball on his strike partner.",
+      "Strong Jumping Reach & Strength on your Target Forward; high Pace & Off The Ball on his strike partner.",
     weaknessAndFix:
-      "If facing heavy possession teams pinning you for 70%, switch Line of Engagement to Low Block for the final 25 minutes and keep Defensive Line Lower.",
+      "If facing heavy possession teams pinning you deeply, switch Line of Engagement to Low Block late on and keep Defensive Line Lower.",
     ipInstructions: [
       { tile: "Passing Directness", setting: "More Direct" },
       { tile: "Tempo", setting: "Higher" },
@@ -349,21 +409,21 @@ export const FM27_TACTICS: Fm27TacticBlueprint[] = [
     ],
     slots: [
       { slotCode: "GK", pos: "gk", ipRoleId: "gk_ip_gk", oopRoleId: "gk_oop_lhk", ipX: 50, ipY: 90, oopX: 50, oopY: 91, note: "Holds his line against low-block shots and launches long toward the Target Forward." },
-      { slotCode: "DR", pos: "fb", ipRoleId: "fb_ip_fb", oopRoleId: "fb_oop_hfb", ipX: 84, ipY: 67, oopX: 84, oopY: 72, note: "Never over-commits; tucks in defensively to protect the back post." },
-      { slotCode: "DCR", pos: "cb", ipRoleId: "cb_ip_cb", oopRoleId: "cb_oop_stop", ipX: 60, ipY: 76, oopX: 60, oopY: 75, note: "Clears crosses cleanly and steps onto incoming balls before the box." },
-      { slotCode: "DCL", pos: "cb", ipRoleId: "cb_ip_nncb", oopRoleId: "cb_oop_cov", ipX: 40, ipY: 76, oopX: 40, oopY: 76, note: "Zero-risk clearances plus Covering speed against through-balls." },
-      { slotCode: "DL", pos: "fb", ipRoleId: "fb_ip_fb", oopRoleId: "fb_oop_hfb", ipX: 16, ipY: 67, oopX: 16, oopY: 72, note: "Disciplined Holding Full-Back locking down the left corridor." },
-      { slotCode: "MR", pos: "w", ipRoleId: "w_ip_wm", oopRoleId: "w_oop_twm", ipX: 84, ipY: 46, oopX: 85, oopY: 50, note: "Delivers early whipped crosses and locks down the flank in two compact fours." },
-      { slotCode: "MCR", pos: "cm", ipRoleId: "cm_ip_cm", oopRoleId: "cm_oop_scm", ipX: 61, ipY: 51, oopX: 61, oopY: 52, note: "Shields the space between CBs against central #10s." },
-      { slotCode: "MCL", pos: "cm", ipRoleId: "cm_ip_mp", oopRoleId: "cm_oop_pcm", ipX: 39, ipY: 49, oopX: 39, oopY: 50, note: "Springs first-time long passes into space behind opposition full-backs on wins." },
-      { slotCode: "ML", pos: "w", ipRoleId: "w_ip_w", oopRoleId: "w_oop_twm", ipX: 14, ipY: 39, oopX: 15, oopY: 50, note: "Carries rapid counter-attacks down the touchline before tracking back." },
-      { slotCode: "STCR", pos: "st", ipRoleId: "st_ip_tf", oopRoleId: "st_oop_tcf", ipX: 60, ipY: 19, oopX: 60, oopY: 27, note: "Wins GK long kicks and flicks on for the Channel Forward before harassing #6s." },
-      { slotCode: "STCL", pos: "st", ipRoleId: "st_ip_chf", oopRoleId: "st_oop_cocf", ipX: 39, ipY: 13, oopX: 40, oopY: 22, note: "Sprints onto flick-ons and stays as the top counter outlet." }
+      { slotCode: "DR", pos: "fb", ipRoleId: "fb_ip_fb", oopRoleId: "fb_oop_hfb", ipX: 84, ipY: 68, oopX: 84, oopY: 73, note: "Never over-commits; tucks in defensively to protect the back post." },
+      { slotCode: "DCR", pos: "cb", ipRoleId: "cb_ip_cb", oopRoleId: "cb_oop_stop", ipX: 62, ipY: 76, oopX: 62, oopY: 76, note: "Clears crosses cleanly and steps onto incoming balls before the box." },
+      { slotCode: "DCL", pos: "cb", ipRoleId: "cb_ip_nncb", oopRoleId: "cb_oop_cov", ipX: 38, ipY: 76, oopX: 38, oopY: 76, note: "Zero-risk clearances plus Covering speed against through-balls." },
+      { slotCode: "DL", pos: "fb", ipRoleId: "fb_ip_fb", oopRoleId: "fb_oop_hfb", ipX: 16, ipY: 68, oopX: 16, oopY: 73, note: "Disciplined Holding Full-Back locking down the left corridor." },
+      { slotCode: "MR", pos: "w", ipRoleId: "w_ip_wm", oopRoleId: "w_oop_twm", ipX: 84, ipY: 44, oopX: 84, oopY: 50, note: "Delivers early whipped crosses and locks down the flank in two compact fours." },
+      { slotCode: "MCR", pos: "cm", ipRoleId: "cm_ip_cm", oopRoleId: "cm_oop_scm", ipX: 62, ipY: 51, oopX: 62, oopY: 53, note: "Shields the space between CBs against central #10s." },
+      { slotCode: "MCL", pos: "cm", ipRoleId: "cm_ip_mp", oopRoleId: "cm_oop_pcm", ipX: 38, ipY: 49, oopX: 38, oopY: 51, note: "Springs first-time long passes into space behind opposition full-backs on wins." },
+      { slotCode: "ML", pos: "w", ipRoleId: "w_ip_w", oopRoleId: "w_oop_twm", ipX: 16, ipY: 39, oopX: 16, oopY: 50, note: "Carries rapid counter-attacks down the touchline before tracking back." },
+      { slotCode: "STCR", pos: "st", ipRoleId: "st_ip_tf", oopRoleId: "st_oop_tcf", ipX: 62, ipY: 19, oopX: 62, oopY: 27, note: "Wins GK long kicks and flicks on for the Channel Forward before harassing #6s." },
+      { slotCode: "STCL", pos: "st", ipRoleId: "st_ip_chf", oopRoleId: "st_oop_cocf", ipX: 38, ipY: 13, oopX: 38, oopY: 22, note: "Sprints onto flick-ons and stays as the top counter outlet." }
     ]
   },
   {
     id: "tac_5122_aerial",
-    name: "3-5-2 Wing-Play & Aerial Target Twin-Striker",
+    name: "5-1-2-2 (3-5-2) Wing-Play & Target Pair",
     archetype: "back_three",
     ipShape: "5-1-2-2 DM WB",
     oopShape: "5-3-2 Mid Block",
@@ -374,14 +434,14 @@ export const FM27_TACTICS: Fm27TacticBlueprint[] = [
     summary:
       "Maximizes FM27's strongest athletic match-sim drivers (Pace + Jumping Reach): an Overlapping CB and two relentless Wing-Backs bombard early crosses onto a Target Forward + Poacher strike pairing.",
     keyAthleticDemands:
-      "Jumping Reach 16+ on your Target Forward and all three CBs; Crossing + Stamina on Wing-Backs.",
+      "Dominant Jumping Reach across your Target Forward and all three CBs; reliable Crossing and Stamina on both Wing-Backs.",
     weaknessAndFix:
       "Wide areas can get 2v1 overloaded while Wing-Backs recover; Wide Covering CM slides horizontally to close down opposition full-backs.",
     ipInstructions: [
       { tile: "Progress Through", setting: "Both Flanks" },
       { tile: "Patience", setting: "Hit Early Crosses" },
       { tile: "Crossing Style", setting: "Floated Crosses" },
-      { tile: "Play for Set Pieces", setting: "Play for Set Pieces" },
+      { tile: "Attacking Width", setting: "Wider" },
       { tile: "Tempo", setting: "Higher" }
     ],
     oopInstructions: [
@@ -392,22 +452,22 @@ export const FM27_TACTICS: Fm27TacticBlueprint[] = [
       { tile: "Cross Engagement", setting: "Stop Crosses" }
     ],
     slots: [
-      { slotCode: "GK", pos: "gk", ipRoleId: "gk_ip_gk", oopRoleId: "gk_oop_gk", ipX: 50, ipY: 90, oopX: 50, oopY: 89, note: "Commands six-yard crosses behind three big defenders." },
-      { slotCode: "DCR", pos: "cb", ipRoleId: "cb_ip_ocb", oopRoleId: "cb_oop_wcb", ipX: 77, ipY: 64, oopX: 70, oopY: 74, note: "Overlapping CB underlaps/overlaps in the right channel using Back-3 shape lock." },
-      { slotCode: "DC", pos: "cb", ipRoleId: "cb_ip_cb", oopRoleId: "cb_oop_cov", ipX: 50, ipY: 76, oopX: 50, oopY: 75, note: "Sweeps centrally behind the two aggressive outer centre-backs." },
-      { slotCode: "DCL", pos: "cb", ipRoleId: "cb_ip_wcb", oopRoleId: "cb_oop_stopw", ipX: 25, ipY: 73, oopX: 30, oopY: 74, note: "Steps out early on wide forwards cutting inside from the left channel." },
-      { slotCode: "WBR", pos: "fb", ipRoleId: "fb_ip_awb", oopRoleId: "fb_oop_wb", ipX: 90, ipY: 39, oopX: 87, oopY: 67, note: "Spams early crosses alongside the Overlapping CB before tracking back." },
-      { slotCode: "WBL", pos: "fb", ipRoleId: "fb_ip_wb", oopRoleId: "fb_oop_hwb", ipX: 11, ipY: 46, oopX: 13, oopY: 68, note: "Holds defensive shape cleanly OOP while feeding early left-foot deliveries IP." },
+      { slotCode: "GK", pos: "gk", ipRoleId: "gk_ip_gk", oopRoleId: "gk_oop_gk", ipX: 50, ipY: 90, oopX: 50, oopY: 91, note: "Commands six-yard crosses behind three big defenders." },
+      { slotCode: "DCR", pos: "cb", ipRoleId: "cb_ip_ocb", oopRoleId: "cb_oop_wcb", ipX: 76, ipY: 64, oopX: 67, oopY: 72, note: "Overlapping CB underlaps/overlaps in the right channel using Back-3 shape lock." },
+      { slotCode: "DC", pos: "cb", ipRoleId: "cb_ip_cb", oopRoleId: "cb_oop_cov", ipX: 50, ipY: 76, oopX: 50, oopY: 81, note: "Sweeps centrally behind the two aggressive outer centre-backs." },
+      { slotCode: "DCL", pos: "cb", ipRoleId: "cb_ip_wcb", oopRoleId: "cb_oop_stopw", ipX: 25, ipY: 73, oopX: 33, oopY: 72, note: "Steps out early on wide forwards cutting inside from the left channel." },
+      { slotCode: "WBR", pos: "fb", ipRoleId: "fb_ip_awb", oopRoleId: "fb_oop_wb", ipX: 84, ipY: 35, oopX: 84, oopY: 63, note: "Spams early crosses alongside the Overlapping CB before tracking back." },
+      { slotCode: "WBL", pos: "fb", ipRoleId: "fb_ip_wb", oopRoleId: "fb_oop_hwb", ipX: 16, ipY: 36, oopX: 16, oopY: 63, note: "Holds defensive shape cleanly OOP while feeding early left-foot deliveries IP." },
       { slotCode: "DM", pos: "dm", ipRoleId: "dm_ip_dm", oopRoleId: "dm_oop_sdm", ipX: 50, ipY: 59, oopX: 50, oopY: 57, note: "Protective lone anchor plugging the middle when OCB steps high." },
-      { slotCode: "MCR", pos: "cm", ipRoleId: "cm_ip_chm", oopRoleId: "cm_oop_pcm", ipX: 67, ipY: 41, oopX: 66, oopY: 46, note: "Supports wide triangles and leads central-right pressing OOP." },
-      { slotCode: "MCL", pos: "cm", ipRoleId: "cm_ip_cm", oopRoleId: "cm_oop_wccm", ipX: 33, ipY: 44, oopX: 34, oopY: 46, note: "Shuttles left as Wide Covering CM to guard behind the wing-back." },
-      { slotCode: "STCR", pos: "st", ipRoleId: "st_ip_tf", oopRoleId: "st_oop_tcf", ipX: 61, ipY: 16, oopX: 60, oopY: 24, note: "Far-post aerial magnet attacking Floated Crosses and winning knockdowns." },
-      { slotCode: "STCL", pos: "st", ipRoleId: "st_ip_poa", oopRoleId: "st_oop_socf", ipX: 39, ipY: 13, oopX: 40, oopY: 18, note: "Feeds off Target Forward flicks inside the six-yard box and splits OOP." }
+      { slotCode: "MCR", pos: "cm", ipRoleId: "cm_ip_chm", oopRoleId: "cm_oop_pcm", ipX: 65, ipY: 45, oopX: 68, oopY: 45, note: "Supports wide triangles and leads central-right pressing OOP." },
+      { slotCode: "MCL", pos: "cm", ipRoleId: "cm_ip_cm", oopRoleId: "cm_oop_wccm", ipX: 35, ipY: 45, oopX: 32, oopY: 45, note: "Shuttles left as Wide Covering CM to guard behind the wing-back." },
+      { slotCode: "STCR", pos: "st", ipRoleId: "st_ip_tf", oopRoleId: "st_oop_tcf", ipX: 62, ipY: 16, oopX: 62, oopY: 24, note: "Far-post aerial magnet attacking Floated Crosses and winning knockdowns." },
+      { slotCode: "STCL", pos: "st", ipRoleId: "st_ip_poa", oopRoleId: "st_oop_socf", ipX: 38, ipY: 13, oopX: 38, oopY: 18, note: "Feeds off Target Forward flicks inside the six-yard box and splits OOP." }
     ]
   },
   {
     id: "tac_433_away_lock",
-    name: "4-5-1 Away Giant-Killer & Late Lead Lock",
+    name: "4-3-3 / 4-5-1 Away Low-Block Counter",
     archetype: "underdog_counter",
     ipShape: "4-3-3 DM Wide",
     oopShape: "4-5-1 Low Block",
@@ -438,15 +498,15 @@ export const FM27_TACTICS: Fm27TacticBlueprint[] = [
     ],
     slots: [
       { slotCode: "GK", pos: "gk", ipRoleId: "gk_ip_gk", oopRoleId: "gk_oop_lhk", ipX: 50, ipY: 90, oopX: 50, oopY: 91, note: "Glued to his line for close-range saves and launches over the high line." },
-      { slotCode: "DR", pos: "fb", ipRoleId: "fb_ip_fb", oopRoleId: "fb_oop_hfb", ipX: 83, ipY: 67, oopX: 84, oopY: 74, note: "Stays narrow behind the Wide Outlet Winger to shut down inside runners." },
-      { slotCode: "DCR", pos: "cb", ipRoleId: "cb_ip_cb", oopRoleId: "cb_oop_stop", ipX: 60, ipY: 76, oopX: 60, oopY: 76, note: "Physical blocker challenging central aerial balls." },
-      { slotCode: "DCL", pos: "cb", ipRoleId: "cb_ip_bpcb", oopRoleId: "cb_oop_cov", ipX: 40, ipY: 76, oopX: 40, oopY: 77, note: "Launches diagonal counters into the AMR outlet lane on interceptions." },
-      { slotCode: "DL", pos: "fb", ipRoleId: "fb_ip_wb", oopRoleId: "fb_oop_hfb", ipX: 14, ipY: 61, oopX: 16, oopY: 74, note: "Joins counters selectively on the tracked flank, then locks LB OOP." },
+      { slotCode: "DR", pos: "fb", ipRoleId: "fb_ip_fb", oopRoleId: "fb_oop_hfb", ipX: 84, ipY: 68, oopX: 84, oopY: 74, note: "Stays narrow behind the Wide Outlet Winger to shut down inside runners." },
+      { slotCode: "DCR", pos: "cb", ipRoleId: "cb_ip_cb", oopRoleId: "cb_oop_stop", ipX: 62, ipY: 76, oopX: 62, oopY: 77, note: "Physical blocker challenging central aerial balls." },
+      { slotCode: "DCL", pos: "cb", ipRoleId: "cb_ip_bpcb", oopRoleId: "cb_oop_cov", ipX: 38, ipY: 76, oopX: 38, oopY: 77, note: "Launches diagonal counters into the AMR outlet lane on interceptions." },
+      { slotCode: "DL", pos: "fb", ipRoleId: "fb_ip_wb", oopRoleId: "fb_oop_hfb", ipX: 16, ipY: 61, oopX: 16, oopY: 74, note: "Joins counters selectively on the tracked flank, then locks LB OOP." },
       { slotCode: "DM", pos: "dm", ipRoleId: "dm_ip_dm", oopRoleId: "dm_oop_ddm", ipX: 50, ipY: 59, oopX: 50, oopY: 64, note: "Dropping DM sinks between CBs against crosses while protecting Zone 14." },
-      { slotCode: "MCR", pos: "cm", ipRoleId: "cm_ip_cm", oopRoleId: "cm_oop_scm", ipX: 66, ipY: 47, oopX: 66, oopY: 52, note: "Maintains compact 4-5-1 spacing to cover behind the high AMR outlet." },
-      { slotCode: "MCL", pos: "cm", ipRoleId: "cm_ip_chm", oopRoleId: "cm_oop_pcm", ipX: 34, ipY: 43, oopX: 36, oopY: 51, note: "Carries the ball forward cleanly when relieving pressure." },
-      { slotCode: "AMR", pos: "w", ipRoleId: "w_ip_wf", oopRoleId: "w_oop_wow", ipX: 85, ipY: 25, oopX: 85, oopY: 34, note: "Stays high as a Wide Outlet Winger to sprint behind pushing full-backs." },
-      { slotCode: "AML", pos: "w", ipRoleId: "w_ip_iw", oopRoleId: "w_oop_tw", ipX: 20, ipY: 29, oopX: 15, oopY: 51, note: "Tracks all the way into the five-man midfield wall without the ball." },
+      { slotCode: "MCR", pos: "cm", ipRoleId: "cm_ip_cm", oopRoleId: "cm_oop_scm", ipX: 66, ipY: 46, oopX: 64, oopY: 51, note: "Maintains compact 4-5-1 spacing to cover behind the high AMR outlet." },
+      { slotCode: "MCL", pos: "cm", ipRoleId: "cm_ip_chm", oopRoleId: "cm_oop_pcm", ipX: 34, ipY: 43, oopX: 38, oopY: 51, note: "Carries the ball forward cleanly when relieving pressure." },
+      { slotCode: "AMR", pos: "w", ipRoleId: "w_ip_wf", oopRoleId: "w_oop_wow", ipX: 84, ipY: 25, oopX: 84, oopY: 35, note: "Stays high as a Wide Outlet Winger to sprint behind pushing full-backs." },
+      { slotCode: "AML", pos: "w", ipRoleId: "w_ip_iw", oopRoleId: "w_oop_tw", ipX: 18, ipY: 28, oopX: 16, oopY: 49, note: "Tracks all the way into the five-man midfield wall without the ball." },
       { slotCode: "STC", pos: "st", ipRoleId: "st_ip_chf", oopRoleId: "st_oop_cocf", ipX: 50, ipY: 14, oopX: 50, oopY: 22, note: "Fresh legs up top to chase counters into either flank channel." }
     ]
   }

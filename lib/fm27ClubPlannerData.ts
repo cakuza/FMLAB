@@ -87,9 +87,40 @@ export const STORY_ARCHETYPES: { id: "all" | ClubStoryArchetype; label: string }
   { id: "fallen_giant", label: "Fallen Giants" },
   { id: "youth_factory", label: "Youth Factories" },
   { id: "rivalry_tycoon", label: "Rivals & Owners" },
-  { id: "promoted_survival", label: "Promoted & £0 PSR" },
+  { id: "promoted_survival", label: "Promoted & PSR Squeeze" },
   { id: "elite_rebuild", label: "War Chests" }
 ];
+
+const GBP_TO_EUR_RATE = 1.17;
+
+/** Convert £ amounts inside copy, tier bands, and checklists cleanly into € when EUR is selected. */
+export function localizeCurrencyText(text: string, curr: "GBP" | "EUR"): string {
+  if (curr === "GBP" || !text) return text;
+  return text
+    .replace(/\s*\(~?€[\d.,]+[Mk]?\)/g, "")
+    .replace(/£(\d+(?:\.\d+)?)(M|k)?/g, (_match, amountStr: string, unit?: string) => {
+      const num = Number(amountStr);
+      if (!Number.isFinite(num)) return _match;
+      if (num === 0) return `€0${unit || ""}`;
+      const v = num * GBP_TO_EUR_RATE;
+      if (unit === "M") {
+        if (amountStr.includes(".")) {
+          return `€${v.toFixed(1).replace(/\.0$/, "")}M`;
+        }
+        return v >= 10 ? `€${Math.round(v)}M` : `€${v.toFixed(1).replace(/\.0$/, "")}M`;
+      }
+      if (unit === "k") {
+        if (v >= 1000) {
+          return `€${(v / 1000)
+            .toFixed(2)
+            .replace(/\.00$/, "")
+            .replace(/(\.\d)0$/, "$1")}M`;
+        }
+        return `€${Math.round(v)}k`;
+      }
+      return `€${Math.round(v)}`;
+    });
+}
 
 export const CLUB_TIER_PLAYBOOKS: ClubTierPlaybook[] = [
   {
@@ -103,8 +134,8 @@ export const CLUB_TIER_PLAYBOOKS: ClubTierPlaybook[] = [
     day1Checklist: [
       "Audit bloated U21 & fringe wages immediately via TransferRoom and move non-first-team earners to free PSR headroom.",
       "Replace sub-4.0★ coaches using free-agent 4.5★–5.0★ specialists in Auto-Assign Staff before Day 1 training locks.",
-      "Lock a Model Citizen / Resolute Head of Youth Development so your massive academy investment yields 15+ Professionalism intakes.",
-      "Target Dec 2026 & Jan 1 Bosman pre-contracts on high-CA veterans and high-PA U20 wonderkids before rivals bid."
+      "Lock a Model Citizen / Resolute Head of Youth Development so your massive academy investment yields high-Professionalism intakes.",
+      "Target Dec 31, 2026 calendar-year expiries on Day 1 and prepare Jan 1, 2027 Bosman pre-contracts on high-CA stars and U20 prospects."
     ],
     tacticalBlueprint: {
       formation: "4-2-3-1 DM Wide",
@@ -113,7 +144,7 @@ export const CLUB_TIER_PLAYBOOKS: ClubTierPlaybook[] = [
       rolePairs: [
         { label: "Wide Attacker", pos: "w", ipRoleId: "w_ip_if", oopRoleId: "w_oop_iow" },
         { label: "Full-Back Balance", pos: "fb", ipRoleId: "fb_ip_ifb", oopRoleId: "fb_oop_pfb" },
-        { label: "Holding Tempo", pos: "dm", ipRoleId: "dm_ip_dlp", oopRoleId: "dm_oop_pdm" }
+        { label: "Holding Tempo", pos: "dm", ipRoleId: "dm_ip_dlp", oopRoleId: "dm_oop_sdm" }
       ]
     }
   },
@@ -121,20 +152,20 @@ export const CLUB_TIER_PLAYBOOKS: ClubTierPlaybook[] = [
     id: "continental_moneyball",
     name: "European & Smart Moneyball",
     shortName: "Moneyball",
-    budgetBandLabel: "£7M – £26M",
+    budgetBandLabel: "£3.5M – £26M",
     defaultBudgetM: 12,
     maxWageK: 55,
     allowedRepAccess: ["Lower / Mid-Table OK", "Top-Flight / Upper Tier"],
     day1Checklist: [
       "Identify 2–3 high-reputation starters approaching 29+ to sell high and reinvest into sub-£8M high-PA wonderkids.",
       "Set up Day-1 scouting assignments across South America, Scandinavia, and Iberia using Very Good+ JPP Scouts.",
-      "Offer immediate pre-contracts on Dec 31, 2026 expiring stars (or zero-fee Day-1 free agents under £45k/wk).",
+      "Monitor Dec 31, 2026 calendar-year expiries (Brazil, MLS, Scandinavia) and sign zero-fee Day-1 free agents under £45k/wk.",
       "Tune weekly training schedules and assign 1-to-1 specialist coaches to reach 4.0★+ across all 9 pitch zones."
     ],
     tacticalBlueprint: {
       formation: "4-3-3 DM Wide",
       styleLabel: "Vertical Transitions & Asymmetric Width",
-      summary: "Use a Playmaking Winger or Inside Winger paired with an overlapping Wing-Back and an industrious Box-to-Box runner.",
+      summary: "Use a Playmaking Winger or Inside Winger paired with an overlapping Wing-Back and an industrious Channel Midfielder.",
       rolePairs: [
         { label: "Midfield Engine", pos: "cm", ipRoleId: "cm_ip_chm", oopRoleId: "cm_oop_pcm" },
         { label: "Ball Progression", pos: "cb", ipRoleId: "cb_ip_bpcb", oopRoleId: "cb_oop_cov" },
@@ -153,13 +184,13 @@ export const CLUB_TIER_PLAYBOOKS: ClubTierPlaybook[] = [
     day1Checklist: [
       "Slide any unused transfer funds toward wage budget on Day 1 if you plan to target unattached free agents (£10k–£25k/wk).",
       "Scout PL/Big-5 U21 squads for zero-fee season-long loan cover rather than spending £3M on average backups.",
-      "Prioritize pace and acceleration (14+) in wide and central defensive slots to survive high-line top-flight transitions.",
-      "Upgrade your Physios and Head Physio to Outstanding+ first — keeping your best 14 players fit is worth 10+ points."
+      "Prioritize Pace and Acceleration across wide and central defensive slots to survive high-line top-flight transitions.",
+      "Upgrade your Physios and Head Physio to Outstanding+ early — keeping your best 14 starters fit prevents soft relegation slumps."
     ],
     tacticalBlueprint: {
-      formation: "4-2-3-1 / 4-4-2 Mid-Block",
+      formation: "4-2-3-1 DM Wide / 4-4-2",
       styleLabel: "Compact Mid-Block & Fast Counters",
-      summary: "Protect central zones out of possession with Screening DMs, then release rapid Inside Forwards and Wing-Backs into space.",
+      summary: "Protect central zones out of possession with a Screening DM, then release rapid Wide Forwards into space on turnovers.",
       rolePairs: [
         { label: "Screen Pivot", pos: "dm", ipRoleId: "dm_ip_dm", oopRoleId: "dm_oop_sdm" },
         { label: "Counter Threat", pos: "w", ipRoleId: "w_ip_wf", oopRoleId: "w_oop_wow" },
@@ -171,7 +202,7 @@ export const CLUB_TIER_PLAYBOOKS: ClubTierPlaybook[] = [
     id: "second_tier_climb",
     name: "2nd-Tier Fallen Giants & Promotion",
     shortName: "2nd-Tier Climb",
-    budgetBandLabel: "£0.5M – £25M",
+    budgetBandLabel: "£0.8M – £25M",
     defaultBudgetM: 3.5,
     maxWageK: 16,
     allowedRepAccess: ["Lower / Mid-Table OK"],
@@ -182,7 +213,7 @@ export const CLUB_TIER_PLAYBOOKS: ClubTierPlaybook[] = [
       "Run senior-club affiliate / loan sweeps early in July before Championship & Serie B rivals lock up top teenage loans."
     ],
     tacticalBlueprint: {
-      formation: "4-2-3-1 Positive Control",
+      formation: "4-2-3-1 DM Wide",
       styleLabel: "Front-Foot Promotion Football",
       summary: "Dominate weaker bottom-half defenses with overlapping full-backs and a clinical Poacher or Channel Forward in the box.",
       rolePairs: [
@@ -207,9 +238,9 @@ export const CLUB_TIER_PLAYBOOKS: ClubTierPlaybook[] = [
       "Negotiate 50% sell-on clauses when selling your best academy breakthrough to fund stadium & youth coaching upgrades."
     ],
     tacticalBlueprint: {
-      formation: "4-4-2 Direct / 4-3-3 Simple",
+      formation: "4-4-2 / 4-3-3 DM Wide",
       styleLabel: "Direct Physicality & Set-Piece Edge",
-      summary: "Use a physical Target Forward paired with a fast runner, No-Nonsense defending, and disciplined Pressing Full-Backs.",
+      summary: "Use a physical Target Forward paired with a fast runner, No-Nonsense defending, and disciplined Tracking Wingers.",
       rolePairs: [
         { label: "Aerial Focal Point", pos: "st", ipRoleId: "st_ip_tf", oopRoleId: "st_oop_cf" },
         { label: "No-Frills Defense", pos: "cb", ipRoleId: "cb_ip_nncb", oopRoleId: "cb_oop_cb" },
@@ -241,12 +272,12 @@ export const FM27_SAVE_CLUBS: Fm27SaveClubRecord[] = [
     threeYearGoal: "Win back-to-back promotions out of League One & the Championship to re-establish Premier League status.",
     day1Priority: "Offload unsustainable legacy earners immediately, lean on unattached English freebies, and restore dressing-room morale.",
     tacticalOverride: {
-      formation: "4-2-3-1 Aggressive",
+      formation: "4-2-3-1 DM Wide",
       styleLabel: "Tier-1 Firepower in League One",
       summary: "Play on the front foot against deep League One blocks with an Inside Winger on the left and a mobile Channel Forward.",
       rolePairs: [
         { label: "Left Threat", pos: "w", ipRoleId: "w_ip_iw", oopRoleId: "w_oop_iow" },
-        { label: "Focal Forward", pos: "st", ipRoleId: "st_ip_chf", oopRoleId: "st_oop_cf" }
+        { label: "Channel Runner", pos: "st", ipRoleId: "st_ip_chf", oopRoleId: "st_oop_cf" }
       ]
     }
   },
@@ -426,7 +457,7 @@ export const FM27_SAVE_CLUBS: Fm27SaveClubRecord[] = [
     playableOutOfBox: true,
     tier: "elite_giant",
     story: "youth_factory",
-    storyTag: "Basque-Only Rule · £20.3M",
+    storyTag: "Basque-Only Recruitment",
     budgetM: 20.3,
     budgetVerifiedExact: true,
     restrictionNote: "Basque-only recruitment rule in FM27: external non-Basque players in global Wonderkid/Free Agent pools cannot be signed. Invest in Lezama intakes & Basque scouting.",
@@ -447,11 +478,11 @@ export const FM27_SAVE_CLUBS: Fm27SaveClubRecord[] = [
     storyTag: "De Toekomst Wonderkids",
     budgetM: 8.5,
     budgetVerifiedExact: true,
-    whyManage: "Starting with ~£8.5M (~€10M) and elite PA 160–190 academy prodigy Abdellah Ouazane, Ajax blends youth-first Cruyffian football with Champions League ambition.",
+    whyManage: "Starting with ~£8.5M and elite PA 160–190 academy prodigy Abdellah Ouazane, Ajax blends youth-first Cruyffian football with Champions League ambition.",
     threeYearGoal: "Dominate the Eredivisie with a U23 core and reach a Champions League semi-final via De Toekomst graduates + smart U19 steals.",
     day1Priority: "Lock down Abdellah Ouazane's senior pathway and pair Ajax's coaching setup with elite South American & Scandinavian scouting.",
     tacticalOverride: {
-      formation: "4-3-3 Cruyff Control",
+      formation: "4-3-3 DM Wide",
       styleLabel: "Total Football & Inverted Wing-Play",
       summary: "Maintain possession triangles around an Inside Wing-Back and Midfield Playmaker while Inside Wingers cut inside.",
       rolePairs: [
@@ -525,7 +556,7 @@ export const FM27_SAVE_CLUBS: Fm27SaveClubRecord[] = [
     threeYearGoal: "Balance La Liga wage registration rules around La Masia to reclaim the UEFA Champions League trophy.",
     day1Priority: "Clear non-essential fringe wages to stay cleanly inside La Liga registration limits and rotate Yamal/Cubarsí carefully.",
     tacticalOverride: {
-      formation: "4-3-3 Possession Press",
+      formation: "4-3-3 DM Wide",
       styleLabel: "La Masia Technical Overload",
       summary: "Feed Inside Forward Lamine Yamal isolated 1v1s via Ball-Playing CB progression and False Nine drop-ins.",
       rolePairs: [
@@ -563,14 +594,14 @@ export const FM27_SAVE_CLUBS: Fm27SaveClubRecord[] = [
     playableOutOfBox: true,
     tier: "continental_moneyball",
     story: "rivalry_tycoon",
-    storyTag: "Top Serie A Budget (£25.8M)",
+    storyTag: "#1 Serie A Budget + Nico Paz",
     budgetM: 25.8,
     budgetVerifiedExact: true,
     whyManage: "Backed by ambitious ownership and boasting the biggest starting budget in Serie A (£25.8M) alongside Nico Paz (PA 181), Jacobo Ramón, and Moise Kean.",
     threeYearGoal: "Turn picturesque Como into a Serie A Champions League qualifier and break into Italy's traditional top four.",
     day1Priority: "Protect Nico Paz from Real Madrid buy-back/bids and add 2–3 sub-£10M Serie A starters or Bosman veterans.",
     tacticalOverride: {
-      formation: "4-2-3-1 Progressive",
+      formation: "4-2-3-1 DM Wide",
       styleLabel: "Lake Como Technical Attack",
       summary: "Center everything around Nico Paz in the #10 pocket with two-way energy behind a fast striker.",
       rolePairs: [
@@ -630,12 +661,12 @@ export const FM27_SAVE_CLUBS: Fm27SaveClubRecord[] = [
     threeYearGoal: "Win Serie B, break northern Italy's stranglehold, and bring Sicily's first-ever Serie A championship to Stadio Renzo Barbera.",
     day1Priority: "Leverage Italian U23 affiliate/free loans and add elite set-piece coaching to dominate Serie B.",
     tacticalOverride: {
-      formation: "3-4-2-1 Wide Attack",
+      formation: "3-4-2-1 DM AM",
       styleLabel: "Sicilian Back-3 Pressure",
       summary: "Unleash Aggressive Wing-Backs outside Wide Centre-Backs and duel Inside Attacking Midfielders.",
       rolePairs: [
         { label: "Wing-Back Width", pos: "fb", ipRoleId: "fb_ip_awb", oopRoleId: "fb_oop_pwb" },
-        { label: "Back-3 Outer DC", pos: "cb", ipRoleId: "cb_ip_wcb", oopRoleId: "cb_oop_cb" }
+        { label: "Back-3 Outer DC", pos: "cb", ipRoleId: "cb_ip_wcb", oopRoleId: "cb_oop_stopw" }
       ]
     }
   },
@@ -717,7 +748,7 @@ export const FM27_SAVE_CLUBS: Fm27SaveClubRecord[] = [
     playableOutOfBox: true,
     tier: "topflight_tight",
     story: "promoted_survival",
-    storyTag: "PSR Squeeze · £0.86M Budget",
+    storyTag: "Premier League PSR Squeeze",
     budgetM: 0.86,
     budgetVerifiedExact: true,
     whyManage: "A uniquely tactical Premier League challenge: European expectations with just ~£860k starting cash due to heavy PSR constraints (yet strong youth talent like Brian Madjo).",
@@ -753,7 +784,7 @@ export const FM27_SAVE_CLUBS: Fm27SaveClubRecord[] = [
     playableOutOfBox: true,
     tier: "elite_giant",
     story: "elite_rebuild",
-    storyTag: "#1 Global Budget (£152.7M)",
+    storyTag: "#1 Global War Chest + Hale End",
     budgetM: 152.7,
     budgetVerifiedExact: true,
     whyManage: "Highest starting transfer budget in FM27 (£152.7M) paired with Hale End generational stars Max Dowman (170–200 PA) and Myles Lewis-Skelly (172 PA).",
@@ -770,7 +801,7 @@ export const FM27_SAVE_CLUBS: Fm27SaveClubRecord[] = [
     playableOutOfBox: true,
     tier: "elite_giant",
     story: "elite_rebuild",
-    storyTag: "#2 Budget (£67.7M) + Vušković",
+    storyTag: "#2 Global War Chest + Vušković",
     budgetM: 67.7,
     budgetVerifiedExact: true,
     whyManage: "Sporting the second-highest starting cash in the Premier League (£67.7M) plus elite Croatian defender Luka Vušković (178 PA) in Tony Bloom's analytics machine.",
@@ -788,7 +819,7 @@ export const FM27_SAVE_CLUBS: Fm27SaveClubRecord[] = [
     playableOutOfBox: true,
     tier: "continental_moneyball",
     story: "elite_rebuild",
-    storyTag: "Old Trafford Reset (£14.4M)",
+    storyTag: "Old Trafford Amortisation Reset",
     budgetM: 14.4,
     budgetVerifiedExact: true,
     whyManage: "Despite sky-high expectations at Manchester UFC, active Day-1 transfer cash opens at ~£14.4M due to heavy prior amortizations — build around Kobbie Mainoo (177 PA) and Ayden Heaven (165 PA).",
@@ -805,7 +836,7 @@ export const FM27_SAVE_CLUBS: Fm27SaveClubRecord[] = [
     playableOutOfBox: true,
     tier: "second_tier_climb",
     story: "elite_rebuild",
-    storyTag: "#1 Non-Top-Flight Budget (£25M)",
+    storyTag: "#1 2nd-Tier War Chest",
     budgetM: 25.0,
     budgetVerifiedExact: true,
     whyManage: "Following relegation, West Ham holds £25.0M starting cash — the biggest budget anywhere outside Europe's top tiers — turning East London into an instant super-rebuild.",
@@ -825,7 +856,7 @@ export const FM27_SAVE_CLUBS: Fm27SaveClubRecord[] = [
     storyTag: "RAMS Park European Push",
     budgetM: 8.5,
     budgetVerifiedExact: true,
-    whyManage: "Armed with ~£8.5M (~€10M) cash and a fierce Süper Lig wage budget, challenge Türkiye's domestic rivals while hunting a deep UEFA Champions League knockout run.",
+    whyManage: "Armed with ~£8.5M cash and a fierce Süper Lig wage budget, challenge Türkiye's domestic rivals while hunting a deep UEFA Champions League knockout run.",
     threeYearGoal: "Achieve four-in-a-row domestic dominance and reach a UEFA Champions League / Europa League final.",
     day1Priority: "Mind Süper Lig foreign-registration caps, hire a Turkish/International Model Citizen HoYD, and pounce on Jan 1 Bosman stars."
   },

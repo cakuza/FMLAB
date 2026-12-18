@@ -126,6 +126,15 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
   const resultPanelRef = useRef<HTMLElement | null>(null);
   const imgFileRef = useRef<HTMLInputElement | null>(null);
   const htmlFileRef = useRef<HTMLInputElement | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const onDocClick = () => setPopover(null);
@@ -153,12 +162,11 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
           const rId = params.get("role");
           const ph = params.get("phase") as "ip" | "oop" | null;
           const playerLabel = params.get("player");
-          const isTemplate = params.get("template") === "1";
           if (p && POSITION_GROUPS.some((g) => g.id === p)) setPos(p);
           if (rId) {
             setActivePreset(null);
             const matchedRole = FM27_DUAL_ROLES.find((x) => x.id === rId);
-            if (matchedRole && (isTemplate || playerLabel)) {
+            if (matchedRole) {
               const patch: Partial<Record<PlayerAttrKey, number>> = {};
               matchedRole.pref.forEach((k) => {
                 patch[k] = 15;
@@ -218,7 +226,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
     params.set("pos", pos);
     if (activeRoleId) params.set("role", activeRoleId);
     params.set("phase", inspectPhase);
-    if (loadedPlayerRef) {
+    if (loadedPlayerRef && loadedPlayerRef.includes(" (")) {
       const basePlayer = loadedPlayerRef.split(" (")[0];
       if (basePlayer) params.set("player", basePlayer);
     }
@@ -230,8 +238,14 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
   }, [hashReady, pos, selectedIpId, selectedOopId, inspectPhase, activePreset, loadedPlayerRef]);
 
   const showToast = (msg: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToastMsg(msg);
-    window.setTimeout(() => setToastMsg(null), 2200);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMsg(null);
+      toastTimerRef.current = null;
+    }, 2200);
   };
 
   const applySquadPlayer = (sp: ImportedSquadPlayer, label: string) => {

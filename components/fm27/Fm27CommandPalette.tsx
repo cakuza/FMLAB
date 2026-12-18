@@ -39,7 +39,7 @@ const TOOL_ITEMS = [
   { href: "/fm27-staff-optimizer", title: "Auto-Assign Staff", keywords: "auto assign staff coaches squad table optimizer free agents", meta: "9-Slot Lineup", icon: Wand2 },
   { href: "/fm27-staff-calculator", title: "Staff Hiring Checker", keywords: "staff hiring checker scout physio hoyd head of youth development analyst sports scientist loan manager", meta: "Scouts, HoYD & Medical", icon: Users },
   { href: "/fm27-personality-calculator", title: "Personality Decoder", keywords: "personality decoder hidden attributes media handling professionalism ambition youth intake", meta: "40 Personalities", icon: Brain },
-  { href: "/fm27-role-calculator", title: "Player Role Fit", keywords: "player role fit dual phase in possession out of possession roles", meta: `${FM27_DUAL_ROLES.length} Roles`, icon: Compass },
+  { href: "/fm27-role-calculator", title: "Player Role Fit", keywords: "player role fit dual phase in possession out of possession roles", meta: "79 Roles", icon: Compass },
   { href: "/fm27-research-lab", title: "Meta & Training Guide", keywords: "meta attributes pace acceleration training intensity tactical effectiveness guide", meta: "Match Engine & Training", icon: FlaskConical },
   { href: "/fm27-best-coaches", title: "Best Coaches (321)", keywords: "best coaches database 321 5 star free agent coaches", meta: "321 Coaches", icon: Sparkles },
   { href: "/fm27-best-hoyd-scouts-physios", title: "HoYD, Scouts & Physios (55)", keywords: "hoyd head of youth development scouts chief scout physio sports scientist free agents", meta: "55 Specialists", icon: UserCheck },
