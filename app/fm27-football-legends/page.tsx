@@ -59,7 +59,6 @@ const structuredData = [
     description: pageDescription,
     url: `${siteUrl}/fm27-football-legends`,
     isAccessibleForFree: true,
-    license: "https://creativecommons.org/licenses/by-nc/4.0/",
     creator: { "@type": "Organization", name: siteName, url: siteUrl }
   },
   {
@@ -78,6 +77,29 @@ export default function Fm27FootballLegendsPage() {
     <Fm27SeoGuide
       faqGroupId="football-legends"
       heading="Hiring Ex-Player Football Legends in FM27"
+      sections={[
+        {
+          heading: "Why Only Signable First-Team Coaches Make This Directory",
+          paragraphs: [
+            "Many Football Manager players search for iconic retired names only to discover those staff profiles refuse first-team Coach roles because their job preferences lock them strictly to Manager, Head Coach, Director of Football, or Media roles. Instead of inflating this list with unhireable managers, every entry among these 32 ex-players is verified to accept coaching assignments in FM27.",
+            "Seventeen of the 32 start unattached on July 13, 2026, making them realistic additions for club-identity saves and storylines as well as genuinely strong training contributors. Pepe reaches the 5.0★ ceiling in Defending Tactical, Víctor Valdés delivers 4.5★ Goalkeeping coaching, and Adrien Silva hits 4.5★ in Defending Tactical with zero club buyout."
+          ]
+        },
+        {
+          heading: "Matching Iconic Careers to Real Backroom Training Needs",
+          paragraphs: [
+            "Legendary reputation never substitutes for fit on the training pitch, so pair nostalgic hires with the actual category where their attributes peak. Defensive organisers like Giuseppe Baresi, John Terry, Kolo Touré, Luisão, and Mauro Tassotti slot cleanly into Defending Tactical or Technical units, whereas wingers and technicians such as Franck Ribéry, Gerald Vanenburg, and Pablo Aimar bring stronger Possession and Technical value.",
+            "Keep an eye on wage-to-star efficiency when courting famous names at Championship, Ligue 2, or lower-table top-flight clubs. Former stars with high global reputation sometimes demand first-team coach wages above what a lesser-known 4.5★ specialist asks, so opening their full 12-attribute breakdown in the Coach Calculator confirms real value before submitting an offer."
+          ]
+        },
+        {
+          heading: "Developing Younger Retired Icons Into Five-Star Mentors",
+          paragraphs: [
+            "Unlike veteran 60-year-old staff nearing retirement, recently retired icons such as Pepe, Adrien Silva, Rodrigo Caio, and Franck Ribéry still have long coaching careers ahead of them. Sponsoring their progression through Continental A and Pro Licence courses steadily improves tactical and technical coaching bands across multi-season saves.",
+            "Combining a respected ex-player coach with high Determination and Authority alongside an academy-focused Head of Youth Development also strengthens club storytelling without sacrificing measurable training quality."
+          ]
+        }
+      ]}
       table={{
         caption: "Notable Signable Ex-Player Coaches by FM27 Training Specialty",
         headers: ["Best Training Area", "Free-Agent Legends (€0 Compensation)", "Employed Legends (Compensation Required)"],

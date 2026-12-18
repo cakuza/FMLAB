@@ -61,6 +61,7 @@ export function LayoutChrome({ children }: { children: React.ReactNode }) {
   else if (cleanPath === "/about") activeNav = "about";
   else if (cleanPath === "/contact") activeNav = "contact";
   else if (cleanPath === "/privacy") activeNav = "privacy";
+  else if (cleanPath === "/terms") activeNav = "terms";
 
   return (
     <Fm27Shell
@@ -86,6 +87,7 @@ export function LayoutChrome({ children }: { children: React.ReactNode }) {
               <Link href="/methodology">Methodology</Link>
               <Link href="/about">About</Link>
               <Link href="/privacy">Privacy</Link>
+              <Link href="/terms">Terms</Link>
               <Link href="/contact">Contact</Link>
             </nav>
             <span>

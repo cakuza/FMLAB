@@ -79,7 +79,30 @@ export default function Fm27StaffCalculatorPage() {
   const seoFooter = (
     <Fm27SeoGuide
       faqGroupId="backroom"
-      heading="Reference & Common Questions"
+      heading="Evaluating Non-Coaching Backroom Staff Without Fake Scores"
+      sections={[
+        {
+          heading: "Why Backroom Jobs Rely on Highlighted Key Attributes",
+          paragraphs: [
+            "Unlike first-team pitch coaches, Scouts, Heads of Youth Development, Physiotherapists, Sports Scientists, Analysts, and Loan Managers do not produce half-star ratings inside Football Manager 27. Instead, the game highlights the specific Key attributes tied to each job's real simulation role. Assigning invented percentage weights or synthetic scores out of 100 obscures what the game engine actually checks.",
+            "Evaluating candidates directly against highlighted Key attributes lets you reject deceptive high-reputation hires immediately. A glamorous retired striker with Elite Attacking coaching still makes a weak Chief Scout if Judging Player Potential and Judging Player Ability sit at Competent, regardless of club fame."
+          ]
+        },
+        {
+          heading: "Domestic Scouts Versus Roaming International Assignments",
+          paragraphs: [
+            "Compare two unattached scouts when filling a recruitment seat at a Championship or Serie B club. Scout A carries Outstanding Judging Ability, Outstanding Judging Potential, and Poor Adaptability; Scout B holds Good in both judging stats with Elite Adaptability. For your domestic league assignment, Scout A delivers cleaner current and potential reports because Adaptability is not needed at home.",
+            "Send Scout B abroad instead, where unfamiliar languages and regions stall knowledge gain for low-Adaptability scouts. Switching the domestic toggle before comparing candidates keeps you from wasting strong home-league judges or misallocating limited travel budgets."
+          ]
+        },
+        {
+          heading: "Hiring Medical Staff and Academy Leads With Real Fit",
+          paragraphs: [
+            "Physiotherapists hinge on Physiotherapy alone as their highlighted Key stat, while Sports Scientists rely solely on Sports Science (medical staff do not even carry a Fitness coaching attribute). People Management, Determination, and Motivating serve only as sensible tie-breakers when two applicants match on the primary medical rating.",
+            "For your Head of Youth Development, pair Working With Youngsters, Judging Potential, and Judging Ability with a high-Professionalism Personality such as Model Citizen or Model Professional and a Preferred Formation matching your senior tactics. Those traits influence both youth intake temperament and the positions emerging from your academy each spring."
+          ]
+        }
+      ]}
       table={{
         caption: "In-Game Highlighted Key Attributes by FM27 Non-Coaching Job",
         headers: ["Backroom Job", "FM27 Highlighted Key Attributes", "Secondary Tie-Breaker / Extra Rule"],

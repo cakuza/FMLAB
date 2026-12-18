@@ -88,6 +88,29 @@ export default function Fm27TeamsToManagePage() {
     <Fm27SeoGuide
       faqGroupId="teams-to-manage"
       heading="FM27 Save Archetypes, Starting Transfer Budgets & Rebuilds"
+      sections={[
+        {
+          heading: "Choosing Between War-Chest Giants, Fallen Giants, and Zero-Budget Climbs",
+          paragraphs: [
+            "A rewarding Football Manager 27 save hinges on choosing constraints that match the story you want to play across five to ten seasons. Arsenal leads the global Patch 27.1 starting budget table at £152.7M backed by elite academy prospects, while Como 1907 heads Serie A spending at £25.8M and West Ham United tops the Championship at £25.0M. By contrast, fallen-giant rebuilds like Leicester City and Sheffield Wednesday in League One, Bursaspor in TFF 1. Lig, Sampdoria in Serie B, and Real Zaragoza in Primera Federación demand disciplined wage cuts and smart free-transfer sequencing.",
+            "Pure restriction saves add another layer entirely. Athletic Club (£20.3M) enforces its authentic Basque-only recruitment policy, while zero-budget challenges such as Leeds United, Sheffield Wednesday, and Adana Demirspor test your ability to construct promotion-caliber squads solely through trials, academy graduates, zero-wage loans, and free-agent staff."
+          ]
+        },
+        {
+          heading: "Matching Every Day-1 Recruitment Plan to Realistic Budget Ceilings",
+          paragraphs: [
+            "Opening a save with £0 to £1M in transfer funds makes marquee wonderkid shortlists practically useless. On Day 1 at a tight budget club, redirect staff effort toward three levers: unattached academy releases aged 18–22 brought in on trial, zero-compensation coaching and medical staff who lift training output immediately, and expiring-contract pre-agreements planned six months ahead.",
+            "Mid-tier European rebuilds operating between £3.5M and £26M — such as Ajax, Galatasaray, Fenerbahçe, Palermo, or Paris FC — hit the sweet spot for Moneyball trading. Pair one or two sub-£3.5M high-PA wonderkids with experienced December 2026 expiring contracts so you compete domestically immediately while building sell-on profit."
+          ]
+        },
+        {
+          heading: "Checking League Playability and Currency Context Before Launching",
+          paragraphs: [
+            "All 34 club storylines reflect 2026–27 database realities, including clear callouts whenever a historic club sits below default playable tiers. Bucaspor 1928, for instance, competes in Türkiye's TFF 3. Lig (Tier 4), so starting that youth-factory climb requires installing a community lower-league database pack before save creation.",
+            "Use the workspace currency toggle to read every starting transfer budget, wage tier, and wonderkid asking price natively in GBP, EUR, or USD — keeping comparisons clean when jumping between Premier League, Serie A, La Liga, Bundesliga, and Süper Lig rebuilds."
+          ]
+        }
+      ]}
       table={{
         caption: "Headline FM27 (27.1) Save Ideas Across All 5 Club Tiers",
         headers: ["Club Tier / Budget", "Representative 2026–27 Clubs", "Core Day-1 Recruitment Move"],

@@ -29,12 +29,27 @@ export default function AboutPage() {
         <h1>About FM Workbench</h1>
         <p className="content-sub">Unofficial FM27 &amp; FM26 coaching utilities</p>
 
+        <h2>Who Builds FM Workbench</h2>
+        <p>
+          FM Workbench is built, researched, and maintained by the{" "}
+          <strong>FM Workbench Team</strong>, a group of long-time Football Manager
+          players who started the project in <strong>June 2026</strong> after growing
+          frustrated by having to cross-check word-band coach attributes manually across
+          spreadsheets and forum posts.
+        </p>
+        <p>
+          Every calculator, staff shortlist, wonderkid profile, free-agent snapshot, and
+          tactical pair on the site is designed around practical Day-1 and season-to-season
+          save decisions — not generic summaries. The site is free to use with no accounts,
+          no paywalls, and no server-side storage of your save data.
+        </p>
+
         <h2>What FM Workbench is</h2>
         <p>
           FM Workbench is an unofficial, fan-made collection of practical utilities for
           Football Manager 27 (FM27) and FM26 players. The site is built and maintained
-          independently and has no affiliation with Sports Interactive, SEGA, or the
-          Football Manager franchise.
+          independently by the FM Workbench Team and has no affiliation with Sports
+          Interactive, SEGA, or the Football Manager franchise.
         </p>
 
         <h2>Why it exists</h2>
@@ -122,13 +137,64 @@ export default function AboutPage() {
           <Link href="/fm27-hoyd-youth-intake-scouting-guide">HoYD, Scouting &amp; Medical Staff</Link>.
         </p>
 
+        <h2>In-Game Verification &amp; Data Curation Standards</h2>
+        <p>
+          Rather than recycling unverified forum rumors or invented percentage scores, the
+          FM Workbench Team cross-checks tool outputs and database entries against live
+          saves running <strong>Football Manager 27 (Patch 27.1, 13 July 2026 database
+          snapshot)</strong> and FM26:
+        </p>
+        <ul>
+          <li>
+            <strong>50-coach calibration check:</strong> Calculator outputs across all
+            nine training assignments are benchmarked against 50 in-game coach profiles
+            spanning lower-league Unsuited/Reasonable staff through Elite European
+            specialists so boundary rounding stays predictable.
+          </li>
+          <li>
+            <strong>Dual-phase role lock verification:</strong> All 40 In-Possession and
+            39 Out-of-Possession roles and their Key/Preferable attribute highlights are
+            verified directly inside the FM27 Patch 27.1 tactics creator.
+          </li>
+          <li>
+            <strong>Honest database caveats:</strong> Dynamic Potential Ability players,
+            retiring Day-1 free agents, and newly promoted club budgets are labelled with
+            patch-date context so you know where save-to-save randomness applies.
+          </li>
+        </ul>
+
+        <h2>2026 Release &amp; Maintenance Log</h2>
+        <ul>
+          <li>
+            <strong>June 2026:</strong> Launched FM Workbench with the core FM26 9-role
+            Coach Star Rating Calculator, Methodology documentation, and attribute guides.
+          </li>
+          <li>
+            <strong>November 2026:</strong> Upgraded the workspace for FM27 with Auto-Assign
+            Staff, Staff Hiring Checker, Personality Decoder, Player Role Fit (79 dual-phase
+            roles), and local browser screenshot OCR.
+          </li>
+          <li>
+            <strong>Early December 2026:</strong> Added the verified 321 Best Coaches,
+            55 HoYD/Scouts/Physios, 32 Football Legends, 91 Wonderkids, and 82 Free Agents
+            &amp; Bosman directories alongside four in-depth FM27 guides.
+          </li>
+          <li>
+            <strong>Mid December 2026:</strong> Shipped 34 Teams &amp; Save Ideas, 8
+            dual-phase Best Tactics &amp; Shapes with pitch shift vectors, EUR/GBP/USD
+            conversion, Terms of Use, and expanded visible on-page methodology notes on
+            every tool and database route.
+          </li>
+        </ul>
+
         <h2>Unofficial status</h2>
         <p>
-          FM Workbench is entirely fan-made. It is not affiliated with, endorsed by,
-          sponsored by, or connected to Sports Interactive, SEGA, or Football Manager.
-          The formula is a fan-made approximation, not derived from any official source
-          code or documentation. All Football Manager trademarks belong to their
-          respective owners.
+          FM Workbench is entirely fan-made by the FM Workbench Team. It is not affiliated
+          with, endorsed by, sponsored by, or connected to Sports Interactive, SEGA, or
+          Football Manager. The formula is a fan-made approximation, not derived from any
+          official source code or documentation. All Football Manager trademarks belong to
+          their respective owners. Read our <Link href="/terms">Terms of Use</Link> and{" "}
+          <Link href="/privacy">Privacy Policy</Link> for usage and data disclosures.
         </p>
 
         <Link href="/" className="content-back-link">← Back to the calculator</Link>

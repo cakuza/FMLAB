@@ -79,7 +79,30 @@ export default function Fm27ResearchLabPage() {
   const seoFooter = (
     <Fm27SeoGuide
       faqGroupId="research"
-      heading="Reference & Common Questions"
+      heading="Applying Match-Engine Evidence to Training and Tactics"
+      sections={[
+        {
+          heading: "Physical Ceilings Outperform Isolated Technical Upgrades",
+          paragraphs: [
+            "Controlled open match-engine simulations spanning more than 82,700 simulated league fixtures consistently show that athletic superiority drives the sharpest league-point swings per single attribute point. Acceleration, Pace, Jumping Reach, and Stamina create repeatable advantages across pressing transitions, recovery sprints, aerial duels, and late-game fatigue windows that a single technical spike rarely replicates on its own.",
+            "That does not mean technical skill is worthless. Passing, Vision, Decisions, and Composure still shape control against deep blocks once a squad already clears baseline speed and stamina thresholds. The recruitment edge comes from refusing to overpay for an elite Finishing stat trapped inside a striker who lacks the Acceleration and Pace required to reach cutbacks and through balls first."
+          ]
+        },
+        {
+          heading: "Replacing Old Rest Hearts With Five Intensity Bands",
+          paragraphs: [
+            "Modern Football Manager removes the legacy manual heart-icon rest schedule in favor of five clear condition tiers inside Training → Training Intensity: Very Poor, Poor, Fair, Good, and Excellent. Configuring Very Poor and Poor to No Pitch or Gym Work cuts soft-tissue layoffs sharply during winter fixture congestion without forcing manual rotation micromanagement after every midweek tie.",
+            "Keep players in Good condition on Normal Intensity and reserve Double Intensity exclusively for players sitting in Excellent condition. Pushing borderline Fair players onto Double Intensity raises injury risk while yielding minimal extra attribute growth over a 38-match campaign."
+          ]
+        },
+        {
+          heading: "Diagnosing Slumps Through the Four Tactical Gauges",
+          paragraphs: [
+            "When a proven tactic suddenly misfires in FM27, the four Tactical Effectiveness gauges show whether the issue lies with coaching preparation or matchday instructions. Low Tactical Understanding across specific In-Possession or Out-of-Possession sub-areas points straight to missing match-prep training blocks rather than a broken formation.",
+            "Similarly, checking Player Buy-In reveals locker-room friction tied to managerial support or dressing-room relationships, while Next Match Info depends on delegating opposition scouting and Performance Analyst coverage cleanly before kickoff. Diagnosing those four gauges first prevents knee-jerk tactical overhauls after two unlucky defeats."
+          ]
+        }
+      ]}
       table={{
         caption: "Published Attribute Impact Summary (Full XI & Single-Position Match Sims)",
         headers: ["Tier", "Attributes", "Published Finding (per +1 Attribute Point)", "Recruitment Rule"],

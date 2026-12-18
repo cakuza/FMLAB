@@ -79,7 +79,30 @@ export default function Fm27RoleCalculatorPage() {
   const seoFooter = (
     <Fm27SeoGuide
       faqGroupId="roles"
-      heading="Reference & Common Questions"
+      heading="Matching Squad Profiles to Dual-Phase Tactical Roles"
+      sections={[
+        {
+          heading: "How Dual-Phase Roles Replace Classic Duty Labels",
+          paragraphs: [
+            "Football Manager 27 keeps the dual-phase tactical architecture introduced in FM26, replacing legacy Defend, Support, and Attack duties with separate In-Possession (40 roles) and Out-of-Possession (39 roles) assignments. A single player can now operate as an Inside Full-Back stepping into a back three on the ball while reverting to a wide Pressing or Holding Full-Back immediately upon turnover.",
+            "Evaluating players solely by their familiar green role star circle misses half the picture. A midfielder who looks ideal as a Midfield Playmaker in possession can become a liability without the ball if Anticipation, Positioning, Work Rate, and Acceleration lag behind what your Out-of-Possession pressing role demands."
+          ]
+        },
+        {
+          heading: "Spotting Hidden Retraining Wins Across Seven Positions",
+          paragraphs: [
+            "Take a pacey academy right-back with strong Dribbling, Off The Ball, Acceleration, and Finishing, yet weak Marking and Jumping Reach. On a traditional back-four template, that player drags down defensive aerial stability. Checking all seven outfield slots reveals a higher combined dual-phase fit as an Advanced Wing-Back or Inside Forward paired with a Tracking Winger assignment out of possession.",
+            "Comparing Key and Preferable averages on FM's authentic 1–20 scale avoids misleading composite percentages. You see the exact technical, mental, and physical shortfalls preventing a prospect from jumping from a backup rotation option to a reliable European starter before committing a full season of individual focus training."
+          ]
+        },
+        {
+          heading: "Respecting Shape Locks Inside Your Tactics Creator",
+          paragraphs: [
+            "Several specialist FM27 roles appear only inside matching base formations. Box-to-Box Midfielder, Box-to-Box Playmaker, Pressing DM, and Wide Covering DM require a double-pivot two-DM foundation; Wide Centre-Back and Overlapping Centre-Back require a back three; and Splitting Outlet Centre-Forward appears strictly inside two-striker shapes.",
+            "Checking role fit alongside your intended formation pair ensures you never recruit an expensive marquee signing for a role your tactical block cannot actually unlock on matchday."
+          ]
+        }
+      ]}
       table={{
         caption: "FM27 In-Possession & Out-of-Possession Roles by Pitch Slot",
         headers: ["Pitch Slot", "Available Roles", "Example In-Possession Role", "Complementary Out-of-Possession Role"],

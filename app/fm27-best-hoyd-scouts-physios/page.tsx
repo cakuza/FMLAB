@@ -59,7 +59,6 @@ const structuredData = [
     description: pageDescription,
     url: `${siteUrl}/fm27-best-hoyd-scouts-physios`,
     isAccessibleForFree: true,
-    license: "https://creativecommons.org/licenses/by-nc/4.0/",
     creator: { "@type": "Organization", name: siteName, url: siteUrl }
   },
   {
@@ -78,6 +77,29 @@ export default function Fm27BestBackroomStaffPage() {
     <Fm27SeoGuide
       faqGroupId="backroom-db"
       heading="FM27 Non-Coaching Staff Benchmarks & Common Questions"
+      sections={[
+        {
+          heading: "Selecting a Head of Youth Development Who Shapes Intake Quality",
+          paragraphs: [
+            "Your Head of Youth Development acts as both evaluator and cultural filter for every annual youth intake. In FM27 Patch 27.1, Per Mertesacker stands out immediately as a free agent combining Model Citizen personality, Elite Working With Youngsters, Outstanding Judging Ability, and Elite Judging Potential — alongside fellow Model Citizen options Jean-Sébastien Mérieux and Jean-Michel Vandamme.",
+            "Do not ignore Preferred Formation when choosing between two evenly matched academy directors. A HoYD committed to a 4-3-3 or 4-2-3-1 naturally steers more intake prospects toward wingers and central midfielders matching your tactical pipeline, reducing costly position retraining during their U18 and U21 years."
+          ]
+        },
+        {
+          heading: "Deploying Free-Agent Scouts by Adaptability Profile",
+          paragraphs: [
+            "Reading Adaptability accurately prevents one of the most common scouting mistakes in Football Manager. Unattached Chief Scout Riccardo Pecini carries maximum 20/20 Judging Player Ability and Potential, making him outstanding for reviewing reports, managing domestic assignments, or working inside Italy and France — yet his Average Adaptability makes him less ideal for remote roaming assignments in unfamiliar continents.",
+            "Pair report-verification aces like Pecini, Jamie Kyte, and Pep Boada with high-Adaptability travellers such as Toninho Cruz, Antonio Fernández, or Gaby Ruiz. Dividing domestic precision from international roaming maximizes global knowledge speed without inflating your scouting travel expenses."
+          ]
+        },
+        {
+          heading: "Protecting Match Fitness Through Authentic Medical Hires",
+          paragraphs: [
+            "During heavy winter calendars and European runs, keeping key starters on the pitch often matters more than signing one extra squad player. Zero-compensation free agents Lieven Maesschalck, Maik Liesbrock, and Charles de Oliveira Costa pair Elite Physiotherapy with Outstanding Sports Science, covering both injury recovery and ongoing fatigue prevention inside a single hire.",
+            "Notice that this directory deliberately omits invented star ratings or composite percentages for medical and scouting staff. Football Manager never assigns stars to those departments; comparing exact highlighted word bands keeps hiring decisions grounded strictly in how the game operates."
+          ]
+        }
+      ]}
       table={{
         caption: "Top Day-1 Free-Agent vs. Contracted Specialists by Department (FM27)",
         headers: ["Department", "Best Free-Agent Hires", "Best Club-Contracted Hires"],

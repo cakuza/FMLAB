@@ -62,6 +62,7 @@ export type Fm27ActiveNav =
   | "about"
   | "contact"
   | "privacy"
+  | "terms"
   | "info";
 
 const PREFS_KEY = "fmwb_fm27_prefs_v1";
@@ -745,6 +746,14 @@ export function Fm27Shell({
                 <span style={{ color: "var(--ink-4)" }}>·</span>
                 <Link href="/about" onClick={() => setMobileMenuOpen(false)} style={{ color: "var(--ink-3)" }}>
                   About
+                </Link>
+                <span style={{ color: "var(--ink-4)" }}>·</span>
+                <Link href="/terms" onClick={() => setMobileMenuOpen(false)} style={{ color: "var(--ink-3)" }}>
+                  Terms
+                </Link>
+                <span style={{ color: "var(--ink-4)" }}>·</span>
+                <Link href="/privacy" onClick={() => setMobileMenuOpen(false)} style={{ color: "var(--ink-3)" }}>
+                  Privacy
                 </Link>
               </div>
             </div>

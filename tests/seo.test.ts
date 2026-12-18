@@ -519,9 +519,9 @@ describe("SEO structure", () => {
     }
   });
 
-  it("sitemap contains all 23 canonical pages (13 tools/DBs + 6 editorial guides + 4 trust/reference pages) with accurate lastmod dates", () => {
+  it("sitemap contains all 24 canonical pages (13 tools/DBs + 6 editorial guides + 5 trust/reference pages) with accurate lastmod dates", () => {
     const entries = sitemap();
-    expect(entries.length).toBe(23);
+    expect(entries.length).toBe(24);
     const urls = entries.map((e) => e.url);
     for (const requiredPath of [
       "https://www.fmworkbench.com",
@@ -546,7 +546,8 @@ describe("SEO structure", () => {
       "/methodology",
       "/about",
       "/contact",
-      "/privacy"
+      "/privacy",
+      "/terms"
     ]) {
       expect(urls.some((u) => u.endsWith(requiredPath))).toBe(true);
     }
@@ -697,6 +698,65 @@ describe("SEO structure", () => {
       rules: { userAgent: "*", allow: "/" },
       sitemap: "https://www.fmworkbench.com/sitemap.xml"
     });
+  });
+
+  it("enforces AdSense publisher foundation: meta-only verification, /terms, open Fm27SeoGuide, and FM Workbench Team attribution", () => {
+    const layoutSrc = readFileSync(resolve(process.cwd(), "app/layout.tsx"), "utf8");
+    expect(layoutSrc).toContain('<meta name="google-adsense-account" content="ca-pub-2198254554444215" />');
+    expect(layoutSrc).not.toContain("adsbygoogle.js");
+
+    const seoGuideSrc = readFileSync(resolve(process.cwd(), "components/fm27/Fm27SeoGuide.tsx"), "utf8");
+    expect(seoGuideSrc).not.toContain("<details");
+    expect(seoGuideSrc).not.toContain("<summary");
+    expect(seoGuideSrc).toContain('href="/terms"');
+    expect(seoGuideSrc).toContain("FM Workbench Team");
+
+    const termsSrc = readFileSync(resolve(process.cwd(), "app/terms/page.tsx"), "utf8");
+    expect(termsSrc).toContain('alternates: { canonical: "/terms" }');
+    expect(termsSrc).toContain("FM Workbench Team");
+    expect(termsSrc).toContain("defaultOgImage");
+
+    const toolPages = [
+      "app/page.tsx",
+      "app/fm27-staff-optimizer/page.tsx",
+      "app/fm27-staff-calculator/page.tsx",
+      "app/fm27-personality-calculator/page.tsx",
+      "app/fm27-role-calculator/page.tsx",
+      "app/fm27-research-lab/page.tsx",
+      "app/fm27-best-coaches/page.tsx",
+      "app/fm27-football-legends/page.tsx",
+      "app/fm27-best-hoyd-scouts-physios/page.tsx",
+      "app/fm27-wonderkids/page.tsx",
+      "app/fm27-best-free-agents/page.tsx",
+      "app/fm27-teams-to-manage/page.tsx",
+      "app/fm27-best-tactics/page.tsx"
+    ];
+    for (const p of toolPages) {
+      const src = readFileSync(resolve(process.cwd(), p), "utf8");
+      expect(src).toContain("sections={[");
+      expect(src).not.toContain("creativecommons.org/licenses");
+    }
+
+    const aboutSrc = readFileSync(resolve(process.cwd(), "app/about/page.tsx"), "utf8");
+    const contactSrc = readFileSync(resolve(process.cwd(), "app/contact/page.tsx"), "utf8");
+    const privacySrc = readFileSync(resolve(process.cwd(), "app/privacy/page.tsx"), "utf8");
+    expect(aboutSrc).toContain("FM Workbench Team");
+    expect(aboutSrc).toContain("June 2026");
+    expect(contactSrc).toContain("FM Workbench Team");
+    expect(privacySrc).toContain("Consent Management Platform");
+    expect(privacySrc).toContain('href="/terms"');
+
+    for (const p of [
+      ...toolPages,
+      "app/about/page.tsx",
+      "app/contact/page.tsx",
+      "app/privacy/page.tsx",
+      "app/terms/page.tsx",
+      "components/fm27/Fm27SeoGuide.tsx"
+    ]) {
+      const src = readFileSync(resolve(process.cwd(), p), "utf8");
+      expect(src.toLowerCase()).not.toContain("whiteland");
+    }
   });
 
 });

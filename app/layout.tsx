@@ -49,12 +49,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <meta name="color-scheme" content="dark light" />
         <meta name="text-scale" content="scale" />
         <script dangerouslySetInnerHTML={{ __html: prePaintPrefsScript }} />
-        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2198254554444215"
-          crossOrigin="anonymous"
-        />
+        <meta name="google-adsense-account" content="ca-pub-2198254554444215" />
       </head>
       <body className="antialiased">
         <LayoutChrome>{children}</LayoutChrome>
