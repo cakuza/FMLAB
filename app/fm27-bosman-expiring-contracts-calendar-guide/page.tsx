@@ -170,8 +170,8 @@ export default function BosmanCalendarStudyPage() {
             High Current Ability alone can mislead on July 13. Three recurring opening-day pitfalls drain wage budgets quickly if managers rush offers without checking profile flags:
           </p>
           <ul>
-            <li><strong>Retirement Lock (`Ret`):</strong> Karim Benzema shares the highest unattached Current Ability (CA 145) with Riyad Mahrez, yet his end-of-Season-1 retirement date means every pound of signing-on bonus buys strictly one campaign.</li>
-            <li><strong>Opening-Day Injuries (`Inj`):</strong> Christian Eriksen (CA 144) and Matías Vecino (CA 132) open the save injured. Always verify exact medical recovery timelines before handing out Regular Starter promises.</li>
+            <li><strong>Retirement Lock (Ret):</strong> Karim Benzema shares the highest unattached Current Ability (CA 145) with Riyad Mahrez, yet his end-of-Season-1 retirement date means every pound of signing-on bonus buys strictly one campaign.</li>
+            <li><strong>Opening-Day Injuries (Inj):</strong> Christian Eriksen (CA 144) and Matías Vecino (CA 132) open the save injured. Always verify exact medical recovery timelines before handing out Regular Starter promises.</li>
             <li><strong>Hidden Attitude &amp; Wage Skew:</strong> At age 26, Jadon Sancho (CA 135) offers huge upside, yet low Determination (6) alongside £55k–£74k/wk demands requires careful mentoring and realistic squad-role limits.</li>
           </ul>
           <p>
@@ -191,10 +191,10 @@ export default function BosmanCalendarStudyPage() {
 
           <h2>Dec 2026 Calendar Expiries vs. June 2027 Bosman Deadlines</h2>
           <p>
-            Because Brazil and MLS operate on calendar-year schedules, ten tracked contracts expiring on <strong>December 31, 2026</strong> sit inside their final six months immediately on Day 1. Santos trio <strong>Neymar</strong>, <strong>Arthur</strong>, and <strong>Thiago Silva</strong> plus Club América defender <strong>Israel Reyes</strong> can be targeted early in summer 2026 — while MLS stars <strong>Heung-Min Son</strong> and <strong>Evander</strong> warrant checking active club-extension options before clearing wages for January arrivals.
+            Because Brazil and MLS operate on calendar-year schedules, ten tracked contracts expiring on <strong>December 31, 2026</strong> sit inside their final six months immediately on Day 1. Santos duo <strong>Neymar</strong> and <strong>Arthur</strong>, Fluminense veteran <strong>Thiago Silva</strong>, and Club América defender <strong>Israel Reyes</strong> can be targeted early in summer 2026 — while MLS stars <strong>Heung-Min Son</strong> and <strong>Evander</strong> warrant checking active club-extension options before clearing wages for January arrivals.
           </p>
           <p>
-            Six months later, the 30 <strong>June 30, 2027</strong> expiries create the biggest bidding race in Europe. Foreign clubs gain legal pre-contract access on <strong>January 1, 2027</strong> to approach elite targets like <strong>Harry Kane</strong> (CA 188) and <strong>Thibaut Courtois</strong> (CA 181). Clubs inside England, however, face the domestic one-month rule: approaching <strong>Bruno Fernandes</strong> (CA 178), <strong>Virgil van Dijk</strong> (CA 176), or <strong>Alisson</strong> (CA 172) from another English side unlocks only on <strong>May 31, 2027</strong>. Finally, note that expiring U23/U24 prospects such as <strong>Mateus Mané</strong> may still carry statutory training or tribunal compensation despite having no active club transfer fee.
+            Six months later, the 30 contracts expiring on <strong>June 30, 2027</strong> create the biggest bidding race in Europe. Foreign clubs gain legal pre-contract access on <strong>January 1, 2027</strong> to approach elite targets like <strong>Harry Kane</strong> (CA 188) and <strong>Thibaut Courtois</strong> (CA 181). Clubs inside England, however, face the domestic one-month rule: approaching <strong>Bruno Fernandes</strong> (CA 178), <strong>Virgil van Dijk</strong> (CA 176), or <strong>Alisson</strong> (CA 172) from another English side unlocks only on <strong>May 31, 2027</strong>. Finally, note that expiring U23/U24 prospects such as <strong>Mateus Mané</strong> may still carry statutory training or tribunal compensation despite having no active club transfer fee.
           </p>
 
           <div className="p-6 my-8 rounded-lg">

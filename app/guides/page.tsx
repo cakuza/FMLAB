@@ -91,7 +91,8 @@ export default function GuidesHubPage() {
                 <strong>FM27 Wonderkid Bargains, Negative PA Brackets &amp; Fee-vs-Wage Study</strong>
               </Link>{" "}
               — breaks down all 91 tracked U21 prospects (6 zero-fee free agents, 34
-              sub-£3.5M transfer bargains, 21 mid-tier assets, and 30 elite valuations),
+              bargain targets up to £8M including 15 at or below £3.5M, 21 mid-tier assets
+              spanning £8M–£55M, and 30 elite valuations),
               exposes why low weekly wages hide massive asking fees, and explains how
               30-point negative Potential Ability brackets roll at save creation.
               Pairs with <Link href="/fm27-wonderkids">Wonderkids &amp; Bargains (91)</Link>.
