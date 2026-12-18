@@ -52,7 +52,7 @@ export default function AboutPage() {
 
         <h2>The FM27 Workspace Suite</h2>
         <p>
-          FM Workbench provides twelve integrated tools and databases alongside reference guides:
+          FM Workbench provides thirteen integrated tools and databases alongside reference guides:
         </p>
         <ul>
           <li>
@@ -83,6 +83,10 @@ export default function AboutPage() {
           <li>
             <Link href="/fm27-teams-to-manage">Teams &amp; Save Ideas (34)</Link> — explore
             34 2026–27 club storylines (fallen giants, youth factories &amp; war chests) with starting budgets, Day-1 checklists, and budget-matched targets.
+          </li>
+          <li>
+            <Link href="/fm27-best-tactics">Best Tactics &amp; Shapes (8)</Link> — inspect
+            dual-phase In-Possession &amp; Out-of-Possession formation pairs, pitch shift vectors, phase-split instruction tiles, and FM24→FM27 role conversions.
           </li>
           <li>
             <Link href="/fm27-staff-optimizer">Auto-Assign Staff</Link> — assign your club&apos;s

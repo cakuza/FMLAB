@@ -13,6 +13,7 @@ URL: https://www.fmworkbench.com
 - FM27 Wonderkids & Cheap Bargains Database (91 verified U21s): https://www.fmworkbench.com/fm27-wonderkids
 - FM27 Best Free Agents & 2027 Expiring Contracts Database (82 verified players): https://www.fmworkbench.com/fm27-best-free-agents
 - FM27 Teams to Manage, Save Ideas & Transfer Budgets Planner (34 clubs): https://www.fmworkbench.com/fm27-teams-to-manage
+- FM27 Best Tactics, Formations & Dual-Phase Role Converter (8 blueprints): https://www.fmworkbench.com/fm27-best-tactics
 - FM27 Auto-Assign Staff Optimizer: https://www.fmworkbench.com/fm27-staff-optimizer
 - FM27 Scout, Physio, Analyst & HoYD Checker: https://www.fmworkbench.com/fm27-staff-calculator
 - FM27 Personality & Media Handling Decoder: https://www.fmworkbench.com/fm27-personality-calculator

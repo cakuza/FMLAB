@@ -52,6 +52,12 @@ import {
 } from "@/lib/fm27RecruitmentData";
 import { buildClubSaveRecommendations, FM27_SAVE_CLUBS } from "@/lib/fm27ClubPlannerData";
 import {
+  FM27_LEGACY_ROLE_MAP,
+  FM27_TACTICS,
+  formatTacticClipboardSummary,
+  resolveTacticRole
+} from "@/lib/fm27TacticsData";
+import {
   classifyCommandPaletteHref,
   classifyCopyFormat,
   classifyFileImportAction,
@@ -565,7 +571,7 @@ describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Te
     const hoydGuideSrc = readFileSync(resolve(process.cwd(), "app/fm27-hoyd-youth-intake-scouting-guide/page.tsx"), "utf8");
     const persPageSrc = readFileSync(resolve(process.cwd(), "app/fm27-personality-calculator/page.tsx"), "utf8");
 
-    expect(aboutSrc).toContain("twelve integrated tools and databases");
+    expect(aboutSrc).toContain("thirteen integrated tools and databases");
     expect(privacySrc).toContain("fmwb_fm27_rec_saved_v1");
     expect(privacySrc).toContain("fmwb_fm27_opt_squad_v1");
     expect(hoydGuideSrc).not.toContain("Kyle Macaulay");
@@ -833,5 +839,104 @@ describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Te
     expect(clubSrc).toContain("trackClubSelect");
     expect(clubSrc).toContain('data-fm-track="skip"');
     expect(privacySrc.replace(/\s+/g, " ")).toContain("anonymous tool interaction counts");
+  });
+
+  it("Phase 13: FM27 Best Tactics (8 blueprints + 16 role conversions) obeys shapeLock constraints, Self-Shell LayoutChrome parity, and zero noindex", () => {
+    expect(FM27_TACTICS.length).toBe(8);
+    expect(new Set(FM27_TACTICS.map((t) => t.id)).size).toBe(8);
+    expect(FM27_LEGACY_ROLE_MAP.length).toBe(16);
+
+    const validClubIds = new Set(FM27_SAVE_CLUBS.map((c) => c.id));
+    for (const tac of FM27_TACTICS) {
+      expect(tac.slots.length).toBe(11);
+      expect(tac.slots.filter((s) => s.pos === "gk").length).toBe(1);
+      expect(tac.ipInstructions.length).toBeGreaterThanOrEqual(5);
+      expect(tac.oopInstructions.length).toBeGreaterThanOrEqual(5);
+      for (const cid of tac.recommendedClubIds) {
+        expect(validClubIds.has(cid), `Unknown club ${cid} in ${tac.id}`).toBe(true);
+      }
+
+      const posCounts = new Map<string, number>();
+      for (const s of tac.slots) {
+        posCounts.set(s.pos, (posCounts.get(s.pos) ?? 0) + 1);
+      }
+
+      for (const s of tac.slots) {
+        expect(s.ipX).toBeGreaterThanOrEqual(4);
+        expect(s.ipX).toBeLessThanOrEqual(96);
+        expect(s.ipY).toBeGreaterThanOrEqual(4);
+        expect(s.ipY).toBeLessThanOrEqual(96);
+        expect(s.oopX).toBeGreaterThanOrEqual(4);
+        expect(s.oopX).toBeLessThanOrEqual(96);
+        expect(s.oopY).toBeGreaterThanOrEqual(4);
+        expect(s.oopY).toBeLessThanOrEqual(96);
+
+        const ipRole = resolveTacticRole(s.ipRoleId);
+        const oopRole = resolveTacticRole(s.oopRoleId);
+        expect(ipRole.phase).toBe("ip");
+        expect(oopRole.phase).toBe("oop");
+        expect(ipRole.pos).toBe(s.pos);
+        expect(oopRole.pos).toBe(s.pos);
+
+        for (const r of [ipRole, oopRole]) {
+          if (r.shapeLock === "Back-3") {
+            expect(posCounts.get("cb"), `${tac.id} ${r.name} requires 3 CBs`).toBe(3);
+          } else if (r.shapeLock === "2 DMs") {
+            expect(posCounts.get("dm"), `${tac.id} ${r.name} requires 2 DMs`).toBe(2);
+          } else if (r.shapeLock === "2 AMCs") {
+            expect(posCounts.get("am"), `${tac.id} ${r.name} requires 2 AMCs`).toBe(2);
+          } else if (r.shapeLock === "2 STs") {
+            expect(posCounts.get("st"), `${tac.id} ${r.name} requires 2 STs`).toBe(2);
+          }
+        }
+      }
+
+      const clip = formatTacticClipboardSummary(tac);
+      expect(clip).toContain(tac.ipShape);
+      expect(clip).toContain(tac.oopShape);
+    }
+
+    for (const m of FM27_LEGACY_ROLE_MAP) {
+      const ipRole = resolveTacticRole(m.ipRoleId);
+      const oopRole = resolveTacticRole(m.oopRoleId);
+      expect(ipRole.phase).toBe("ip");
+      expect(oopRole.phase).toBe("oop");
+      expect(ipRole.pos).toBe(m.pos);
+      expect(oopRole.pos).toBe(m.pos);
+    }
+
+    const chromeSrc = readFileSync(resolve(process.cwd(), "components/LayoutChrome.tsx"), "utf8");
+    for (const selfRoute of [
+      "\"/\"",
+      "\"/fm27-best-coaches\"",
+      "\"/fm27-football-legends\"",
+      "\"/fm27-best-hoyd-scouts-physios\"",
+      "\"/fm27-best-free-agents\"",
+      "\"/fm27-wonderkids\"",
+      "\"/fm27-teams-to-manage\"",
+      "\"/fm27-best-tactics\"",
+      "\"/fm27-personality-calculator\"",
+      "\"/fm27-staff-optimizer\"",
+      "\"/fm27-staff-calculator\"",
+      "\"/fm27-role-calculator\"",
+      "\"/fm27-research-lab\""
+    ]) {
+      expect(chromeSrc).toContain(selfRoute);
+    }
+
+    const tacticsClientSrc = readFileSync(
+      resolve(process.cwd(), "components/fm27/Fm27TacticsClient.tsx"),
+      "utf8"
+    );
+    const tacticsRouteSrc = readFileSync(
+      resolve(process.cwd(), "app/fm27-best-tactics/page.tsx"),
+      "utf8"
+    );
+    expect(tacticsClientSrc).toContain("window.history.replaceState");
+    expect(tacticsRouteSrc).toContain('"@type": "WebApplication"');
+    expect(tacticsRouteSrc).toContain('"@type": "Dataset"');
+    expect(tacticsRouteSrc).toContain('"@type": "BreadcrumbList"');
+    expect(tacticsRouteSrc).toContain("buildFaqJsonLd");
+    expect(tacticsRouteSrc).not.toContain("noindex");
   });
 });

@@ -1,0 +1,124 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Fm27TacticsClient } from "@/components/fm27/Fm27TacticsClient";
+import { buildFaqJsonLd, Fm27SeoGuide, type SeoFaqItem } from "@/components/fm27/Fm27SeoGuide";
+import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
+
+const pageTitle = "FM27 Best Tactics, Formations & Dual-Phase Roles (27.1)";
+const pageDescription =
+  "Interactive Football Manager 27 tactics board: 8 tested In-Possession & Out-of-Possession formation pairs (4-2-3-1, 4-2-4, 4-3-3, 3-4-2-1, 4-4-2), exact team instruction tiles & FM24->FM27 role converter.";
+
+export const metadata: Metadata = {
+  title: { absolute: pageTitle },
+  description: pageDescription,
+  alternates: { canonical: "/fm27-best-tactics" },
+  openGraph: {
+    type: "website",
+    url: "/fm27-best-tactics",
+    siteName,
+    title: pageTitle,
+    description: pageDescription,
+    images: [defaultOgImage]
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: pageTitle,
+    description: pageDescription,
+    images: [defaultOgImage.url]
+  }
+};
+
+const FAQS: SeoFaqItem[] = [
+  {
+    q: "How do FM27 Best Tactics work differently from older Football Manager editions?",
+    a: "In Football Manager 27 (27.1) and FM26 on PC, Console, and Touch, every tactic splits into two shapes—one In Possession (with 40 IP roles) and one Out of Possession (with 39 OOP roles)—plus phase-split Team Instruction tiles. Old Defend, Support, and Attack duties are removed."
+  },
+  {
+    q: "Why are roles like Box-to-Box Midfielder or Wide Centre-Back missing from my tactics dropdown?",
+    a: "FM27 enforces strict shape locks per position: Box-to-Box Midfielder, Box-to-Box Playmaker, Pressing DM, and Wide Covering DM require a 2-DM base; Wide CB and Overlapping CB require a Back-3; Splitting Outlet AMC requires 2 AMCs; and Splitting Outlet CF requires 2 strikers."
+  },
+  {
+    q: "What is the best underdog counter-attack tactic in FM27?",
+    a: "Use a Compact 4-4-2 Direct Counter-Attack (Mid/Low Block OOP, More Direct + Pass Into Space IP, Target Forward + Channel Forward) or a 4-5-1 Away Giant-Killer (Dropping DM + Wide Outlet Winger) to punish high defensive lines without burning squad stamina."
+  },
+  {
+    q: "What are Mezzala, Segundo Volante, and Inverted Full-Back called in FM27?",
+    a: "Mezzala translates to Channel Midfielder (paired with Pressing CM OOP), Segundo Volante maps to Box-to-Box Midfielder + Pressing DM inside a 2-DM setup, and Inverted Full-Back is now Inside Full-Back IP while reverting to Full-Back wide out of possession."
+  },
+  {
+    q: "Do these FM27 tactics also apply to FM27 Mobile?",
+    a: "Yes—take the In-Possession base formation, Mentality, and Passing/Pressing instructions from each blueprint for FM27 Mobile's classic single-phase tactics screen, while PC/Console/Touch managers apply both the IP and OOP shapes."
+  }
+];
+
+const structuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "FM27 Best Tactics & Dual-Phase Formation Explorer",
+    applicationCategory: "GameApplication",
+    operatingSystem: "Web",
+    description: pageDescription,
+    url: `${siteUrl}/fm27-best-tactics`,
+    isAccessibleForFree: true,
+    creator: { "@type": "Organization", name: siteName, url: siteUrl }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: "FM27 Dual-Phase Formation Pairs, Instruction Tiles & Legacy Role Translations",
+    description: pageDescription,
+    url: `${siteUrl}/fm27-best-tactics`,
+    isAccessibleForFree: true,
+    license: "https://creativecommons.org/licenses/by-nc/4.0/",
+    creator: { "@type": "Organization", name: siteName, url: siteUrl }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "FM Workbench", item: `${siteUrl}/` },
+      { "@type": "ListItem", position: 2, name: "Best Tactics & Shapes (8)", item: `${siteUrl}/fm27-best-tactics` }
+    ]
+  },
+  buildFaqJsonLd(FAQS)
+];
+
+export default function Fm27BestTacticsPage() {
+  const seoFooter = (
+    <Fm27SeoGuide
+      faqGroupId="best-tactics"
+      heading="FM27 Dual-Phase Tactical Archetypes & Shape Pairs"
+      table={{
+        caption: "FM27 Tactical Blueprints: In-Possession vs Out-of-Possession Shapes",
+        headers: ["Tactic Blueprint", "IP -> OOP Shape Pair", "Core Match-Engine Focus"],
+        rows: [
+          ["Asymmetric 3-2-5 Gegenpress", "4-2-3-1 DM Wide -> 4-4-1-1 2 DM", "Inside Full-Back + AWB rest defence & high counter-press"],
+          ["Front-Four Pin Overload", "4-2-4 DM Wide -> 4-2-2-2 DM Wide", "Pins back 4 while IWB stabilizes 2-DM central pivot"],
+          ["3-2-5 Control Possession", "4-3-3 DM Wide -> 4-1-4-1 DM", "Lone DLP + half-space #8s breaking stubborn low blocks"],
+          ["Back-Three Box Midfield", "3-4-2-1 DM AM -> 5-2-2-1 DM WB", "2 DMs + 2 AMCs box overload with Wide CB recovery"],
+          ["Compact 4-4-2 Direct Counter", "4-4-2 -> 4-4-2 Mid Block", "Target Forward knockdowns + Channel Forward counter sprints"]
+        ]
+      }}
+      faqs={FAQS}
+      summaryNote={
+        <>
+          Built on FM27&apos;s verified 40 In-Possession and 39 Out-of-Possession role model — verify individual 1–20 player suitability in{" "}
+          <Link href="/fm27-role-calculator">Player Role Fit</Link>, read athletic thresholds in{" "}
+          <Link href="/fm27-research-lab">Meta &amp; Training Guide</Link>, or match clubs in{" "}
+          <Link href="/fm27-teams-to-manage">Teams &amp; Save Ideas (34)</Link>.
+        </>
+      }
+    />
+  );
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
+      <Fm27TacticsClient seoFooter={seoFooter} />
+    </>
+  );
+}
