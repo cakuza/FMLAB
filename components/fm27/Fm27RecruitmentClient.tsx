@@ -546,6 +546,7 @@ export function Fm27RecruitmentClient({
         : "Wage ≤ £25k/wk";
   const sub5MChipLabel = curr === "EUR" ? "Asking ≤ €6M" : "Asking ≤ £5M";
   const bargainSubLabel = curr === "EUR" ? "Verified ≤ €9.5M fee" : "Verified ≤ £8M fee";
+  const midSubLabel = curr === "EUR" ? "Academy loans / €9.5M–€65M" : "Academy loans / £8M–£55M";
 
   const countLabel =
     mode === "freeagents"
@@ -754,7 +755,7 @@ export function Fm27RecruitmentClient({
               {
                 id: "mid" as const,
                 name: "Loans & Mid-Tier",
-                sub: "Academy loans / £8M–£45M",
+                sub: midSubLabel,
                 cnt: FM27_WONDERKIDS.filter((x) => x.tier === "mid").length
               },
               {

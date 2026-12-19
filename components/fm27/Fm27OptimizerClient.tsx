@@ -174,10 +174,14 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
     ).slice(0, 7);
   }, [dbQuery]);
 
-  const addCoachFromDb = (entry: QuickCoachEntry) => {
+  const addCoachFromDb = (entry: QuickCoachEntry, opts?: { keepDemo?: boolean }) => {
     if (rawText === SAMPLE_CLUB_HTML_TSV && extraCoaches.length === 0) {
-      setRawText("");
-      setSourceLabel("My Club Coaching Staff");
+      if (opts?.keepDemo) {
+        setSourceLabel("Sample Club Staff + Test Signing");
+      } else {
+        setRawText("");
+        setSourceLabel("My Club Coaching Staff");
+      }
     }
     if (extraCoaches.some((c) => c.name.toLowerCase() === entry.name.toLowerCase())) {
       showToast(`${entry.name} is already in your coaching squad`);
@@ -649,7 +653,12 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
             <button
               type="button"
               className="iw-reset-btn"
-              onClick={() => setExtraCoaches([])}
+              onClick={() => {
+                setExtraCoaches([]);
+                if (rawText === SAMPLE_CLUB_HTML_TSV) {
+                  setSourceLabel("Sample Club Staff (8 Senior + 1 U21)");
+                }
+              }}
             >
               Clear +{extraCoaches.length} Added
             </button>
@@ -892,7 +901,7 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
                                           borderColor: "var(--accent-line)"
                                         }}
                                         title={`Test signing ${fa.name} and re-solve all 9 training slots`}
-                                        onClick={() => addCoachFromDb(dbEntry)}
+                                        onClick={() => addCoachFromDb(dbEntry, { keepDemo: true })}
                                       >
                                         + Test
                                       </button>
