@@ -1544,7 +1544,7 @@ export function Fm27RecruitmentClient({
       {mode === "backroom" &&
         (filteredBr.length > 0 ? (
           <section className="iw-table-wrap">
-            <table className="iw-clean-table iw-rec-table">
+            <table className="iw-clean-table iw-rec-table iw-backroom-table">
               <thead>
                 <tr>
                   <th className="iw-col-rec-role">Role</th>

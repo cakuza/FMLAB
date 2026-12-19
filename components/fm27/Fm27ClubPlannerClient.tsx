@@ -437,8 +437,7 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search club, league, story..."
               aria-label="Search clubs, leagues, or storylines"
-              className="iw-search-pill"
-              style={{ width: 205, paddingLeft: 12 }}
+              className="iw-search-pill iw-search-pill-plain"
             />
           </div>
         </div>
