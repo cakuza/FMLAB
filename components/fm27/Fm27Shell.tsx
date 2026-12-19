@@ -401,11 +401,11 @@ export function Fm27Shell({
               }}
               aria-label="Open global FM27 search palette (Ctrl+K or Command+K)"
             >
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
-                <Search size={13} strokeWidth={2} style={{ color: "var(--ink-3)" }} />
-                <span>Search tools &amp; DB...</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 7, whiteSpace: "nowrap" }}>
+                <Search size={13} strokeWidth={2} style={{ color: "var(--ink-3)", flexShrink: 0 }} />
+                <span>Search…</span>
               </span>
-              <kbd className="iw-kbd">{isMac ? "⌘K" : "Ctrl K"}</kbd>
+              <kbd className="iw-kbd" style={{ flexShrink: 0 }}>{isMac ? "⌘K" : "Ctrl K"}</kbd>
             </button>
 
             <div className="iw-rail-lbl">Coaching &amp; Staff</div>

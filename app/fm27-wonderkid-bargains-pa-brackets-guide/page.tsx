@@ -201,7 +201,7 @@ export default function WonderkidBargainsStudyPage() {
           <div className="p-6 my-8 rounded-lg">
             <h2 className="mt-0 text-xl font-bold">Filter All 91 Verified Wonderkids by Fee Tier</h2>
             <p className="mb-4">
-              Switch between free U21s, sub-£3.5M bargains, and elite 180+ PA stars or check hidden Professionalism before bidding.
+              Switch between free U21s, bargain-tier targets up to £8M, and elite 180+ PA stars or check hidden Professionalism before bidding.
             </p>
             <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
               <Link href="/fm27-wonderkids" className="inline-block px-6 py-3 font-semibold rounded">

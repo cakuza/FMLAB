@@ -1269,8 +1269,8 @@ export function Fm27CalculatorClient({
                 <div className="tabular" style={{ fontSize: "0.75rem", color: "var(--ink-3)", marginTop: 2 }}>
                   {scale === "nums" ? (
                     loadedDbEntry?.verifiedRoles[active.id] !== undefined
-                      ? "Recorded FM27 star · 300-pt on edit"
-                      : "300-pt 1–20 star estimate"
+                      ? "Recorded FM27 star · 300\u2011pt on edit"
+                      : "300\u2011pt 1–20 star estimate"
                   ) : active.minStars === active.maxStars ? (
                     <>
                       Word-band range:{" "}
