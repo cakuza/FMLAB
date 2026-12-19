@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { defaultOgImage, siteUrl } from "@/lib/siteMetadata";
 
-const pageTitle = "FM27 Wonderkid Bargains, Negative PA Brackets & Fee-vs-Wage Study | FM Workbench";
+const pageTitle = "FM27 Wonderkid Bargains & PA Brackets Study (27.1) | FM Workbench";
 const pageDescription =
   "Patch 27.1 data study of 91 verified FM27 wonderkids: 6 free U21s, 34 bargain targets up to £8M (15 at or below £3.5M), fee-vs-wage traps, and negative PA brackets.";
 const canonicalUrl = `${siteUrl}/fm27-wonderkid-bargains-pa-brackets-guide`;
 
 export const metadata: Metadata = {
-  title: "FM27 Wonderkid Bargains, Negative PA Brackets & Fee-vs-Wage Study",
+  title: "FM27 Wonderkid Bargains & PA Brackets Study (27.1)",
   description: pageDescription,
   alternates: { canonical: "/fm27-wonderkid-bargains-pa-brackets-guide" },
   openGraph: {
