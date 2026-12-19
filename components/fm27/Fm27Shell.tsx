@@ -125,8 +125,14 @@ export function safeWritePrefs(patch: Record<string, string>) {
     localStorage.setItem(PREFS_KEY, JSON.stringify(merged));
     if (typeof document !== "undefined" && merged.theme) {
       const t = merged.theme === "light" ? "light" : "dark";
-      document.documentElement.setAttribute("data-iw-theme", t);
-      document.documentElement.style.colorScheme = t;
+      const root = document.documentElement;
+      if (root.getAttribute("data-iw-theme") !== t) {
+        // Suppress per-element colour transitions for one beat so the whole UI flips theme at once.
+        root.classList.add("iw-theme-swap");
+        window.setTimeout(() => root.classList.remove("iw-theme-swap"), 320);
+      }
+      root.setAttribute("data-iw-theme", t);
+      root.style.colorScheme = t;
     }
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("fmwb-prefs-sync"));

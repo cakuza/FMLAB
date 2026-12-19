@@ -85,37 +85,31 @@ export default function GuidesHubPage() {
             Empirical breakdowns drawn directly from our structured Football Manager 27
             wonderkid, free-agent, and starting-budget datasets:
           </p>
-          <ul>
+          <ul className="guide-index">
             <li>
-              <Link href="/fm27-wonderkid-bargains-pa-brackets-guide">
-                <strong>FM27 Wonderkid Bargains, Negative PA Brackets &amp; Fee-vs-Wage Study</strong>
-              </Link>{" "}
-              — breaks down all 91 tracked U21 prospects (6 zero-fee free agents, 34
+              <Link href="/fm27-wonderkid-bargains-pa-brackets-guide" className="guide-title">FM27 Wonderkid Bargains, Negative PA Brackets &amp; Fee-vs-Wage Study</Link>
+              <span className="guide-desc">Breaks down all 91 tracked U21 prospects (6 zero-fee free agents, 34
               bargain targets up to £8M including 15 at or below £3.5M, 21 mid-tier assets
               spanning £8M–£55M, and 30 elite valuations),
               exposes why low weekly wages hide massive asking fees, and explains how
               30-point negative Potential Ability brackets roll at save creation.
-              Pairs with <Link href="/fm27-wonderkids">Wonderkids &amp; Bargains (91)</Link>.
+              Pairs with <Link href="/fm27-wonderkids">Wonderkids &amp; Bargains (91)</Link>.</span>
             </li>
             <li>
-              <Link href="/fm27-bosman-expiring-contracts-calendar-guide">
-                <strong>FM27 Bosman &amp; Free-Agent Calendar Guide: Day-1, Dec 2026 &amp; June 2027</strong>
-              </Link>{" "}
-              — maps all 82 tracked unattached and expiring contracts across four signing
+              <Link href="/fm27-bosman-expiring-contracts-calendar-guide" className="guide-title">FM27 Bosman &amp; Free-Agent Calendar Guide: Day-1, Dec 2026 &amp; June 2027</Link>
+              <span className="guide-desc">Maps all 82 tracked unattached and expiring contracts across four signing
               windows (30 Day-1 seniors, 12 U23 free prospects, 10 December 2026 expiries,
               and 30 June 2027 Bosman stars), flagging retirement locks, opening-day
               injuries, MLS option caveats, and England&apos;s one-month domestic delay.
-              Pairs with <Link href="/fm27-best-free-agents">Free Agents &amp; Bosman (82)</Link>.
+              Pairs with <Link href="/fm27-best-free-agents">Free Agents &amp; Bosman (82)</Link>.</span>
             </li>
             <li>
-              <Link href="/fm27-day-one-club-rebuild-budgets-guide">
-                <strong>FM27 Day-1 Club Rebuild Guide: 2026–27 Budgets, PSR &amp; Tier Playbooks</strong>
-              </Link>{" "}
-              — compares all 34 curated 2026–27 save ideas across five budget playbooks
+              <Link href="/fm27-day-one-club-rebuild-budgets-guide" className="guide-title">FM27 Day-1 Club Rebuild Guide: 2026–27 Budgets, PSR &amp; Tier Playbooks</Link>
+              <span className="guide-desc">Compares all 34 curated 2026–27 save ideas across five budget playbooks
               from zero-budget climbs (£0 at Sheffield Wednesday, Leeds United, and Adana
               Demirspor) up to Arsenal&apos;s £152.7M war chest, detailing exact Day-1
               sequencing and stamina-matched tactical shapes. Pairs with{" "}
-              <Link href="/fm27-teams-to-manage">Teams &amp; Save Ideas (34)</Link>.
+              <Link href="/fm27-teams-to-manage">Teams &amp; Save Ideas (34)</Link>.</span>
             </li>
           </ul>
 
@@ -124,26 +118,22 @@ export default function GuidesHubPage() {
             Guides explaining FM27&apos;s separated In-Possession and Out-of-Possession
             tactical engine and the hidden mental attributes governing long-term growth:
           </p>
-          <ul>
+          <ul className="guide-index">
             <li>
-              <Link href="/fm27-in-out-of-possession-roles-guide">
-                <strong>FM27 Dual-Phase Roles Guide (In &amp; Out of Possession)</strong>
-              </Link>{" "}
-              — explains how FM27 replaces Defend, Support, and Attack duties with 40
+              <Link href="/fm27-in-out-of-possession-roles-guide" className="guide-title">FM27 Dual-Phase Roles Guide (In &amp; Out of Possession)</Link>
+              <span className="guide-desc">Explains how FM27 replaces Defend, Support, and Attack duties with 40
               In-Possession and 39 Out-of-Possession roles, rest-defence shape locks, and
               position retraining pairings. Pairs with{" "}
               <Link href="/fm27-best-tactics">Best Tactics &amp; Shapes (8)</Link> and{" "}
-              <Link href="/fm27-role-calculator">Player Role Fit</Link>.
+              <Link href="/fm27-role-calculator">Player Role Fit</Link>.</span>
             </li>
             <li>
-              <Link href="/fm27-player-personalities-mentoring-guide">
-                <strong>FM27 Personalities &amp; Mentoring Guide</strong>
-              </Link>{" "}
-              — shows how intersecting 40 visible Personality labels with Media Handling
+              <Link href="/fm27-player-personalities-mentoring-guide" className="guide-title">FM27 Personalities &amp; Mentoring Guide</Link>
+              <span className="guide-desc">Shows how intersecting 40 visible Personality labels with Media Handling
               Styles isolates hidden Professionalism, Ambition, Pressure, and Temperament
               ranges on youth intake regens and veteran mentors. Pairs with{" "}
               <Link href="/fm27-personality-calculator">Personality Decoder</Link> and{" "}
-              <Link href="/fm27-research-lab">Meta &amp; Training Guide</Link>.
+              <Link href="/fm27-research-lab">Meta &amp; Training Guide</Link>.</span>
             </li>
           </ul>
 
@@ -152,46 +142,36 @@ export default function GuidesHubPage() {
             Reference documentation covering the nine training categories, non-coaching
             Key-attribute hiring checks, and how FM Workbench calibrates its models:
           </p>
-          <ul>
+          <ul className="guide-index">
             <li>
-              <Link href="/fm27-free-agent-coaches-guide">
-                <strong>FM27 Free Agent Coaches &amp; Backroom Staff Guide</strong>
-              </Link>{" "}
-              — covers Day-1 zero-compensation specialist hires, GK/Fitness/Set Piece
+              <Link href="/fm27-free-agent-coaches-guide" className="guide-title">FM27 Free Agent Coaches &amp; Backroom Staff Guide</Link>
+              <span className="guide-desc">Covers Day-1 zero-compensation specialist hires, GK/Fitness/Set Piece
               contract locks, and pre-season audit steps. Pairs with{" "}
               <Link href="/fm27-best-coaches">Best Coaches (321)</Link> and{" "}
-              <Link href="/fm27-staff-optimizer">Auto-Assign Staff</Link>.
+              <Link href="/fm27-staff-optimizer">Auto-Assign Staff</Link>.</span>
             </li>
             <li>
-              <Link href="/fm27-hoyd-youth-intake-scouting-guide">
-                <strong>FM27 HoYD, Scouting &amp; Medical Staff Guide</strong>
-              </Link>{" "}
-              — breaks down academy intake personality alignment, domestic versus roaming
+              <Link href="/fm27-hoyd-youth-intake-scouting-guide" className="guide-title">FM27 HoYD, Scouting &amp; Medical Staff Guide</Link>
+              <span className="guide-desc">Breaks down academy intake personality alignment, domestic versus roaming
               scout Adaptability rules, and single-key Physiotherapy and Sports Science
               checks. Pairs with{" "}
               <Link href="/fm27-best-hoyd-scouts-physios">HoYD, Scouts &amp; Physios (55)</Link>{" "}
-              and <Link href="/fm27-staff-calculator">Staff Hiring Checker</Link>.
+              and <Link href="/fm27-staff-calculator">Staff Hiring Checker</Link>.</span>
             </li>
             <li>
-              <Link href="/fm26-coach-star-ratings-guide">
-                <strong>FM27 &amp; FM26 Coach Star Ratings Guide</strong>
-              </Link>{" "}
-              — documents how half-star steps from 0.5★ to 5.0★ respond to coaching skill,
-              mental leadership, badge progression, and Light versus Heavy workload.
+              <Link href="/fm26-coach-star-ratings-guide" className="guide-title">FM27 &amp; FM26 Coach Star Ratings Guide</Link>
+              <span className="guide-desc">Documents how half-star steps from 0.5★ to 5.0★ respond to coaching skill,
+              mental leadership, badge progression, and Light versus Heavy workload.</span>
             </li>
             <li>
-              <Link href="/fm26-staff-attributes-explained">
-                <strong>Staff Attributes Explained (Word Bands to Coaching Roles)</strong>
-              </Link>{" "}
-              — defines all eight qualitative word bands (Unsuited through Elite) and
-              explains why Tactical Knowledge contributes differently from Tactical.
+              <Link href="/fm26-staff-attributes-explained" className="guide-title">Staff Attributes Explained (Word Bands to Coaching Roles)</Link>
+              <span className="guide-desc">Defines all eight qualitative word bands (Unsuited through Elite) and
+              explains why Tactical Knowledge contributes differently from Tactical.</span>
             </li>
             <li>
-              <Link href="/methodology">
-                <strong>Methodology &amp; Calibration Standards</strong>
-              </Link>{" "}
-              — outlines the 12-attribute calculator structure, 50-coach calibration
-              benchmarks, accuracy limits, and unofficial approximation disclosures.
+              <Link href="/methodology" className="guide-title">Methodology &amp; Calibration Standards</Link>
+              <span className="guide-desc">Outlines the 12-attribute calculator structure, 50-coach calibration
+              benchmarks, accuracy limits, and unofficial approximation disclosures.</span>
             </li>
           </ul>
 
