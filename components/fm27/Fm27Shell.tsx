@@ -271,11 +271,27 @@ export function Fm27QuickStart({
             </React.Fragment>
           ))}
         </div>
-        <div style={{ display: "inline-flex", alignItems: "center", gap: 10, flexWrap: "wrap", flexShrink: 0 }}>
-          {rightAction}
+        {rightAction ? (
+          <div className="iw-quickstart-actions" style={{ display: "inline-flex", alignItems: "center", gap: 10, flexWrap: "wrap", flexShrink: 0 }}>
+            {rightAction}
+            <button
+              type="button"
+              className="iw-qs-dismiss"
+              onClick={() => {
+                setDismissed(true);
+                safeWritePrefs({ hideQuickStart: "1" });
+              }}
+              aria-label="Hide quick steps"
+              title="Hide quick steps"
+            >
+              ✕
+            </button>
+          </div>
+        ) : (
           <button
             type="button"
             className="iw-qs-dismiss"
+            style={{ flexShrink: 0 }}
             onClick={() => {
               setDismissed(true);
               safeWritePrefs({ hideQuickStart: "1" });
@@ -285,7 +301,7 @@ export function Fm27QuickStart({
           >
             ✕
           </button>
-        </div>
+        )}
       </div>
     </div>
   );
@@ -313,6 +329,7 @@ export function Fm27Shell({
   const [cmdkOpen, setCmdkOpen] = useState(false);
   const [isMac, setIsMac] = useState(false);
   const navRef = useRef<HTMLElement | null>(null);
+  const hasMountedThemeRef = useRef(false);
 
   useEffect(() => {
     if (typeof navigator !== "undefined" && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent)) {
@@ -342,13 +359,22 @@ export function Fm27Shell({
 
   useEffect(() => {
     if (typeof document !== "undefined") {
+      if (!hasMountedThemeRef.current) {
+        hasMountedThemeRef.current = true;
+        const stored = safeReadPrefs().theme === "light" ? "light" : "dark";
+        if (stored === "light" && theme === "dark") {
+          document.documentElement.setAttribute("data-iw-theme", "light");
+          document.documentElement.style.colorScheme = "light";
+          return;
+        }
+      }
       document.documentElement.setAttribute("data-iw-theme", theme);
       document.documentElement.style.colorScheme = theme;
     }
   }, [theme]);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && window.innerWidth <= 640 && navRef.current) {
+    if (typeof window !== "undefined" && window.innerWidth <= 900 && navRef.current) {
       const activeEl = navRef.current.querySelector(".iw-rail-item.is-active") as HTMLElement | null;
       if (activeEl && typeof activeEl.scrollIntoView === "function") {
         activeEl.scrollIntoView({ block: "nearest", inline: "center" });
@@ -389,10 +415,10 @@ export function Fm27Shell({
                   type="button"
                   className="iw-mobile-all-btn"
                   onClick={() => setMobileMenuOpen(true)}
-                  aria-label="Open all FM27 tools menu"
+                  aria-label="Open all FM27 tools and guides menu"
                 >
                   <Menu size={13} strokeWidth={2.2} />
-                  <span>Tools (13)</span>
+                  <span>Menu</span>
                 </button>
               </div>
             </div>

@@ -270,14 +270,6 @@ html {
   display: none;
 }
 
-@media (max-width: 980px) and (min-width: 641px) {
-  .iw-rail { width: 196px; padding: 0.75rem 0.5rem; }
-  .iw-brand { gap: 5px; padding: 0.125rem 0.125rem 0.75rem; }
-  .iw-brand-name { font-size: 0.75rem; }
-  .iw-rail-item { min-height: 2rem; padding: 0.25rem 0.5rem; font-size: 0.75rem; }
-  .iw-workspace { padding: 1.125rem 1.125rem 2.25rem; }
-}
-
 /* ── Top Header & Segmented Pills ── */
 .iw-top-bar {
   display: flex;
@@ -390,14 +382,15 @@ html {
 @media (max-width: 920px) { .iw-zones-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
   .iw-zones-4, .iw-zones-5, .iw-zones-6, .iw-zones-7, .iw-zones-8 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .iw-zones-5 > .iw-zone-tile:first-child { grid-column: 1 / -1; }
+  .iw-zones-5 > .iw-zone-tile:first-child,
+  .iw-zones-7 > .iw-zone-tile:first-child { grid-column: 1 / -1; }
 }
 .iw-mobile-club-inline { display: none; }
 .iw-mobile-roles-inline { display: none; }
 @media (max-width: 980px) {
   .iw-mobile-club-inline { display: inline; }
 }
-@media (max-width: 860px) {
+@media (max-width: 900px) {
   .iw-mobile-roles-inline {
     display: flex;
     flex-wrap: wrap;
@@ -423,10 +416,17 @@ html {
 .iw-rec-table .iw-col-rec-role { width: 108px; }
 .iw-rec-table .iw-col-rec-wage { width: 136px; }
 .iw-rec-table .iw-col-rec-act { width: 42px; }
+.iw-backroom-table .iw-col-rec-role { width: 92px; }
+.iw-backroom-table .iw-col-club { width: 114px; }
+.iw-backroom-table .iw-col-rec-wage { width: 152px; }
+@media (max-width: 1360px) {
+  .iw-clean-table th .iw-th-hint { display: none; }
+}
 .iw-mobile-wage-inline { display: none; }
-@media (min-width: 981px) and (max-width: 1100px) {
-  .iw-rail { width: 236px; }
-  .iw-rail-item { font-size: 0.78125rem; padding-left: 0.5rem; padding-right: 0.5rem; }
+@media (min-width: 901px) and (max-width: 1100px) {
+  .iw-rail { width: 248px; padding-left: 0.5rem; padding-right: 0.5rem; }
+  .iw-rail-item { font-size: 0.78125rem; padding-left: 0.5rem; padding-right: 0.5rem; gap: 6px; }
+  .iw-rail-item-lbl { gap: 6px; }
   .iw-workspace { padding-left: 1.25rem; padding-right: 1.25rem; }
   .iw-rec-table .iw-col-club,
   .iw-rec-table .iw-col-roles { display: none; }
@@ -883,16 +883,13 @@ html {
 .iw-bar-fill.is-muted { background: var(--ink-4); opacity: 0.48; }
 
 .iw-sticky-live { display: none; }
+.iw-sticky-stars { display: inline-flex; align-items: center; }
 @media (max-width: 1040px) {
-  .iw-workspace { padding-bottom: 5.25rem; }
-  .iw-calc-split > div:first-child { padding-bottom: 3.25rem; }
   .iw-sticky-live {
-    position: fixed;
-    left: 12px;
-    right: 12px;
+    position: sticky;
     bottom: 10px;
-    z-index: 45;
-    margin-top: 0;
+    z-index: 35;
+    margin-top: 0.75rem;
     padding: 0.475rem 0.8125rem;
     border-radius: 999px;
     background: color-mix(in oklab, var(--bg-rail) 94%, transparent);
@@ -907,9 +904,12 @@ html {
     cursor: pointer;
   }
 }
+@media (max-width: 440px) {
+  .iw-sticky-stars { display: none; }
+}
 
 /* ── Coaches Table & Legends Cards ── */
-.iw-search-sort { display: flex; align-items: center; gap: 8px; }
+.iw-search-sort { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .iw-search-pill {
   min-height: 2rem;
   width: 224px;
@@ -920,6 +920,11 @@ html {
   font-size: 0.78125rem;
   color: var(--ink-1);
   outline: none;
+  text-overflow: ellipsis;
+}
+.iw-search-pill-plain {
+  width: 205px;
+  padding-left: 0.75rem;
 }
 .iw-search-pill:focus { border-color: var(--line-strong); }
 .iw-sort-pill {
@@ -960,7 +965,7 @@ html {
 @media (max-width: 980px) {
   .iw-col-club { display: none; }
 }
-@media (max-width: 860px) {
+@media (max-width: 900px) {
   .iw-col-roles { display: none; }
   .iw-col-coach { width: auto; }
 }
@@ -1429,6 +1434,7 @@ html {
   max-width: 480px;
   max-height: 85vh;
   overflow-y: auto;
+  scrollbar-width: thin;
   background: var(--bg-canvas);
   border: 1px solid var(--line-strong);
   border-radius: 18px;
@@ -1893,6 +1899,7 @@ html {
   font-size: 0.875rem;
   outline: none;
   min-width: 0;
+  text-overflow: ellipsis;
 }
 .iw-cmdk-input::placeholder { color: var(--ink-4); }
 .iw-cmdk-list {
@@ -2198,8 +2205,8 @@ html {
   color: var(--ink-1);
 }
 
-/* ── Mobile Breakpoint Consolidation (<= 640px) ── */
-@media (max-width: 640px) {
+/* ── Tablet & Mobile Top-Bar Shell (<= 900px) ── */
+@media (max-width: 900px) {
   .iw-shell { flex-direction: column; }
   .iw-rail {
     width: 100%;
@@ -2254,12 +2261,28 @@ html {
     gap: 5px;
     white-space: nowrap;
   }
-  .iw-workspace { padding: 0.875rem 0.875rem 4.75rem; }
+  .iw-workspace { padding: 1rem 1.125rem 2.5rem; }
+}
+
+/* ── Mobile Breakpoint Consolidation (<= 640px) ── */
+@media (max-width: 640px) {
+  .iw-workspace { padding: 0.875rem 0.875rem 2.25rem; }
   .iw-h1 { font-size: 1.15625rem; }
   .iw-h1-sub { font-size: 0.78125rem; }
   .iw-search-sort { width: 100%; }
-  .iw-search-wrap { flex: 1; min-width: 0; }
-  .iw-search-pill { width: 100%; }
+  .iw-search-sort > .iw-sort-pill { flex: 1 1 auto; min-width: 0; }
+  .iw-search-wrap { flex: 1 1 155px; min-width: 0; }
+  .iw-search-pill,
+  .iw-search-pill-plain { width: 100%; }
+  .iw-tab-list {
+    padding-right: 14px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%);
+  }
+  .iw-tab-btn {
+    padding: 0.375rem 0.5rem 0.5rem;
+    font-size: 0.75rem;
+  }
   .iw-th-hint,
   .iw-clean-table .iw-avatar,
   .iw-rating-desktop { display: none; }
@@ -2299,9 +2322,16 @@ html {
   .iw-smart-bar .iw-chip,
   .iw-smart-bar .iw-chips > span { flex-shrink: 0; }
   .iw-quickstart-bar {
+    position: relative;
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
+    padding-right: 1.75rem;
+  }
+  .iw-quickstart-bar .iw-qs-dismiss {
+    position: absolute;
+    top: -2px;
+    right: 0;
   }
   .iw-quickstart-steps {
     flex-direction: column;

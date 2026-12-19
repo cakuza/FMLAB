@@ -1214,7 +1214,7 @@ export function Fm27CalculatorClient({
               {isBestSelected && <span className="iw-best-mini">BEST</span>}
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-              <Fm27Stars value={active.stars} size={13} />
+              <span className="iw-sticky-stars"><Fm27Stars value={active.stars} size={13} /></span>
               <strong className="tabular" style={{ fontSize: 14, color: "var(--ink-1)" }}>
                 {active.stars.toFixed(1)}★
               </strong>
