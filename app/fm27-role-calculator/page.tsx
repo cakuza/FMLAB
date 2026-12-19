@@ -4,7 +4,7 @@ import { Fm27PlayerRoleClient } from "@/components/fm27/Fm27PlayerRoleClient";
 import { buildFaqJsonLd, Fm27SeoGuide, type SeoFaqItem } from "@/components/fm27/Fm27SeoGuide";
 import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
 
-const pageTitle = "FM27 Role Calculator — Dual-Phase In & Out of Possession Fit | FM Workbench";
+const pageTitle = "FM27 Player Role Calculator — In & Out of Possession | FM Workbench";
 const pageDescription =
   "Compare player stats across all 40 In-Possession and 39 Out-of-Possession roles in FM27 & FM26 on FM's 1–20 scale with screenshot scan.";
 

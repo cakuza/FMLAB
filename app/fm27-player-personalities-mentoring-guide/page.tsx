@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { defaultOgImage, siteUrl } from "@/lib/siteMetadata";
 
-const pageTitle = "FM27 Player Personalities, Media Handling & Mentoring Guide | FM Workbench";
+const pageTitle = "FM27 Personalities, Media Handling & Mentoring Guide | FM Workbench";
 const pageDescription =
   "Learn how hidden Professionalism, Ambition, Pressure, and Controversy work in FM27, how Media Handling Styles narrow wonderkid stats, and how to run Mentoring.";
 const canonicalUrl = `${siteUrl}/fm27-player-personalities-mentoring-guide`;
 
 export const metadata: Metadata = {
-  title: "FM27 Player Personalities, Media Handling & Mentoring Guide",
+  title: "FM27 Personalities, Media Handling & Mentoring Guide",
   description: pageDescription,
   alternates: { canonical: "/fm27-player-personalities-mentoring-guide" },
   openGraph: {

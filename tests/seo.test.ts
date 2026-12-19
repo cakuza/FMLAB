@@ -802,4 +802,30 @@ describe("SEO structure", () => {
     }
   });
 
+  it("keeps every canonical page rendered <title> at or under 70 characters for Bing & SERP compliance", () => {
+    const canonicalRoutes = sitemap().map((e) => new URL(e.url).pathname);
+    expect(canonicalRoutes.length).toBe(28);
+    for (const routePath of canonicalRoutes) {
+      const filePath =
+        routePath === "/"
+          ? resolve(process.cwd(), "app/page.tsx")
+          : resolve(process.cwd(), `app${routePath}/page.tsx`);
+      const src = readFileSync(filePath, "utf8");
+      expect(src).not.toContain("noindex");
+      const pageTitleMatch = src.match(/const pageTitle\s*=\s*"([^"]+)"/);
+      const absMatch = src.match(/title:\s*\{\s*absolute:\s*pageTitle\s*\}/);
+      const literalTitleMatch = src.match(/export const metadata[\s\S]*?title:\s*"([^"]+)"/);
+      let renderedTitle = "";
+      if (absMatch && pageTitleMatch) {
+        renderedTitle = pageTitleMatch[1];
+      } else if (literalTitleMatch) {
+        renderedTitle = `${literalTitleMatch[1]} | FM Workbench`;
+      } else if (pageTitleMatch) {
+        renderedTitle = pageTitleMatch[1];
+      }
+      expect(renderedTitle.length, `${routePath}: "${renderedTitle}"`).toBeGreaterThanOrEqual(18);
+      expect(renderedTitle.length, `${routePath}: "${renderedTitle}"`).toBeLessThanOrEqual(70);
+    }
+  });
+
 });

@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { defaultOgImage, siteUrl } from "@/lib/siteMetadata";
 
-const pageTitle = "FM27 Bosman & Free-Agent Calendar Guide: Day-1, Dec 2026 & June 2027 | FM Workbench";
+const pageTitle = "FM27 Bosman & Free Agents Calendar (2026–27 Guide) | FM Workbench";
 const pageDescription =
   "Patch 27.1 study of 82 FM27 free agents and expiring contracts across four signing windows: Day-1 veterans, U23 gems, Dec 2026 expiries, and June 2027 Bosmans.";
 const canonicalUrl = `${siteUrl}/fm27-bosman-expiring-contracts-calendar-guide`;
 
 export const metadata: Metadata = {
-  title: "FM27 Bosman & Free-Agent Calendar Guide: Day-1, Dec 2026 & June 2027",
+  title: "FM27 Bosman & Free Agents Calendar (2026–27 Guide)",
   description: pageDescription,
   alternates: { canonical: "/fm27-bosman-expiring-contracts-calendar-guide" },
   openGraph: {

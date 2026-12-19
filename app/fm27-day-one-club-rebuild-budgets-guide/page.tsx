@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { defaultOgImage, siteUrl } from "@/lib/siteMetadata";
 
-const pageTitle = "FM27 Day-1 Club Rebuild Guide: 2026–27 Budgets, PSR & Tier Playbooks | FM Workbench";
+const pageTitle = "FM27 Club Rebuild & Starting Budgets Guide (2026–27) | FM Workbench";
 const pageDescription =
   "Patch 27.1 study of 34 FM27 club starting budgets across five tiers — from £0 rebuilds to Arsenal's £152.7M war chest — with Day-1 sequencing and tactical fit.";
 const canonicalUrl = `${siteUrl}/fm27-day-one-club-rebuild-budgets-guide`;
 
 export const metadata: Metadata = {
-  title: "FM27 Day-1 Club Rebuild Guide: 2026–27 Budgets, PSR & Tier Playbooks",
+  title: "FM27 Club Rebuild & Starting Budgets Guide (2026–27)",
   description: pageDescription,
   alternates: { canonical: "/fm27-day-one-club-rebuild-budgets-guide" },
   openGraph: {
