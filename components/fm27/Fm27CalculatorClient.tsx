@@ -1228,15 +1228,18 @@ export function Fm27CalculatorClient({
                   <span className="iw-zone-icon">
                     <ZoneIcon id={z.id} />
                   </span>
-                  <span
-                    className="tabular"
-                    style={{
-                      fontSize: 11.5,
-                      color: isTopZone ? "var(--accent-ink)" : "var(--ink-3)",
-                      fontWeight: isTopZone ? 700 : 600
-                    }}
-                  >
-                    {zBest.stars.toFixed(1)}★
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 6, paddingRight: 1 }}>
+                    {isTopZone && <span className="iw-best-mini">BEST</span>}
+                    <span
+                      className="tabular"
+                      style={{
+                        fontSize: 11.5,
+                        color: isTopZone ? "var(--accent-ink)" : "var(--ink-3)",
+                        fontWeight: isTopZone ? 700 : 600
+                      }}
+                    >
+                      {zBest.stars.toFixed(1)}★
+                    </span>
                   </span>
                 </div>
                 <div>
