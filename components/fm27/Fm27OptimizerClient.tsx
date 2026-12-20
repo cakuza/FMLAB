@@ -350,7 +350,7 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
             Add Your Club&apos;s Coaches — or Import a Staff Table (<code>.html</code> / <code>.csv</code>)
           </div>
           <p style={{ fontSize: "0.78125rem", color: "var(--ink-3)", margin: "4px 0 0", lineHeight: 1.5 }}>
-            Search {QUICK_COACH_INDEX.length} verified coaches, enter any custom/regen coach, or import an exported table.{" "}
+            Search 321 verified coaches &amp; 32 legends, enter any custom/regen coach, or import an exported table.{" "}
             <button
               type="button"
               onClick={() => setHelpOpen((v) => !v)}
@@ -593,7 +593,7 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
 
       {helpOpen && (
         <div className="iw-tip-box" style={{ marginBottom: 12 }}>
-          <strong>Supported Staff Table Columns:</strong> Include <code>Name</code>, <code>Role</code> (e.g. Coach, Assistant Manager, GK Coach, Fitness Coach), plus Coaching columns (Attacking, Defending, Fitness, Goalkeeping, Possession, Set Pieces, Tactical, Technical) and Mental/Knowledge columns (Authority, Determination, Motivating, Tactical Knowledge). Both FM27 Word bands (<em>Elite, Outstanding, Very Good</em>) and <code>1–20</code> integers parse automatically.
+          <strong>Supported Staff Table Columns &amp; Patch 27.2 Export Tips:</strong> Include <code>Name</code>, <code>Role</code> (e.g. Coach, Assistant Manager, GK Coach, Fitness Coach), plus Coaching columns (Attacking, Defending, Fitness, Goalkeeping, Possession, Set Pieces, Tactical, Technical) and Mental/Knowledge columns (Authority, Determination, Motivating, Tactical Knowledge). Both FM27 Word bands (<em>Elite, Outstanding, Very Good</em>) and native Patch 27.2 <code>1–20</code> integers from <code>Preferences</code> parse automatically. Export quickly via a custom Staff view using <code>Ctrl+P → Web Page (.html)</code> or community exporters (<code>FM27 Exporter F8</code> / <code>FM View Exporter F9</code>).
         </div>
       )}
 

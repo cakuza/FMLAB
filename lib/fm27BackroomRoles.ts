@@ -377,3 +377,201 @@ export function parseBackroomOcrText(raw: string): {
   }
   return { levels, nums, matchedCount };
 }
+
+// ── Head-to-Head Backroom Candidate Comparison (Zero Fake Percentages) ──
+
+export interface BackroomCandidateInput {
+  name: string;
+  scale: "words" | "nums";
+  nums: Record<BackroomAttrKey, number>;
+  levels: Record<BackroomAttrKey, number>;
+  hoydPers: HoydPersonalityTier;
+  hoydFormationMatch: boolean;
+}
+
+export interface BackroomRoleComparisonRow {
+  roleId: BackroomRoleId;
+  evalA: BackroomEvalResult;
+  evalB: BackroomEvalResult;
+  winner: "A" | "B" | "tie";
+  reasonLine: string;
+}
+
+export interface BackroomComparisonResult {
+  rows: BackroomRoleComparisonRow[];
+  byRole: Record<BackroomRoleId, BackroomRoleComparisonRow>;
+  aWins: number;
+  bWins: number;
+  ties: number;
+}
+
+const HOYD_PERS_RANK: Record<HoydPersonalityTier, number> = {
+  model_citizen: 4,
+  professional: 3,
+  perfectionist: 2,
+  balanced: 1,
+  poor: 0
+};
+
+function toneRankForEval(ev: BackroomEvalResult): number {
+  if (ev.verdict === "Avoid — HoYD Personality Trap") return 0;
+  if (ev.tone === "elite") return 4;
+  if (ev.tone === "good") return 3;
+  if (ev.tone === "warn") return 2;
+  return 1;
+}
+
+function candAttrMetric(cand: BackroomCandidateInput, key: BackroomAttrKey): number {
+  if (cand.scale === "nums") {
+    return cand.nums[key] ?? 13;
+  }
+  return cand.levels[key] ?? 4;
+}
+
+export function compareTwoBackroomCandidates(
+  candA: BackroomCandidateInput,
+  candB: BackroomCandidateInput,
+  scoutMode: ScoutAssignmentMode = "foreign",
+  analystMode: AnalystAssignmentMode = "performance"
+): BackroomComparisonResult {
+  const evalsA = evaluateAllBackroomRoles(
+    candA.nums,
+    candA.scale,
+    candA.levels,
+    candA.hoydPers,
+    scoutMode,
+    candA.hoydFormationMatch,
+    analystMode
+  );
+  const evalsB = evaluateAllBackroomRoles(
+    candB.nums,
+    candB.scale,
+    candB.levels,
+    candB.hoydPers,
+    scoutMode,
+    candB.hoydFormationMatch,
+    analystMode
+  );
+
+  const labelA = candA.name.trim() || "Candidate A";
+  const labelB = candB.name.trim() || "Candidate B";
+
+  const rows: BackroomRoleComparisonRow[] = BACKROOM_ROLES.map((role, idx) => {
+    const evalA = evalsA[idx];
+    const evalB = evalsB[idx];
+    const rankA = toneRankForEval(evalA);
+    const rankB = toneRankForEval(evalB);
+
+    let winner: "A" | "B" | "tie" = "tie";
+    let reasonLine = "";
+
+    if (rankA !== rankB) {
+      winner = rankA > rankB ? "A" : "B";
+      const winName = winner === "A" ? labelA : labelB;
+      const loseName = winner === "A" ? labelB : labelA;
+      const winEval = winner === "A" ? evalA : evalB;
+      const loseEval = winner === "A" ? evalB : evalA;
+      const winCand = winner === "A" ? candA : candB;
+      const loseCand = winner === "A" ? candB : candA;
+      const keys = evalA.activeKeyKeys;
+      const winMin = Math.min(...keys.map((k) => candAttrMetric(winCand, k)));
+      const loseMin = Math.min(...keys.map((k) => candAttrMetric(loseCand, k)));
+
+      if (loseEval.verdict === "Avoid — HoYD Personality Trap") {
+        reasonLine = `${winName} wins — ${loseName}'s negative HoYD personality harms youth intake hidden Professionalism.`;
+      } else if (role.id === "hoyd" && loseMin >= winMin) {
+        if (!loseCand.hoydFormationMatch && winCand.hoydFormationMatch) {
+          reasonLine = `${winName} wins on HoYD fit — ${loseName}'s Preferred Formation mismatches your club shape.`;
+        } else {
+          reasonLine = `${winName} wins on HoYD Personality — ${loseName}'s Balanced personality caps hidden Professionalism at 14.`;
+        }
+      } else {
+        reasonLine = `${winName} clears a higher FM27 Key-attribute tier (${winEval.verdict} vs ${loseEval.verdict}).`;
+      }
+    } else if (rankA === 0 && rankB === 0) {
+      winner = "tie";
+      reasonLine =
+        "Both candidates carry a negative HoYD personality trap — avoid both and shortlist a Model Citizen, Model Professional, Resolute, or Professional HoYD.";
+    } else {
+      const keys = evalA.activeKeyKeys;
+      const minA = Math.min(...keys.map((k) => candAttrMetric(candA, k)));
+      const minB = Math.min(...keys.map((k) => candAttrMetric(candB, k)));
+      const sumA = keys.reduce((s, k) => s + candAttrMetric(candA, k), 0);
+      const sumB = keys.reduce((s, k) => s + candAttrMetric(candB, k), 0);
+
+      if (minA !== minB || sumA !== sumB) {
+        winner = minA !== minB ? (minA > minB ? "A" : "B") : sumA > sumB ? "A" : "B";
+        const winName = winner === "A" ? labelA : labelB;
+        let topKey = keys[0];
+        let bestDiff = -Infinity;
+        for (const k of keys) {
+          const diff =
+            winner === "A"
+              ? candAttrMetric(candA, k) - candAttrMetric(candB, k)
+              : candAttrMetric(candB, k) - candAttrMetric(candA, k);
+          if (diff > bestDiff) {
+            bestDiff = diff;
+            topKey = k;
+          }
+        }
+        reasonLine = `Same verdict tier; ${winName} holds the stronger Key attribute (${BACKROOM_ATTR_LABELS[topKey]}).`;
+      } else if (role.id === "hoyd" && candA.hoydPers !== candB.hoydPers) {
+        winner = HOYD_PERS_RANK[candA.hoydPers] > HOYD_PERS_RANK[candB.hoydPers] ? "A" : "B";
+        const winName = winner === "A" ? labelA : labelB;
+        const winPers = HOYD_PERSONALITIES.find(
+          (p) => p.id === (winner === "A" ? candA.hoydPers : candB.hoydPers)
+        )?.label;
+        reasonLine = `Equal Key stats; ${winName} wins on stronger HoYD youth-intake Personality (${winPers}).`;
+      } else if (role.id === "hoyd" && candA.hoydFormationMatch !== candB.hoydFormationMatch) {
+        winner = candA.hoydFormationMatch ? "A" : "B";
+        const winName = winner === "A" ? labelA : labelB;
+        reasonLine = `Equal Key stats and Personality; ${winName}'s Preferred Formation matches your club shape.`;
+      } else {
+        const tieKeys = evalA.activeTieKeys;
+        const tieSumA = tieKeys.reduce((s, k) => s + candAttrMetric(candA, k), 0);
+        const tieSumB = tieKeys.reduce((s, k) => s + candAttrMetric(candB, k), 0);
+        if (tieSumA !== tieSumB) {
+          winner = tieSumA > tieSumB ? "A" : "B";
+          const winName = winner === "A" ? labelA : labelB;
+          let topTie = tieKeys[0];
+          let bestDiff = -Infinity;
+          for (const k of tieKeys) {
+            const diff =
+              winner === "A"
+                ? candAttrMetric(candA, k) - candAttrMetric(candB, k)
+                : candAttrMetric(candB, k) - candAttrMetric(candA, k);
+            if (diff > bestDiff) {
+              bestDiff = diff;
+              topTie = k;
+            }
+          }
+          reasonLine = `Matched on highlighted Key stats; ${winName} edges secondary tie-breaker (${BACKROOM_ATTR_LABELS[topTie]}).`;
+        } else {
+          winner = "tie";
+          reasonLine =
+            "Identical FM27 profile on all highlighted Key and tie-breaker attributes — pick the lower wage demand.";
+        }
+      }
+    }
+
+    return {
+      roleId: role.id,
+      evalA,
+      evalB,
+      winner,
+      reasonLine
+    };
+  });
+
+  const byRole = Object.fromEntries(
+    rows.map((r) => [r.roleId, r])
+  ) as Record<BackroomRoleId, BackroomRoleComparisonRow>;
+
+  return {
+    rows,
+    byRole,
+    aWins: rows.filter((r) => r.winner === "A").length,
+    bWins: rows.filter((r) => r.winner === "B").length,
+    ties: rows.filter((r) => r.winner === "tie").length
+  };
+}
