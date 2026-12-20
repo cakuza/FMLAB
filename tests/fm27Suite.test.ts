@@ -26,6 +26,7 @@ import {
 import {
   BACKROOM_ATTR_LABELS,
   type BackroomAttrKey,
+  compareTwoBackroomCandidates,
   evaluateAllBackroomRoles,
   HOYD_PERSONALITIES,
   parseBackroomOcrText
@@ -1123,5 +1124,129 @@ describe("Coach A vs Coach B Comparison & Hash Round-Trip (Patch 27.2)", () => {
     expect(badB?.compareMode).toBe(false);
     expect(badB?.attrsB).toBeNull();
     expect(badB?.role).toBe("fitness");
+  });
+});
+
+describe("Phase 2: Backroom Candidate A vs B & Patch 27.2 Training Verification", () => {
+  const mkNums = (overrides: Partial<Record<BackroomAttrKey, number>>): Record<BackroomAttrKey, number> => ({
+    jpa: 13,
+    jpp: 13,
+    adaptability: 13,
+    wwy: 13,
+    physiotherapy: 13,
+    sportsScience: 13,
+    analyzingData: 13,
+    peopleManagement: 13,
+    tacticalKnowledge: 13,
+    determination: 13,
+    motivating: 13,
+    ...overrides
+  });
+
+  const toLevels = (nums: Record<BackroomAttrKey, number>): Record<BackroomAttrKey, number> => {
+    const out = {} as Record<BackroomAttrKey, number>;
+    for (const k of Object.keys(BACKROOM_ATTR_LABELS) as BackroomAttrKey[]) {
+      const idx = attributeLevels.findIndex((l) => nums[k] <= l.maxValue);
+      out[k] = idx >= 0 ? idx : 7;
+    }
+    return out;
+  };
+
+  it("flips Scout winner between domestic and foreign assignments based on Adaptability", () => {
+    const numsA = mkNums({ jpa: 18, jpp: 18, adaptability: 8 });
+    const numsB = mkNums({ jpa: 15, jpp: 15, adaptability: 19 });
+    const candA = {
+      name: "Domestic Specialist",
+      scale: "nums" as const,
+      nums: numsA,
+      levels: toLevels(numsA),
+      hoydPers: "model_citizen" as const,
+      hoydFormationMatch: true
+    };
+    const candB = {
+      name: "Roaming Scout",
+      scale: "nums" as const,
+      nums: numsB,
+      levels: toLevels(numsB),
+      hoydPers: "model_citizen" as const,
+      hoydFormationMatch: true
+    };
+
+    const domestic = compareTwoBackroomCandidates(candA, candB, "domestic", "performance");
+    expect(domestic.byRole.scout.winner).toBe("A");
+
+    const foreign = compareTwoBackroomCandidates(candA, candB, "foreign", "performance");
+    expect(foreign.byRole.scout.winner).toBe("B");
+  });
+
+  it("penalizes Elite stats with poor HoYD personality trap beneath Very Good Model Citizen", () => {
+    const numsA = mkNums({ wwy: 20, jpp: 20, jpa: 20 });
+    const numsB = mkNums({ wwy: 16, jpp: 16, jpa: 16 });
+    const res = compareTwoBackroomCandidates(
+      {
+        name: "Trap HoYD",
+        scale: "nums",
+        nums: numsA,
+        levels: toLevels(numsA),
+        hoydPers: "poor",
+        hoydFormationMatch: true
+      },
+      {
+        name: "Safe HoYD",
+        scale: "nums",
+        nums: numsB,
+        levels: toLevels(numsB),
+        hoydPers: "model_citizen",
+        hoydFormationMatch: true
+      }
+    );
+
+    expect(res.byRole.hoyd.winner).toBe("B");
+    expect(res.byRole.hoyd.evalA.verdict).toBe("Avoid — HoYD Personality Trap");
+    expect(res.byRole.hoyd.reasonLine).toContain("negative HoYD personality");
+
+    const bothTraps = compareTwoBackroomCandidates(
+      { name: "Trap A", scale: "nums", nums: numsA, levels: toLevels(numsA), hoydPers: "poor", hoydFormationMatch: true },
+      { name: "Trap B", scale: "nums", nums: numsB, levels: toLevels(numsB), hoydPers: "poor", hoydFormationMatch: true }
+    );
+    expect(bothTraps.byRole.hoyd.winner).toBe("tie");
+    expect(bothTraps.byRole.hoyd.reasonLine).toContain("avoid both");
+  });
+
+  it("breaks Key-stat ties using secondary tie-breakers and ties on identical profiles", () => {
+    const numsA = mkNums({ physiotherapy: 19, peopleManagement: 18, determination: 16 });
+    const numsB = mkNums({ physiotherapy: 19, peopleManagement: 12, determination: 12 });
+    const tiedKey = compareTwoBackroomCandidates(
+      { name: "Physio A", scale: "nums", nums: numsA, levels: toLevels(numsA), hoydPers: "professional", hoydFormationMatch: true },
+      { name: "Physio B", scale: "nums", nums: numsB, levels: toLevels(numsB), hoydPers: "professional", hoydFormationMatch: true }
+    );
+    expect(tiedKey.byRole.physio.winner).toBe("A");
+    expect(tiedKey.byRole.physio.reasonLine).toContain("tie-breaker");
+
+    const identical = compareTwoBackroomCandidates(
+      { name: "A", scale: "words", nums: numsA, levels: toLevels(numsA), hoydPers: "professional", hoydFormationMatch: true },
+      { name: "B", scale: "words", nums: numsA, levels: toLevels(numsA), hoydPers: "professional", hoydFormationMatch: true }
+    );
+    expect(identical.ties).toBe(6);
+    expect(identical.aWins).toBe(0);
+    expect(identical.bWins).toBe(0);
+  });
+
+  it("replaces legacy FM24 Match Practice text with verified FM27 Patch 27.2 session groups", () => {
+    const labSrc = readFileSync(
+      resolve(process.cwd(), "components/fm27/Fm27ResearchLabClient.tsx"),
+      "utf8"
+    );
+    expect(labSrc).not.toContain("Match Practice");
+    expect(labSrc).toContain("Patch 27.2");
+    for (const sessionName of [
+      "In Possession Shape",
+      "Press Avoidance",
+      "Individual Development",
+      "Light Conditioning",
+      "Team Bonding"
+    ]) {
+      expect(labSrc).toContain(sessionName);
+    }
   });
 });

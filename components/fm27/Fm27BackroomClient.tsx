@@ -9,6 +9,7 @@ import {
   BACKROOM_ATTR_LABELS,
   type BackroomAttrKey,
   type BackroomRoleId,
+  compareTwoBackroomCandidates,
   evaluateAllBackroomRoles,
   HOYD_PERSONALITIES,
   type HoydPersonalityTier,
@@ -40,6 +41,34 @@ function buildDefaultNums(): Record<BackroomAttrKey, number> {
   };
 }
 
+const SHORT_BAND_LABELS: Record<string, string> = {
+  unsuited: "Unsuit.",
+  reasonable: "Reas.",
+  competent: "Comp.",
+  average: "Avg.",
+  good: "Good",
+  "very-good": "V. Good",
+  outstanding: "Outst.",
+  elite: "Elite"
+};
+
+// Contrasting default profile for Candidate B (strong domestic Scout/HoYD/Analyst, weaker foreign Adaptability)
+function buildDefaultNumsB(): Record<BackroomAttrKey, number> {
+  return {
+    jpa: 18,
+    jpp: 18,
+    adaptability: 10,
+    wwy: 16,
+    physiotherapy: 16,
+    sportsScience: 16,
+    analyzingData: 16,
+    peopleManagement: 16,
+    tacticalKnowledge: 16,
+    determination: 16,
+    motivating: 15
+  };
+}
+
 function buildDefaultLevels(nums: Record<BackroomAttrKey, number>): Record<BackroomAttrKey, number> {
   const out = {} as Record<BackroomAttrKey, number>;
   (Object.keys(BACKROOM_ATTR_LABELS) as BackroomAttrKey[]).forEach((k) => {
@@ -62,6 +91,16 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
   const [hoydPers, setHoydPers] = useState<HoydPersonalityTier>("model_citizen");
   const [hoydFormationMatch, setHoydFormationMatch] = useState<boolean>(true);
   const [loadedStaffName, setLoadedStaffName] = useState<string | null>(null);
+  const [compareMode, setCompareMode] = useState<boolean>(false);
+  const [editingSlot, setEditingSlot] = useState<"A" | "B">("A");
+  const [numsB, setNumsB] = useState<Record<BackroomAttrKey, number>>(() => buildDefaultNumsB());
+  const [levelsB, setLevelsB] = useState<Record<BackroomAttrKey, number>>(() =>
+    buildDefaultLevels(buildDefaultNumsB())
+  );
+  const [hoydPersB, setHoydPersB] = useState<HoydPersonalityTier>("professional");
+  const [hoydFormationMatchB, setHoydFormationMatchB] = useState<boolean>(true);
+  const [loadedStaffNameB, setLoadedStaffNameB] = useState<string | null>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [popover, setPopover] = useState<{ key: BackroomAttrKey; top: number; left: number } | null>(null);
 
   const [scanOpen, setScanOpen] = useState(false);
@@ -71,6 +110,26 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
   const [hashReady, setHashReady] = useState<boolean>(false);
   const scanFileRef = useRef<HTMLInputElement | null>(null);
   const resultPanelRef = useRef<HTMLElement | null>(null);
+  const isEditingBRef = useRef<boolean>(false);
+  const compareModeRef = useRef<boolean>(false);
+  const scanBusyRef = useRef<boolean>(false);
+
+  const isEditingB = compareMode && editingSlot === "B";
+  isEditingBRef.current = isEditingB;
+  compareModeRef.current = compareMode;
+  scanBusyRef.current = scanBusy;
+
+  const editNums = isEditingB ? numsB : nums;
+  const editLevels = isEditingB ? levelsB : levels;
+  const editHoydPers = isEditingB ? hoydPersB : hoydPers;
+  const editHoydFormationMatch = isEditingB ? hoydFormationMatchB : hoydFormationMatch;
+  const labelA = loadedStaffName || "Candidate A";
+  const labelB = loadedStaffNameB || "Candidate B";
+
+  const showToast = (msg: string) => {
+    setToastMsg(msg);
+    window.setTimeout(() => setToastMsg(null), 2100);
+  };
 
   useEffect(() => {
     const prefs = safeReadPrefs();
@@ -167,12 +226,16 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
       hoydPers === "model_citizen" &&
       !loadedStaffName;
     if (isInitialDefault && !window.location.hash) return;
-    const params = new URLSearchParams();
+    const params = new URLSearchParams((window.location.hash || "").replace(/^#/, ""));
     params.set("role", selectedRole);
     if (selectedRole === "scout") params.set("scoutMode", scoutMode);
+    else params.delete("scoutMode");
     if (selectedRole === "analyst") params.set("analystMode", analystMode);
+    else params.delete("analystMode");
     if (selectedRole === "hoyd") params.set("pers", hoydPers);
+    else params.delete("pers");
     if (loadedStaffName) params.set("name", loadedStaffName);
+    else params.delete("name");
     try {
       window.history.replaceState(null, "", `#${params.toString()}`);
     } catch {
@@ -201,11 +264,47 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
     (Object.keys(BACKROOM_ATTR_LABELS) as BackroomAttrKey[]).forEach((k) => {
       base[k] = 13;
     });
-    setNums(base);
-    setLevels(buildDefaultLevels(base));
-    setHoydPers("model_citizen");
-    setLoadedStaffName(null);
-    setHoydFormationMatch(true);
+    if (isEditingB) {
+      setNumsB(base);
+      setLevelsB(buildDefaultLevels(base));
+      setHoydPersB("model_citizen");
+      setLoadedStaffNameB(null);
+      setHoydFormationMatchB(true);
+    } else {
+      setNums(base);
+      setLevels(buildDefaultLevels(base));
+      setHoydPers("model_citizen");
+      setLoadedStaffName(null);
+      setHoydFormationMatch(true);
+    }
+  };
+
+  const swapCandidates = () => {
+    setNums(numsB);
+    setLevels(levelsB);
+    setHoydPers(hoydPersB);
+    setHoydFormationMatch(hoydFormationMatchB);
+    setLoadedStaffName(loadedStaffNameB);
+    setNumsB(nums);
+    setLevelsB(levels);
+    setHoydPersB(hoydPers);
+    setHoydFormationMatchB(hoydFormationMatch);
+    setLoadedStaffNameB(loadedStaffName);
+    showToast("Swapped Candidate A and Candidate B");
+  };
+
+  const resetCandidateB = () => {
+    const base = {} as Record<BackroomAttrKey, number>;
+    (Object.keys(BACKROOM_ATTR_LABELS) as BackroomAttrKey[]).forEach((k) => {
+      base[k] = 13;
+    });
+    setNumsB(base);
+    setLevelsB(buildDefaultLevels(base));
+    setHoydPersB("model_citizen");
+    setLoadedStaffNameB(null);
+    setHoydFormationMatchB(true);
+    setEditingSlot("B");
+    showToast("Reset Candidate B to Good baseline");
   };
 
   const applyScanned = (raw: string) => {
@@ -219,12 +318,25 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
       cleanNums[k] = 11;
     });
     const cleanLevels = buildDefaultLevels(cleanNums);
-    setLevels({ ...cleanLevels, ...(res.levels as Record<BackroomAttrKey, number>) });
-    setNums({ ...cleanNums, ...(res.nums as Record<BackroomAttrKey, number>) });
-    setLoadedStaffName(null);
+    const editingBNow = isEditingBRef.current;
+    const compareNow = compareModeRef.current;
+    if (editingBNow) {
+      setLevelsB({ ...cleanLevels, ...(res.levels as Record<BackroomAttrKey, number>) });
+      setNumsB({ ...cleanNums, ...(res.nums as Record<BackroomAttrKey, number>) });
+      setLoadedStaffNameB(null);
+    } else {
+      setLevels({ ...cleanLevels, ...(res.levels as Record<BackroomAttrKey, number>) });
+      setNums({ ...cleanNums, ...(res.nums as Record<BackroomAttrKey, number>) });
+      setLoadedStaffName(null);
+    }
     setScanOpen(false);
     setScanText("");
     setScanStatus("");
+    showToast(
+      compareNow
+        ? `Matched ${res.matchedCount} attributes into Candidate ${editingBNow ? "B" : "A"}`
+        : `Matched ${res.matchedCount} staff attributes`
+    );
   };
 
   const runBackroomImageOcr = async (file: File) => {
@@ -244,6 +356,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
 
   useEffect(() => {
     const onGlobalPaste = (e: ClipboardEvent) => {
+      if (scanBusyRef.current) return;
       const items = e.clipboardData?.items;
       if (!items) return;
       for (let i = 0; i < items.length; i++) {
@@ -266,15 +379,54 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
   const evaluated = useMemo(
     () =>
       evaluateAllBackroomRoles(
-        nums,
+        editNums,
         scale,
-        levels,
-        hoydPers,
+        editLevels,
+        editHoydPers,
         scoutMode,
-        hoydFormationMatch,
+        editHoydFormationMatch,
         analystMode
       ),
-    [nums, scale, levels, hoydPers, scoutMode, hoydFormationMatch, analystMode]
+    [editNums, scale, editLevels, editHoydPers, scoutMode, editHoydFormationMatch, analystMode]
+  );
+
+  const comparison = useMemo(
+    () =>
+      compareTwoBackroomCandidates(
+        {
+          name: labelA,
+          scale,
+          nums,
+          levels,
+          hoydPers,
+          hoydFormationMatch
+        },
+        {
+          name: labelB,
+          scale,
+          nums: numsB,
+          levels: levelsB,
+          hoydPers: hoydPersB,
+          hoydFormationMatch: hoydFormationMatchB
+        },
+        scoutMode,
+        analystMode
+      ),
+    [
+      labelA,
+      labelB,
+      scale,
+      nums,
+      levels,
+      hoydPers,
+      hoydFormationMatch,
+      numsB,
+      levelsB,
+      hoydPersB,
+      hoydFormationMatchB,
+      scoutMode,
+      analystMode
+    ]
   );
 
   const active = useMemo(
@@ -284,25 +436,42 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
 
   const stepAttr = (key: BackroomAttrKey, dir: -1 | 1) => {
     if (scale === "words") {
-      const next = Math.min(7, Math.max(0, levels[key] + dir));
-      setLevels((prev) => ({ ...prev, [key]: next }));
-      setNums((prev) => ({
-        ...prev,
-        [key]: Math.round(attributeLevels[next].estimatedValue)
-      }));
+      const next = Math.min(7, Math.max(0, editLevels[key] + dir));
+      const est = Math.round(attributeLevels[next].estimatedValue);
+      if (isEditingB) {
+        setLevelsB((prev) => ({ ...prev, [key]: next }));
+        setNumsB((prev) => ({ ...prev, [key]: est }));
+      } else {
+        setLevels((prev) => ({ ...prev, [key]: next }));
+        setNums((prev) => ({ ...prev, [key]: est }));
+      }
     } else {
-      const next = Math.min(20, Math.max(1, nums[key] + dir));
-      setNums((prev) => ({ ...prev, [key]: next }));
-      setLevels((prev) => ({ ...prev, [key]: numToLevelIdx(next) }));
+      const next = Math.min(20, Math.max(1, editNums[key] + dir));
+      if (isEditingB) {
+        setNumsB((prev) => ({ ...prev, [key]: next }));
+        setLevelsB((prev) => ({ ...prev, [key]: numToLevelIdx(next) }));
+      } else {
+        setNums((prev) => ({ ...prev, [key]: next }));
+        setLevels((prev) => ({ ...prev, [key]: numToLevelIdx(next) }));
+      }
     }
   };
 
   const renderCard = (key: BackroomAttrKey, tier: "key" | "tie") => {
     const isPrim = tier === "key";
-    const lvlIdx = scale === "nums" ? numToLevelIdx(nums[key]) : levels[key];
+    const lvlIdx = scale === "nums" ? numToLevelIdx(editNums[key]) : editLevels[key];
     const lvlLabel = attributeLevels[lvlIdx]?.label ?? "Average";
     const valColor =
       lvlIdx >= 5 ? "var(--accent-ink)" : lvlIdx <= 1 ? "var(--ink-3)" : "var(--ink-1)";
+    const otherTag = compareMode
+      ? isEditingB
+        ? scale === "nums"
+          ? `A: ${nums[key]}`
+          : `A: ${SHORT_BAND_LABELS[attributeLevels[levels[key]]?.id ?? "average"]}`
+        : scale === "nums"
+        ? `B: ${numsB[key]}`
+        : `B: ${SHORT_BAND_LABELS[attributeLevels[levelsB[key]]?.id ?? "average"]}`
+      : null;
 
     return (
       <div
@@ -314,12 +483,29 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
           <span className={`iw-wgt-pill ${isPrim ? "is-primary" : "is-support"}`}>
             {isPrim ? "KEY" : "2ND"}
           </span>
+          {otherTag && (
+            <span
+              className="tabular"
+              style={{
+                fontSize: "0.625rem",
+                fontWeight: 600,
+                color: isEditingB ? "var(--accent-ink)" : "var(--info-ink)",
+                padding: "0.0625rem 0.32rem",
+                borderRadius: 5,
+                background: isEditingB ? "var(--accent-soft)" : "var(--info-soft)",
+                border: `1px solid ${isEditingB ? "var(--accent-line)" : "var(--info-line)"}`,
+                whiteSpace: "nowrap"
+              }}
+            >
+              {otherTag}
+            </span>
+          )}
         </div>
         <div className="iw-stepper">
           <button
             type="button"
             className="iw-step-btn"
-            disabled={scale === "nums" ? nums[key] <= 1 : levels[key] <= 0}
+            disabled={scale === "nums" ? editNums[key] <= 1 : editLevels[key] <= 0}
             aria-label={`Decrease ${BACKROOM_ATTR_LABELS[key]}`}
             onClick={() => stepAttr(key, -1)}
           >
@@ -339,13 +525,13 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
               });
             }}
           >
-            <span>{scale === "nums" ? `${nums[key]} · ${lvlLabel}` : lvlLabel}</span>
+            <span>{scale === "nums" ? `${editNums[key]} · ${lvlLabel}` : lvlLabel}</span>
             <span style={{ fontSize: 10, opacity: 0.5 }}>▾</span>
           </button>
           <button
             type="button"
             className="iw-step-btn"
-            disabled={scale === "nums" ? nums[key] >= 20 : levels[key] >= 7}
+            disabled={scale === "nums" ? editNums[key] >= 20 : editLevels[key] >= 7}
             aria-label={`Increase ${BACKROOM_ATTR_LABELS[key]}`}
             onClick={() => stepAttr(key, 1)}
           >
@@ -374,13 +560,39 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
         <div className="iw-h1-wrap">
           <h1 className="iw-h1">FM27 Staff Hiring Checker</h1>
           <span className="iw-h1-sub">
-            {loadedStaffName
+            {compareMode
+              ? `Comparing ${labelA} vs ${labelB} across FM27's highlighted Key attributes`
+              : loadedStaffName
               ? `Loaded FM27 profile: ${loadedStaffName} — adjust bands or scan a screenshot to compare`
               : "FM27 highlighted Key attributes for Scouts, HoYDs, Physios, Scientists, Analysts & Loan Managers"}
           </span>
         </div>
 
         <div className="iw-pill-toggles">
+          <button
+            type="button"
+            className={`iw-chip ${compareMode ? "is-active" : "is-compare-trigger"}`}
+            aria-pressed={compareMode}
+            onClick={() => {
+              if (!compareMode) {
+                setCompareMode(true);
+                setEditingSlot("B");
+              } else {
+                setCompareMode(false);
+                setEditingSlot("A");
+              }
+            }}
+            title="Compare two FM27 backroom staff applicants side by side"
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m16 3 4 4-4 4" />
+              <path d="M20 7H4" />
+              <path d="m8 21-4-4 4-4" />
+              <path d="M4 17h16" />
+            </svg>
+            <span>Compare Candidate</span>
+          </button>
+
           <button
             type="button"
             className="iw-chip"
@@ -442,9 +654,9 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
 
       <Fm27QuickStart
         steps={[
-          "Pick the staff job you are hiring for below",
-          "Set ONLY the Key attribute(s) FM27 highlights on their profile",
-          "Read the Hire / Avoid verdict on the right"
+          "Pick the backroom job you are hiring for below",
+          "Match FM27's highlighted Key stats (Words or Patch 27.2 1–20 Numbers, or Ctrl+V screenshot)",
+          "Read the Hire / Avoid verdict — or click Compare Candidate to test two applicants"
         ]}
       />
 
@@ -522,15 +734,75 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
 
       <div className="iw-calc-split">
         <div>
+          {compareMode && (
+            <div
+              role="region"
+              aria-label="Backroom candidate selector"
+              style={{
+                borderRadius: 12,
+                padding: "8px 10px",
+                background: "var(--bg-elevated)",
+                border: "1px solid var(--accent-line)",
+                marginBottom: 12,
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 8
+              }}
+            >
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, minWidth: 0 }}>
+                <span style={{ fontSize: 11.5, color: "var(--ink-3)", fontWeight: 600 }}>
+                  Editing applicant:
+                </span>
+                <button
+                  type="button"
+                  className={`iw-chip ${editingSlot === "A" ? "is-active" : ""}`}
+                  style={{ maxWidth: 196 }}
+                  onClick={() => setEditingSlot("A")}
+                >
+                  <span className="iw-cmp-dot" style={{ background: "var(--accent-ink)" }} aria-hidden="true" />
+                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    A: {labelA}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className={`iw-chip ${editingSlot === "B" ? "is-info-active" : ""}`}
+                  style={{ maxWidth: 196 }}
+                  onClick={() => setEditingSlot("B")}
+                >
+                  <span className="iw-cmp-dot" style={{ background: "var(--info-ink)" }} aria-hidden="true" />
+                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    B: {labelB}
+                  </span>
+                </button>
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                <button type="button" className="iw-chip" style={{ minHeight: "1.625rem", fontSize: "0.71875rem" }} onClick={swapCandidates}>
+                  <span>Swap A↔B</span>
+                </button>
+                <button type="button" className="iw-chip" style={{ minHeight: "1.625rem", fontSize: "0.71875rem" }} onClick={resetCandidateB}>
+                  <span>Reset B</span>
+                </button>
+                <button type="button" className="iw-chip" style={{ minHeight: "1.625rem", fontSize: "0.71875rem" }} onClick={() => { setCompareMode(false); setEditingSlot("A"); }}>
+                  <span>Exit ✕</span>
+                </button>
+              </div>
+            </div>
+          )}
+
           <div className="iw-sec-head">
             <h2 className="iw-sec-title">
-              1. Must-Have Key {active.activeKeyKeys.length === 1 ? "Attribute" : "Attributes"} ({active.activeKeyKeys.length})
+              1. Must-Have Key {active.activeKeyKeys.length === 1 ? "Attribute" : "Attributes"} ({active.activeKeyKeys.length}){compareMode ? ` · Candidate ${isEditingB ? "B" : "A"}` : ""}
             </h2>
             <span className="iw-sec-sub">
               <span>Highlighted in green inside FM27</span>
-              <button type="button" className="iw-reset-btn" onClick={resetAllToGood}>
-                Reset Stats
-              </button>
+              {!(compareMode && isEditingB) && (
+                <button type="button" className="iw-reset-btn" onClick={resetAllToGood}>
+                  Reset Stats
+                </button>
+              )}
             </span>
           </div>
           <div className="iw-attr-grid">
@@ -552,7 +824,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
                   2. Must-Check HoYD Youth Intake Rules (Personality &amp; Preferred Formation)
                 </div>
                 <Link
-                  href={`/fm27-personality-calculator#pers=${hoydPers === "poor" ? "unambitious" : hoydPers}&age=23plus&real=1`}
+                  href={`/fm27-personality-calculator#pers=${editHoydPers === "poor" ? "unambitious" : editHoydPers}&age=23plus&real=1`}
                   style={{ fontSize: 11.5, color: "var(--accent-ink)", fontWeight: 600, textDecoration: "none" }}
                 >
                   Check HoYD Hidden Personality →
@@ -563,22 +835,26 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
                   <button
                     key={hp.id}
                     type="button"
-                    onClick={() => setHoydPers(hp.id)}
-                    className={`iw-chip ${hoydPers === hp.id ? "is-active" : ""}`}
+                    onClick={() => (isEditingB ? setHoydPersB(hp.id) : setHoydPers(hp.id))}
+                    className={`iw-chip ${editHoydPers === hp.id ? (isEditingB ? "is-info-active" : "is-active") : ""}`}
                   >
                     <span>{hp.label}</span>
                   </button>
                 ))}
                 <button
                   type="button"
-                  className={`iw-chip ${hoydFormationMatch ? "is-active" : ""}`}
-                  onClick={() => setHoydFormationMatch((v) => !v)}
+                  className={`iw-chip ${editHoydFormationMatch ? (isEditingB ? "is-info-active" : "is-active") : ""}`}
+                  onClick={() =>
+                    isEditingB
+                      ? setHoydFormationMatchB((v) => !v)
+                      : setHoydFormationMatch((v) => !v)
+                  }
                 >
-                  <span>{hoydFormationMatch ? "✓ Matches My Club Formation" : "⚠ Different Preferred Formation"}</span>
+                  <span>{editHoydFormationMatch ? "✓ Matches My Club Formation" : "⚠ Different Preferred Formation"}</span>
                 </button>
               </div>
               <p style={{ fontSize: 12, color: "var(--ink-2)", margin: "8px 0 0", lineHeight: 1.45 }}>
-                {HOYD_PERSONALITIES.find((x) => x.id === hoydPers)?.note}
+                {HOYD_PERSONALITIES.find((x) => x.id === editHoydPers)?.note}
               </p>
             </div>
           )}
@@ -608,80 +884,265 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
             <strong style={{ fontSize: 12.5, color: "var(--ink-1)" }}>
               {active.role.fullName}
             </strong>
-            <strong style={{ fontSize: 13, color: toneColor(active.tone) }}>
-              {active.verdict} ↓
-            </strong>
+            {compareMode ? (
+              <strong className="tabular" style={{ fontSize: 12, whiteSpace: "nowrap" }}>
+                <span style={{ color: "var(--accent-ink)" }}>
+                  A: {shortVerdict(comparison.byRole[selectedRole].evalA.tone)}
+                </span>
+                <span style={{ color: "var(--ink-4)", margin: "0 4px" }}>·</span>
+                <span style={{ color: "var(--info-ink)" }}>
+                  B: {shortVerdict(comparison.byRole[selectedRole].evalB.tone)}
+                </span>
+              </strong>
+            ) : (
+              <strong style={{ fontSize: 13, color: toneColor(active.tone) }}>
+                {active.verdict} ↓
+              </strong>
+            )}
           </div>
         </div>
 
         {/* Right Sticky Hiring Verdict Panel — Transparent FM Word-Band Floor Rule */}
-        <aside ref={resultPanelRef} className="iw-result-panel" aria-label="Backroom staff hiring verdict">
-          <div>
-            <span
-              style={{
-                fontSize: 11,
-                fontWeight: 600,
-                color: "var(--ink-3)",
-                textTransform: "uppercase",
-                letterSpacing: "0.04em"
-              }}
-            >
-              Hiring Verdict · {selectedRole === "analyst" ? (analystMode === "performance" ? "Performance Analyst" : "Recruitment Analyst") : active.role.fullName}
-            </span>
+        <aside ref={resultPanelRef} className="iw-result-panel" aria-label={compareMode ? "Head-to-head backroom hiring verdict" : "Backroom staff hiring verdict"}>
+          {compareMode ? (
+            (() => {
+              const cmp = comparison.byRole[selectedRole];
+              const roleHeading =
+                selectedRole === "analyst"
+                  ? analystMode === "performance"
+                    ? "Performance Analyst"
+                    : "Recruitment Analyst"
+                  : active.role.fullName;
+              return (
+                <div>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                    <span
+                      style={{
+                        fontSize: 11,
+                        fontWeight: 600,
+                        color: "var(--ink-3)",
+                        textTransform: "uppercase",
+                        letterSpacing: "0.04em"
+                      }}
+                    >
+                      Head-to-Head Verdict
+                    </span>
+                    <span
+                      style={{
+                        fontSize: 10.5,
+                        fontWeight: 700,
+                        padding: "1px 8px",
+                        borderRadius: 999,
+                        background:
+                          cmp.winner === "A"
+                            ? "var(--accent-soft)"
+                            : cmp.winner === "B"
+                            ? "var(--info-soft)"
+                            : "var(--bg-pill)",
+                        color:
+                          cmp.winner === "A"
+                            ? "var(--accent-ink)"
+                            : cmp.winner === "B"
+                            ? "var(--info-ink)"
+                            : "var(--ink-3)",
+                        border:
+                          cmp.winner === "A"
+                            ? "1px solid var(--accent-line)"
+                            : cmp.winner === "B"
+                            ? "1px solid var(--info-line)"
+                            : "1px solid var(--line)"
+                      }}
+                    >
+                      {cmp.winner === "A"
+                        ? "Candidate A Wins"
+                        : cmp.winner === "B"
+                        ? "Candidate B Wins"
+                        : "Exact Tie"}
+                    </span>
+                  </div>
 
-            <div className="iw-result-hero" style={{ display: "block" }}>
-              <div style={{ fontSize: "1.25rem", fontWeight: 700, color: toneColor(active.tone) }}>
-                {active.verdict}
-              </div>
-              <p style={{ fontSize: "0.8125rem", color: "var(--ink-2)", margin: "6px 0 0", lineHeight: 1.5 }}>
-                {active.summaryLine}
-              </p>
-            </div>
+                  <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: "-0.015em", marginTop: 3 }}>
+                    {roleHeading}
+                  </div>
 
-            <div className="iw-tip-box" style={{ marginTop: 12 }}>
-              <strong>What to check in FM27:</strong> {active.actionTip}
-            </div>
+                  <div className="iw-result-kpi-pair" style={{ marginTop: 10, marginBottom: 10 }}>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: "var(--ink-3)" }}>
+                        <span className="iw-cmp-dot" style={{ background: "var(--accent-ink)" }} aria-hidden="true" />
+                        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          {labelA}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: "0.95rem", fontWeight: 700, color: toneColor(cmp.evalA.tone), marginTop: 4 }}>
+                        {shortVerdict(cmp.evalA.tone)}
+                      </div>
+                      <div style={{ fontSize: "0.71875rem", color: "var(--ink-3)", marginTop: 2, lineHeight: 1.35 }}>
+                        {cmp.evalA.activeKeyKeys.length} Key {cmp.evalA.activeKeyKeys.length === 1 ? "stat" : "stats"} checked
+                      </div>
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: "var(--ink-3)" }}>
+                        <span className="iw-cmp-dot" style={{ background: "var(--info-ink)" }} aria-hidden="true" />
+                        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          {labelB}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: "0.95rem", fontWeight: 700, color: toneColor(cmp.evalB.tone), marginTop: 4 }}>
+                        {shortVerdict(cmp.evalB.tone)}
+                      </div>
+                      <div style={{ fontSize: "0.71875rem", color: "var(--ink-3)", marginTop: 2, lineHeight: 1.35 }}>
+                        {cmp.evalB.activeKeyKeys.length} Key {cmp.evalB.activeKeyKeys.length === 1 ? "stat" : "stats"} checked
+                      </div>
+                    </div>
+                  </div>
 
-            <div className="tabular" style={{ marginTop: 10, fontSize: "0.75rem", color: "var(--ink-3)", lineHeight: 1.5 }}>
-              <strong>Bands:</strong> All Key stats <em>Outstanding+</em> = World-Class · <em>Very Good+</em> = Strong · <em>Good+</em> = Backup · <em>Average or below</em> = Avoid.
-            </div>
+                  <div className="iw-tip-box" style={{ marginTop: 8 }}>
+                    <strong>Why:</strong> {cmp.reasonLine}
+                  </div>
 
-            <div style={{ marginTop: 16 }}>
-              <div
+                  <div className="tabular" style={{ marginTop: 10, fontSize: "0.75rem", color: "var(--ink-2)" }}>
+                    <strong>6-job tally:</strong>{" "}
+                    <span style={{ color: "var(--accent-ink)", fontWeight: 600 }}>A leads {comparison.aWins}</span> ·{" "}
+                    <span style={{ color: "var(--info-ink)", fontWeight: 600 }}>B leads {comparison.bWins}</span> ·{" "}
+                    {comparison.ties} tied
+                  </div>
+
+                  <div style={{ marginTop: 14 }}>
+                    <div
+                      style={{
+                        fontSize: 11,
+                        fontWeight: 600,
+                        color: "var(--ink-3)",
+                        textTransform: "uppercase",
+                        letterSpacing: "0.04em",
+                        marginBottom: 8
+                      }}
+                    >
+                      All 6 Non-Coach Jobs (A vs B)
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                      {comparison.rows.map((r) => (
+                        <button
+                          key={r.roleId}
+                          type="button"
+                          className={`iw-rank-row ${r.roleId === selectedRole ? "is-selected" : ""}`}
+                          onClick={() => setSelectedRole(r.roleId)}
+                        >
+                          <span style={{ fontSize: 12, fontWeight: 500, color: "var(--ink-1)", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                            {r.roleId === "analyst"
+                              ? analystMode === "performance"
+                                ? "Performance Analyst"
+                                : "Recruitment Analyst"
+                              : r.evalA.role.shortName}
+                          </span>
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+                            <span className="tabular" style={{ fontSize: 11, color: "var(--ink-3)", whiteSpace: "nowrap" }}>
+                              {shortVerdict(r.evalA.tone)} / {shortVerdict(r.evalB.tone)}
+                            </span>
+                            <span
+                              style={{
+                                fontSize: 10.5,
+                                fontWeight: 700,
+                                padding: "1px 6px",
+                                borderRadius: 999,
+                                color:
+                                  r.winner === "A"
+                                    ? "var(--accent-ink)"
+                                    : r.winner === "B"
+                                    ? "var(--info-ink)"
+                                    : "var(--ink-3)",
+                                background:
+                                  r.winner === "A"
+                                    ? "var(--accent-soft)"
+                                    : r.winner === "B"
+                                    ? "var(--info-soft)"
+                                    : "var(--bg-pill)",
+                                border:
+                                  r.winner === "A"
+                                    ? "1px solid var(--accent-line)"
+                                    : r.winner === "B"
+                                    ? "1px solid var(--info-line)"
+                                    : "1px solid var(--line)"
+                              }}
+                            >
+                              {r.winner === "tie" ? "Tie" : r.winner}
+                            </span>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              );
+            })()
+          ) : (
+            <div>
+              <span
                 style={{
                   fontSize: 11,
                   fontWeight: 600,
                   color: "var(--ink-3)",
                   textTransform: "uppercase",
-                  letterSpacing: "0.04em",
-                  marginBottom: 8
+                  letterSpacing: "0.04em"
                 }}
               >
-                All 6 Non-Coach Jobs for These Stats
+                Hiring Verdict · {selectedRole === "analyst" ? (analystMode === "performance" ? "Performance Analyst" : "Recruitment Analyst") : active.role.fullName}
+              </span>
+
+              <div className="iw-result-hero" style={{ display: "block" }}>
+                <div style={{ fontSize: "1.25rem", fontWeight: 700, color: toneColor(active.tone) }}>
+                  {active.verdict}
+                </div>
+                <p style={{ fontSize: "0.8125rem", color: "var(--ink-2)", margin: "6px 0 0", lineHeight: 1.5 }}>
+                  {active.summaryLine}
+                </p>
               </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                {evaluated.map((ev) => (
-                  <button
-                    key={ev.role.id}
-                    type="button"
-                    className={`iw-rank-row ${ev.role.id === selectedRole ? "is-selected" : ""}`}
-                    onClick={() => setSelectedRole(ev.role.id)}
-                  >
-                    <span style={{ fontSize: 12.5, fontWeight: 500, color: "var(--ink-1)" }}>
-                      {ev.role.id === "analyst"
-                        ? analystMode === "performance"
-                          ? "Performance Analyst"
-                          : "Recruitment Analyst"
-                        : ev.role.fullName}
-                    </span>
-                    <strong style={{ fontSize: 12, color: toneColor(ev.tone) }}>
-                      {shortVerdict(ev.tone)}
-                    </strong>
-                  </button>
-                ))}
+
+              <div className="iw-tip-box" style={{ marginTop: 12 }}>
+                <strong>What to check in FM27:</strong> {active.actionTip}
+              </div>
+
+              <div className="tabular" style={{ marginTop: 10, fontSize: "0.75rem", color: "var(--ink-3)", lineHeight: 1.5 }}>
+                <strong>Bands:</strong> All Key stats <em>Outstanding+</em> = World-Class · <em>Very Good+</em> = Strong · <em>Good+</em> = Backup · <em>Average or below</em> = Avoid.
+              </div>
+
+              <div style={{ marginTop: 16 }}>
+                <div
+                  style={{
+                    fontSize: 11,
+                    fontWeight: 600,
+                    color: "var(--ink-3)",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.04em",
+                    marginBottom: 8
+                  }}
+                >
+                  All 6 Non-Coach Jobs for These Stats
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                  {evaluated.map((ev) => (
+                    <button
+                      key={ev.role.id}
+                      type="button"
+                      className={`iw-rank-row ${ev.role.id === selectedRole ? "is-selected" : ""}`}
+                      onClick={() => setSelectedRole(ev.role.id)}
+                    >
+                      <span style={{ fontSize: 12.5, fontWeight: 500, color: "var(--ink-1)" }}>
+                        {ev.role.id === "analyst"
+                          ? analystMode === "performance"
+                            ? "Performance Analyst"
+                            : "Recruitment Analyst"
+                          : ev.role.fullName}
+                      </span>
+                      <strong style={{ fontSize: 12, color: toneColor(ev.tone) }}>
+                        {shortVerdict(ev.tone)}
+                      </strong>
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </aside>
       </div>
 
@@ -748,7 +1209,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
           {scale === "nums" ? (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 4 }}>
               {Array.from({ length: 20 }, (_, i) => i + 1).map((n) => {
-                const on = nums[popover.key] === n;
+                const on = editNums[popover.key] === n;
                 return (
                   <button
                     key={n}
@@ -759,8 +1220,13 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
                       color: on ? "#fff" : "var(--ink-1)"
                     }}
                     onClick={() => {
-                      setNums((prev) => ({ ...prev, [popover.key]: n }));
-                      setLevels((prev) => ({ ...prev, [popover.key]: numToLevelIdx(n) }));
+                      if (isEditingB) {
+                        setNumsB((prev) => ({ ...prev, [popover.key]: n }));
+                        setLevelsB((prev) => ({ ...prev, [popover.key]: numToLevelIdx(n) }));
+                      } else {
+                        setNums((prev) => ({ ...prev, [popover.key]: n }));
+                        setLevels((prev) => ({ ...prev, [popover.key]: numToLevelIdx(n) }));
+                      }
                       setPopover(null);
                     }}
                   >
@@ -771,7 +1237,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
             </div>
           ) : (
             attributeLevels.map((lvl, idx) => {
-              const on = levels[popover.key] === idx;
+              const on = editLevels[popover.key] === idx;
               return (
                 <button
                   key={lvl.id}
@@ -792,8 +1258,13 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
                     color: on ? "var(--accent-ink)" : "var(--ink-1)"
                   }}
                   onClick={() => {
-                    setLevels((prev) => ({ ...prev, [popover.key]: idx }));
-                    setNums((prev) => ({ ...prev, [popover.key]: Math.round(lvl.estimatedValue) }));
+                    if (isEditingB) {
+                      setLevelsB((prev) => ({ ...prev, [popover.key]: idx }));
+                      setNumsB((prev) => ({ ...prev, [popover.key]: Math.round(lvl.estimatedValue) }));
+                    } else {
+                      setLevels((prev) => ({ ...prev, [popover.key]: idx }));
+                      setNums((prev) => ({ ...prev, [popover.key]: Math.round(lvl.estimatedValue) }));
+                    }
                     setPopover(null);
                   }}
                 >
@@ -807,6 +1278,8 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
           )}
         </div>
       )}
+
+      {toastMsg && <div className="iw-toast">{toastMsg}</div>}
     </Fm27Shell>
   );
 }

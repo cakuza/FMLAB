@@ -8,6 +8,106 @@ type StudyTab = "elasticity" | "training" | "effectiveness";
 type PosFilter = "st" | "am" | "wb" | "cb" | "dm" | "gk" | "squad";
 type OutfieldSlot = "st" | "am" | "wb" | "cb" | "dm";
 type GaugeId = "understanding" | "ability" | "buyin" | "nextmatch";
+type WeekTypeId = "one_match" | "two_match" | "preseason" | "u21_youth";
+type TeStageId = "building" | "settled";
+type SessionKind = "tactical" | "prep" | "dev" | "phys" | "rest" | "match";
+
+interface TrainingSlotItem {
+  label: string;
+  kind: SessionKind;
+}
+
+interface TrainingDayPlan {
+  day: string;
+  slots: [TrainingSlotItem, TrainingSlotItem, TrainingSlotItem];
+}
+
+const SESSION_BADGE_STYLES: Record<SessionKind, { bg: string; color: string; border: string }> = {
+  tactical: { bg: "var(--accent-soft)", color: "var(--accent-ink)", border: "var(--accent-line)" },
+  prep: { bg: "var(--info-soft)", color: "var(--info-ink)", border: "var(--info-line)" },
+  dev: { bg: "var(--gold-soft)", color: "var(--gold-ink)", border: "var(--gold-line)" },
+  phys: { bg: "var(--supp-soft)", color: "var(--supp-ink)", border: "var(--supp-line)" },
+  rest: { bg: "var(--bg-pill)", color: "var(--ink-3)", border: "var(--line)" },
+  match: { bg: "var(--accent)", color: "#ffffff", border: "var(--accent)" }
+};
+
+function buildWeeklyTrainingPlan(weekType: WeekTypeId, teStage: TeStageId): TrainingDayPlan[] {
+  const s = (label: string, kind: SessionKind): TrainingSlotItem => ({ label, kind });
+  const isBuild = teStage === "building";
+
+  if (weekType === "two_match") {
+    return [
+      { day: "Sun", slots: [s("Recovery", "phys"), s("Rest", "rest"), s("Rest", "rest")] },
+      {
+        day: "Mon",
+        slots: isBuild
+          ? [s("In Possession Shape", "tactical"), s("Pressing Intensity", "tactical"), s("Individual Development", "dev")]
+          : [s("Attacking Ball Work", "dev"), s("Individual Development", "dev"), s("Team Bonding", "phys")]
+      },
+      { day: "Tue", slots: [s("Defensive Block", "prep"), s("Corners / Set Pieces", "prep"), s("Rest", "rest")] },
+      { day: "Wed", slots: [s("Rest", "rest"), s("Midweek Match", "match"), s("Rest", "rest")] },
+      { day: "Thu", slots: [s("Recovery", "phys"), s("Rest", "rest"), s("Rest", "rest")] },
+      { day: "Fri", slots: [s("Ball Progression", "prep"), s("Press Avoidance", "prep"), s("Corners / Set Pieces", "prep")] },
+      { day: "Sat", slots: [s("Rest", "rest"), s("League Match", "match"), s("Rest", "rest")] }
+    ];
+  }
+
+  if (weekType === "preseason") {
+    return [
+      { day: "Mon", slots: [s("Conditioning", "phys"), s("Light Conditioning", "phys"), s("Individual Development", "dev")] },
+      { day: "Tue", slots: [s("In Possession Shape", "tactical"), s("Passing Style", "tactical"), s("Team Bonding", "phys")] },
+      { day: "Wed", slots: [s("Recovery", "phys"), s("Friendly Match", "match"), s("Rest", "rest")] },
+      { day: "Thu", slots: [s("Recovery", "phys"), s("OOP Shape", "tactical"), s("Individual Development", "dev")] },
+      { day: "Fri", slots: [s("Build Up", "tactical"), s("Chance Creation", "tactical"), s("Corners / Set Pieces", "prep")] },
+      { day: "Sat", slots: [s("Rest", "rest"), s("Friendly Match", "match"), s("Rest", "rest")] },
+      { day: "Sun", slots: [s("Recovery", "phys"), s("Rest", "rest"), s("Rest", "rest")] }
+    ];
+  }
+
+  if (weekType === "u21_youth") {
+    return [
+      { day: "Mon", slots: [s("Individual Development", "dev"), s("Attacking Ball Work", "dev"), s("Rest", "rest")] },
+      { day: "Tue", slots: [s("Individual Development", "dev"), s("Possession Ball Work", "dev"), s("Light Conditioning", "phys")] },
+      { day: "Wed", slots: [s("Build Up", "tactical"), s("Individual Development", "dev"), s("Defensive Ball Work", "dev")] },
+      { day: "Thu", slots: [s("Attacking Ball Work", "dev"), s("Individual Development", "dev"), s("Team Bonding", "phys")] },
+      { day: "Fri", slots: [s("Corners / Set Pieces", "prep"), s("Individual Development", "dev"), s("Rest", "rest")] },
+      { day: "Sat", slots: [s("Rest", "rest"), s("Youth Match", "match"), s("Rest", "rest")] },
+      { day: "Sun", slots: [s("Recovery", "phys"), s("Rest", "rest"), s("Rest", "rest")] }
+    ];
+  }
+
+  // Standard 1-match league week (Saturday fixture)
+  return [
+    { day: "Sun", slots: [s("Recovery", "phys"), s("Rest", "rest"), s("Rest", "rest")] },
+    {
+      day: "Mon",
+      slots: [s("Individual Development", "dev"), s("Individual Development", "dev"), s("Rest", "rest")]
+    },
+    {
+      day: "Tue",
+      slots: isBuild
+        ? [s("In Possession Shape", "tactical"), s("Build Up", "tactical"), s("Individual Development", "dev")]
+        : [s("Attacking Ball Work", "dev"), s("Possession Ball Work", "dev"), s("Individual Development", "dev")]
+    },
+    {
+      day: "Wed",
+      slots: isBuild
+        ? [s("OOP Shape", "tactical"), s("Pressing Intensity", "tactical"), s("Passing Style", "tactical")]
+        : [s("Attacking Ball Work", "dev"), s("In Possession Shape", "tactical"), s("Light Conditioning", "phys")]
+    },
+    {
+      day: "Thu",
+      slots: isBuild
+        ? [s("Chance Creation", "tactical"), s("Pressing Trap", "tactical"), s("Light Conditioning", "phys")]
+        : [s("Defensive Ball Work", "dev"), s("Individual Development", "dev"), s("Team Bonding", "phys")]
+    },
+    {
+      day: "Fri",
+      slots: [s("Press Avoidance", "prep"), s("Final Third", "prep"), s("Corners / Set Pieces", "prep")]
+    },
+    { day: "Sat", slots: [s("Rest", "rest"), s("League Match", "match"), s("Rest", "rest")] }
+  ];
+}
 
 interface OutfieldStudyRow {
   attr: string;
@@ -339,9 +439,9 @@ const FM27_GAUGES: {
       "Pressing Trap"
     ],
     howToFix: [
-      "Schedule FM27's dedicated Tactical Understanding training sessions targeting whichever of the 8 sub-areas shows low familiarity on your Tactics screen.",
+      "Schedule FM27's dedicated Tactical Understanding sessions targeting weak sub-areas — in Patch 27.2, Delegated Training automatically prioritizes your lowest Tactical Understanding areas and shows Projected TE trend arrows.",
       "Keep one primary In/Out-of-Possession shape steady for 5–8 competitive matches — overhauling instructions every week resets familiarity.",
-      "Once Tactical Understanding is full, swap extra tactical sessions back to Quickness, Match Practice, and Recovery."
+      "Once Tactical Understanding is high (50%+ overall TE), rotate midweek slots toward Playing Development (Attacking Ball Work / Individual Development) and Recovery."
     ]
   },
   {
@@ -372,7 +472,7 @@ const FM27_GAUGES: {
       "Manager Tendencies"
     ],
     howToFix: [
-      "Praise players who train at 7.75+ each week to boost Managerial Support and personal morale without risking broken promises.",
+      "Praise players who train or play at 7.75+ each week — Patch 27.2 fixed the Praise Form backlash bug, so positive feedback now safely builds Managerial Support.",
       "Match your coaching badges/past playing experience to your division when starting a save, or win dressing-room leaders over early.",
       "Avoid making unnecessary contract promises (star playing time or preferred position/role locks) that tank Buy-In if broken."
     ],
@@ -402,6 +502,13 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
   const [posFilter, setPosFilter] = useState<PosFilter>("st");
   const [showRoleSpecific, setShowRoleSpecific] = useState<boolean>(false);
   const [activeGaugeId, setActiveGaugeId] = useState<GaugeId>("understanding");
+  const [weekType, setWeekType] = useState<WeekTypeId>("one_match");
+  const [teStage, setTeStage] = useState<TeStageId>("building");
+
+  const weeklyPlan = useMemo(
+    () => buildWeeklyTrainingPlan(weekType, teStage),
+    [weekType, teStage]
+  );
 
   useEffect(() => {
     const prefs = safeReadPrefs();
@@ -755,47 +862,212 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
       )}
 
       {tab === "training" && (
-        <div id="panel-training" role="tabpanel" aria-labelledby="tab-training" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: 12 }}>
-          <div className="iw-kpi-card">
-            <span className="iw-kpi-lbl">Rule 1 · Minimalist Weekly Schedule</span>
-            <strong className="iw-rule-title">
-              2 High-Impact Sessions (Quickness / Match Practice) + Rest &amp; Recovery
-            </strong>
-            <p className="iw-kpi-sub" style={{ marginTop: 6 }}>
-              Published FM training tests confirm that packing 3 sessions every day increases muscle injuries without faster attribute growth. Anchor weeks around Quickness, Match Practice, and Rest.
-            </p>
+        <div id="panel-training" role="tabpanel" aria-labelledby="tab-training" className="iw-calc-split">
+          <div>
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, marginBottom: 10 }}>
+              {(
+                [
+                  ["one_match", "1-Match Week"],
+                  ["two_match", "2-Match Congested"],
+                  ["preseason", "Pre-Season"],
+                  ["u21_youth", "U21 / Youth"]
+                ] as [WeekTypeId, string][]
+              ).map(([id, lbl]) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={`iw-chip ${weekType === id ? "is-active" : ""}`}
+                  onClick={() => setWeekType(id)}
+                >
+                  <span>{lbl}</span>
+                </button>
+              ))}
+            </div>
+
+            {weekType !== "u21_youth" && weekType !== "preseason" && (
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 12 }}>
+                <div className="iw-soft-seg" role="group" aria-label="Tactical Effectiveness stage">
+                  <button
+                    type="button"
+                    className={teStage === "building" ? "is-active" : ""}
+                    onClick={() => setTeStage("building")}
+                  >
+                    TE &lt; 50% · Build Familiarity
+                  </button>
+                  <button
+                    type="button"
+                    className={teStage === "settled" ? "is-active" : ""}
+                    onClick={() => setTeStage("settled")}
+                  >
+                    TE ≥ 50% · Max Growth
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 12px", fontSize: 11, color: "var(--ink-3)", marginBottom: 10 }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                <span className="iw-cmp-dot" style={{ background: "var(--accent-ink)" }} aria-hidden="true" /> Tactical
+              </span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                <span className="iw-cmp-dot" style={{ background: "var(--info-ink)" }} aria-hidden="true" /> Match Prep
+              </span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                <span className="iw-cmp-dot" style={{ background: "var(--gold-ink)" }} aria-hidden="true" /> Development
+              </span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                <span className="iw-cmp-dot" style={{ background: "var(--supp-ink)" }} aria-hidden="true" /> Physical / Recovery
+              </span>
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
+              {weeklyPlan.map((d) => (
+                <div
+                  key={d.day}
+                  style={{
+                    background: "var(--bg-elevated)",
+                    border: "1px solid var(--line)",
+                    borderRadius: 11,
+                    padding: "8px 10px",
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    gap: 8
+                  }}
+                >
+                  <strong
+                    className="tabular"
+                    style={{
+                      width: 44,
+                      fontSize: 12,
+                      fontWeight: 700,
+                      color: "var(--ink-1)",
+                      flexShrink: 0
+                    }}
+                  >
+                    {d.day}
+                  </strong>
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "repeat(auto-fit, minmax(135px, 1fr))",
+                      gap: 6,
+                      flex: "1 1 240px",
+                      minWidth: 0
+                    }}
+                  >
+                    {d.slots.map((slot, sIdx) => {
+                      const st = SESSION_BADGE_STYLES[slot.kind];
+                      return (
+                        <div
+                          key={sIdx}
+                          title={slot.label}
+                          style={{
+                            padding: "5px 8px",
+                            borderRadius: 8,
+                            background: st.bg,
+                            color: st.color,
+                            border: `1px solid ${st.border}`,
+                            fontSize: 11.5,
+                            fontWeight: 600,
+                            lineHeight: 1.3,
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            gap: 6,
+                            minWidth: 0
+                          }}
+                        >
+                          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                            {slot.label}
+                          </span>
+                          <span
+                            className="tabular"
+                            style={{ fontSize: 10, opacity: 0.72, flexShrink: 0 }}
+                          >
+                            S{sIdx + 1}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div
+              style={{
+                marginTop: 12,
+                background: "var(--bg-elevated)",
+                border: "1px solid var(--line)",
+                borderRadius: 12,
+                padding: "11px 13px"
+              }}
+            >
+              <div style={{ fontSize: 12, fontWeight: 600, color: "var(--ink-1)", marginBottom: 7 }}>
+                FM27 Condition Intensity Bands (<code>Training → Training Intensity</code>)
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(96px, 1fr))", gap: 6 }}>
+                {[
+                  { band: "Very Poor", rule: "No Pitch / Gym", color: "var(--danger-ink)", bg: "var(--danger-soft)", border: "var(--danger-line)" },
+                  { band: "Poor", rule: "No Pitch / Gym", color: "var(--danger-ink)", bg: "var(--danger-soft)", border: "var(--danger-line)" },
+                  { band: "Fair", rule: "Half / Normal", color: "var(--supp-ink)", bg: "var(--supp-soft)", border: "var(--supp-line)" },
+                  { band: "Good", rule: "Normal Intensity", color: "var(--info-ink)", bg: "var(--info-soft)", border: "var(--info-line)" },
+                  { band: "Excellent", rule: "Double Intensity", color: "var(--accent-ink)", bg: "var(--accent-soft)", border: "var(--accent-line)" }
+                ].map((item) => (
+                  <div
+                    key={item.band}
+                    style={{
+                      padding: "6px 8px",
+                      borderRadius: 8,
+                      background: item.bg,
+                      border: `1px solid ${item.border}`
+                    }}
+                  >
+                    <div style={{ fontSize: 11, color: "var(--ink-2)", fontWeight: 600 }}>{item.band}</div>
+                    <div style={{ fontSize: 11.5, color: item.color, fontWeight: 700, marginTop: 1 }}>{item.rule}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
 
-          <div className="iw-kpi-card">
-            <span className="iw-kpi-lbl">Rule 2 · FM26 / FM27 Training Intensity Bands</span>
-            <strong className="iw-rule-title">
-              Very Poor / Poor = &ldquo;No Pitch or Gym Work&rdquo; · Excellent = &ldquo;Double Intensity&rdquo;
-            </strong>
-            <p className="iw-kpi-sub" style={{ marginTop: 6 }}>
-              In <code>Training → Training Intensity</code>, set automatic rules across the 5 condition bands (<em>Very Poor, Poor, Fair, Good, Excellent</em>): rest tired legs on Very Poor/Poor, Normal on Good, and Double Intensity only on Excellent.
-            </p>
-          </div>
+          <aside className="iw-result-panel" aria-label="FM27 Individual Training and Patch 27.2 notes">
+            <div>
+              <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ink-3)", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                Individual Focus &amp; Patch 27.2
+              </span>
+              <div style={{ fontSize: 18, fontWeight: 600, marginTop: 3, color: "var(--ink-1)" }}>
+                Verified FM27 Training Setup
+              </div>
 
-          <div className="iw-kpi-card">
-            <span className="iw-kpi-lbl">Rule 3 · Under-18 Academy vs Age-18+ Loans</span>
-            <strong className="iw-rule-title">
-              Under 18: Keep at Club · Age 18+: Needs 25+ Competitive Starts
-            </strong>
-            <p className="iw-kpi-sub" style={{ marginTop: 6 }}>
-              15–17 year olds develop primarily from your facilities, 4.5★+ <Link href="/" style={{ color: "var(--accent-ink)" }}>Coaches</Link>, and{" "}
-              <Link href="/fm27-personality-calculator" style={{ color: "var(--accent-ink)" }}>Professionalism</Link>. From age 18, competitive senior match minutes drive growth — loan out if they won&apos;t start.
-            </p>
-          </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 12 }}>
+                <div className="iw-tip-box" style={{ margin: 0 }}>
+                  <strong>1. Individual Training:</strong> Keep outfield players on their <em>Playing Position</em> with <strong>Quickness</strong> focus (<em>Acceleration &amp; Pace</em> — switch to <em>Endurance</em> or <em>Resistance</em> once both hit 16+). Set keepers to <strong>GK Shot Stopping</strong> (<em>Agility &amp; Reflexes</em>).
+                </div>
 
-          <div className="iw-kpi-card">
-            <span className="iw-kpi-lbl">Rule 4 · Hidden Decimal Growth</span>
-            <strong className="iw-rule-title">
-              Attributes Progress Internally Before Crossing Whole Numbers
-            </strong>
-            <p className="iw-kpi-sub" style={{ marginTop: 6 }}>
-              Visible 1–20 numbers only tick upward once underlying decimal progress crosses the next threshold, and progression naturally slows as Current Ability approaches Potential Ability.
-            </p>
-          </div>
+                <div className="iw-tip-box" style={{ margin: 0, borderLeftColor: "var(--info-ink)" }}>
+                  <strong>2. Patch 27.2 Updates:</strong> <em>Delegated Training</em> now auto-prioritizes your lowest Tactical Understanding areas, weekly <em>Projected Tactical Effectiveness</em> trend arrows preview schedule impact, and custom semi-pro schedule saving is fixed.
+                </div>
+
+                <div className="iw-tip-box" style={{ margin: 0, borderLeftColor: "var(--gold-ink)" }}>
+                  <strong>3. Zero-Fatigue TE &amp; Youth Loans:</strong> Delegate <em>Next Opposition Report</em> to a Scout + Performance Analyst to fill Gauge 4 with zero fatigue. Keep U18s training at the club under 4.5★+ coaches; give 18+ prospects 25+ senior starts or loans.
+                </div>
+              </div>
+
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 14, paddingTop: 12, borderTop: "1px solid var(--line)" }}>
+                <Link href="/" className="iw-chip is-active" style={{ minHeight: "1.75rem", fontSize: "0.75rem" }}>
+                  <span>Coach Calculator →</span>
+                </Link>
+                <Link href="/fm27-staff-optimizer" className="iw-chip" style={{ minHeight: "1.75rem", fontSize: "0.75rem" }}>
+                  <span>Auto-Assign 9 Coaches</span>
+                </Link>
+                <Link href="/fm27-staff-calculator" className="iw-chip" style={{ minHeight: "1.75rem", fontSize: "0.75rem" }}>
+                  <span>Scout &amp; Analyst Checker</span>
+                </Link>
+              </div>
+            </div>
+          </aside>
         </div>
       )}
 
