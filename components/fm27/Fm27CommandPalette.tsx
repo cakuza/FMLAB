@@ -280,7 +280,7 @@ export function Fm27CommandPalette({
               autoFocus
               value={search}
               onValueChange={setSearch}
-              placeholder={`Search tools, 321 coaches, 32 legends, 91 wonderkids, ${FM27_FREE_AGENTS.length} free agents, 55 staff, or roles...`}
+              placeholder="Search tools, coaches, wonderkids, free agents, clubs & roles..."
               className="iw-cmdk-input"
             />
             <button

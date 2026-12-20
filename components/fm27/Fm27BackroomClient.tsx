@@ -477,12 +477,10 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
       <div
         key={key}
         className={`iw-attr-card ${isPrim ? "is-primary" : "is-support"}`}
+        title={isPrim ? "Must-have Key attribute in FM27" : "Secondary tie-breaker attribute"}
       >
         <div className="iw-attr-lbl-wrap">
           <span className="iw-attr-lbl">{BACKROOM_ATTR_LABELS[key]}</span>
-          <span className={`iw-wgt-pill ${isPrim ? "is-primary" : "is-support"}`}>
-            {isPrim ? "KEY" : "2ND"}
-          </span>
           {otherTag && (
             <span
               className="tabular"
@@ -513,7 +511,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
           </button>
           <button
             type="button"
-            className="iw-step-val tabular"
+            className={`iw-step-val tabular ${scale === "nums" ? "is-nums-band" : ""}`}
             style={{ color: valColor }}
             onClick={(e) => {
               e.stopPropagation();
