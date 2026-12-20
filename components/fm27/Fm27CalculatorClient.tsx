@@ -19,11 +19,14 @@ import {
 } from "@/lib/trainingCategories";
 import { Fm27Flag, Fm27Stars } from "./Fm27Flag";
 import {
+  buildCoachCalculatorHash,
   buildImportedStaffMember,
   buildStaffMemberFromDbCoach,
   calcExactNumericCategory,
   CALCULATOR_COACH_INDEX,
+  compareTwoCoachProfiles,
   type ImportedStaffMember,
+  parseCoachCalculatorHash,
   parseCoachOcrText,
   QUICK_COACH_INDEX,
   type QuickCoachEntry,
@@ -216,6 +219,17 @@ function buildInitialNums(a12: number[]): Record<AttributeKey, number> {
   return out;
 }
 
+const SHORT_BAND_LABELS: Record<AttributeLevelId, string> = {
+  unsuited: "Unsuit.",
+  reasonable: "Reas.",
+  competent: "Comp.",
+  average: "Avg.",
+  good: "Good",
+  "very-good": "V. Good",
+  outstanding: "Outst.",
+  elite: "Elite"
+};
+
 function buildLevelsFromNums(nums: Record<AttributeKey, number>): Record<AttributeKey, number> {
   const out = {} as Record<AttributeKey, number>;
   HASH_KEYS_12.forEach((k) => {
@@ -239,6 +253,20 @@ export function Fm27CalculatorClient({
     const found = CALCULATOR_COACH_INDEX.find((c) => c.normName === "pepe");
     return found?.id ?? null;
   });
+  const [compareMode, setCompareMode] = useState<boolean>(false);
+  const [editingSlot, setEditingSlot] = useState<"A" | "B">("A");
+  const [activePresetB, setActivePresetB] = useState<string | null>("borrell");
+  const [loadedNameB, setLoadedNameB] = useState<string | null>("Rodolfo Borrell");
+  const [loadedDbIdB, setLoadedDbIdB] = useState<string | null>(() => {
+    const found = CALCULATOR_COACH_INDEX.find((c) => c.normName === "rodolfo borrell");
+    return found?.id ?? null;
+  });
+  const [numsB, setNumsB] = useState<Record<AttributeKey, number>>(() =>
+    buildInitialNums(PRESETS.borrell.a12)
+  );
+  const [levelsB, setLevelsB] = useState<Record<AttributeKey, number>>(() =>
+    buildLevelsFromNums(buildInitialNums(PRESETS.borrell.a12))
+  );
   const [shortlistIds, setShortlistIds] = useState<string[]>([]);
   const [nums, setNums] = useState<Record<AttributeKey, number>>(() =>
     buildInitialNums(PRESETS.pepe.a12)
@@ -262,10 +290,24 @@ export function Fm27CalculatorClient({
   const scanFileRef = useRef<HTMLInputElement | null>(null);
   const hasUserInteractedRef = useRef<boolean>(false);
 
+  const isEditingB = compareMode && editingSlot === "B";
+  const editNums = isEditingB ? numsB : nums;
+  const editLevels = isEditingB ? levelsB : levels;
+  const editActivePreset = isEditingB ? activePresetB : activePreset;
+  const editLoadedName = isEditingB ? loadedNameB : loadedName;
+  const editLoadedDbId = isEditingB ? loadedDbIdB : loadedDbId;
+  const labelA = loadedName || "Custom Coach A";
+  const labelB = loadedNameB || "Custom Coach B";
+
   const loadedDbEntry = useMemo(
     () => (loadedDbId ? QUICK_COACH_INDEX.find((c) => c.id === loadedDbId) ?? null : null),
     [loadedDbId]
   );
+  const loadedDbEntryB = useMemo(
+    () => (loadedDbIdB ? QUICK_COACH_INDEX.find((c) => c.id === loadedDbIdB) ?? null : null),
+    [loadedDbIdB]
+  );
+  const editLoadedDbEntry = isEditingB ? loadedDbEntryB : loadedDbEntry;
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -282,40 +324,49 @@ export function Fm27CalculatorClient({
     const applyHash = (rawHash?: string) => {
       try {
         const h = typeof rawHash === "string" ? rawHash : window.location.hash || "";
-        const clean = h.startsWith("#") ? h.slice(1) : h;
-        if (clean.includes("attrs=")) {
-          const params = new URLSearchParams(clean);
-          const raw = (params.get("attrs") || "").split(",").map(Number);
-          if (raw.length === 12 && raw.every((n) => n >= 1 && n <= 20)) {
-            const nextNums = buildInitialNums(raw);
-            setNums(nextNums);
-            setLevels(buildLevelsFromNums(nextNums));
-            if (params.get("scale") === "words") {
-              setScale("words");
-            } else if (params.get("scale") === "nums" || params.has("name")) {
-              setScale("nums");
-            }
-            const roleParam = params.get("role") as TrainingCategoryId | null;
-            if (roleParam && trainingCategoryById[roleParam]) {
-              setSelectedCat(roleParam);
-            }
-            const importedName = params.get("name");
-            if (importedName) {
-              const matchedPreset =
-                Object.entries(PRESETS).find(
-                  ([, p]) => stripAccents(p.name) === stripAccents(importedName)
-                )?.[0] ?? null;
-              setActivePreset(matchedPreset);
-              setLoadedName(importedName);
-              const dbMatch = CALCULATOR_COACH_INDEX.find(
-                (c) => c.normName === stripAccents(importedName)
-              );
-              setLoadedDbId(dbMatch?.id ?? null);
-            } else {
-              setActivePreset(null);
-              setLoadedName("Shared Coach");
-              setLoadedDbId(null);
-            }
+        const parsed = parseCoachCalculatorHash(h);
+        if (!parsed) return;
+        const nextNums = buildInitialNums(parsed.attrsA);
+        setNums(nextNums);
+        setLevels(buildLevelsFromNums(nextNums));
+        if (parsed.scale) setScale(parsed.scale);
+        if (parsed.role) setSelectedCat(parsed.role);
+        if (parsed.nameA) {
+          const matchedPreset =
+            Object.entries(PRESETS).find(
+              ([, p]) => stripAccents(p.name) === stripAccents(parsed.nameA!)
+            )?.[0] ?? null;
+          setActivePreset(matchedPreset);
+          setLoadedName(parsed.nameA);
+          const dbMatch = CALCULATOR_COACH_INDEX.find(
+            (c) => c.normName === stripAccents(parsed.nameA!)
+          );
+          setLoadedDbId(dbMatch?.id ?? null);
+        } else {
+          setActivePreset(null);
+          setLoadedName("Shared Coach");
+          setLoadedDbId(null);
+        }
+        if (parsed.compareMode && parsed.attrsB) {
+          const nextNumsB = buildInitialNums(parsed.attrsB);
+          setNumsB(nextNumsB);
+          setLevelsB(buildLevelsFromNums(nextNumsB));
+          setCompareMode(true);
+          if (parsed.nameB) {
+            const matchedPresetB =
+              Object.entries(PRESETS).find(
+                ([, p]) => stripAccents(p.name) === stripAccents(parsed.nameB!)
+              )?.[0] ?? null;
+            setActivePresetB(matchedPresetB);
+            setLoadedNameB(parsed.nameB);
+            const dbMatchB = CALCULATOR_COACH_INDEX.find(
+              (c) => c.normName === stripAccents(parsed.nameB!)
+            );
+            setLoadedDbIdB(dbMatchB?.id ?? null);
+          } else {
+            setActivePresetB(null);
+            setLoadedNameB("Shared Coach B");
+            setLoadedDbIdB(null);
           }
         }
       } catch {
@@ -387,8 +438,6 @@ export function Fm27CalculatorClient({
     hasUserInteractedRef.current = true;
     const nextNums = buildInitialNums(entry.a12);
     const nextLvls = buildLevelsFromNums(nextNums);
-    setNums(nextNums);
-    setLevels(nextLvls);
     const nextWords = {} as Record<AttributeKey, AttributeLevelId>;
     HASH_KEYS_12.forEach((k) => {
       nextWords[k] = attributeLevels[nextLvls[k]]?.id ?? "average";
@@ -396,26 +445,44 @@ export function Fm27CalculatorClient({
     if (calculateRating(entry.bestRole, nextWords).stars !== entry.maxStars) {
       setScale("nums");
     }
-    setSelectedCat(entry.bestRole);
     const matchedPreset =
       Object.entries(PRESETS).find(([, p]) => stripAccents(p.name) === entry.normName)?.[0] ?? null;
-    setActivePreset(matchedPreset);
-    setLoadedName(entry.name);
-    setLoadedDbId(entry.id);
+    if (isEditingB) {
+      setNumsB(nextNums);
+      setLevelsB(nextLvls);
+      setActivePresetB(matchedPreset);
+      setLoadedNameB(entry.name);
+      setLoadedDbIdB(entry.id);
+    } else {
+      setNums(nextNums);
+      setLevels(nextLvls);
+      setActivePreset(matchedPreset);
+      setLoadedName(entry.name);
+      setLoadedDbId(entry.id);
+    }
+    setSelectedCat(entry.bestRole);
     setCoachQuery("");
     setSearchFocused(false);
-    showToast(`Loaded ${entry.name} (${entry.maxStars.toFixed(1)}★)`);
+    showToast(
+      compareMode
+        ? `Loaded ${entry.name} as Coach ${isEditingB ? "B" : "A"} (${entry.maxStars.toFixed(1)}★)`
+        : `Loaded ${entry.name} (${entry.maxStars.toFixed(1)}★)`
+    );
   };
 
   const toggleShortlistCurrent = () => {
-    if (!loadedDbId) return;
-    const exists = shortlistIds.includes(loadedDbId);
+    if (!editLoadedDbId) return;
+    const exists = shortlistIds.includes(editLoadedDbId);
     const next = exists
-      ? shortlistIds.filter((x) => x !== loadedDbId)
-      : [...shortlistIds, loadedDbId];
+      ? shortlistIds.filter((x) => x !== editLoadedDbId)
+      : [...shortlistIds, editLoadedDbId];
     setShortlistIds(next);
     safeWriteShortlist(next);
-    showToast(exists ? `Removed ${loadedName} from Shortlist` : `Saved ${loadedName} to Shortlist`);
+    showToast(
+      exists
+        ? `Removed ${editLoadedName} from Shortlist`
+        : `Saved ${editLoadedName} to Shortlist`
+    );
   };
 
   const applyParsedOcrResult = (rawTxt: string, sourceLabel: string) => {
@@ -427,15 +494,27 @@ export function Fm27CalculatorClient({
       return false;
     }
     hasUserInteractedRef.current = true;
-    setNums((prev) => ({ ...prev, ...(res.nums as Record<AttributeKey, number>) }));
-    setLevels((prev) => ({ ...prev, ...(res.levels as Record<AttributeKey, number>) }));
-    setActivePreset(null);
-    setLoadedName(sourceLabel);
-    setLoadedDbId(null);
+    if (isEditingB) {
+      setNumsB((prev) => ({ ...prev, ...(res.nums as Record<AttributeKey, number>) }));
+      setLevelsB((prev) => ({ ...prev, ...(res.levels as Record<AttributeKey, number>) }));
+      setActivePresetB(null);
+      setLoadedNameB(sourceLabel);
+      setLoadedDbIdB(null);
+    } else {
+      setNums((prev) => ({ ...prev, ...(res.nums as Record<AttributeKey, number>) }));
+      setLevels((prev) => ({ ...prev, ...(res.levels as Record<AttributeKey, number>) }));
+      setActivePreset(null);
+      setLoadedName(sourceLabel);
+      setLoadedDbId(null);
+    }
     setScanOpen(false);
     setScanStatus("");
     setScanRawText("");
-    showToast(`Matched ${res.matchedCount}/12 attributes from screenshot`);
+    showToast(
+      compareMode
+        ? `Matched ${res.matchedCount}/12 attributes into Coach ${isEditingB ? "B" : "A"}`
+        : `Matched ${res.matchedCount}/12 attributes from screenshot`
+    );
     return true;
   };
 
@@ -459,10 +538,10 @@ export function Fm27CalculatorClient({
   const wordSelections = useMemo(() => {
     const out = {} as Record<AttributeKey, AttributeLevelId>;
     HASH_KEYS_12.forEach((k) => {
-      out[k] = attributeLevels[levels[k]]?.id ?? "average";
+      out[k] = attributeLevels[editLevels[k]]?.id ?? "average";
     });
     return out;
-  }, [levels]);
+  }, [editLevels]);
 
   const evaluated = useMemo(() => {
     return trainingCategories.map((cat) => {
@@ -478,8 +557,8 @@ export function Fm27CalculatorClient({
         maxStars = r.range.maxStars;
         score = r.score;
       } else {
-        const nr = calcNumericCategory(cat, nums);
-        const verified = loadedDbEntry?.verifiedRoles[cat.id];
+        const nr = calcNumericCategory(cat, editNums);
+        const verified = editLoadedDbEntry?.verifiedRoles[cat.id];
         stars = typeof verified === "number" ? verified : nr.stars;
         minStars = stars;
         maxStars = stars;
@@ -495,9 +574,9 @@ export function Fm27CalculatorClient({
             continue;
           }
           if (scale === "nums") {
-            const orig = nums[k];
+            const orig = editNums[k];
             for (let v = orig + 1; v <= 20; v++) {
-              const probe = { ...nums, [k]: v };
+              const probe = { ...editNums, [k]: v };
               if (calcNumericCategory(cat, probe).stars >= target) {
                 const delta = v - orig;
                 if (!bestStep || delta < bestStep.delta || (delta === bestStep.delta && w > bestStep.weight)) {
@@ -511,7 +590,7 @@ export function Fm27CalculatorClient({
               }
             }
           } else {
-            const origIdx = levels[k];
+            const origIdx = editLevels[k];
             for (let idx = origIdx + 1; idx < attributeLevels.length; idx++) {
               const probeSel = { ...wordSelections, [k]: attributeLevels[idx].id };
               if (calculateRating(cat.id, probeSel).stars >= target) {
@@ -533,7 +612,7 @@ export function Fm27CalculatorClient({
           tip = bestStep.text;
         } else {
           const fallback = (Object.entries(cat.weights) as [AttributeKey, number][])
-            .filter(([k]) => (scale === "nums" ? nums[k] < 20 : levels[k] < 7))
+            .filter(([k]) => (scale === "nums" ? editNums[k] < 20 : editLevels[k] < 7))
             .sort((a, b) => b[1] - a[1])[0];
           tip = fallback
             ? `Improving ${attributeLabels[fallback[0]]} gives the biggest star boost for ${SHORT_ROLE_LABELS[cat.id]}.`
@@ -552,7 +631,28 @@ export function Fm27CalculatorClient({
         tip
       };
     });
-  }, [scale, wordSelections, nums, levels, loadedDbEntry]);
+  }, [scale, wordSelections, editNums, editLevels, editLoadedDbEntry]);
+
+  const comparison = useMemo(
+    () =>
+      compareTwoCoachProfiles(
+        {
+          name: labelA,
+          scale,
+          nums,
+          levels,
+          verifiedRoles: loadedDbEntry?.verifiedRoles
+        },
+        {
+          name: labelB,
+          scale,
+          nums: numsB,
+          levels: levelsB,
+          verifiedRoles: loadedDbEntryB?.verifiedRoles
+        }
+      ),
+    [labelA, labelB, scale, nums, levels, loadedDbEntry, numsB, levelsB, loadedDbEntryB]
+  );
 
   const byId = useMemo(
     () => Object.fromEntries(evaluated.map((e) => [e.id, e])) as Record<TrainingCategoryId, (typeof evaluated)[number]>,
@@ -574,8 +674,6 @@ export function Fm27CalculatorClient({
     hasUserInteractedRef.current = true;
     const nextNums = buildInitialNums(p.a12);
     const nextLvls = buildLevelsFromNums(nextNums);
-    setNums(nextNums);
-    setLevels(nextLvls);
     const nextWords = {} as Record<AttributeKey, AttributeLevelId>;
     HASH_KEYS_12.forEach((k) => {
       nextWords[k] = attributeLevels[nextLvls[k]]?.id ?? "average";
@@ -584,11 +682,74 @@ export function Fm27CalculatorClient({
     if (calculateRating(p.role, nextWords).stars !== numStars) {
       setScale("nums");
     }
-    setSelectedCat(p.role);
-    setActivePreset(key);
-    setLoadedName(p.name);
     const dbMatch = CALCULATOR_COACH_INDEX.find((c) => c.normName === stripAccents(p.name));
-    setLoadedDbId(dbMatch?.id ?? null);
+    if (isEditingB) {
+      setNumsB(nextNums);
+      setLevelsB(nextLvls);
+      setActivePresetB(key);
+      setLoadedNameB(p.name);
+      setLoadedDbIdB(dbMatch?.id ?? null);
+    } else {
+      setNums(nextNums);
+      setLevels(nextLvls);
+      setActivePreset(key);
+      setLoadedName(p.name);
+      setLoadedDbId(dbMatch?.id ?? null);
+    }
+    setSelectedCat(p.role);
+  };
+
+  const toggleCompareMode = () => {
+    hasUserInteractedRef.current = true;
+    if (!compareMode) {
+      if (activePreset === "borrell" && activePresetB === "borrell") {
+        const altNums = buildInitialNums(PRESETS.baresi.a12);
+        setNumsB(altNums);
+        setLevelsB(buildLevelsFromNums(altNums));
+        setActivePresetB("baresi");
+        setLoadedNameB(PRESETS.baresi.name);
+        const dbMatch = CALCULATOR_COACH_INDEX.find(
+          (c) => c.normName === stripAccents(PRESETS.baresi.name)
+        );
+        setLoadedDbIdB(dbMatch?.id ?? null);
+      }
+      setCompareMode(true);
+      setEditingSlot("B");
+    } else {
+      setCompareMode(false);
+      setEditingSlot("A");
+    }
+  };
+
+  const swapComparedCoaches = () => {
+    hasUserInteractedRef.current = true;
+    setNums(numsB);
+    setLevels(levelsB);
+    setActivePreset(activePresetB);
+    setLoadedName(loadedNameB);
+    setLoadedDbId(loadedDbIdB);
+    setNumsB(nums);
+    setLevelsB(levels);
+    setActivePresetB(activePreset);
+    setLoadedNameB(loadedName);
+    setLoadedDbIdB(loadedDbId);
+    showToast("Swapped Coach A and Coach B");
+  };
+
+  const blankCoachB = () => {
+    hasUserInteractedRef.current = true;
+    const avgNums = {} as Record<AttributeKey, number>;
+    const avgLvls = {} as Record<AttributeKey, number>;
+    HASH_KEYS_12.forEach((k) => {
+      avgNums[k] = 10;
+      avgLvls[k] = 3;
+    });
+    setNumsB(avgNums);
+    setLevelsB(avgLvls);
+    setActivePresetB(null);
+    setLoadedNameB(null);
+    setLoadedDbIdB(null);
+    setEditingSlot("B");
   };
 
   useEffect(() => {
@@ -615,20 +776,42 @@ export function Fm27CalculatorClient({
   const stepAttr = (key: AttributeKey, dir: -1 | 1) => {
     hasUserInteractedRef.current = true;
     if (scale === "nums") {
-      const next = Math.min(20, Math.max(1, nums[key] + dir));
-      setNums((prev) => ({ ...prev, [key]: next }));
-      setLevels((prev) => ({ ...prev, [key]: numToLevelIdx(next) }));
+      const next = Math.min(20, Math.max(1, editNums[key] + dir));
+      if (isEditingB) {
+        setNumsB((prev) => ({ ...prev, [key]: next }));
+        setLevelsB((prev) => ({ ...prev, [key]: numToLevelIdx(next) }));
+        setActivePresetB(null);
+        setLoadedNameB(null);
+        setLoadedDbIdB(null);
+      } else {
+        setNums((prev) => ({ ...prev, [key]: next }));
+        setLevels((prev) => ({ ...prev, [key]: numToLevelIdx(next) }));
+        setActivePreset(null);
+        setLoadedName(null);
+        setLoadedDbId(null);
+      }
     } else {
-      const next = Math.min(7, Math.max(0, levels[key] + dir));
-      setLevels((prev) => ({ ...prev, [key]: next }));
-      setNums((prev) => ({
-        ...prev,
-        [key]: Math.round(attributeLevels[next].estimatedValue)
-      }));
+      const next = Math.min(7, Math.max(0, editLevels[key] + dir));
+      if (isEditingB) {
+        setLevelsB((prev) => ({ ...prev, [key]: next }));
+        setNumsB((prev) => ({
+          ...prev,
+          [key]: Math.round(attributeLevels[next].estimatedValue)
+        }));
+        setActivePresetB(null);
+        setLoadedNameB(null);
+        setLoadedDbIdB(null);
+      } else {
+        setLevels((prev) => ({ ...prev, [key]: next }));
+        setNums((prev) => ({
+          ...prev,
+          [key]: Math.round(attributeLevels[next].estimatedValue)
+        }));
+        setActivePreset(null);
+        setLoadedName(null);
+        setLoadedDbId(null);
+      }
     }
-    setActivePreset(null);
-    setLoadedName(null);
-    setLoadedDbId(null);
   };
 
   const resetToAverage = () => {
@@ -639,24 +822,33 @@ export function Fm27CalculatorClient({
       avgNums[k] = 10;
       avgLvls[k] = 3;
     });
-    setNums(avgNums);
-    setLevels(avgLvls);
-    setActivePreset(null);
-    setLoadedName(null);
-    setLoadedDbId(null);
+    if (isEditingB) {
+      setNumsB(avgNums);
+      setLevelsB(avgLvls);
+      setActivePresetB(null);
+      setLoadedNameB(null);
+      setLoadedDbIdB(null);
+    } else {
+      setNums(avgNums);
+      setLevels(avgLvls);
+      setActivePreset(null);
+      setLoadedName(null);
+      setLoadedDbId(null);
+    }
   };
 
-  const buildCurrentHash = () => {
-    const arr = HASH_KEYS_12.map((k) =>
-      scale === "nums" ? nums[k] : Math.round(attributeLevels[levels[k]].estimatedValue)
-    );
-    const scaleSuffix = scale === "nums" ? "&scale=nums" : "&scale=words";
-    const nameSuffix =
-      loadedName && loadedName !== "Shared Coach"
-        ? `&name=${encodeURIComponent(loadedName)}`
-        : "";
-    return `#attrs=${arr.join(",")}&role=${active.id}${scaleSuffix}${nameSuffix}`;
-  };
+  const buildCurrentHash = () =>
+    buildCoachCalculatorHash({
+      scale,
+      role: active.id,
+      numsA: nums,
+      levelsA: levels,
+      nameA: loadedName,
+      compareMode,
+      numsB,
+      levelsB,
+      nameB: loadedNameB
+    });
 
   useEffect(() => {
     if (!hasUserInteractedRef.current) return;
@@ -667,7 +859,7 @@ export function Fm27CalculatorClient({
       // ignore sandbox errors
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nums, levels, scale, active.id, loadedName]);
+  }, [nums, levels, scale, active.id, loadedName, compareMode, numsB, levelsB, loadedNameB]);
 
   const copyShareProfile = () => {
     hasUserInteractedRef.current = true;
@@ -679,21 +871,25 @@ export function Fm27CalculatorClient({
     }
     const base = (window.location.href || "").split("#")[0];
     copyPlainText(`${base}${hash}`);
-    showToast("Copied shareable coach profile link");
+    showToast(
+      compareMode
+        ? "Copied Coach A vs Coach B comparison link"
+        : "Copied shareable coach profile link"
+    );
   };
 
   const sendCurrentToAutoAssign = () => {
     const OPT_KEY = "fmwb_fm27_opt_squad_v1";
-    const built: ImportedStaffMember = loadedDbEntry
-      ? buildStaffMemberFromDbCoach(loadedDbEntry)
+    const built: ImportedStaffMember = editLoadedDbEntry
+      ? buildStaffMemberFromDbCoach(editLoadedDbEntry)
       : buildImportedStaffMember(
           `calc_${Date.now()}`,
-          loadedName || "Custom Calculator Coach",
+          editLoadedName || `Custom Calculator Coach${isEditingB ? " B" : ""}`,
           "Coach",
           scale === "nums"
-            ? nums
+            ? editNums
             : (Object.fromEntries(
-                HASH_KEYS_12.map((k) => [k, attributeLevels[levels[k]].label])
+                HASH_KEYS_12.map((k) => [k, attributeLevels[editLevels[k]].label])
               ) as Partial<Record<AttributeKey, string>>)
         );
     try {
@@ -740,10 +936,19 @@ export function Fm27CalculatorClient({
         ? item.key === "setPieces" || item.key === "tacticalKnowledge"
         : active.keyAttributes.includes(item.key);
     const isSupp = !isPrim && w > 0;
-    const lvlIdx = scale === "nums" ? numToLevelIdx(nums[item.key]) : levels[item.key];
+    const lvlIdx = scale === "nums" ? numToLevelIdx(editNums[item.key]) : editLevels[item.key];
     const lvlLabel = attributeLevels[lvlIdx].label;
     const valColor =
       lvlIdx >= 5 ? "var(--accent-ink)" : lvlIdx <= 1 ? "var(--ink-3)" : "var(--ink-1)";
+    const otherTag = compareMode
+      ? isEditingB
+        ? scale === "nums"
+          ? `A: ${nums[item.key]}`
+          : `A: ${SHORT_BAND_LABELS[attributeLevels[levels[item.key]]?.id ?? "average"]}`
+        : scale === "nums"
+        ? `B: ${numsB[item.key]}`
+        : `B: ${SHORT_BAND_LABELS[attributeLevels[levelsB[item.key]]?.id ?? "average"]}`
+      : null;
 
     return (
       <div
@@ -757,12 +962,29 @@ export function Fm27CalculatorClient({
               {isPrim ? "KEY" : "SUPPORT"}
             </span>
           )}
+          {otherTag && (
+            <span
+              className="tabular"
+              style={{
+                fontSize: "0.625rem",
+                fontWeight: 600,
+                color: "var(--ink-3)",
+                padding: "0.0625rem 0.3rem",
+                borderRadius: 5,
+                background: "var(--bg-canvas)",
+                border: "1px solid var(--line)",
+                whiteSpace: "nowrap"
+              }}
+            >
+              {otherTag}
+            </span>
+          )}
         </div>
         <div className="iw-stepper">
           <button
             type="button"
             className="iw-step-btn"
-            disabled={scale === "nums" ? nums[item.key] <= 1 : levels[item.key] <= 0}
+            disabled={scale === "nums" ? editNums[item.key] <= 1 : editLevels[item.key] <= 0}
             aria-label={`Decrease ${item.label}`}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => stepAttr(item.key, -1)}
@@ -785,7 +1007,7 @@ export function Fm27CalculatorClient({
               });
             }}
           >
-            <span>{scale === "nums" ? `${nums[item.key]} · ${lvlLabel}` : lvlLabel}</span>
+            <span>{scale === "nums" ? `${editNums[item.key]} · ${lvlLabel}` : lvlLabel}</span>
             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" style={{ opacity: 0.45, flexShrink: 0 }}>
               <path d="m6 9 6 6 6-6" />
             </svg>
@@ -793,7 +1015,7 @@ export function Fm27CalculatorClient({
           <button
             type="button"
             className="iw-step-btn"
-            disabled={scale === "nums" ? nums[item.key] >= 20 : levels[item.key] >= 7}
+            disabled={scale === "nums" ? editNums[item.key] >= 20 : editLevels[item.key] >= 7}
             aria-label={`Increase ${item.label}`}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => stepAttr(item.key, 1)}
@@ -822,31 +1044,42 @@ export function Fm27CalculatorClient({
         <div className="iw-h1-wrap">
           <h1 className="iw-h1">FM27 Coach Calculator</h1>
           <span className="iw-h1-sub">
-            {loadedName
+            {compareMode
+              ? `Comparing Coach A (${labelA}) vs Coach B (${labelB}) across all 9 FM27 training roles`
+              : loadedName
               ? `9 training categories · ${activePreset ? "Sample profile: " : "Viewing "}${loadedName}`
               : "Custom coach profile · 0.5★–5.0★ ratings across all 9 FM27 training categories"}
           </span>
         </div>
 
         <div className="iw-pill-toggles">
-          {loadedName && (
+          <button
+            type="button"
+            onClick={toggleCompareMode}
+            className={`iw-chip ${compareMode ? "is-active" : ""}`}
+            aria-pressed={compareMode}
+            title="Compare two FM27 coach candidates side by side across all 9 training roles"
+          >
+            <span>⇄ Compare Coach</span>
+          </button>
+          {editLoadedName && (
             <button
               type="button"
               onClick={resetToAverage}
               className="iw-chip"
               title="Clear loaded coach and start a blank Average profile for your own coach"
             >
-              <span>New Custom Coach</span>
+              <span>{compareMode ? `Blank ${isEditingB ? "B" : "A"}` : "New Custom Coach"}</span>
             </button>
           )}
-          {loadedDbId && (
+          {editLoadedDbId && (
             <button
               type="button"
               onClick={toggleShortlistCurrent}
-              className={`iw-chip ${shortlistIds.includes(loadedDbId) ? "is-active" : ""}`}
+              className={`iw-chip ${shortlistIds.includes(editLoadedDbId) ? "is-active" : ""}`}
               title="Save coach to your local FM27 Shortlist"
             >
-              <span>{shortlistIds.includes(loadedDbId) ? "★ Saved" : "☆ Save Coach"}</span>
+              <span>{shortlistIds.includes(editLoadedDbId) ? "★ Saved" : "☆ Save Coach"}</span>
             </button>
           )}
           <button
@@ -923,8 +1156,8 @@ export function Fm27CalculatorClient({
       <Fm27QuickStart
         steps={[
           "Open Staff → Coach Profile in FM27",
-          "Pick their Words/1–20 stats below (or press Ctrl+V with a screenshot)",
-          "See 0.5★–5★ ratings across all 9 categories & next +0.5★ tip"
+          "Match Words or 1–20 stats (FM27 27.2 Preferences toggle, or Ctrl+V screenshot)",
+          "Check all 9 star ratings — or click ⇄ Compare Coach to test two candidates"
         ]}
         rightAction={
           <Link
@@ -1043,7 +1276,7 @@ export function Fm27CalculatorClient({
             <button
               key={k}
               type="button"
-              className={`iw-chip ${activePreset === k ? "is-active" : ""}`}
+              className={`iw-chip ${editActivePreset === k ? "is-active" : ""}`}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => applyPreset(k)}
             >
@@ -1162,8 +1395,66 @@ export function Fm27CalculatorClient({
 
       <div className="iw-calc-split">
         <div>
+          {compareMode && (
+            <div
+              role="region"
+              aria-label="Head-to-head candidate selector"
+              style={{
+                borderRadius: 12,
+                padding: "8px 10px",
+                background: "var(--bg-elevated)",
+                border: "1px solid var(--accent-line)",
+                marginBottom: 10,
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 8
+              }}
+            >
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, minWidth: 0 }}>
+                <span style={{ fontSize: 11.5, color: "var(--ink-3)", fontWeight: 600 }}>
+                  Editing candidate:
+                </span>
+                <button
+                  type="button"
+                  className={`iw-chip ${editingSlot === "A" ? "is-active" : ""}`}
+                  style={{ maxWidth: 190 }}
+                  onClick={() => setEditingSlot("A")}
+                >
+                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    Coach A: {labelA}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className={`iw-chip ${editingSlot === "B" ? "is-active" : ""}`}
+                  style={{ maxWidth: 190 }}
+                  onClick={() => setEditingSlot("B")}
+                >
+                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    Coach B: {labelB}
+                  </span>
+                </button>
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                <button type="button" className="iw-chip" style={{ minHeight: "1.625rem", fontSize: "0.71875rem" }} onClick={swapComparedCoaches}>
+                  <span>Swap A↔B</span>
+                </button>
+                <button type="button" className="iw-chip" style={{ minHeight: "1.625rem", fontSize: "0.71875rem" }} onClick={blankCoachB}>
+                  <span>Blank B</span>
+                </button>
+                <button type="button" className="iw-chip" style={{ minHeight: "1.625rem", fontSize: "0.71875rem" }} onClick={() => { setCompareMode(false); setEditingSlot("A"); }}>
+                  <span>Exit ✕</span>
+                </button>
+              </div>
+            </div>
+          )}
+
           <div className="iw-sec-head">
-            <h2 className="iw-sec-title">Coaching Attributes (8)</h2>
+            <h2 className="iw-sec-title">
+              {compareMode ? `Coaching Attributes (8) · Coach ${isEditingB ? "B" : "A"}` : "Coaching Attributes (8)"}
+            </h2>
             <span className="iw-sec-sub">
               <span>
                 <span style={{ color: "var(--accent-ink)", fontWeight: 600 }}>Green</span> = primary ·{" "}
@@ -1211,13 +1502,21 @@ export function Fm27CalculatorClient({
               >
                 {active.displayLabel}
               </strong>
-              {isBestSelected && <span className="iw-best-mini">BEST</span>}
+              {!compareMode && isBestSelected && <span className="iw-best-mini">BEST</span>}
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-              <span className="iw-sticky-stars"><Fm27Stars value={active.stars} size={13} /></span>
-              <strong className="tabular" style={{ fontSize: 14, color: "var(--ink-1)" }}>
-                {active.stars.toFixed(1)}★
-              </strong>
+              {compareMode ? (
+                <strong className="tabular" style={{ fontSize: 12.5, color: "var(--ink-1)", whiteSpace: "nowrap" }}>
+                  A {comparison.byId[active.id].starsA.toFixed(1)}★ · B {comparison.byId[active.id].starsB.toFixed(1)}★
+                </strong>
+              ) : (
+                <>
+                  <span className="iw-sticky-stars"><Fm27Stars value={active.stars} size={13} /></span>
+                  <strong className="tabular" style={{ fontSize: 14, color: "var(--ink-1)" }}>
+                    {active.stars.toFixed(1)}★
+                  </strong>
+                </>
+              )}
               <span style={{ fontSize: 11, color: "var(--accent-ink)", fontWeight: 600 }}>
                 ↓ All 9
               </span>
@@ -1228,180 +1527,397 @@ export function Fm27CalculatorClient({
         <aside
           ref={resultPanelRef}
           className="iw-result-panel"
-          aria-label="Calculated training star ratings"
+          aria-label={compareMode ? "Coach A vs Coach B training star comparison" : "Calculated training star ratings"}
         >
-          <div>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-              <span
-                style={{
-                  fontSize: 11,
-                  fontWeight: 600,
-                  color: "var(--ink-3)",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.04em"
-                }}
-              >
-                Selected Assignment
-              </span>
-              {isBestSelected && <span className="iw-best-mini">BEST FIT</span>}
-            </div>
-            <div style={{ fontSize: 19, fontWeight: 600, letterSpacing: "-0.015em", marginTop: 3 }}>
-              {active.displayLabel}
-            </div>
+          {compareMode ? (
+            (() => {
+              const activeCmp = comparison.byId[active.id];
+              const winnerLabel =
+                activeCmp.winner === "A"
+                  ? labelA
+                  : activeCmp.winner === "B"
+                  ? labelB
+                  : null;
+              const pair = comparison.bestSplitPair;
+              return (
+                <>
+                  <div>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                      <span
+                        style={{
+                          fontSize: 11,
+                          fontWeight: 600,
+                          color: "var(--ink-3)",
+                          textTransform: "uppercase",
+                          letterSpacing: "0.04em"
+                        }}
+                      >
+                        Head-to-Head Comparison
+                      </span>
+                      <span
+                        className="tabular"
+                        style={{
+                          fontSize: 10.5,
+                          fontWeight: 700,
+                          padding: "1px 6px",
+                          borderRadius: 999,
+                          background:
+                            activeCmp.winner === "A"
+                              ? "var(--accent-soft)"
+                              : activeCmp.winner === "B"
+                              ? "var(--info-soft)"
+                              : "var(--bg-pill)",
+                          color:
+                            activeCmp.winner === "A"
+                              ? "var(--accent-ink)"
+                              : activeCmp.winner === "B"
+                              ? "var(--info-ink)"
+                              : "var(--ink-3)",
+                          border: "1px solid var(--line)"
+                        }}
+                      >
+                        {winnerLabel
+                          ? `+${Math.abs(activeCmp.deltaStars).toFixed(1)}★ ${activeCmp.winner}`
+                          : `Tied at ${activeCmp.starsA.toFixed(1)}★`}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: 19, fontWeight: 600, letterSpacing: "-0.015em", marginTop: 3 }}>
+                      {active.displayLabel}
+                    </div>
 
-            <div className="iw-result-hero">
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <Fm27Stars value={active.stars} size={20} />
-                <span className="tabular" style={{ fontSize: "1.5rem", fontWeight: 700, lineHeight: 1 }}>
-                  {active.stars.toFixed(1)}
-                </span>
-              </div>
-              <div style={{ textAlign: "right" }}>
+                    <div className="iw-result-kpi-pair" style={{ marginTop: 8, marginBottom: 8 }}>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: 11, color: "var(--ink-3)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          Coach A · {labelA}
+                        </div>
+                        <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 3 }}>
+                          <span
+                            className="tabular"
+                            style={{
+                              fontSize: "1.375rem",
+                              fontWeight: 700,
+                              lineHeight: 1,
+                              color: activeCmp.winner === "A" ? "var(--accent-ink)" : "var(--ink-1)"
+                            }}
+                          >
+                            {activeCmp.starsA.toFixed(1)}★
+                          </span>
+                        </div>
+                      </div>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: 11, color: "var(--ink-3)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          Coach B · {labelB}
+                        </div>
+                        <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 3 }}>
+                          <span
+                            className="tabular"
+                            style={{
+                              fontSize: "1.375rem",
+                              fontWeight: 700,
+                              lineHeight: 1,
+                              color: activeCmp.winner === "B" ? "var(--accent-ink)" : "var(--ink-1)"
+                            }}
+                          >
+                            {activeCmp.starsB.toFixed(1)}★
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12, color: "var(--ink-2)" }}>
+                      <div className="tabular">
+                        <strong style={{ color: "var(--ink-1)" }}>9-role tally:</strong>{" "}
+                        {labelA} leads {comparison.aWins} · {labelB} leads {comparison.bWins} · {comparison.ties} tied
+                      </div>
+                      <div
+                        style={{
+                          padding: "7px 10px",
+                          borderRadius: 9,
+                          background: "var(--accent-soft)",
+                          border: "1px solid var(--accent-line)",
+                          fontSize: 11.5,
+                          lineHeight: 1.4
+                        }}
+                      >
+                        <strong style={{ color: "var(--accent-ink)" }}>Hiring both?</strong>{" "}
+                        Best pair: <strong>A</strong> on {SHORT_ROLE_LABELS[pair.roleA]} ({pair.starsA.toFixed(1)}★) +{" "}
+                        <strong>B</strong> on {SHORT_ROLE_LABELS[pair.roleB]} ({pair.starsB.toFixed(1)}★)
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={{ paddingTop: 12, borderTop: "1px solid var(--line)" }}>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
+                      <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ink-2)" }}>
+                        All 9 Training Areas (A vs B)
+                      </span>
+                      <span style={{ fontSize: 11, color: "var(--ink-4)" }}>Click to inspect</span>
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                      {trainingCategories.map((cat) => {
+                        const row = comparison.byId[cat.id];
+                        const isSel = cat.id === active.id;
+                        return (
+                          <button
+                            key={cat.id}
+                            type="button"
+                            className={`iw-all9-row ${isSel ? "is-selected" : ""}`}
+                            style={{ gridTemplateColumns: "minmax(92px, 108px) 1fr auto", gap: 8 }}
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => setSelectedCat(cat.id)}
+                          >
+                            <span
+                              style={{
+                                fontSize: 11.5,
+                                fontWeight: isSel ? 600 : 500,
+                                color: isSel ? "var(--ink-1)" : "var(--ink-2)",
+                                whiteSpace: "nowrap",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis"
+                              }}
+                            >
+                              {SHORT_ROLE_LABELS[cat.id]}
+                            </span>
+                            <span
+                              className="tabular"
+                              style={{ fontSize: 11.5, color: "var(--ink-2)", whiteSpace: "nowrap" }}
+                            >
+                              A {row.starsA.toFixed(1)}★ · B {row.starsB.toFixed(1)}★
+                            </span>
+                            <span
+                              className="tabular"
+                              style={{
+                                fontSize: 11,
+                                fontWeight: 700,
+                                whiteSpace: "nowrap",
+                                padding: "1px 6px",
+                                borderRadius: 999,
+                                color:
+                                  row.winner === "A"
+                                    ? "var(--accent-ink)"
+                                    : row.winner === "B"
+                                    ? "var(--info-ink)"
+                                    : "var(--ink-3)",
+                                background:
+                                  row.winner === "A"
+                                    ? "var(--accent-soft)"
+                                    : row.winner === "B"
+                                    ? "var(--info-soft)"
+                                    : "var(--bg-pill)"
+                              }}
+                            >
+                              {row.winner === "A"
+                                ? `+${row.deltaStars.toFixed(1)}★ A`
+                                : row.winner === "B"
+                                ? `+${Math.abs(row.deltaStars).toFixed(1)}★ B`
+                                : "Tie"}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div
+                    style={{
+                      paddingTop: 10,
+                      borderTop: "1px solid var(--line)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 8
+                    }}
+                  >
+                    <span style={{ fontSize: 11.5, color: "var(--ink-3)" }}>
+                      Need a 4.5★–5.0★ specialist?
+                    </span>
+                    <Link
+                      href={`/fm27-best-coaches#zone=${activeZone.id}${browseStyleSuffix}`}
+                      className="iw-chip is-active"
+                      style={{ minHeight: "1.75rem", fontSize: "0.75rem" }}
+                    >
+                      <span>Browse {activeZone.name} Coaches →</span>
+                    </Link>
+                  </div>
+                </>
+              );
+            })()
+          ) : (
+            <>
+              <div>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                  <span
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 600,
+                      color: "var(--ink-3)",
+                      textTransform: "uppercase",
+                      letterSpacing: "0.04em"
+                    }}
+                  >
+                    Selected Assignment
+                  </span>
+                  {isBestSelected && <span className="iw-best-mini">BEST FIT</span>}
+                </div>
+                <div style={{ fontSize: 19, fontWeight: 600, letterSpacing: "-0.015em", marginTop: 3 }}>
+                  {active.displayLabel}
+                </div>
+
+                <div className="iw-result-hero">
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <Fm27Stars value={active.stars} size={20} />
+                    <span className="tabular" style={{ fontSize: "1.5rem", fontWeight: 700, lineHeight: 1 }}>
+                      {active.stars.toFixed(1)}
+                    </span>
+                  </div>
+                  <div style={{ textAlign: "right" }}>
+                    <div
+                      style={{
+                        fontSize: "0.78125rem",
+                        fontWeight: 600,
+                        color: active.stars >= 4.0 ? "var(--accent-ink)" : "var(--ink-1)"
+                      }}
+                    >
+                      {active.stars.toFixed(1)} / 5.0 ★
+                    </div>
+                    <div className="tabular" style={{ fontSize: "0.75rem", color: "var(--ink-3)", marginTop: 2 }}>
+                      {scale === "nums" ? (
+                        editLoadedDbEntry?.verifiedRoles[active.id] !== undefined
+                          ? "Recorded FM27 star · 300\u2011pt on edit"
+                          : "300\u2011pt 1–20 star estimate"
+                      ) : active.minStars === active.maxStars ? (
+                        <>
+                          Word-band range:{" "}
+                          <span style={{ whiteSpace: "nowrap" }}>{active.minStars.toFixed(1)}★</span>
+                        </>
+                      ) : (
+                        <>
+                          Word-band range:{" "}
+                          <span style={{ whiteSpace: "nowrap" }}>
+                            {active.minStars.toFixed(1)}★–{active.maxStars.toFixed(1)}★
+                          </span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {!isBestSelected && (
+                  <div
+                    onClick={() => setSelectedCat(bestOverall.id)}
+                    style={{
+                      marginTop: 8,
+                      padding: "7px 11px",
+                      borderRadius: 9,
+                      background: "var(--accent-soft)",
+                      border: "1px solid var(--accent-line)",
+                      fontSize: 12,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 8,
+                      cursor: "pointer"
+                    }}
+                  >
+                    <span style={{ color: "var(--ink-2)" }}>
+                      Strongest role:{" "}
+                      <strong style={{ color: "var(--accent-ink)" }}>{bestOverall.displayLabel}</strong>
+                    </span>
+                    <span className="tabular" style={{ fontWeight: 600, color: "var(--accent-ink)" }}>
+                      {bestOverall.stars.toFixed(1)}★ →
+                    </span>
+                  </div>
+                )}
+
                 <div
                   style={{
-                    fontSize: "0.78125rem",
-                    fontWeight: 600,
-                    color: active.stars >= 4.0 ? "var(--accent-ink)" : "var(--ink-1)"
+                    marginTop: 9,
+                    fontSize: 12,
+                    color: "var(--ink-2)",
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: 6
                   }}
                 >
-                  {active.stars.toFixed(1)} / 5.0 ★
-                </div>
-                <div className="tabular" style={{ fontSize: "0.75rem", color: "var(--ink-3)", marginTop: 2 }}>
-                  {scale === "nums" ? (
-                    loadedDbEntry?.verifiedRoles[active.id] !== undefined
-                      ? "Recorded FM27 star · 300\u2011pt on edit"
-                      : "300\u2011pt 1–20 star estimate"
-                  ) : active.minStars === active.maxStars ? (
-                    <>
-                      Word-band range:{" "}
-                      <span style={{ whiteSpace: "nowrap" }}>{active.minStars.toFixed(1)}★</span>
-                    </>
-                  ) : (
-                    <>
-                      Word-band range:{" "}
-                      <span style={{ whiteSpace: "nowrap" }}>
-                        {active.minStars.toFixed(1)}★–{active.maxStars.toFixed(1)}★
-                      </span>
-                    </>
-                  )}
+                  <span style={{ color: "var(--accent-ink)", fontWeight: 700 }}>›</span>
+                  <span>{active.tip}</span>
                 </div>
               </div>
-            </div>
 
-            {!isBestSelected && (
+              <div style={{ paddingTop: 12, borderTop: "1px solid var(--line)" }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ink-2)" }}>
+                    All 9 Training Areas (click any row)
+                  </span>
+                  <span style={{ fontSize: 11, color: "var(--ink-4)" }}>Sorted best first</span>
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                  {sorted.map((r, idx) => {
+                    const isSel = r.id === active.id;
+                    return (
+                      <button
+                        key={r.id}
+                        type="button"
+                        className={`iw-all9-row ${isSel ? "is-selected" : ""}`}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => setSelectedCat(r.id)}
+                      >
+                        <span
+                          style={{
+                            fontSize: 12,
+                            fontWeight: isSel ? 600 : 500,
+                            color: isSel ? "var(--ink-1)" : "var(--ink-2)",
+                            whiteSpace: "nowrap"
+                          }}
+                        >
+                          {r.shortDisplay}
+                        </span>
+                        <div className="iw-bar-track">
+                          <div
+                            className={`iw-bar-fill ${r.stars >= 4.0 || idx === 0 ? "" : "is-muted"}`}
+                            style={{ width: `${Math.round((r.stars / 5) * 100)}%` }}
+                          />
+                        </div>
+                        <span
+                          className="tabular"
+                          style={{
+                            fontSize: 12,
+                            fontWeight: 600,
+                            textAlign: "right",
+                            color: r.stars >= 4.0 ? "var(--accent-ink)" : "var(--ink-1)"
+                          }}
+                        >
+                          {r.stars.toFixed(1)}★
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div
-                onClick={() => setSelectedCat(bestOverall.id)}
                 style={{
-                  marginTop: 8,
-                  padding: "7px 11px",
-                  borderRadius: 9,
-                  background: "var(--accent-soft)",
-                  border: "1px solid var(--accent-line)",
-                  fontSize: 12,
+                  paddingTop: 10,
+                  borderTop: "1px solid var(--line)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
-                  gap: 8,
-                  cursor: "pointer"
+                  gap: 8
                 }}
               >
-                <span style={{ color: "var(--ink-2)" }}>
-                  Strongest role:{" "}
-                  <strong style={{ color: "var(--accent-ink)" }}>{bestOverall.displayLabel}</strong>
+                <span style={{ fontSize: 11.5, color: "var(--ink-3)" }}>
+                  Need a 4.5★–5.0★ specialist?
                 </span>
-                <span className="tabular" style={{ fontWeight: 600, color: "var(--accent-ink)" }}>
-                  {bestOverall.stars.toFixed(1)}★ →
-                </span>
+                <Link
+                  href={`/fm27-best-coaches#zone=${activeZone.id}${browseStyleSuffix}`}
+                  className="iw-chip is-active"
+                  style={{ minHeight: "1.75rem", fontSize: "0.75rem" }}
+                >
+                  <span>Browse {activeZone.name} Coaches →</span>
+                </Link>
               </div>
-            )}
-
-            <div
-              style={{
-                marginTop: 9,
-                fontSize: 12,
-                color: "var(--ink-2)",
-                display: "flex",
-                alignItems: "flex-start",
-                gap: 6
-              }}
-            >
-              <span style={{ color: "var(--accent-ink)", fontWeight: 700 }}>›</span>
-              <span>{active.tip}</span>
-            </div>
-          </div>
-
-          <div style={{ paddingTop: 12, borderTop: "1px solid var(--line)" }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
-              <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ink-2)" }}>
-                All 9 Training Areas (click any row)
-              </span>
-              <span style={{ fontSize: 11, color: "var(--ink-4)" }}>Sorted best first</span>
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-              {sorted.map((r, idx) => {
-                const isSel = r.id === active.id;
-                return (
-                  <button
-                    key={r.id}
-                    type="button"
-                    className={`iw-all9-row ${isSel ? "is-selected" : ""}`}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => setSelectedCat(r.id)}
-                  >
-                    <span
-                      style={{
-                        fontSize: 12,
-                        fontWeight: isSel ? 600 : 500,
-                        color: isSel ? "var(--ink-1)" : "var(--ink-2)",
-                        whiteSpace: "nowrap"
-                      }}
-                    >
-                      {r.shortDisplay}
-                    </span>
-                    <div className="iw-bar-track">
-                      <div
-                        className={`iw-bar-fill ${r.stars >= 4.0 || idx === 0 ? "" : "is-muted"}`}
-                        style={{ width: `${Math.round((r.stars / 5) * 100)}%` }}
-                      />
-                    </div>
-                    <span
-                      className="tabular"
-                      style={{
-                        fontSize: 12,
-                        fontWeight: 600,
-                        textAlign: "right",
-                        color: r.stars >= 4.0 ? "var(--accent-ink)" : "var(--ink-1)"
-                      }}
-                    >
-                      {r.stars.toFixed(1)}★
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div
-            style={{
-              paddingTop: 10,
-              borderTop: "1px solid var(--line)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 8
-            }}
-          >
-            <span style={{ fontSize: 11.5, color: "var(--ink-3)" }}>
-              Need a 4.5★–5.0★ specialist?
-            </span>
-            <Link
-              href={`/fm27-best-coaches#zone=${activeZone.id}${browseStyleSuffix}`}
-              className="iw-chip is-active"
-              style={{ minHeight: "1.75rem", fontSize: "0.75rem" }}
-            >
-              <span>Browse {activeZone.name} Coaches →</span>
-            </Link>
-          </div>
+            </>
+          )}
         </aside>
       </div>
 
@@ -1414,7 +1930,7 @@ export function Fm27CalculatorClient({
           {scale === "nums" ? (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 4 }}>
               {Array.from({ length: 20 }, (_, i) => i + 1).map((n) => {
-                const on = nums[popover.key] === n;
+                const on = editNums[popover.key] === n;
                 return (
                   <button
                     key={n}
@@ -1426,11 +1942,19 @@ export function Fm27CalculatorClient({
                     }}
                     onClick={() => {
                       hasUserInteractedRef.current = true;
-                      setNums((prev) => ({ ...prev, [popover.key]: n }));
-                      setLevels((prev) => ({ ...prev, [popover.key]: numToLevelIdx(n) }));
-                      setActivePreset(null);
-                      setLoadedName(null);
-                      setLoadedDbId(null);
+                      if (isEditingB) {
+                        setNumsB((prev) => ({ ...prev, [popover.key]: n }));
+                        setLevelsB((prev) => ({ ...prev, [popover.key]: numToLevelIdx(n) }));
+                        setActivePresetB(null);
+                        setLoadedNameB(null);
+                        setLoadedDbIdB(null);
+                      } else {
+                        setNums((prev) => ({ ...prev, [popover.key]: n }));
+                        setLevels((prev) => ({ ...prev, [popover.key]: numToLevelIdx(n) }));
+                        setActivePreset(null);
+                        setLoadedName(null);
+                        setLoadedDbId(null);
+                      }
                       setPopover(null);
                     }}
                   >
@@ -1441,7 +1965,7 @@ export function Fm27CalculatorClient({
             </div>
           ) : (
             attributeLevels.map((l, idx) => {
-              const on = levels[popover.key] === idx;
+              const on = editLevels[popover.key] === idx;
               return (
                 <button
                   key={l.id}
@@ -1462,14 +1986,25 @@ export function Fm27CalculatorClient({
                   }}
                   onClick={() => {
                     hasUserInteractedRef.current = true;
-                    setLevels((prev) => ({ ...prev, [popover.key]: idx }));
-                    setNums((prev) => ({
-                      ...prev,
-                      [popover.key]: Math.round(l.estimatedValue)
-                    }));
-                    setActivePreset(null);
-                    setLoadedName(null);
-                    setLoadedDbId(null);
+                    if (isEditingB) {
+                      setLevelsB((prev) => ({ ...prev, [popover.key]: idx }));
+                      setNumsB((prev) => ({
+                        ...prev,
+                        [popover.key]: Math.round(l.estimatedValue)
+                      }));
+                      setActivePresetB(null);
+                      setLoadedNameB(null);
+                      setLoadedDbIdB(null);
+                    } else {
+                      setLevels((prev) => ({ ...prev, [popover.key]: idx }));
+                      setNums((prev) => ({
+                        ...prev,
+                        [popover.key]: Math.round(l.estimatedValue)
+                      }));
+                      setActivePreset(null);
+                      setLoadedName(null);
+                      setLoadedDbId(null);
+                    }
                     setPopover(null);
                   }}
                 >

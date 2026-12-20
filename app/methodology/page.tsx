@@ -54,6 +54,13 @@ export default function MethodologyPage() {
           editions prior to FM26 used different coaching category splits and are not directly
           compatible with this nine-role model.
         </p>
+        <p>
+          FM27 Patch 27.2 also introduced a built-in Preferences option allowing managers to
+          switch staff profiles between Words and 1–20 Numbers. FM Workbench supports both
+          scales alongside Coach A vs Coach B head-to-head comparison across all nine
+          training assignments, filling the gap left by FM27&apos;s missing in-game staff
+          comparison screen.
+        </p>
 
         <h2>How the model works</h2>
         <p>
@@ -132,6 +139,21 @@ export default function MethodologyPage() {
           <li>Compare assignments for the same coach to identify their strongest and weakest fits</li>
           <li>Treat close half-star differences cautiously — they may sit within the margin introduced by word-band variation</li>
           <li>Use the result to narrow your shortlist, then confirm the final choice inside your own save</li>
+        </ul>
+
+        <h2>Verification &amp; Patch Changelog</h2>
+        <ul>
+          <li>
+            <strong>December 2026 (FM27 Patch 27.2.0 / 27.2.1):</strong> Verified
+            nine-category coach star behavior against FM27&apos;s native 1–20 and Words
+            staff attribute modes, added side-by-side Coach A vs Coach B candidate
+            comparison, and updated free-agent Ret retirement-cancellation notes.
+          </li>
+          <li>
+            <strong>November–December 2026 (FM27 27.1 &amp; Golden-50 Calibration):</strong>{" "}
+            Validated word-band and 300-point 1–20 star estimates across the 50-coach
+            Golden-50 benchmark and 330-specialist staff index.
+          </li>
         </ul>
 
         <div className="content-disclaimer">

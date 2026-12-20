@@ -35,7 +35,11 @@ const HOME_FAQS: SeoFaqItem[] = [
   },
   {
     q: "Can I use both word-based attributes and 1–20 numbers in this calculator?",
-    a: "Yes. FM27 and FM26 display eight qualitative word bands on staff profiles (from Unsuited to Elite), and you can also switch to 1–20 numeric mode or scan a coach profile screenshot directly in your browser."
+    a: "Yes. FM27 Patch 27.2 added a built-in Preferences toggle allowing staff attributes to be displayed as either eight qualitative word bands (Unsuited to Elite) or 1–20 numbers. Both scales—plus browser screenshot scanning and side-by-side Compare Coach mode—work directly in this calculator."
+  },
+  {
+    q: "How do I compare two coach candidates side by side in FM27 Patch 27.2?",
+    a: "Football Manager 27 still has no in-game Compare Staff screen even when 1–20 staff numbers are enabled in Patch 27.2. Click Compare Coach in the toolbar above to load, edit, or scan Coach A and Coach B side by side and see exact star differences across all nine training categories."
   },
   {
     q: "Which coaching assignment uses Tactical Knowledge?",
@@ -91,10 +95,10 @@ export default function HomePage() {
       heading="FM27 Coach Star Ratings & Common Questions"
       sections={[
         {
-          heading: "Why Word-Band Profiles Hide True Coaching Quality",
+          heading: "Comparing Word-Band and 1–20 Coach Profiles in Patch 27.2",
           paragraphs: [
-            "On modern Football Manager 27 and FM26 staff screens, coaching abilities appear as eight qualitative word labels rather than bare numbers: Unsuited, Reasonable, Competent, Average, Good, Very Good, Outstanding, and Elite. When you are comparing two free-agent defenders or debating whether an existing assistant manager can drop into Possession Tactical, those broad labels blur together unless you view all nine training assignments side by side.",
-            "Every assignment evaluates its own combination of coaching craft and mental leadership. Defending Tactical, for example, asks a very different question from Attacking Technical or Set Pieces, while Goalkeeping and Fitness stay strictly specialist tracks. Entering the visible words from a coach profile lets you compare strengths immediately before committing club wage budget or signing-on fees."
+            "Football Manager 27 Patch 27.2 introduced a built-in Preferences option allowing managers to switch staff profiles between eight qualitative word bands (Unsuited, Reasonable, Competent, Average, Good, Very Good, Outstanding, and Elite) and classic 1–20 numbers. Even with numeric staff attributes enabled, however, FM27 still lacks an in-game Compare Staff screen—leaving managers to click back and forth between profiles when weighing two free-agent coaches or debating whether an existing assistant can move into Possession Tactical.",
+            "Every training assignment evaluates its own combination of coaching craft and mental leadership. Defending Tactical asks a very different question from Attacking Technical or Set Pieces, while Goalkeeping and Fitness stay strictly specialist tracks. Switching on Compare Coach lets you test Coach A and Coach B across all nine roles simultaneously, highlighting star deltas and the strongest complementary two-slot pairing before committing wage budget or signing-on fees."
           ]
         },
         {
