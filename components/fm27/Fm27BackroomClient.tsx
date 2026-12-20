@@ -473,11 +473,25 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
         : `B: ${SHORT_BAND_LABELS[attributeLevels[levelsB[key]]?.id ?? "average"]}`
       : null;
 
+    const openCardPopover = (cardEl: HTMLElement) => {
+      const anchor = (cardEl.querySelector(".iw-step-val") as HTMLElement | null) ?? cardEl;
+      const r = anchor.getBoundingClientRect();
+      setPopover({
+        key,
+        top: Math.min(window.innerHeight - 250, r.bottom + 5),
+        left: Math.min(window.innerWidth - 210, Math.max(10, r.left - 12))
+      });
+    };
+
     return (
       <div
         key={key}
         className={`iw-attr-card ${isPrim ? "is-primary" : "is-support"}`}
-        title={isPrim ? "Must-have Key attribute in FM27" : "Secondary tie-breaker attribute"}
+        title={isPrim ? "Must-have Key attribute — click card to pick value" : "Secondary tie-breaker — click card to pick value"}
+        onClick={(e) => {
+          e.stopPropagation();
+          openCardPopover(e.currentTarget);
+        }}
       >
         <div className="iw-attr-lbl-wrap">
           <span className="iw-attr-lbl">{BACKROOM_ATTR_LABELS[key]}</span>
@@ -505,7 +519,10 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
             className="iw-step-btn"
             disabled={scale === "nums" ? editNums[key] <= 1 : editLevels[key] <= 0}
             aria-label={`Decrease ${BACKROOM_ATTR_LABELS[key]}`}
-            onClick={() => stepAttr(key, -1)}
+            onClick={(e) => {
+              e.stopPropagation();
+              stepAttr(key, -1);
+            }}
           >
             −
           </button>
@@ -515,12 +532,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
             style={{ color: valColor }}
             onClick={(e) => {
               e.stopPropagation();
-              const r = e.currentTarget.getBoundingClientRect();
-              setPopover({
-                key,
-                top: Math.min(window.innerHeight - 250, r.bottom + 5),
-                left: Math.min(window.innerWidth - 210, Math.max(10, r.left - 12))
-              });
+              openCardPopover(e.currentTarget);
             }}
           >
             <span>{scale === "nums" ? `${editNums[key]} · ${lvlLabel}` : lvlLabel}</span>
@@ -531,7 +543,10 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
             className="iw-step-btn"
             disabled={scale === "nums" ? editNums[key] >= 20 : editLevels[key] >= 7}
             aria-label={`Increase ${BACKROOM_ATTR_LABELS[key]}`}
-            onClick={() => stepAttr(key, 1)}
+            onClick={(e) => {
+              e.stopPropagation();
+              stepAttr(key, 1);
+            }}
           >
             +
           </button>
@@ -674,10 +689,10 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
                   <span className="iw-zone-name">{ev.role.shortName}</span>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 4 }}>
-                  <strong style={{ fontSize: 12, color: toneColor(ev.tone) }}>
+                  <strong style={{ fontSize: 12, color: toneColor(ev.tone), whiteSpace: "nowrap" }}>
                     {shortVerdict(ev.tone)}
                   </strong>
-                  <span className="tabular" style={{ fontSize: "0.6875rem", color: "var(--ink-4)" }}>
+                  <span className="tabular" style={{ fontSize: "0.6875rem", color: "var(--ink-4)", whiteSpace: "nowrap" }}>
                     {ev.activeKeyKeys.length} Key {ev.activeKeyKeys.length === 1 ? "stat" : "stats"}
                   </span>
                 </div>

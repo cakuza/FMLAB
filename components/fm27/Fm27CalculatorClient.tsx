@@ -960,17 +960,31 @@ export function Fm27CalculatorClient({
         : `B: ${SHORT_BAND_LABELS[attributeLevels[levelsB[item.key]]?.id ?? "average"]}`
       : null;
 
+    const openCardPopover = (cardEl: HTMLElement) => {
+      const anchor = (cardEl.querySelector(".iw-step-val") as HTMLElement | null) ?? cardEl;
+      const r = anchor.getBoundingClientRect();
+      setPopover({
+        key: item.key,
+        top: Math.min(window.innerHeight - 250, r.bottom + 5),
+        left: Math.min(window.innerWidth - 200, Math.max(10, r.left - 12))
+      });
+    };
+
     return (
       <div
         key={item.key}
         className={`iw-attr-card ${isPrim ? "is-primary" : isSupp ? "is-support" : ""}`}
         title={
           isPrim
-            ? "Primary attribute for this training category"
+            ? "Primary attribute — click card to pick value"
             : isSupp
-            ? "Supporting attribute for this training category"
-            : undefined
+            ? "Supporting attribute — click card to pick value"
+            : "Click card to pick value"
         }
+        onClick={(e) => {
+          e.stopPropagation();
+          openCardPopover(e.currentTarget);
+        }}
       >
         <div className="iw-attr-lbl-wrap">
           <span className="iw-attr-lbl">{item.label}</span>
@@ -999,7 +1013,10 @@ export function Fm27CalculatorClient({
             disabled={scale === "nums" ? editNums[item.key] <= 1 : editLevels[item.key] <= 0}
             aria-label={`Decrease ${item.label}`}
             onMouseDown={(e) => e.preventDefault()}
-            onClick={() => stepAttr(item.key, -1)}
+            onClick={(e) => {
+              e.stopPropagation();
+              stepAttr(item.key, -1);
+            }}
           >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
               <path d="M5 12h14" />
@@ -1011,12 +1028,7 @@ export function Fm27CalculatorClient({
             style={{ color: valColor }}
             onClick={(e) => {
               e.stopPropagation();
-              const r = e.currentTarget.getBoundingClientRect();
-              setPopover({
-                key: item.key,
-                top: Math.min(window.innerHeight - 250, r.bottom + 5),
-                left: Math.min(window.innerWidth - 200, Math.max(10, r.left - 12))
-              });
+              openCardPopover(e.currentTarget);
             }}
           >
             <span>{scale === "nums" ? `${editNums[item.key]} · ${lvlLabel}` : lvlLabel}</span>
@@ -1030,7 +1042,10 @@ export function Fm27CalculatorClient({
             disabled={scale === "nums" ? editNums[item.key] >= 20 : editLevels[item.key] >= 7}
             aria-label={`Increase ${item.label}`}
             onMouseDown={(e) => e.preventDefault()}
-            onClick={() => stepAttr(item.key, 1)}
+            onClick={(e) => {
+              e.stopPropagation();
+              stepAttr(item.key, 1);
+            }}
           >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
               <path d="M12 5v14M5 12h14" />
@@ -1213,18 +1228,15 @@ export function Fm27CalculatorClient({
                   <span className="iw-zone-icon">
                     <ZoneIcon id={z.id} />
                   </span>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-                    {isTopZone && <span className="iw-best-mini">BEST</span>}
-                    <span
-                      className="tabular"
-                      style={{
-                        fontSize: 11.5,
-                        color: isTopZone ? "var(--accent-ink)" : "var(--ink-3)",
-                        fontWeight: isTopZone ? 700 : 600
-                      }}
-                    >
-                      {zBest.stars.toFixed(1)}★
-                    </span>
+                  <span
+                    className="tabular"
+                    style={{
+                      fontSize: 11.5,
+                      color: isTopZone ? "var(--accent-ink)" : "var(--ink-3)",
+                      fontWeight: isTopZone ? 700 : 600
+                    }}
+                  >
+                    {zBest.stars.toFixed(1)}★
                   </span>
                 </div>
                 <div>
@@ -1718,7 +1730,7 @@ export function Fm27CalculatorClient({
                             key={cat.id}
                             type="button"
                             className={`iw-all9-row ${isSel ? "is-selected" : ""}`}
-                            style={{ gridTemplateColumns: "minmax(88px, 104px) 1fr auto", gap: 8 }}
+                            style={{ gridTemplateColumns: "minmax(72px, 88px) minmax(0, 1fr) auto", gap: 6 }}
                             onMouseDown={(e) => e.preventDefault()}
                             onClick={() => setSelectedCat(cat.id)}
                           >
@@ -1734,7 +1746,7 @@ export function Fm27CalculatorClient({
                             >
                               {SHORT_ROLE_LABELS[cat.id]}
                             </span>
-                            <div style={{ display: "flex", alignItems: "center", gap: 7, minWidth: 0 }}>
+                            <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0, overflow: "hidden" }}>
                               <div className="iw-cmp-dual-bars" aria-hidden="true">
                                 <div className="iw-cmp-mini-track">
                                   <div
@@ -1925,7 +1937,7 @@ export function Fm27CalculatorClient({
               <div style={{ paddingTop: 12, borderTop: "1px solid var(--line)" }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
                   <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ink-2)" }}>
-                    All 9 Training Areas (click any row)
+                    All 9 Training Areas
                   </span>
                   <span style={{ fontSize: 11, color: "var(--ink-4)" }}>Sorted best first</span>
                 </div>

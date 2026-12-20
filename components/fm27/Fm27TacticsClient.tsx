@@ -420,16 +420,10 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
           </section>
 
           {/* Interactive 2D Dual-Phase Pitch + Selected Player Role Card */}
-          <section
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-              gap: 14,
-              marginBottom: 16
-            }}
-          >
+          <section className="iw-tactics-board-split">
             {/* Left: Interactive Dual-Phase Pitch */}
             <div
+              className="iw-tactics-pitch-card"
               style={{
                 padding: 14,
                 borderRadius: 14,
@@ -440,8 +434,10 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
               <div
                 style={{
                   display: "flex",
+                  flexWrap: "wrap",
                   alignItems: "center",
                   justifyContent: "space-between",
+                  gap: "2px 8px",
                   marginBottom: 10,
                   fontSize: 12,
                   color: "var(--ink-3)"
@@ -582,7 +578,7 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
                       }}
                     >
                       <span
-                        className="tabular"
+                        className="iw-pitch-node-circle tabular"
                         style={{
                           minWidth: 34,
                           height: 24,
@@ -616,6 +612,7 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
                         {s.slotCode}
                       </span>
                       <span
+                        className="iw-pitch-node-role"
                         style={{
                           fontSize: 9.5,
                           fontWeight: 600,
@@ -956,7 +953,7 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
                   <th>FM27 In-Possession Role</th>
                   <th>FM27 Out-of-Possession Role</th>
                   <th className="iw-col-club">Setup &amp; Shape Lock Note</th>
-                  <th className="iw-col-act" style={{ textAlign: "right" }}>Check Attributes</th>
+                  <th className="iw-col-act" style={{ textAlign: "right" }}>Role Fit</th>
                 </tr>
               </thead>
               <tbody>
