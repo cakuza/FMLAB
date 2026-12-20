@@ -415,17 +415,31 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
     const isPref = !isKey && (inspected?.role.pref.includes(k) ?? false);
     const v = attrs[k] ?? 12;
 
+    const openCardPopover = (cardEl: HTMLElement) => {
+      const anchor = (cardEl.querySelector(".iw-step-val") as HTMLElement | null) ?? cardEl;
+      const r = anchor.getBoundingClientRect();
+      setPopover({
+        key: k,
+        top: Math.min(window.innerHeight - 245, r.bottom + 5),
+        left: Math.min(window.innerWidth - 210, Math.max(10, r.left - 56))
+      });
+    };
+
     return (
       <div
         key={k}
         className={`iw-attr-card iw-attr-compact ${isKey ? "is-primary" : isPref ? "is-support" : ""}`}
         title={
           isKey
-            ? "Key attribute for inspected role"
+            ? "Key attribute — click card to pick 1–20 value"
             : isPref
-            ? "Preferable attribute for inspected role"
-            : undefined
+            ? "Preferable attribute — click card to pick 1–20 value"
+            : "Click card to pick 1–20 value"
         }
+        onClick={(e) => {
+          e.stopPropagation();
+          openCardPopover(e.currentTarget);
+        }}
       >
         <div className="iw-attr-lbl-wrap">
           <span className="iw-attr-lbl">{PLAYER_ATTR_LABELS[k]}</span>
@@ -435,7 +449,10 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
             type="button"
             className="iw-step-btn"
             disabled={v <= 1}
-            onClick={() => stepAttr(k, -1)}
+            onClick={(e) => {
+              e.stopPropagation();
+              stepAttr(k, -1);
+            }}
             aria-label={`Decrease ${PLAYER_ATTR_LABELS[k]}`}
           >
             −
@@ -448,12 +465,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
             }}
             onClick={(e) => {
               e.stopPropagation();
-              const r = e.currentTarget.getBoundingClientRect();
-              setPopover({
-                key: k,
-                top: Math.min(window.innerHeight - 245, r.bottom + 5),
-                left: Math.min(window.innerWidth - 210, Math.max(10, r.left - 56))
-              });
+              openCardPopover(e.currentTarget);
             }}
             aria-label={`Select 1 to 20 value for ${PLAYER_ATTR_LABELS[k]}`}
           >
@@ -463,7 +475,10 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
             type="button"
             className="iw-step-btn"
             disabled={v >= 20}
-            onClick={() => stepAttr(k, 1)}
+            onClick={(e) => {
+              e.stopPropagation();
+              stepAttr(k, 1);
+            }}
             aria-label={`Increase ${PLAYER_ATTR_LABELS[k]}`}
           >
             +
@@ -822,7 +837,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
                     )}
                   </div>
                 </div>
-                <div style={{ textAlign: "right" }}>
+                <div style={{ textAlign: "right", whiteSpace: "nowrap", flexShrink: 0 }}>
                   <strong className="tabular" style={{ fontSize: "1.1875rem", color: "var(--accent-ink)" }}>
                     {activeIp?.score20.toFixed(1)}
                   </strong>
@@ -840,7 +855,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
                     Key Avg ({activeOop?.role.key.length} stats): <strong className="tabular">{activeOop?.keyAvg.toFixed(1)}</strong>
                   </div>
                 </div>
-                <div style={{ textAlign: "right" }}>
+                <div style={{ textAlign: "right", whiteSpace: "nowrap", flexShrink: 0 }}>
                   <strong className="tabular" style={{ fontSize: "1.1875rem", color: "var(--info-ink)" }}>
                     {activeOop?.score20.toFixed(1)}
                   </strong>
