@@ -964,14 +964,16 @@ export function Fm27CalculatorClient({
       <div
         key={item.key}
         className={`iw-attr-card ${isPrim ? "is-primary" : isSupp ? "is-support" : ""}`}
+        title={
+          isPrim
+            ? "Primary attribute for this training category"
+            : isSupp
+            ? "Supporting attribute for this training category"
+            : undefined
+        }
       >
         <div className="iw-attr-lbl-wrap">
           <span className="iw-attr-lbl">{item.label}</span>
-          {w > 0 && (
-            <span className={`iw-wgt-pill ${isPrim ? "is-primary" : "is-support"}`}>
-              {isPrim ? "KEY" : "SUPPORT"}
-            </span>
-          )}
           {otherTag && (
             <span
               className="tabular"
@@ -1005,7 +1007,7 @@ export function Fm27CalculatorClient({
           </button>
           <button
             type="button"
-            className="iw-step-val tabular"
+            className={`iw-step-val tabular ${scale === "nums" ? "is-nums-band" : ""}`}
             style={{ color: valColor }}
             onClick={(e) => {
               e.stopPropagation();
@@ -1211,22 +1213,25 @@ export function Fm27CalculatorClient({
                   <span className="iw-zone-icon">
                     <ZoneIcon id={z.id} />
                   </span>
-                  {isTopZone ? (
-                    <span className="iw-best-mini">BEST</span>
-                  ) : (
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                    {isTopZone && <span className="iw-best-mini">BEST</span>}
                     <span
                       className="tabular"
-                      style={{ fontSize: 11.5, color: "var(--ink-3)", fontWeight: 600 }}
+                      style={{
+                        fontSize: 11.5,
+                        color: isTopZone ? "var(--accent-ink)" : "var(--ink-3)",
+                        fontWeight: isTopZone ? 700 : 600
+                      }}
                     >
                       {zBest.stars.toFixed(1)}★
                     </span>
-                  )}
+                  </span>
                 </div>
                 <div>
                   <div className="iw-zone-name" style={{ marginBottom: 3 }}>
                     {z.name}
                   </div>
-                  <Fm27Stars value={zBest.stars} size={12} showNum={isTopZone} />
+                  <Fm27Stars value={zBest.stars} size={12} showNum={false} />
                 </div>
               </button>
             );
@@ -1344,6 +1349,8 @@ export function Fm27CalculatorClient({
                       <button
                         key={entry.id}
                         type="button"
+                        role="option"
+                        aria-selected={false}
                         className="iw-quick-opt"
                         onClick={() => loadQuickCoach(entry as QuickCoachEntry & { a12: number[] })}
                       >
@@ -1361,6 +1368,8 @@ export function Fm27CalculatorClient({
                       <Link
                         key={entry.id}
                         href={`/fm27-best-coaches#q=${encodeURIComponent(entry.name)}`}
+                        role="option"
+                        aria-selected={false}
                         className="iw-quick-opt"
                         style={{ textDecoration: "none" }}
                         onClick={() => {
@@ -1856,12 +1865,12 @@ export function Fm27CalculatorClient({
                           : "300\u2011pt 1–20 star estimate"
                       ) : active.minStars === active.maxStars ? (
                         <>
-                          Word-band range:{" "}
+                          Band range:{" "}
                           <span style={{ whiteSpace: "nowrap" }}>{active.minStars.toFixed(1)}★</span>
                         </>
                       ) : (
                         <>
-                          Word-band range:{" "}
+                          Band range:{" "}
                           <span style={{ whiteSpace: "nowrap" }}>
                             {active.minStars.toFixed(1)}★–{active.maxStars.toFixed(1)}★
                           </span>

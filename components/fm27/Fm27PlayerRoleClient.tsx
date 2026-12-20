@@ -419,11 +419,16 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
       <div
         key={k}
         className={`iw-attr-card iw-attr-compact ${isKey ? "is-primary" : isPref ? "is-support" : ""}`}
+        title={
+          isKey
+            ? "Key attribute for inspected role"
+            : isPref
+            ? "Preferable attribute for inspected role"
+            : undefined
+        }
       >
         <div className="iw-attr-lbl-wrap">
           <span className="iw-attr-lbl">{PLAYER_ATTR_LABELS[k]}</span>
-          {isKey && <span className="iw-wgt-pill is-primary">KEY</span>}
-          {isPref && <span className="iw-wgt-pill is-support">PREF</span>}
         </div>
         <div className="iw-stepper is-num">
           <button
@@ -745,6 +750,12 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
 
           <div className="iw-sec-head">
             <h2 className="iw-sec-title">Physical Attributes ({visiblePhysicalKeys.length} · A–Z)</h2>
+            <span className="iw-sec-sub">
+              <span>
+                <span style={{ color: "var(--accent-ink)", fontWeight: 600 }}>Green</span> = key ·{" "}
+                <span style={{ color: "var(--supp-ink)", fontWeight: 500 }}>Slate</span> = preferable
+              </span>
+            </span>
           </div>
           <div className="iw-attr-grid iw-attr-grid-3">{visiblePhysicalKeys.map((k) => renderAttr(k))}</div>
 
