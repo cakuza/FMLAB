@@ -289,8 +289,12 @@ export function Fm27CalculatorClient({
   const resultPanelRef = useRef<HTMLElement | null>(null);
   const scanFileRef = useRef<HTMLInputElement | null>(null);
   const hasUserInteractedRef = useRef<boolean>(false);
+  const isEditingBRef = useRef<boolean>(false);
+  const compareModeRef = useRef<boolean>(false);
 
   const isEditingB = compareMode && editingSlot === "B";
+  isEditingBRef.current = isEditingB;
+  compareModeRef.current = compareMode;
   const editNums = isEditingB ? numsB : nums;
   const editLevels = isEditingB ? levelsB : levels;
   const editActivePreset = isEditingB ? activePresetB : activePreset;
@@ -460,7 +464,9 @@ export function Fm27CalculatorClient({
       setLoadedName(entry.name);
       setLoadedDbId(entry.id);
     }
-    setSelectedCat(entry.bestRole);
+    if (!compareMode) {
+      setSelectedCat(entry.bestRole);
+    }
     setCoachQuery("");
     setSearchFocused(false);
     showToast(
@@ -494,7 +500,9 @@ export function Fm27CalculatorClient({
       return false;
     }
     hasUserInteractedRef.current = true;
-    if (isEditingB) {
+    const editingBNow = isEditingBRef.current;
+    const compareNow = compareModeRef.current;
+    if (editingBNow) {
       setNumsB((prev) => ({ ...prev, ...(res.nums as Record<AttributeKey, number>) }));
       setLevelsB((prev) => ({ ...prev, ...(res.levels as Record<AttributeKey, number>) }));
       setActivePresetB(null);
@@ -511,8 +519,8 @@ export function Fm27CalculatorClient({
     setScanStatus("");
     setScanRawText("");
     showToast(
-      compareMode
-        ? `Matched ${res.matchedCount}/12 attributes into Coach ${isEditingB ? "B" : "A"}`
+      compareNow
+        ? `Matched ${res.matchedCount}/12 attributes into Coach ${editingBNow ? "B" : "A"}`
         : `Matched ${res.matchedCount}/12 attributes from screenshot`
     );
     return true;
@@ -696,7 +704,9 @@ export function Fm27CalculatorClient({
       setLoadedName(p.name);
       setLoadedDbId(dbMatch?.id ?? null);
     }
-    setSelectedCat(p.role);
+    if (!compareMode) {
+      setSelectedCat(p.role);
+    }
   };
 
   const toggleCompareMode = () => {
@@ -968,11 +978,11 @@ export function Fm27CalculatorClient({
               style={{
                 fontSize: "0.625rem",
                 fontWeight: 600,
-                color: "var(--ink-3)",
-                padding: "0.0625rem 0.3rem",
+                color: isEditingB ? "var(--accent-ink)" : "var(--info-ink)",
+                padding: "0.0625rem 0.32rem",
                 borderRadius: 5,
-                background: "var(--bg-canvas)",
-                border: "1px solid var(--line)",
+                background: isEditingB ? "var(--accent-soft)" : "var(--info-soft)",
+                border: `1px solid ${isEditingB ? "var(--accent-line)" : "var(--info-line)"}`,
                 whiteSpace: "nowrap"
               }}
             >
@@ -1056,20 +1066,26 @@ export function Fm27CalculatorClient({
           <button
             type="button"
             onClick={toggleCompareMode}
-            className={`iw-chip ${compareMode ? "is-active" : ""}`}
+            className={`iw-chip ${compareMode ? "is-active" : "is-compare-trigger"}`}
             aria-pressed={compareMode}
             title="Compare two FM27 coach candidates side by side across all 9 training roles"
           >
-            <span>⇄ Compare Coach</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m16 3 4 4-4 4" />
+              <path d="M20 7H4" />
+              <path d="m8 21-4-4 4-4" />
+              <path d="M4 17h16" />
+            </svg>
+            <span>Compare Coach</span>
           </button>
-          {editLoadedName && (
+          {!compareMode && editLoadedName && (
             <button
               type="button"
               onClick={resetToAverage}
               className="iw-chip"
               title="Clear loaded coach and start a blank Average profile for your own coach"
             >
-              <span>{compareMode ? `Blank ${isEditingB ? "B" : "A"}` : "New Custom Coach"}</span>
+              <span>New Custom Coach</span>
             </button>
           )}
           {editLoadedDbId && (
@@ -1276,7 +1292,7 @@ export function Fm27CalculatorClient({
             <button
               key={k}
               type="button"
-              className={`iw-chip ${editActivePreset === k ? "is-active" : ""}`}
+              className={`iw-chip ${editActivePreset === k ? (isEditingB ? "is-info-active" : "is-active") : ""}`}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => applyPreset(k)}
             >
@@ -1367,8 +1383,10 @@ export function Fm27CalculatorClient({
                 ) : (
                   <div style={{ padding: "8px 10px", fontSize: 12, color: "var(--ink-3)", lineHeight: 1.45 }}>
                     No match in 330-specialist index for &ldquo;{coachQuery.trim()}&rdquo;. Click{" "}
-                    <strong style={{ color: "var(--ink-1)" }}>New Custom Coach</strong> or{" "}
-                    <strong style={{ color: "var(--ink-1)" }}>Scan Screenshot</strong> to rate any coach.
+                    <strong style={{ color: "var(--ink-1)" }}>
+                      {compareMode ? "Blank B" : "New Custom Coach"}
+                    </strong>{" "}
+                    or <strong style={{ color: "var(--ink-1)" }}>Scan Screenshot</strong> to rate any coach.
                   </div>
                 )}
               </div>
@@ -1419,19 +1437,21 @@ export function Fm27CalculatorClient({
                 <button
                   type="button"
                   className={`iw-chip ${editingSlot === "A" ? "is-active" : ""}`}
-                  style={{ maxWidth: 190 }}
+                  style={{ maxWidth: 196 }}
                   onClick={() => setEditingSlot("A")}
                 >
+                  <span className="iw-cmp-dot" style={{ background: "var(--accent-ink)" }} aria-hidden="true" />
                   <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     Coach A: {labelA}
                   </span>
                 </button>
                 <button
                   type="button"
-                  className={`iw-chip ${editingSlot === "B" ? "is-active" : ""}`}
-                  style={{ maxWidth: 190 }}
+                  className={`iw-chip ${editingSlot === "B" ? "is-info-active" : ""}`}
+                  style={{ maxWidth: 196 }}
                   onClick={() => setEditingSlot("B")}
                 >
+                  <span className="iw-cmp-dot" style={{ background: "var(--info-ink)" }} aria-hidden="true" />
                   <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     Coach B: {labelB}
                   </span>
@@ -1506,8 +1526,14 @@ export function Fm27CalculatorClient({
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
               {compareMode ? (
-                <strong className="tabular" style={{ fontSize: 12.5, color: "var(--ink-1)", whiteSpace: "nowrap" }}>
-                  A {comparison.byId[active.id].starsA.toFixed(1)}★ · B {comparison.byId[active.id].starsB.toFixed(1)}★
+                <strong className="tabular" style={{ fontSize: 12.5, whiteSpace: "nowrap" }}>
+                  <span style={{ color: "var(--accent-ink)" }}>
+                    A {comparison.byId[active.id].starsA.toFixed(1)}★
+                  </span>
+                  <span style={{ color: "var(--ink-4)", margin: "0 4px" }}>·</span>
+                  <span style={{ color: "var(--info-ink)" }}>
+                    B {comparison.byId[active.id].starsB.toFixed(1)}★
+                  </span>
                 </strong>
               ) : (
                 <>
@@ -1559,7 +1585,7 @@ export function Fm27CalculatorClient({
                         style={{
                           fontSize: 10.5,
                           fontWeight: 700,
-                          padding: "1px 6px",
+                          padding: "1px 7px",
                           borderRadius: 999,
                           background:
                             activeCmp.winner === "A"
@@ -1573,7 +1599,12 @@ export function Fm27CalculatorClient({
                               : activeCmp.winner === "B"
                               ? "var(--info-ink)"
                               : "var(--ink-3)",
-                          border: "1px solid var(--line)"
+                          border:
+                            activeCmp.winner === "A"
+                              ? "1px solid var(--accent-line)"
+                              : activeCmp.winner === "B"
+                              ? "1px solid var(--info-line)"
+                              : "1px solid var(--line)"
                         }}
                       >
                         {winnerLabel
@@ -1587,10 +1618,13 @@ export function Fm27CalculatorClient({
 
                     <div className="iw-result-kpi-pair" style={{ marginTop: 8, marginBottom: 8 }}>
                       <div style={{ minWidth: 0 }}>
-                        <div style={{ fontSize: 11, color: "var(--ink-3)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                          Coach A · {labelA}
+                        <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: "var(--ink-3)", minWidth: 0 }}>
+                          <span className="iw-cmp-dot" style={{ background: "var(--accent-ink)" }} aria-hidden="true" />
+                          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                            Coach A · {labelA}
+                          </span>
                         </div>
-                        <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 3 }}>
+                        <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 4 }}>
                           <span
                             className="tabular"
                             style={{
@@ -1602,24 +1636,29 @@ export function Fm27CalculatorClient({
                           >
                             {activeCmp.starsA.toFixed(1)}★
                           </span>
+                          <Fm27Stars value={activeCmp.starsA} size={12} />
                         </div>
                       </div>
                       <div style={{ minWidth: 0 }}>
-                        <div style={{ fontSize: 11, color: "var(--ink-3)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                          Coach B · {labelB}
+                        <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: "var(--ink-3)", minWidth: 0 }}>
+                          <span className="iw-cmp-dot" style={{ background: "var(--info-ink)" }} aria-hidden="true" />
+                          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                            Coach B · {labelB}
+                          </span>
                         </div>
-                        <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 3 }}>
+                        <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 4 }}>
                           <span
                             className="tabular"
                             style={{
                               fontSize: "1.375rem",
                               fontWeight: 700,
                               lineHeight: 1,
-                              color: activeCmp.winner === "B" ? "var(--accent-ink)" : "var(--ink-1)"
+                              color: activeCmp.winner === "B" ? "var(--info-ink)" : "var(--ink-1)"
                             }}
                           >
                             {activeCmp.starsB.toFixed(1)}★
                           </span>
+                          <Fm27Stars value={activeCmp.starsB} size={12} />
                         </div>
                       </div>
                     </div>
@@ -1627,7 +1666,8 @@ export function Fm27CalculatorClient({
                     <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12, color: "var(--ink-2)" }}>
                       <div className="tabular">
                         <strong style={{ color: "var(--ink-1)" }}>9-role tally:</strong>{" "}
-                        {labelA} leads {comparison.aWins} · {labelB} leads {comparison.bWins} · {comparison.ties} tied
+                        <span style={{ color: "var(--accent-ink)", fontWeight: 600 }}>{labelA}</span> leads {comparison.aWins} ·{" "}
+                        <span style={{ color: "var(--info-ink)", fontWeight: 600 }}>{labelB}</span> leads {comparison.bWins} · {comparison.ties} tied
                       </div>
                       <div
                         style={{
@@ -1640,8 +1680,8 @@ export function Fm27CalculatorClient({
                         }}
                       >
                         <strong style={{ color: "var(--accent-ink)" }}>Hiring both?</strong>{" "}
-                        Best pair: <strong>A</strong> on {SHORT_ROLE_LABELS[pair.roleA]} ({pair.starsA.toFixed(1)}★) +{" "}
-                        <strong>B</strong> on {SHORT_ROLE_LABELS[pair.roleB]} ({pair.starsB.toFixed(1)}★)
+                        Best pair: <strong style={{ color: "var(--accent-ink)" }}>A</strong> on {SHORT_ROLE_LABELS[pair.roleA]} ({pair.starsA.toFixed(1)}★) +{" "}
+                        <strong style={{ color: "var(--info-ink)" }}>B</strong> on {SHORT_ROLE_LABELS[pair.roleB]} ({pair.starsB.toFixed(1)}★)
                       </div>
                     </div>
                   </div>
@@ -1651,7 +1691,14 @@ export function Fm27CalculatorClient({
                       <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ink-2)" }}>
                         All 9 Training Areas (A vs B)
                       </span>
-                      <span style={{ fontSize: 11, color: "var(--ink-4)" }}>Click to inspect</span>
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 10.5, color: "var(--ink-3)" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
+                          <span className="iw-cmp-dot" style={{ background: "var(--accent)" }} aria-hidden="true" /> A
+                        </span>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
+                          <span className="iw-cmp-dot" style={{ background: "var(--info-ink)" }} aria-hidden="true" /> B
+                        </span>
+                      </span>
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                       {trainingCategories.map((cat) => {
@@ -1662,7 +1709,7 @@ export function Fm27CalculatorClient({
                             key={cat.id}
                             type="button"
                             className={`iw-all9-row ${isSel ? "is-selected" : ""}`}
-                            style={{ gridTemplateColumns: "minmax(92px, 108px) 1fr auto", gap: 8 }}
+                            style={{ gridTemplateColumns: "minmax(88px, 104px) 1fr auto", gap: 8 }}
                             onMouseDown={(e) => e.preventDefault()}
                             onClick={() => setSelectedCat(cat.id)}
                           >
@@ -1678,12 +1725,28 @@ export function Fm27CalculatorClient({
                             >
                               {SHORT_ROLE_LABELS[cat.id]}
                             </span>
-                            <span
-                              className="tabular"
-                              style={{ fontSize: 11.5, color: "var(--ink-2)", whiteSpace: "nowrap" }}
-                            >
-                              A {row.starsA.toFixed(1)}★ · B {row.starsB.toFixed(1)}★
-                            </span>
+                            <div style={{ display: "flex", alignItems: "center", gap: 7, minWidth: 0 }}>
+                              <div className="iw-cmp-dual-bars" aria-hidden="true">
+                                <div className="iw-cmp-mini-track">
+                                  <div
+                                    className="iw-cmp-mini-fill-a"
+                                    style={{ width: `${Math.round((row.starsA / 5) * 100)}%` }}
+                                  />
+                                </div>
+                                <div className="iw-cmp-mini-track">
+                                  <div
+                                    className="iw-cmp-mini-fill-b"
+                                    style={{ width: `${Math.round((row.starsB / 5) * 100)}%` }}
+                                  />
+                                </div>
+                              </div>
+                              <span
+                                className="tabular"
+                                style={{ fontSize: 11, color: "var(--ink-2)", whiteSpace: "nowrap", flexShrink: 0 }}
+                              >
+                                {row.starsA.toFixed(1)} · {row.starsB.toFixed(1)}
+                              </span>
+                            </div>
                             <span
                               className="tabular"
                               style={{
@@ -1703,7 +1766,13 @@ export function Fm27CalculatorClient({
                                     ? "var(--accent-soft)"
                                     : row.winner === "B"
                                     ? "var(--info-soft)"
-                                    : "var(--bg-pill)"
+                                    : "var(--bg-pill)",
+                                border:
+                                  row.winner === "A"
+                                    ? "1px solid var(--accent-line)"
+                                    : row.winner === "B"
+                                    ? "1px solid var(--info-line)"
+                                    : "1px solid var(--line)"
                               }}
                             >
                               {row.winner === "A"

@@ -828,4 +828,42 @@ describe("SEO structure", () => {
     }
   });
 
+  it("enforces bento Fm27SeoGuide craft, Patch 27.2 byline, clean <=7-link trust footer, complete info tokens, and zero AI-SEO clichés", () => {
+    const seoGuideSrc = readFileSync(resolve(process.cwd(), "components/fm27/Fm27SeoGuide.tsx"), "utf8");
+    expect(seoGuideSrc).toContain("Patch 27.2");
+    expect(seoGuideSrc).toContain("iw-seo-badge");
+    expect(seoGuideSrc).toContain("iw-seo-step-num");
+    expect(seoGuideSrc).toContain("iw-seo-q-pill");
+    expect(seoGuideSrc).toContain("iw-seo-star-tok");
+
+    const footerNavMatch = seoGuideSrc.match(/<nav aria-label="Footer navigation">([\s\S]*?)<\/nav>/);
+    expect(footerNavMatch).not.toBeNull();
+    const footerLinkCount = (footerNavMatch![1].match(/<Link\b/g) || []).length;
+    expect(footerLinkCount).toBe(6);
+
+    const cssSrc = readFileSync(resolve(process.cwd(), "app/fm27-intelligent.css"), "utf8");
+    expect((cssSrc.match(/--info-soft:/g) || []).length).toBeGreaterThanOrEqual(2);
+    expect((cssSrc.match(/--info-line:/g) || []).length).toBeGreaterThanOrEqual(2);
+
+    const aiCliches = [
+      "delve",
+      "game-changer",
+      "comprehensive guide",
+      "unlock the full",
+      "in conclusion",
+      "look no further"
+    ];
+    const canonicalRoutes = sitemap().map((e) => new URL(e.url).pathname);
+    for (const routePath of canonicalRoutes) {
+      const filePath =
+        routePath === "/"
+          ? resolve(process.cwd(), "app/page.tsx")
+          : resolve(process.cwd(), `app${routePath}/page.tsx`);
+      const lower = readFileSync(filePath, "utf8").toLowerCase();
+      for (const phrase of aiCliches) {
+        expect(lower, `${routePath} contains "${phrase}"`).not.toContain(phrase);
+      }
+    }
+  });
+
 });
