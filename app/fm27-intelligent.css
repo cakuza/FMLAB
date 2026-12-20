@@ -376,7 +376,7 @@ html {
   margin-bottom: 0.625rem;
 }
 @media (max-width: 1200px) { .iw-zones-7 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-width: 1180px) { .iw-zones-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1200px) { .iw-zones-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 1140px) { .iw-zones-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 1120px) { .iw-zones-8 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 960px) {
@@ -503,6 +503,10 @@ html {
   display: inline-flex;
   align-items: center;
   line-height: 1.2;
+}
+.iw-zone-tile .iw-best-mini {
+  padding: 0.0625rem 0.3125rem;
+  font-size: 0.59375rem;
 }
 
 /* ── Progressive Sub-Switch ── */
