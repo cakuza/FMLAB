@@ -95,24 +95,24 @@ export default function HomePage() {
       heading="FM27 Coach Star Ratings & Common Questions"
       sections={[
         {
-          heading: "Comparing Word-Band and 1–20 Coach Profiles in Patch 27.2",
+          heading: "Comparing Word-Band and 1–20 Profiles in Patch 27.2",
           paragraphs: [
-            "Football Manager 27 Patch 27.2 introduced a built-in Preferences option allowing managers to switch staff profiles between eight qualitative word bands (Unsuited, Reasonable, Competent, Average, Good, Very Good, Outstanding, and Elite) and classic 1–20 numbers. Even with numeric staff attributes enabled, however, FM27 still lacks an in-game Compare Staff screen—leaving managers to click back and forth between profiles when weighing two free-agent coaches or debating whether an existing assistant can move into Possession Tactical.",
-            "Every training assignment evaluates its own combination of coaching craft and mental leadership. Defending Tactical asks a very different question from Attacking Technical or Set Pieces, while Goalkeeping and Fitness stay strictly specialist tracks. Switching on Compare Coach lets you test Coach A and Coach B across all nine roles simultaneously, highlighting star deltas and the strongest complementary two-slot pairing before committing wage budget or signing-on fees."
+            "FM27 Patch 27.2 lets you toggle staff attributes between eight word bands (Unsuited to Elite) and 1–20 numbers in Preferences. Even in numeric mode, the game still lacks a Compare Staff screen.",
+            "Each assignment combines its own coaching craft and mental leadership. Switch on Compare Coach to pit Coach A against Coach B across all nine roles and spot the best two-slot split before offering wages."
           ]
         },
         {
-          heading: "Reading a Defensive Specialist Across Nine Training Slots",
+          heading: "Reading a Defensive Specialist Across Nine Slots",
           paragraphs: [
-            "Consider a retired centre-back applying for a first-team role with Outstanding Defending, Very Good Tactical, Competent Attacking, Average Technical, and strong mental traits across Authority, Determination, and Motivating. On paper, that profile looks modest inside a general staff search table. Evaluated across all nine assignments, the coach clears high stars in Defending Tactical while sitting noticeably lower in Attacking Technical and Set Pieces, where Tactical Knowledge plays a direct supporting role.",
-            "Checking the full nine-slot profile also prevents wasted contracts when a board limits your senior coaching allowance. Rather than hiring a second mediocre generalist, you can pair that defensive specialist with a complementary Attacking Technical coach and a single Set Pieces leader, raising ceiling quality on the training pitch without expanding payroll."
+            "Take a retired centre-back with Outstanding Defending, Very Good Tactical, Competent Attacking, Average Technical, and strong Authority, Determination, and Motivating. They look average inside a broad staff list, yet hit high stars in Defending Tactical.",
+            "Checking all nine slots prevents wasted contracts when the board caps coach numbers. Pair that specialist with an Attacking Technical coach and one Set Pieces lead to lift ceiling quality without inflating payroll."
           ]
         },
         {
           heading: "Managing Training Workload and Word-Edge Rounding",
           paragraphs: [
-            "When two coaches share similar word labels in-game, actual displayed stars can sit half a star apart because each word spans several underlying points. One coach near the bottom of Very Good and another near the top of Very Good both look identical on the profile card until you place them onto the pitch inside your active save.",
-            "Always check the Training screen after hiring to keep each category at Light workload. Even a five-star specialist delivers reduced session quality if left carrying three or four categories alone during a congested fixture week, whereas assigning spare general coaches as support staff preserves full ceiling output across your senior squad."
+            "Two coaches sharing the same word label can sit half a star apart in-game because each word spans several underlying points. Profiles near the bottom and top of Very Good look identical until assigned.",
+            "Always confirm Light workload on the Training screen after hiring. Even a five-star coach drops session quality when stretched across three or four slots during congested fixture weeks."
           ]
         }
       ]}
@@ -120,15 +120,15 @@ export default function HomePage() {
         caption: "9 FM27 & FM26 Training Assignments & Relevant Inputs",
         headers: ["Training Assignment", "Primary Coaching Skill", "Style / Knowledge Input", "Supporting Mental Inputs"],
         rows: [
-          ["Defending · Tactical", "Defending", "Tactical", "Authority, Determination, Motivating"],
-          ["Defending · Technical", "Defending", "Technical", "Authority, Determination, Motivating"],
-          ["Possession · Tactical", "Possession", "Tactical", "Authority, Determination, Motivating"],
-          ["Possession · Technical", "Possession", "Technical", "Authority, Determination, Motivating"],
-          ["Attacking · Tactical", "Attacking", "Tactical", "Authority, Determination, Motivating"],
-          ["Attacking · Technical", "Attacking", "Technical", "Authority, Determination, Motivating"],
-          ["Goalkeeping", "Goalkeeping", "Specialist focus", "Authority, Determination, Motivating"],
-          ["Fitness", "Fitness", "Specialist focus", "Authority, Determination, Motivating"],
-          ["Set Pieces", "Set Pieces", "Tactical Knowledge", "Authority, Determination, Motivating"]
+          ["Defending · Tactical", "Defending", "Tactical", "Authority · Determination · Motivating"],
+          ["Defending · Technical", "Defending", "Technical", "Authority · Determination · Motivating"],
+          ["Possession · Tactical", "Possession", "Tactical", "Authority · Determination · Motivating"],
+          ["Possession · Technical", "Possession", "Technical", "Authority · Determination · Motivating"],
+          ["Attacking · Tactical", "Attacking", "Tactical", "Authority · Determination · Motivating"],
+          ["Attacking · Technical", "Attacking", "Technical", "Authority · Determination · Motivating"],
+          ["Goalkeeping", "Goalkeeping", "Specialist focus", "Authority · Determination · Motivating"],
+          ["Fitness", "Fitness", "Specialist focus", "Authority · Determination · Motivating"],
+          ["Set Pieces", "Set Pieces", "Tactical Knowledge", "Authority · Determination · Motivating"]
         ]
       }}
       faqs={HOME_FAQS}

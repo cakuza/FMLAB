@@ -42,6 +42,20 @@ export function buildFaqJsonLd(faqs: SeoFaqItem[]) {
   };
 }
 
+function renderFormattedCell(text: string): React.ReactNode {
+  const parts = text.split(/(\b[0-5]\.[05]★)/g);
+  if (parts.length === 1) return text;
+  return parts.map((part, i) =>
+    /^[0-5]\.[05]★$/.test(part) ? (
+      <span key={i} className="iw-seo-star-tok">
+        {part}
+      </span>
+    ) : (
+      part
+    )
+  );
+}
+
 export function Fm27SeoGuide({
   heading,
   table,
@@ -49,7 +63,7 @@ export function Fm27SeoGuide({
   faqGroupId,
   summaryNote,
   sections,
-  byline = "FM Workbench Team · Verified on Football Manager 27 (Patch 27.1) & FM26"
+  byline = "FM Workbench Team · Verified for Football Manager 27 (Patch 27.2) & FM26"
 }: Fm27SeoGuideProps) {
   return (
     <article className="iw-seo-editorial" aria-labelledby={`${faqGroupId}-main-h2`}>
@@ -57,14 +71,22 @@ export function Fm27SeoGuide({
         <h2 id={`${faqGroupId}-main-h2`} className="iw-seo-h2">
           {heading}
         </h2>
-        <p className="iw-seo-byline">{byline}</p>
+        <p className="iw-seo-badge">
+          <span className="iw-seo-badge-dot" aria-hidden="true" />
+          <span>{byline}</span>
+        </p>
       </header>
 
       {sections && sections.length > 0 && (
         <div className="iw-seo-sections">
           {sections.map((sec, sIdx) => (
             <section key={sIdx} className="iw-seo-sec">
-              <h3 className="iw-seo-sec-h3">{sec.heading}</h3>
+              <div className="iw-seo-sec-head">
+                <span className="iw-seo-step-num" aria-hidden="true">
+                  0{sIdx + 1}
+                </span>
+                <h3 className="iw-seo-sec-h3">{sec.heading}</h3>
+              </div>
               {sec.paragraphs.map((p, pIdx) => (
                 <p key={pIdx} className="iw-seo-p">
                   {p}
@@ -76,7 +98,7 @@ export function Fm27SeoGuide({
       )}
 
       <section className="iw-seo-ref-block" aria-labelledby={`${faqGroupId}-table-h3`}>
-        <h3 id={`${faqGroupId}-table-h3`} className="iw-seo-sec-h3">
+        <h3 id={`${faqGroupId}-table-h3`} className="iw-seo-block-title">
           {table.caption}
         </h3>
         <div
@@ -101,10 +123,11 @@ export function Fm27SeoGuide({
                   {row.map((cell, cIdx) =>
                     cIdx === 0 ? (
                       <th key={cIdx} scope="row">
+                        <span className="iw-seo-row-dot" aria-hidden="true" />
                         {cell}
                       </th>
                     ) : (
-                      <td key={cIdx}>{cell}</td>
+                      <td key={cIdx}>{renderFormattedCell(cell)}</td>
                     )
                   )}
                 </tr>
@@ -115,13 +138,18 @@ export function Fm27SeoGuide({
       </section>
 
       <section className="iw-seo-faq-block" aria-labelledby={`${faqGroupId}-faq-h3`}>
-        <h3 id={`${faqGroupId}-faq-h3`} className="iw-seo-sec-h3">
+        <h3 id={`${faqGroupId}-faq-h3`} className="iw-seo-block-title">
           Frequently Asked Questions
         </h3>
         <div className="iw-seo-faq-grid">
           {faqs.map((f, idx) => (
             <div key={idx} className="iw-seo-faq-card">
-              <h4 className="iw-seo-faq-q">{f.q}</h4>
+              <h4 className="iw-seo-faq-q">
+                <span className="iw-seo-q-pill" aria-hidden="true">
+                  Q{idx + 1}
+                </span>
+                <span>{f.q}</span>
+              </h4>
               <p className="iw-seo-faq-p">{f.a}</p>
             </div>
           ))}
@@ -132,19 +160,6 @@ export function Fm27SeoGuide({
         {summaryNote && <p className="iw-micro-summary">{summaryNote}</p>}
         <div className="iw-micro-links">
           <nav aria-label="Footer navigation">
-            <Link href="/">Coach Calculator</Link>
-            <Link href="/fm27-staff-optimizer">Auto-Assign Staff</Link>
-            <Link href="/fm27-staff-calculator">Staff Hiring Checker</Link>
-            <Link href="/fm27-personality-calculator">Personality Decoder</Link>
-            <Link href="/fm27-role-calculator">Player Role Fit</Link>
-            <Link href="/fm27-research-lab">Meta &amp; Training Guide</Link>
-            <Link href="/fm27-best-coaches">Best Coaches (321)</Link>
-            <Link href="/fm27-best-hoyd-scouts-physios">Best HoYD, Scouts &amp; Physios (55)</Link>
-            <Link href="/fm27-football-legends">Football Legends (32)</Link>
-            <Link href="/fm27-wonderkids">Wonderkids (91)</Link>
-            <Link href="/fm27-best-free-agents">Free Agents &amp; Bosman (82)</Link>
-            <Link href="/fm27-teams-to-manage">Teams &amp; Save Ideas (34)</Link>
-            <Link href="/fm27-best-tactics">Best Tactics (8)</Link>
             <Link href="/guides">Guides (10)</Link>
             <Link href="/methodology">Methodology</Link>
             <Link href="/about">About</Link>
