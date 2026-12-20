@@ -9,11 +9,14 @@ import {
 } from "@/lib/fm27PersonalitySolver";
 import {
   ATTR_ORDER_12,
+  buildCoachCalculatorHash,
   buildImportedStaffMember,
   buildStaffMemberFromDbCoach,
   calcExactNumericCategory,
   CALCULATOR_COACH_INDEX,
   classifyStaffJobEligibility,
+  compareTwoCoachProfiles,
+  parseCoachCalculatorHash,
   parseCoachOcrText,
   parseFmStaffHtmlOrTsv,
   QUICK_COACH_INDEX,
@@ -1008,5 +1011,117 @@ describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Te
     expect(tacticsClientSrc).toContain("activeTactic.id");
     expect(clubsClientSrc).toContain("localizeCurrencyText");
     expect(clubsClientSrc).not.toContain('.replaceAll("£", "€")');
+  });
+});
+
+describe("Coach A vs Coach B Comparison & Hash Round-Trip (Patch 27.2)", () => {
+  const tupleToNums = (a12: number[]) =>
+    Object.fromEntries(ATTR_ORDER_12.map((k, idx) => [k, a12[idx]])) as Record<
+      AttributeKey,
+      number
+    >;
+
+  const numsToLevelIdx = (nums: Record<AttributeKey, number>) => {
+    const out = {} as Record<AttributeKey, number>;
+    for (const k of ATTR_ORDER_12) {
+      const idx = attributeLevels.findIndex((l) => nums[k] <= l.maxValue);
+      out[k] = idx >= 0 ? idx : attributeLevels.length - 1;
+    }
+    return out;
+  };
+
+  // Verified preset tuples from Fm27CalculatorClient (Pepe & Rodolfo Borrell)
+  const pepeNums = tupleToNums([5, 20, 11, 2, 16, 5, 19, 2, 20, 19, 16, 13]);
+  const pepeLevels = numsToLevelIdx(pepeNums);
+  const borrellNums = tupleToNums([16, 13, 10, 5, 13, 10, 13, 19, 13, 16, 16, 13]);
+  const borrellLevels = numsToLevelIdx(borrellNums);
+
+  it("evaluates Pepe vs Rodolfo Borrell deterministically in both nums and words modes", () => {
+    for (const scale of ["nums", "words"] as const) {
+      const cmp = compareTwoCoachProfiles(
+        { name: "Pepe", scale, nums: pepeNums, levels: pepeLevels },
+        { name: "Rodolfo Borrell", scale, nums: borrellNums, levels: borrellLevels }
+      );
+
+      expect(cmp.rows).toHaveLength(9);
+      expect(cmp.aWins + cmp.bWins + cmp.ties).toBe(9);
+      expect(cmp.byId.defendingTactical.winner).toBe("A");
+      expect(cmp.byId.defendingTactical.deltaStars).toBeGreaterThan(0);
+      expect(cmp.byId.attackingTechnical.winner).toBe("B");
+      expect(cmp.byId.attackingTechnical.deltaStars).toBeLessThan(0);
+      expect(cmp.bestSplitPair.roleA).not.toBe(cmp.bestSplitPair.roleB);
+      expect(cmp.bestSplitPair.roleA).toBe("defendingTactical");
+      expect(cmp.bestSplitPair.roleB).toBe("attackingTechnical");
+      expect(cmp.bestSplitPair.combinedStars).toBeCloseTo(
+        cmp.byId[cmp.bestSplitPair.roleA].starsA +
+          cmp.byId[cmp.bestSplitPair.roleB].starsB,
+        1
+      );
+    }
+  });
+
+  it("reports 9 ties and zero deltas for identical coach profiles", () => {
+    const cmp = compareTwoCoachProfiles(
+      { name: "Coach A", scale: "nums", nums: pepeNums, levels: pepeLevels },
+      { name: "Coach B", scale: "nums", nums: pepeNums, levels: pepeLevels }
+    );
+
+    expect(cmp.ties).toBe(9);
+    expect(cmp.aWins).toBe(0);
+    expect(cmp.bWins).toBe(0);
+    for (const row of cmp.rows) {
+      expect(row.winner).toBe("tie");
+      expect(row.deltaStars).toBe(0);
+    }
+  });
+
+  it("round-trips single-coach and comparison URL hashes safely", () => {
+    const singleHash = buildCoachCalculatorHash({
+      scale: "nums",
+      role: "defendingTactical",
+      numsA: pepeNums,
+      levelsA: pepeLevels,
+      nameA: "Pepe",
+      compareMode: false
+    });
+    const parsedSingle = parseCoachCalculatorHash(singleHash);
+    expect(parsedSingle).not.toBeNull();
+    expect(parsedSingle?.compareMode).toBe(false);
+    expect(parsedSingle?.attrsB).toBeNull();
+    expect(parsedSingle?.nameA).toBe("Pepe");
+    expect(parsedSingle?.role).toBe("defendingTactical");
+    expect(parsedSingle?.scale).toBe("nums");
+    expect(parsedSingle?.attrsA).toEqual([5, 20, 11, 2, 16, 5, 19, 2, 20, 19, 16, 13]);
+
+    const compareHash = buildCoachCalculatorHash({
+      scale: "nums",
+      role: "attackingTechnical",
+      numsA: pepeNums,
+      levelsA: pepeLevels,
+      nameA: "Pepe",
+      compareMode: true,
+      numsB: borrellNums,
+      levelsB: borrellLevels,
+      nameB: "Rodolfo Borrell"
+    });
+    const parsedCompare = parseCoachCalculatorHash(compareHash);
+    expect(parsedCompare).not.toBeNull();
+    expect(parsedCompare?.compareMode).toBe(true);
+    expect(parsedCompare?.nameA).toBe("Pepe");
+    expect(parsedCompare?.nameB).toBe("Rodolfo Borrell");
+    expect(parsedCompare?.attrsB).toEqual([16, 13, 10, 5, 13, 10, 13, 19, 13, 16, 16, 13]);
+
+    // Rejects malformed hashes safely without throwing
+    expect(parseCoachCalculatorHash("")).toBeNull();
+    expect(parseCoachCalculatorHash("#attrs=1,2,3")).toBeNull();
+    expect(parseCoachCalculatorHash("#attrs=25,20,11,2,16,5,19,2,20,19,16,13")).toBeNull();
+
+    // Malformed b_attrs falls back to single-coach mode
+    const badB = parseCoachCalculatorHash(
+      "#attrs=5,20,11,2,16,5,19,2,20,19,16,13&b_attrs=99,1,2&role=fitness"
+    );
+    expect(badB?.compareMode).toBe(false);
+    expect(badB?.attrsB).toBeNull();
+    expect(badB?.role).toBe("fitness");
   });
 });

@@ -11,7 +11,8 @@ import { FM27_RAW_PAYLOAD, type RawRoleKey } from "./fm27StaffData";
 import { calculateRating } from "./ratingFormula";
 import {
   type TrainingCategoryId,
-  trainingCategories
+  trainingCategories,
+  trainingCategoryById
 } from "./trainingCategories";
 
 export const ATTR_ORDER_12: AttributeKey[] = [
@@ -1009,3 +1010,277 @@ export const SAMPLE_CLUB_HTML_TSV = [
   "Kevin Ball\tCoach\tCompetent\tGood\tAverage\tUnsuited\tVery Good\tAverage\tGood\tGood\tVery Good\tVery Good\tGood\tGood",
   "Academy Coach\tU21 Coach\tCompetent\tCompetent\tAverage\tUnsuited\tAverage\tCompetent\tCompetent\tAverage\tAverage\tAverage\tAverage\tCompetent"
 ].join("\n");
+
+// ── Coach A vs Coach B Head-to-Head Comparison & Share Hash Helpers ──
+
+export interface CoachComparisonProfileInput {
+  name: string;
+  scale: "words" | "nums";
+  nums: Record<AttributeKey, number>;
+  levels: Record<AttributeKey, number>;
+  verifiedRoles?: Partial<Record<TrainingCategoryId, number>>;
+}
+
+export interface CoachRoleComparisonRow {
+  categoryId: TrainingCategoryId;
+  starsA: number;
+  scoreA: number;
+  minStarsA: number;
+  maxStarsA: number;
+  starsB: number;
+  scoreB: number;
+  minStarsB: number;
+  maxStarsB: number;
+  deltaStars: number;
+  winner: "A" | "B" | "tie";
+}
+
+export interface CoachComparisonResult {
+  rows: CoachRoleComparisonRow[];
+  byId: Record<TrainingCategoryId, CoachRoleComparisonRow>;
+  aWins: number;
+  bWins: number;
+  ties: number;
+  bestRoleA: { categoryId: TrainingCategoryId; stars: number };
+  bestRoleB: { categoryId: TrainingCategoryId; stars: number };
+  bestSplitPair: {
+    roleA: TrainingCategoryId;
+    starsA: number;
+    roleB: TrainingCategoryId;
+    starsB: number;
+    combinedStars: number;
+  };
+}
+
+function evaluateCoachProfileRole(
+  profile: CoachComparisonProfileInput,
+  catId: TrainingCategoryId
+): { stars: number; score: number; minStars: number; maxStars: number } {
+  if (profile.scale === "words") {
+    const wordSelections = {} as Record<AttributeKey, AttributeLevelId>;
+    for (const k of ATTR_ORDER_12) {
+      wordSelections[k] = attributeLevels[profile.levels[k]]?.id ?? "average";
+    }
+    const r = calculateRating(catId, wordSelections);
+    return {
+      stars: r.stars,
+      score: r.score,
+      minStars: r.range.minStars,
+      maxStars: r.range.maxStars
+    };
+  }
+  const nr = calcExactNumericCategory(catId, profile.nums);
+  const verified = profile.verifiedRoles?.[catId];
+  const stars = typeof verified === "number" ? verified : nr.stars;
+  const score = typeof verified === "number" ? Math.round(verified * 20) : nr.score;
+  return { stars, score, minStars: stars, maxStars: stars };
+}
+
+export function compareTwoCoachProfiles(
+  coachA: CoachComparisonProfileInput,
+  coachB: CoachComparisonProfileInput
+): CoachComparisonResult {
+  const rows: CoachRoleComparisonRow[] = trainingCategories.map((cat) => {
+    const a = evaluateCoachProfileRole(coachA, cat.id);
+    const b = evaluateCoachProfileRole(coachB, cat.id);
+    const rawDelta = Math.round((a.stars - b.stars) * 10) / 10;
+    const deltaStars = Object.is(rawDelta, -0) ? 0 : rawDelta;
+    const winner: "A" | "B" | "tie" =
+      a.stars > b.stars ? "A" : b.stars > a.stars ? "B" : "tie";
+
+    return {
+      categoryId: cat.id,
+      starsA: a.stars,
+      scoreA: a.score,
+      minStarsA: a.minStars,
+      maxStarsA: a.maxStars,
+      starsB: b.stars,
+      scoreB: b.score,
+      minStarsB: b.minStars,
+      maxStarsB: b.maxStars,
+      deltaStars,
+      winner
+    };
+  });
+
+  const byId = Object.fromEntries(
+    rows.map((row) => [row.categoryId, row])
+  ) as Record<TrainingCategoryId, CoachRoleComparisonRow>;
+
+  let aWins = 0;
+  let bWins = 0;
+  let ties = 0;
+  let bestRowA = rows[0];
+  let bestRowB = rows[0];
+
+  for (const row of rows) {
+    if (row.winner === "A") aWins += 1;
+    else if (row.winner === "B") bWins += 1;
+    else ties += 1;
+
+    if (
+      row.starsA > bestRowA.starsA ||
+      (row.starsA === bestRowA.starsA && row.scoreA > bestRowA.scoreA)
+    ) {
+      bestRowA = row;
+    }
+    if (
+      row.starsB > bestRowB.starsB ||
+      (row.starsB === bestRowB.starsB && row.scoreB > bestRowB.scoreB)
+    ) {
+      bestRowB = row;
+    }
+  }
+
+  let bestSplitPair = {
+    roleA: rows[0].categoryId,
+    starsA: rows[0].starsA,
+    roleB: rows[1].categoryId,
+    starsB: rows[1].starsB,
+    combinedStars: Math.round((rows[0].starsA + rows[1].starsB) * 10) / 10
+  };
+  let bestCombinedScore = rows[0].scoreA + rows[1].scoreB;
+
+  for (const rowA of rows) {
+    for (const rowB of rows) {
+      if (rowA.categoryId === rowB.categoryId) continue;
+      const combinedStars = Math.round((rowA.starsA + rowB.starsB) * 10) / 10;
+      const combinedScore = rowA.scoreA + rowB.scoreB;
+      if (
+        combinedStars > bestSplitPair.combinedStars ||
+        (combinedStars === bestSplitPair.combinedStars &&
+          combinedScore > bestCombinedScore)
+      ) {
+        bestSplitPair = {
+          roleA: rowA.categoryId,
+          starsA: rowA.starsA,
+          roleB: rowB.categoryId,
+          starsB: rowB.starsB,
+          combinedStars
+        };
+        bestCombinedScore = combinedScore;
+      }
+    }
+  }
+
+  return {
+    rows,
+    byId,
+    aWins,
+    bWins,
+    ties,
+    bestRoleA: { categoryId: bestRowA.categoryId, stars: bestRowA.starsA },
+    bestRoleB: { categoryId: bestRowB.categoryId, stars: bestRowB.starsB },
+    bestSplitPair
+  };
+}
+
+export interface BuildCoachCalculatorHashInput {
+  scale: "words" | "nums";
+  role: TrainingCategoryId;
+  numsA: Record<AttributeKey, number>;
+  levelsA: Record<AttributeKey, number>;
+  nameA: string | null;
+  compareMode?: boolean;
+  numsB?: Record<AttributeKey, number>;
+  levelsB?: Record<AttributeKey, number>;
+  nameB?: string | null;
+}
+
+export interface ParsedCoachCalculatorHash {
+  attrsA: number[];
+  role: TrainingCategoryId | null;
+  scale: "words" | "nums" | null;
+  nameA: string | null;
+  compareMode: boolean;
+  attrsB: number[] | null;
+  nameB: string | null;
+}
+
+const isValidAttrTuple12 = (raw: number[]): boolean =>
+  raw.length === 12 && raw.every((n) => Number.isFinite(n) && n >= 1 && n <= 20);
+
+export function buildCoachCalculatorHash(
+  input: BuildCoachCalculatorHashInput
+): string {
+  const serialize = (
+    nums: Record<AttributeKey, number>,
+    levels: Record<AttributeKey, number>
+  ) =>
+    ATTR_ORDER_12.map((k) =>
+      input.scale === "nums"
+        ? Math.min(20, Math.max(1, Math.round(nums[k] || 10)))
+        : Math.round(attributeLevels[levels[k]]?.estimatedValue ?? 10.5)
+    ).join(",");
+
+  const parts: string[] = [
+    `attrs=${serialize(input.numsA, input.levelsA)}`,
+    `role=${input.role}`,
+    `scale=${input.scale === "nums" ? "nums" : "words"}`
+  ];
+
+  if (input.nameA && input.nameA !== "Shared Coach") {
+    parts.push(`name=${encodeURIComponent(input.nameA)}`);
+  }
+
+  if (input.compareMode && input.numsB && input.levelsB) {
+    parts.push(`b_attrs=${serialize(input.numsB, input.levelsB)}`);
+    if (input.nameB && input.nameB !== "Shared Coach B") {
+      parts.push(`b_name=${encodeURIComponent(input.nameB)}`);
+    }
+  }
+
+  return `#${parts.join("&")}`;
+}
+
+export function parseCoachCalculatorHash(
+  rawHash: string
+): ParsedCoachCalculatorHash | null {
+  try {
+    const clean = rawHash.startsWith("#") ? rawHash.slice(1) : rawHash;
+    if (!clean || !clean.includes("attrs=")) return null;
+
+    const params = new URLSearchParams(clean);
+    const rawA = (params.get("attrs") || "").split(",").map(Number);
+    if (!isValidAttrTuple12(rawA)) return null;
+
+    const roleParam = params.get("role") as TrainingCategoryId | null;
+    const role = roleParam && trainingCategoryById[roleParam] ? roleParam : null;
+
+    let scale: "words" | "nums" | null = null;
+    if (params.get("scale") === "words") {
+      scale = "words";
+    } else if (params.get("scale") === "nums" || params.has("name")) {
+      scale = "nums";
+    }
+
+    const nameA = params.get("name");
+    const rawBParam = params.get("b_attrs");
+    let attrsB: number[] | null = null;
+    let compareMode = false;
+    let nameB: string | null = null;
+
+    if (rawBParam) {
+      const parsedB = rawBParam.split(",").map(Number);
+      if (isValidAttrTuple12(parsedB)) {
+        attrsB = parsedB;
+        compareMode = true;
+        nameB = params.get("b_name");
+      }
+    }
+
+    return {
+      attrsA: rawA.map((n) => Math.min(20, Math.max(1, Math.round(n)))),
+      role,
+      scale,
+      nameA,
+      compareMode,
+      attrsB: attrsB
+        ? attrsB.map((n) => Math.min(20, Math.max(1, Math.round(n))))
+        : null,
+      nameB
+    };
+  } catch {
+    return null;
+  }
+}

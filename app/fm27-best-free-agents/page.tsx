@@ -6,7 +6,7 @@ import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Best Free Agents & Expiring Contracts (2027 List)";
 const pageDescription =
-  "Sign 82 Football Manager 27 (27.1.0) free agents and 2027 Bosman stars — Karim Benzema, Riyad Mahrez, Lazola Maku, Harry Kane, Heung-Min Son, and Neymar.";
+  "Sign 82 Football Manager 27 (Patch 27.2 verified) free agents and 2027 Bosman stars — Karim Benzema, Riyad Mahrez, Lazola Maku, Harry Kane, and Neymar.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
@@ -35,7 +35,7 @@ const FREE_AGENTS_FAQS: SeoFaqItem[] = [
   },
   {
     q: "Why does Karim Benzema have a Ret tag in FM27 player search?",
-    a: "Karim Benzema starts Football Manager 27 with an active end-of-season retirement date (Ret), meaning he is a one-season title-push signing and dressing-room mentor rather than a multi-year rebuild option."
+    a: "Karim Benzema starts a fresh Football Manager 27 save with an end-of-season retirement flag (Ret). In launch build 27.1 that locked him strictly to Season 1, whereas FM27 Patch 27.2 fixed unattached veterans so signing for a new club can cancel their planned retirement date — making him a high-impact short-term starter and dressing-room mentor if you manage his wage demands."
   },
   {
     q: "Who are the best young free agents and free goalkeepers in FM27?",
@@ -81,7 +81,7 @@ export default function Fm27BestFreeAgentsPage() {
         {
           heading: "Distinguishing One-Season Finishers From Multi-Year Free Value",
           paragraphs: [
-            "Opening day on July 13, 2026 presents an unusually strong crop of unattached veterans, headlined by Karim Benzema and Riyad Mahrez sharing CA 145 alongside Christian Eriksen (144), Francesco Acerbi (143), Raphaël Guerreiro (142), Solly March (142), and Oleksandr Zinchenko (141). Treating every veteran equally wastes wage budget: Benzema carries an active Ret tag confirming he retires after Season 1, while Eriksen and Matías Vecino open the save carrying active injury flags.",
+            "Opening day on July 13, 2026 presents an unusually strong crop of unattached veterans, headlined by Karim Benzema and Riyad Mahrez sharing CA 145 alongside Christian Eriksen (144), Francesco Acerbi (143), Raphaël Guerreiro (142), Solly March (142), and Oleksandr Zinchenko (141). Treating every veteran equally wastes wage budget: Benzema opens the save carrying a Ret flag—though FM27 Patch 27.2 fixed free-agent signings so joining a club can cancel a planned retirement date—while Eriksen and Matías Vecino open the save carrying active injury flags.",
             "Before locking high signing-on bonuses or Star Player promises onto aging free agents, confirm medical recovery length and expected physical decline. Prime-age options such as goalkeeper Sergio Rico (32) and development-ready U23 releases like Lazola Maku (19, PA 150) or Javi Serrano (23, PA 146) often return far stronger resale and multi-season value."
           ]
         },
@@ -113,7 +113,7 @@ export default function Fm27BestFreeAgentsPage() {
       faqs={FREE_AGENTS_FAQS}
       summaryNote={
         <>
-          Verified against the Football Manager 27 (27.1.0) Pre-Game Editor database as of the July 13, 2026 start date — compare tactical role pairs in{" "}
+          Verified against the Football Manager 27 starting database (July 13, 2026) and updated for the Patch 27.2 free-agent retirement-cancellation fix — compare tactical role pairs in{" "}
           <Link href="/fm27-role-calculator">Player Role Fit</Link>, scout U21 bargains in{" "}
           <Link href="/fm27-wonderkids">FM27 Wonderkids</Link>, or hire free-agent backroom coaches in{" "}
           <Link href="/fm27-best-coaches">Best Coaches</Link>.
