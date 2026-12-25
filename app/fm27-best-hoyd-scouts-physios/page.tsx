@@ -4,7 +4,7 @@ import { Fm27RecruitmentClient } from "@/components/fm27/Fm27RecruitmentClient";
 import { buildFaqJsonLd, Fm27SeoGuide, type SeoFaqItem } from "@/components/fm27/Fm27SeoGuide";
 import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
 
-const pageTitle = "FM27 Best HoYD, Scouts & Physios List (Free Agents)";
+const pageTitle = "FM27 Best Head of Youth Development (HoYD), Scouts & Physios";
 const pageDescription =
   "Compare 55 verified FM27 Heads of Youth Development, Chief Scouts, and Elite Physiotherapists using real attribute bands, personalities, and €0 free agents.";
 

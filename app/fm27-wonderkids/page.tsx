@@ -4,9 +4,9 @@ import { Fm27RecruitmentClient } from "@/components/fm27/Fm27RecruitmentClient";
 import { buildFaqJsonLd, Fm27SeoGuide, type SeoFaqItem } from "@/components/fm27/Fm27SeoGuide";
 import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
 
-const pageTitle = "FM27 Best Wonderkids & Cheap Bargains List (27.1.0)";
+const pageTitle = "FM27 Best Wonderkids & Cheap Bargains List (27.2)";
 const pageDescription =
-  "Scout 91 verified Football Manager 27 wonderkids with starting transfer fee tiers — free U21s, sub-£3.5M bargains like Däulet Orynbasar and Rui Araki, and 180+ PA stars.";
+  "Scout 91 verified FM27 wonderkids (Patch 27.2) by starting fee — €0 free U21s, sub-£3.5M bargains like Däulet Orynbasar & Rui Araki, and 180+ PA superstars.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 const WONDERKIDS_FAQS: SeoFaqItem[] = [
   {
     q: "Who has the highest Potential Ability (PA) among FM27 wonderkids?",
-    a: "Lamine Yamal (Barcelona, CA 180 / PA 195) holds the highest fixed potential in Football Manager 27 (27.1.0), followed by Pau Cubarsí (PA 185), Yan Diomandé (PA 185), Désiré Doué (PA 184), Arda Güler (PA 183), Jérémy Jacquet (PA 182), Nico Paz (PA 181), and dynamic 170–200 PA prospects Ayyoub Bouaddi and Max Dowman."
+    a: "Lamine Yamal (Barcelona, CA 180 / PA 195) holds the highest fixed potential in Football Manager 27 (Patch 27.2), followed by Pau Cubarsí (PA 185), Yan Diomandé (PA 185), Désiré Doué (PA 184), Arda Güler (PA 183), Jérémy Jacquet (PA 182), Nico Paz (PA 181), and dynamic 170–200 PA prospects Ayyoub Bouaddi and Max Dowman."
   },
   {
     q: "Who are the best cheap bargain wonderkids in FM27?",
