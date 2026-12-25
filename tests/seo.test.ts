@@ -747,6 +747,21 @@ describe("SEO structure", () => {
       expect(src).not.toContain("creativecommons.org/licenses");
     }
 
+    const datasetPages = [
+      "app/fm27-best-coaches/page.tsx",
+      "app/fm27-best-free-agents/page.tsx",
+      "app/fm27-best-hoyd-scouts-physios/page.tsx",
+      "app/fm27-best-tactics/page.tsx",
+      "app/fm27-football-legends/page.tsx",
+      "app/fm27-teams-to-manage/page.tsx",
+      "app/fm27-wonderkids/page.tsx"
+    ];
+    for (const p of datasetPages) {
+      const src = readFileSync(resolve(process.cwd(), p), "utf8");
+      expect(src, `${p} Dataset license`).toContain('license: `${siteUrl}/terms`');
+      expect(src).not.toContain("creativecommons.org/licenses");
+    }
+
     const aboutSrc = readFileSync(resolve(process.cwd(), "app/about/page.tsx"), "utf8");
     const contactSrc = readFileSync(resolve(process.cwd(), "app/contact/page.tsx"), "utf8");
     const privacySrc = readFileSync(resolve(process.cwd(), "app/privacy/page.tsx"), "utf8");

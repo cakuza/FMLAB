@@ -74,6 +74,7 @@ const structuredData = [
     description: pageDescription,
     url: `${siteUrl}/fm27-best-tactics`,
     isAccessibleForFree: true,
+    license: `${siteUrl}/terms`,
     creator: { "@type": "Organization", name: siteName, url: siteUrl }
   },
   {

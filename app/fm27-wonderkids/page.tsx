@@ -55,10 +55,11 @@ const structuredData = [
   {
     "@context": "https://schema.org",
     "@type": "Dataset",
-    name: "Football Manager 27 Verified Wonderkids & Cheap Bargains Database (27.1.0)",
+    name: "Football Manager 27 Verified Wonderkids & Cheap Bargains Database (Patch 27.2)",
     description: pageDescription,
     url: `${siteUrl}/fm27-wonderkids`,
     isAccessibleForFree: true,
+    license: `${siteUrl}/terms`,
     creator: { "@type": "Organization", name: siteName, url: siteUrl }
   },
   {

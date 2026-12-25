@@ -63,6 +63,7 @@ const structuredData = [
     description: pageDescription,
     url: `${siteUrl}/fm27-best-coaches`,
     isAccessibleForFree: true,
+    license: `${siteUrl}/terms`,
     creator: { "@type": "Organization", name: siteName, url: siteUrl }
   },
   {
