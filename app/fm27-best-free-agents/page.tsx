@@ -59,6 +59,7 @@ const structuredData = [
     description: pageDescription,
     url: `${siteUrl}/fm27-best-free-agents`,
     isAccessibleForFree: true,
+    license: `${siteUrl}/terms`,
     creator: { "@type": "Organization", name: siteName, url: siteUrl }
   },
   {

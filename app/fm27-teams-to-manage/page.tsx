@@ -70,6 +70,7 @@ const structuredData = [
     description: pageDescription,
     url: `${siteUrl}/fm27-teams-to-manage`,
     isAccessibleForFree: true,
+    license: `${siteUrl}/terms`,
     creator: { "@type": "Organization", name: siteName, url: siteUrl }
   },
   {

@@ -59,6 +59,7 @@ const structuredData = [
     description: pageDescription,
     url: `${siteUrl}/fm27-football-legends`,
     isAccessibleForFree: true,
+    license: `${siteUrl}/terms`,
     creator: { "@type": "Organization", name: siteName, url: siteUrl }
   },
   {
