@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { defaultOgImage, siteUrl } from "@/lib/siteMetadata";
 
-const pageTitle = "FM27 Best HoYD, Scouts & Physios: Youth Intake Guide";
+const pageTitle = "FM27 Head of Youth Development (HoYD) & Youth Intake Guide";
 const pageDescription =
-  "Compare the best FM27 Heads of Youth Development (HoYD), free-agent Scouts, and Elite Physios, plus exact Key attributes for academy youth intake success.";
+  "FM27 Head of Youth Development (HoYD), scouting & physio guide: youth intake personality rules, Key attributes, Per Mertesacker & €0 free-agent staff.";
 const canonicalUrl = `${siteUrl}/fm27-hoyd-youth-intake-scouting-guide`;
 
 export const metadata: Metadata = {

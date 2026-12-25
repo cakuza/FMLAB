@@ -4,7 +4,7 @@ import { Fm27CoachesClient } from "@/components/fm27/Fm27CoachesClient";
 import { buildFaqJsonLd, Fm27SeoGuide, type SeoFaqItem } from "@/components/fm27/Fm27SeoGuide";
 import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
 
-const pageTitle = "FM27 Best Coaches List: 321 5-Star Staff & Free Agents";
+const pageTitle = "FM27 Best Coaches (27.2): 5-Star Staff & Free Agents List";
 const pageDescription =
   "Compare 321 verified 4.0★–5.0★ Football Manager 27 coaches across Attacking, Defending, Possession, Fitness, GK & Set Pieces, including 95 €0 free agents.";
 

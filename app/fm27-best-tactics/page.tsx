@@ -6,7 +6,7 @@ import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Best Tactics, Formations & Dual-Phase Roles (27.2)";
 const pageDescription =
-  "Interactive Football Manager 27 tactics board: 8 dual-phase In-Possession & Out-of-Possession formation pairs (4-2-3-1, 4-2-4, 4-3-3, 3-4-2-1, 4-4-2, 5-1-2-2), exact team instruction tiles & FM24->FM27 role converter.";
+  "FM27 tactics board (Patch 27.2): 8 dual-phase IP & OOP formations (4-2-3-1, 3-4-2-1, 4-3-3, 4-2-4, 4-4-2), team instructions & FM24 to FM27 role converter.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
