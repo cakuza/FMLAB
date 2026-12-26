@@ -62,6 +62,7 @@ const structuredData = [
     description: pageDescription,
     url: `${siteUrl}/fm27-role-calculator`,
     isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     creator: { "@type": "Organization", name: siteName, url: siteUrl }
   },
   {
@@ -120,7 +121,8 @@ export default function Fm27RoleCalculatorPage() {
       faqs={FAQS}
       summaryNote={
         <>
-          Scores player attributes across all 40 In-Possession and 39 Out-of-Possession roles on Football Manager&apos;s authentic 1–20 Key &amp; Preferable scale — read our{" "}
+          Scores player attributes across all 40 In-Possession and 39 Out-of-Possession roles on Football Manager&apos;s authentic 1–20 Key &amp; Preferable scale — pair with our{" "}
+          <Link href="/fm27-ca-calculator">CA &amp; Meta Score Calculator</Link> and{" "}
           <Link href="/fm27-in-out-of-possession-roles-guide">FM27 Dual-Phase Roles Guide</Link> for rest-defence and retraining pairings.
         </>
       }

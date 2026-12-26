@@ -65,6 +65,7 @@ const structuredData = [
     description: pageDescription,
     url: `${siteUrl}/fm27-best-tactics`,
     isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     creator: { "@type": "Organization", name: siteName, url: siteUrl }
   },
   {

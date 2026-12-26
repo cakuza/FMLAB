@@ -143,110 +143,63 @@ interface Tuple9 {
   lea: number;
 }
 
-function matchesPersonalityAt(
-  id: string,
-  t: Tuple9,
-  age23Plus: boolean,
-  isNewgen: boolean,
-  favClub: boolean
-): boolean {
-  switch (id) {
-    case "model_citizen":
-      return t.pro >= 15 && t.det >= 14 && t.amb >= 12 && t.loy >= 15 && t.pre >= 14 && t.spo >= 15 && t.tem >= 15;
-    case "perfectionist":
-      return t.pro >= 14 && t.det >= 14 && t.amb >= 14 && t.tem <= 9;
-    case "temperamental":
-      return isNewgen && t.tem <= 4 && t.pro <= 10;
-    case "born_leader":
-      return age23Plus && t.lea === 20 && t.det === 20;
-    case "charismatic_leader":
-      return age23Plus && t.lea >= 19 && t.tem >= 18 && t.spo >= 18;
-    case "leader":
-      return age23Plus && t.lea >= 19;
-    case "model_professional":
-      return age23Plus && t.pro === 20 && t.tem >= 10;
-    case "professional":
-      return t.pro >= 18 && t.tem >= 10;
-    case "slack":
-      return isNewgen && t.pro === 1 && t.det <= 9 && t.tem >= 5;
-    case "casual":
-      return isNewgen && t.pro >= 2 && t.pro <= 4 && t.det <= 9 && t.tem >= 5;
-    case "driven":
-      return t.det >= 18 && t.amb >= 12;
-    case "determined":
-      return t.det >= 18 && t.amb <= 11;
-    case "mercenary":
-      return isNewgen && t.amb >= 16 && t.loy <= 3 && t.det <= 17;
-    case "fickle":
-      return isNewgen && t.amb >= 16 && t.loy >= 4 && t.loy <= 6 && t.det <= 17;
-    case "very_ambitious":
-      return t.amb === 20 && t.loy <= 9 && t.det <= 17;
-    case "ambitious":
-      return t.amb >= 16 && t.amb <= 19 && t.loy <= 9 && t.det <= 17;
-    case "unambitious":
-      return t.amb <= 5 && t.loy >= 11 && t.det <= 17;
-    case "honest":
-      return t.spo === 20 && t.det <= 9;
-    case "sporting":
-      return t.spo >= 18 && t.spo <= 19 && t.det <= 9;
-    case "unsporting":
-      return isNewgen && t.spo === 1 && t.det >= 11 && t.det <= 17;
-    case "realist":
-      return isNewgen && t.spo >= 2 && t.spo <= 4 && t.det >= 11 && t.det <= 17;
-    case "devoted":
-      return favClub && t.loy === 20 && t.amb <= 7 && t.det >= 6 && t.det <= 17;
-    case "very_loyal":
-      return !favClub && t.loy === 20 && t.amb <= 7 && t.det >= 6 && t.det <= 17;
-    case "loyal":
-      return t.loy >= 18 && t.loy <= 19 && t.amb <= 7 && t.det >= 6 && t.det <= 17;
-    case "easily_discouraged":
-      return isNewgen && t.det === 1 && t.amb <= 9 && t.pro >= 5 && t.spo <= 17;
-    case "low_determination":
-      return isNewgen && t.det >= 2 && t.det <= 5 && t.amb <= 9 && t.pro >= 5 && t.spo <= 17;
-    case "iron_willed":
-      return t.pre === 20 && t.det >= 15 && t.det <= 17;
-    case "resilient":
-      return t.pre >= 17 && t.pre <= 19 && t.det >= 15 && t.det <= 17;
-    case "spineless":
-      return isNewgen && t.pre === 1 && t.det <= 9 && t.pro >= 5 && t.spo <= 17;
-    case "low_self_belief":
-      return isNewgen && t.pre >= 2 && t.pre <= 3 && t.det <= 9 && t.pro >= 5 && t.spo <= 17;
-    case "light_hearted":
-      return t.pre >= 15 && t.spo >= 15 && t.det <= 17 && t.pro <= 17 && t.tem >= 10;
-    case "spirited":
-      return t.pre >= 15 && t.pro >= 11 && t.pro <= 17 && t.tem >= 10 && t.spo <= 14 && t.det <= 17;
-    case "jovial":
-      return t.pre >= 15 && t.pro <= 10 && t.spo <= 14 && t.tem >= 10 && t.det <= 17;
-    case "resolute":
-      return t.det >= 15 && t.det <= 17 && t.pro >= 15 && t.pre <= 16;
-    case "fairly_professional":
-      return t.pro >= 15 && t.det <= 14;
-    case "fairly_determined":
-      return t.det >= 15 && t.det <= 17 && t.pro <= 14 && t.pre <= 16;
-    case "fairly_ambitious":
-      return t.amb >= 15 && t.pro <= 14 && t.det <= 14;
-    case "fairly_loyal":
-      return t.loy >= 15 && t.amb <= 14 && t.pro <= 14 && t.det <= 14;
-    case "fairly_sporting":
-      return t.spo >= 15 && t.loy <= 14 && t.amb <= 14 && t.pro <= 14 && t.det <= 14;
-    case "balanced":
-      return true;
-    default:
-      return false;
-  }
-}
-
 export function evaluateAssignedPersonality(
   t: Tuple9,
   age23Plus: boolean,
   isNewgen: boolean,
   favClub: boolean
 ): string {
-  for (const p of PERSONALITIES) {
-    if (matchesPersonalityAt(p.id, t, age23Plus, isNewgen, favClub)) {
-      return p.id;
-    }
+  if (t.pro >= 15 && t.det >= 14 && t.amb >= 12 && t.loy >= 15 && t.pre >= 14 && t.spo >= 15 && t.tem >= 15) return "model_citizen";
+  if (t.pro >= 14 && t.det >= 14 && t.amb >= 14 && t.tem <= 9) return "perfectionist";
+  if (isNewgen && t.tem <= 4 && t.pro <= 10) return "temperamental";
+  if (age23Plus) {
+    if (t.lea === 20 && t.det === 20) return "born_leader";
+    if (t.lea >= 19 && t.tem >= 18 && t.spo >= 18) return "charismatic_leader";
+    if (t.lea >= 19) return "leader";
+    if (t.pro === 20 && t.tem >= 10) return "model_professional";
   }
+  if (t.pro >= 18 && t.tem >= 10) return "professional";
+  if (isNewgen) {
+    if (t.pro === 1 && t.det <= 9 && t.tem >= 5) return "slack";
+    if (t.pro >= 2 && t.pro <= 4 && t.det <= 9 && t.tem >= 5) return "casual";
+  }
+  if (t.det >= 18 && t.amb >= 12) return "driven";
+  if (t.det >= 18 && t.amb <= 11) return "determined";
+  if (isNewgen) {
+    if (t.amb >= 16 && t.loy <= 3 && t.det <= 17) return "mercenary";
+    if (t.amb >= 16 && t.loy >= 4 && t.loy <= 6 && t.det <= 17) return "fickle";
+  }
+  if (t.amb === 20 && t.loy <= 9 && t.det <= 17) return "very_ambitious";
+  if (t.amb >= 16 && t.amb <= 19 && t.loy <= 9 && t.det <= 17) return "ambitious";
+  if (t.amb <= 5 && t.loy >= 11 && t.det <= 17) return "unambitious";
+  if (t.spo === 20 && t.det <= 9) return "honest";
+  if (t.spo >= 18 && t.spo <= 19 && t.det <= 9) return "sporting";
+  if (isNewgen) {
+    if (t.spo === 1 && t.det >= 11 && t.det <= 17) return "unsporting";
+    if (t.spo >= 2 && t.spo <= 4 && t.det >= 11 && t.det <= 17) return "realist";
+  }
+  if (favClub && t.loy === 20 && t.amb <= 7 && t.det >= 6 && t.det <= 17) return "devoted";
+  if (!favClub && t.loy === 20 && t.amb <= 7 && t.det >= 6 && t.det <= 17) return "very_loyal";
+  if (t.loy >= 18 && t.loy <= 19 && t.amb <= 7 && t.det >= 6 && t.det <= 17) return "loyal";
+  if (isNewgen) {
+    if (t.det === 1 && t.amb <= 9 && t.pro >= 5 && t.spo <= 17) return "easily_discouraged";
+    if (t.det >= 2 && t.det <= 5 && t.amb <= 9 && t.pro >= 5 && t.spo <= 17) return "low_determination";
+  }
+  if (t.pre === 20 && t.det >= 15 && t.det <= 17) return "iron_willed";
+  if (t.pre >= 17 && t.pre <= 19 && t.det >= 15 && t.det <= 17) return "resilient";
+  if (isNewgen) {
+    if (t.pre === 1 && t.det <= 9 && t.pro >= 5 && t.spo <= 17) return "spineless";
+    if (t.pre >= 2 && t.pre <= 3 && t.det <= 9 && t.pro >= 5 && t.spo <= 17) return "low_self_belief";
+  }
+  if (t.pre >= 15 && t.spo >= 15 && t.det <= 17 && t.pro <= 17 && t.tem >= 10) return "light_hearted";
+  if (t.pre >= 15 && t.pro >= 11 && t.pro <= 17 && t.tem >= 10 && t.spo <= 14 && t.det <= 17) return "spirited";
+  if (t.pre >= 15 && t.pro <= 10 && t.spo <= 14 && t.tem >= 10 && t.det <= 17) return "jovial";
+  if (t.det >= 15 && t.det <= 17 && t.pro >= 15 && t.pre <= 16) return "resolute";
+  if (t.pro >= 15 && t.det <= 14) return "fairly_professional";
+  if (t.det >= 15 && t.det <= 17 && t.pro <= 14 && t.pre <= 16) return "fairly_determined";
+  if (t.amb >= 15 && t.pro <= 14 && t.det <= 14) return "fairly_ambitious";
+  if (t.loy >= 15 && t.amb <= 14 && t.pro <= 14 && t.det <= 14) return "fairly_loyal";
+  if (t.spo >= 15 && t.loy <= 14 && t.amb <= 14 && t.pro <= 14 && t.det <= 14) return "fairly_sporting";
   return "balanced";
 }
 

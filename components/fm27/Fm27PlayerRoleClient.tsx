@@ -27,6 +27,7 @@ import {
 } from "./Fm27Shell";
 import { Fm27InfoTip } from "./Fm27Tooltip";
 import { runDualPassBrowserOcr } from "@/lib/fm27StaffOptimizer";
+import { parseCaCalculatorDeepLink } from "@/lib/fm27CaMeta";
 
 const ARCHETYPES: {
   id: string;
@@ -154,16 +155,23 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
     if (prefs.theme === "light") setTheme("light");
     const syncFromHash = (rawHash?: string) => {
       try {
+        const searchStr = typeof rawHash === "string" ? "" : window.location.search || "";
         const h = typeof rawHash === "string" ? rawHash : window.location.hash || "";
-        const clean = h.startsWith("#") ? h.slice(1) : h;
+        const source = searchStr.length > 1 ? searchStr : h;
+        const clean = source.replace(/^[?#]+/, "");
         if (clean.includes("pos=")) {
+          const deepParsed = parseCaCalculatorDeepLink(clean);
           const params = new URLSearchParams(clean);
-          const p = params.get("pos") as PlayerPosGroup | null;
+          const p = (deepParsed.pos ?? (params.get("pos") as PlayerPosGroup | null));
           const rId = params.get("role");
           const ph = params.get("phase") as "ip" | "oop" | null;
-          const playerLabel = params.get("player");
+          const playerLabel = params.get("player") || deepParsed.name;
           if (p && POSITION_GROUPS.some((g) => g.id === p)) setPos(p);
-          if (rId) {
+          if (Object.keys(deepParsed.patch).length > 0) {
+            setActivePreset(null);
+            setAttrs(buildPlayerAttrs(deepParsed.patch));
+            if (playerLabel) setLoadedPlayerRef(playerLabel);
+          } else if (rId) {
             setActivePreset(null);
             const matchedRole = FM27_DUAL_ROLES.find((x) => x.id === rId);
             if (matchedRole) {

@@ -23,6 +23,7 @@ const SELF_SHELLED_ROUTES = new Set([
   "/fm27-staff-optimizer",
   "/fm27-staff-calculator",
   "/fm27-role-calculator",
+  "/fm27-ca-calculator",
   "/fm27-research-lab"
 ]);
 
@@ -80,6 +81,7 @@ export function LayoutChrome({ children }: { children: React.ReactNode }) {
               <Link href="/fm27-staff-calculator">Staff Hiring Checker</Link>
               <Link href="/fm27-personality-calculator">Personality Decoder</Link>
               <Link href="/fm27-role-calculator">Player Role Fit</Link>
+              <Link href="/fm27-ca-calculator">CA &amp; Meta Calculator</Link>
               <Link href="/fm27-research-lab">Meta &amp; Training Guide</Link>
               <Link href="/fm27-best-coaches">Best Coaches (321)</Link>
               <Link href="/fm27-best-hoyd-scouts-physios">Best HoYD, Scouts &amp; Physios (55)</Link>

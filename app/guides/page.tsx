@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { defaultOgImage, siteUrl } from "@/lib/siteMetadata";
 
-const pageTitle = "FM27 & FM26 Guides, Patch 27.1 Data Studies & Reference | FM Workbench";
+const pageTitle = "FM27 & FM26 Guides, Patch 27.2 Studies & Reference | FM Workbench";
 const pageDescription =
-  "Read 10 verified FM27 and FM26 guides and Patch 27.1 data studies covering wonderkid PA brackets, Bosman calendars, club rebuild budgets, roles, mentoring, and staff.";
+  "Read 10 verified FM27 (Patch 27.2) & FM26 guides and data studies on wonderkid PA brackets, Bosman calendars, club budgets, dual-phase roles, and mentoring.";
 const canonicalUrl = `${siteUrl}/guides`;
 
 export const metadata: Metadata = {
-  title: "FM27 & FM26 Guides, Patch 27.1 Data Studies & Reference",
+  title: "FM27 & FM26 Guides, Patch 27.2 Studies & Reference",
   description: pageDescription,
   alternates: { canonical: "/guides" },
   openGraph: {
@@ -59,9 +59,9 @@ export default function GuidesHubPage() {
       />
       <div className="content-page">
         <div className="content-body">
-          <h1>FM27 &amp; FM26 Guides &amp; Patch 27.1 Data Studies</h1>
+          <h1>FM27 &amp; FM26 Guides &amp; Patch 27.2 Data Studies</h1>
           <p className="content-sub">
-            By the FM Workbench Team · Verified on Football Manager 27 Patch 27.1 &amp; FM26
+            By the FM Workbench Team · Verified on Football Manager 27 Patch 27.2 &amp; FM26
           </p>
 
           <p>
@@ -93,7 +93,8 @@ export default function GuidesHubPage() {
               spanning £8M–£55M, and 30 elite valuations),
               exposes why low weekly wages hide massive asking fees, and explains how
               30-point negative Potential Ability brackets roll at save creation.
-              Pairs with <Link href="/fm27-wonderkids">Wonderkids &amp; Bargains (91)</Link>.</span>
+              Pairs with <Link href="/fm27-wonderkids">Wonderkids &amp; Bargains (91)</Link> and{" "}
+              <Link href="/fm27-ca-calculator">CA &amp; Meta Score Calculator</Link>.</span>
             </li>
             <li>
               <Link href="/fm27-bosman-expiring-contracts-calendar-guide" className="guide-title">FM27 Bosman &amp; Free-Agent Calendar Guide: Day-1, Dec 2026 &amp; June 2027</Link>
@@ -124,8 +125,9 @@ export default function GuidesHubPage() {
               <span className="guide-desc">Explains how FM27 replaces Defend, Support, and Attack duties with 40
               In-Possession and 39 Out-of-Possession roles, rest-defence shape locks, and
               position retraining pairings. Pairs with{" "}
-              <Link href="/fm27-best-tactics">Best Tactics &amp; Shapes (8)</Link> and{" "}
-              <Link href="/fm27-role-calculator">Player Role Fit</Link>.</span>
+              <Link href="/fm27-best-tactics">Best Tactics &amp; Shapes (8)</Link>,{" "}
+              <Link href="/fm27-role-calculator">Player Role Fit</Link>, and{" "}
+              <Link href="/fm27-ca-calculator">CA &amp; Meta Score Calculator</Link>.</span>
             </li>
             <li>
               <Link href="/fm27-player-personalities-mentoring-guide" className="guide-title">FM27 Personalities &amp; Mentoring Guide</Link>

@@ -327,14 +327,35 @@ export function Fm27CalculatorClient({
 
     const applyHash = (rawHash?: string) => {
       try {
-        const h = typeof rawHash === "string" ? rawHash : window.location.hash || "";
-        const parsed = parseCoachCalculatorHash(h);
+        const h =
+          typeof rawHash === "string"
+            ? rawHash
+            : window.location.hash && window.location.hash.length > 1
+            ? window.location.hash
+            : window.location.search || "";
+        const parsed = parseCoachCalculatorHash(h.startsWith("?") ? `#${h.slice(1)}` : h);
         if (!parsed) return;
         const nextNums = buildInitialNums(parsed.attrsA);
         setNums(nextNums);
         setLevels(buildLevelsFromNums(nextNums));
         if (parsed.scale) setScale(parsed.scale);
-        if (parsed.role) setSelectedCat(parsed.role);
+        if (parsed.role) {
+          setSelectedCat(parsed.role);
+        } else {
+          // Auto-select this coach's highest-rated training category when &role= is omitted
+          let bestCat: TrainingCategoryId = "defendingTactical";
+          let bestStars = -1;
+          let bestScore = -1;
+          for (const cat of trainingCategories) {
+            const r = calcExactNumericCategory(cat.id, nextNums);
+            if (r.stars > bestStars || (r.stars === bestStars && r.score > bestScore)) {
+              bestStars = r.stars;
+              bestScore = r.score;
+              bestCat = cat.id;
+            }
+          }
+          setSelectedCat(bestCat);
+        }
         if (parsed.nameA) {
           const matchedPreset =
             Object.entries(PRESETS).find(

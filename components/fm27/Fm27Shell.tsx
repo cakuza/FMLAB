@@ -10,6 +10,7 @@ import {
   Calculator,
   Compass,
   FlaskConical,
+  Gauge,
   Gem,
   Layers,
   Menu,
@@ -51,6 +52,7 @@ export type Fm27ActiveNav =
   | "shortlist"
   | "personality"
   | "rolecalc"
+  | "cacalc"
   | "research"
   | "methodology"
   | "attributes"
@@ -217,6 +219,7 @@ const MOBILE_DRAWER_ITEMS: {
   { href: "/fm27-best-tactics", nav: "tactics", title: "Best Tactics & Shapes (8)", desc: "Dual-phase IP/OOP pitch board, team instructions & FM24→27 role converter" },
   { href: "/fm27-personality-calculator", nav: "personality", title: "Personality Decoder", desc: "Pick Personality + Media Style to reveal hidden Professionalism" },
   { href: "/fm27-role-calculator", nav: "rolecalc", title: "Player Role Fit", desc: "1–20 Key & Preferable averages across In & Out of Possession roles" },
+  { href: "/fm27-ca-calculator", nav: "cacalc", title: "CA & Meta Calculator", desc: "Compare Estimated CA (1–200) vs 1–100 Match-Engine Meta Score & traps" },
   { href: "/fm27-research-lab", nav: "research", title: "Meta & Training Guide", desc: "Published sim attribute gains, Training Intensity & Tactical guide" },
   { href: "/fm27-best-coaches#shortlist", nav: "shortlist", title: "Saved Shortlist", desc: "Your bookmarked coaches, wonderkids, free agents & staff" }
 ];
@@ -572,6 +575,16 @@ export function Fm27Shell({
                 <span className="iw-rail-item-lbl">
                   <Compass size={14} strokeWidth={1.85} />
                   <span>Player Role Fit</span>
+                </span>
+              </Link>
+              <Link
+                href="/fm27-ca-calculator"
+                className={`iw-rail-item ${activeNav === "cacalc" ? "is-active" : ""}`}
+                aria-current={activeNav === "cacalc" ? "page" : undefined}
+              >
+                <span className="iw-rail-item-lbl">
+                  <Gauge size={14} strokeWidth={1.85} />
+                  <span>CA &amp; Meta Calculator</span>
                 </span>
               </Link>
               <Link

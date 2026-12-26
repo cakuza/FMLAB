@@ -37,18 +37,19 @@ export default function CoachStarRatingsGuidePage() {
         isPartOf: { "@id": `${canonicalUrl}#webpage` },
         headline: "FM27 & FM26 Coach Star Ratings Guide",
         description: pageDescription,
-        author: { "@type": "Organization", name: "FM Workbench" },
-        publisher: { "@type": "Organization", name: "FM Workbench" },
+        image: `${siteUrl}${defaultOgImage.url}`,
+        author: { "@type": "Organization", name: "FM Workbench", url: siteUrl },
+        publisher: { "@type": "Organization", name: "FM Workbench", url: siteUrl },
         datePublished: "2026-06-23T00:00:00+00:00",
-        dateModified: "2026-12-07T00:00:00+00:00",
+        dateModified: "2026-12-26T00:00:00+00:00",
         mainEntityOfPage: { "@id": `${canonicalUrl}#webpage` }
       },
       {
         "@type": "BreadcrumbList",
         "@id": `${canonicalUrl}#breadcrumb`,
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
-          { "@type": "ListItem", position: 2, name: "Coach Star Ratings Guide" }
+          { "@type": "ListItem", position: 1, name: "FM Workbench", item: siteUrl },
+          { "@type": "ListItem", position: 2, name: "Coach Star Ratings Guide", item: canonicalUrl }
         ]
       },
       {

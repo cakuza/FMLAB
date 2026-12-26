@@ -67,7 +67,7 @@ export default function AboutPage() {
 
         <h2>The FM27 Workspace Suite</h2>
         <p>
-          FM Workbench provides thirteen integrated tools and databases alongside reference guides:
+          FM Workbench provides fourteen integrated tools and databases alongside reference guides:
         </p>
         <ul>
           <li>
@@ -122,16 +122,22 @@ export default function AboutPage() {
             Preferable averages across all 40 In-Possession and 39 Out-of-Possession FM27 roles.
           </li>
           <li>
+            <Link href="/fm27-ca-calculator">CA &amp; Meta Score Calculator</Link> — compare
+            Estimated Current Ability (1–200), Weak-Foot and extra-position CA overhead, and
+            non-linear 1–100 Match-Engine Meta Score side by side.
+          </li>
+          <li>
             <Link href="/fm27-research-lab">Meta &amp; Training Guide</Link> — browse published
-            match-simulation attribute findings, FM27 Training Intensity bands, and the 4-Gauge
-            Tactical Effectiveness troubleshooter.
+            match-simulation attribute findings, interactive Weekly Training injury/set-piece
+            guardrails, the 4-Gauge Tactical Effectiveness troubleshooter, and the downloadable
+            AI Co-Manager Knowledge Pack.
           </li>
         </ul>
         <p>
           The coach calculator model uses 12 visible attributes with role-specific weights per
           assignment. <Link href="/methodology">Read the methodology</Link> for full details,
           browse the complete <Link href="/guides">Guides &amp; Data Studies hub (10)</Link>, or
-          jump directly to our Patch 27.1 studies on{" "}
+          jump directly to our Patch 27.2 studies on{" "}
           <Link href="/fm27-wonderkid-bargains-pa-brackets-guide">Wonderkid Bargains &amp; PA Brackets</Link>,{" "}
           <Link href="/fm27-bosman-expiring-contracts-calendar-guide">Bosman &amp; Free-Agent Calendars</Link>, and{" "}
           <Link href="/fm27-day-one-club-rebuild-budgets-guide">Day-1 Club Rebuild Budgets</Link>{" "}
@@ -146,8 +152,8 @@ export default function AboutPage() {
         <p>
           Rather than recycling unverified forum rumors or invented percentage scores, the
           FM Workbench Team cross-checks tool outputs and database entries against live
-          saves running <strong>Football Manager 27 (Patch 27.1, 13 July 2026 database
-          snapshot)</strong> and FM26:
+          saves running <strong>Football Manager 27 (Patch 27.2, 2026–27 database)</strong>{" "}
+          and FM26:
         </p>
         <ul>
           <li>
@@ -159,7 +165,7 @@ export default function AboutPage() {
           <li>
             <strong>Dual-phase role lock verification:</strong> All 40 In-Possession and
             39 Out-of-Possession roles and their Key/Preferable attribute highlights are
-            verified directly inside the FM27 Patch 27.1 tactics creator.
+            verified directly inside the FM27 Patch 27.2 tactics creator.
           </li>
           <li>
             <strong>Honest database caveats:</strong> Dynamic Potential Ability players,
@@ -189,6 +195,13 @@ export default function AboutPage() {
             dual-phase Best Tactics &amp; Shapes with pitch shift vectors, EUR/GBP/USD
             conversion, Terms of Use, and expanded visible on-page methodology notes on
             every tool and database route.
+          </li>
+          <li>
+            <strong>Late December 2026 (Patch 27.2):</strong> Launched the{" "}
+            <Link href="/fm27-ca-calculator">FM27 CA &amp; Meta Score Calculator</Link>,
+            embedded the interactive 3-player Mentoring Group &amp; Player Trait Risk
+            Checker, added interactive Weekly Training schedule guardrails, and published
+            the downloadable Patch 27.2 AI Co-Manager reference pack.
           </li>
         </ul>
 

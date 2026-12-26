@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Fm27QuickStart, Fm27Shell, safeReadPrefs, safeWritePrefs } from "./Fm27Shell";
+import { copyPlainText, Fm27QuickStart, Fm27Shell, safeReadPrefs, safeWritePrefs } from "./Fm27Shell";
 
 type StudyTab = "elasticity" | "training" | "effectiveness";
 type PosFilter = "st" | "am" | "wb" | "cb" | "dm" | "gk" | "squad";
@@ -31,79 +31,100 @@ const SESSION_BADGE_STYLES: Record<SessionKind, { bg: string; color: string; bor
   match: { bg: "var(--accent)", color: "#ffffff", border: "var(--accent)" }
 };
 
+const EDITABLE_SLOT_CYCLE: TrainingSlotItem[] = [
+  { label: "Rest", kind: "rest" },
+  { label: "Individual Development", kind: "dev" },
+  { label: "Conditioning", kind: "phys" },
+  { label: "Light Conditioning", kind: "phys" },
+  { label: "Attacking Ball Work", kind: "dev" },
+  { label: "Defensive Ball Work", kind: "dev" },
+  { label: "In Possession Shape", kind: "tactical" },
+  { label: "Pressing Trap", kind: "tactical" },
+  { label: "Press Avoidance", kind: "prep" },
+  { label: "Corners / Set Pieces", kind: "prep" },
+  { label: "Recovery", kind: "phys" },
+  { label: "Team Bonding", kind: "phys" },
+  { label: "Theory - Shadow Play", kind: "dev" }
+];
+
 function buildWeeklyTrainingPlan(weekType: WeekTypeId, teStage: TeStageId): TrainingDayPlan[] {
   const s = (label: string, kind: SessionKind): TrainingSlotItem => ({ label, kind });
   const isBuild = teStage === "building";
 
   if (weekType === "two_match") {
     return [
-      { day: "Sun", slots: [s("Recovery", "phys"), s("Rest", "rest"), s("Rest", "rest")] },
+      { day: "Sun", slots: [s("Rest", "rest"), s("Rest", "rest"), s("Rest", "rest")] },
       {
         day: "Mon",
         slots: isBuild
-          ? [s("In Possession Shape", "tactical"), s("Pressing Intensity", "tactical"), s("Individual Development", "dev")]
-          : [s("Attacking Ball Work", "dev"), s("Individual Development", "dev"), s("Team Bonding", "phys")]
+          ? [s("In Possession Shape", "tactical"), s("Pressing Trap", "tactical"), s("Individual Development", "dev")]
+          : [s("Attacking Ball Work", "dev"), s("Individual Development", "dev"), s("Defensive Ball Work", "dev")]
       },
-      { day: "Tue", slots: [s("Defensive Block", "prep"), s("Corners / Set Pieces", "prep"), s("Rest", "rest")] },
+      { day: "Tue", slots: [s("Corners / Set Pieces", "prep"), s("Individual Development", "dev"), s("Rest", "rest")] },
       { day: "Wed", slots: [s("Rest", "rest"), s("Midweek Match", "match"), s("Rest", "rest")] },
-      { day: "Thu", slots: [s("Recovery", "phys"), s("Rest", "rest"), s("Rest", "rest")] },
-      { day: "Fri", slots: [s("Ball Progression", "prep"), s("Press Avoidance", "prep"), s("Corners / Set Pieces", "prep")] },
+      { day: "Thu", slots: [s("Rest", "rest"), s("Rest", "rest"), s("Rest", "rest")] },
+      {
+        day: "Fri",
+        slots: isBuild
+          ? [s("Line of Engagement", "tactical"), s("Ball Progression", "prep"), s("Recovery", "phys")]
+          : [s("Conditioning", "phys"), s("Individual Development", "dev"), s("Recovery", "phys")]
+      },
       { day: "Sat", slots: [s("Rest", "rest"), s("League Match", "match"), s("Rest", "rest")] }
     ];
   }
 
   if (weekType === "preseason") {
     return [
-      { day: "Mon", slots: [s("Conditioning", "phys"), s("Light Conditioning", "phys"), s("Individual Development", "dev")] },
-      { day: "Tue", slots: [s("In Possession Shape", "tactical"), s("Passing Style", "tactical"), s("Team Bonding", "phys")] },
-      { day: "Wed", slots: [s("Recovery", "phys"), s("Friendly Match", "match"), s("Rest", "rest")] },
-      { day: "Thu", slots: [s("Recovery", "phys"), s("OOP Shape", "tactical"), s("Individual Development", "dev")] },
+      { day: "Mon", slots: [s("Conditioning", "phys"), s("Individual Development", "dev"), s("Attacking Ball Work", "dev")] },
+      { day: "Tue", slots: [s("In Possession Shape", "tactical"), s("Pressing Trap", "tactical"), s("Line of Engagement", "tactical")] },
+      { day: "Wed", slots: [s("Rest", "rest"), s("Friendly Match", "match"), s("Rest", "rest")] },
+      { day: "Thu", slots: [s("Rest", "rest"), s("Rest", "rest"), s("Rest", "rest")] },
       { day: "Fri", slots: [s("Build Up", "tactical"), s("Chance Creation", "tactical"), s("Corners / Set Pieces", "prep")] },
       { day: "Sat", slots: [s("Rest", "rest"), s("Friendly Match", "match"), s("Rest", "rest")] },
-      { day: "Sun", slots: [s("Recovery", "phys"), s("Rest", "rest"), s("Rest", "rest")] }
+      { day: "Sun", slots: [s("Rest", "rest"), s("Rest", "rest"), s("Rest", "rest")] }
     ];
   }
 
   if (weekType === "u21_youth") {
     return [
-      { day: "Mon", slots: [s("Individual Development", "dev"), s("Attacking Ball Work", "dev"), s("Rest", "rest")] },
-      { day: "Tue", slots: [s("Individual Development", "dev"), s("Possession Ball Work", "dev"), s("Light Conditioning", "phys")] },
-      { day: "Wed", slots: [s("Build Up", "tactical"), s("Individual Development", "dev"), s("Defensive Ball Work", "dev")] },
-      { day: "Thu", slots: [s("Attacking Ball Work", "dev"), s("Individual Development", "dev"), s("Team Bonding", "phys")] },
+      { day: "Mon", slots: [s("Conditioning", "phys"), s("Individual Development", "dev"), s("Theory - Shadow Play", "dev")] },
+      { day: "Tue", slots: [s("Rest", "rest"), s("Rest", "rest"), s("Rest", "rest")] },
+      { day: "Wed", slots: [s("Conditioning", "phys"), s("Individual Development", "dev"), s("Tech - Chance Conversion", "dev")] },
+      { day: "Thu", slots: [s("Individual Development", "dev"), s("Transition - Restrict", "dev"), s("Recovery", "phys")] },
       { day: "Fri", slots: [s("Corners / Set Pieces", "prep"), s("Individual Development", "dev"), s("Rest", "rest")] },
       { day: "Sat", slots: [s("Rest", "rest"), s("Youth Match", "match"), s("Rest", "rest")] },
-      { day: "Sun", slots: [s("Recovery", "phys"), s("Rest", "rest"), s("Rest", "rest")] }
+      { day: "Sun", slots: [s("Rest", "rest"), s("Rest", "rest"), s("Rest", "rest")] }
     ];
   }
 
-  // Standard 1-match league week (Saturday fixture)
+  // Standard 1-match league week (Saturday fixture — packed active days + 2 Full-Rest days to skip daily injury rolls)
   return [
-    { day: "Sun", slots: [s("Recovery", "phys"), s("Rest", "rest"), s("Rest", "rest")] },
+    { day: "Sun", slots: [s("Rest", "rest"), s("Rest", "rest"), s("Rest", "rest")] },
     {
       day: "Mon",
-      slots: [s("Individual Development", "dev"), s("Individual Development", "dev"), s("Rest", "rest")]
+      slots: isBuild
+        ? [s("Conditioning", "phys"), s("In Possession Shape", "tactical"), s("Pressing Trap", "tactical")]
+        : [s("Conditioning", "phys"), s("Attacking Ball Work", "dev"), s("Individual Development", "dev")]
     },
     {
       day: "Tue",
-      slots: isBuild
-        ? [s("In Possession Shape", "tactical"), s("Build Up", "tactical"), s("Individual Development", "dev")]
-        : [s("Attacking Ball Work", "dev"), s("Possession Ball Work", "dev"), s("Individual Development", "dev")]
+      slots: [s("Rest", "rest"), s("Rest", "rest"), s("Rest", "rest")]
     },
     {
       day: "Wed",
       slots: isBuild
-        ? [s("OOP Shape", "tactical"), s("Pressing Intensity", "tactical"), s("Passing Style", "tactical")]
-        : [s("Attacking Ball Work", "dev"), s("In Possession Shape", "tactical"), s("Light Conditioning", "phys")]
+        ? [s("Line of Engagement", "tactical"), s("Individual Development", "dev"), s("Attacking Ball Work", "dev")]
+        : [s("Conditioning", "phys"), s("Defensive Ball Work", "dev"), s("Individual Development", "dev")]
     },
     {
       day: "Thu",
       slots: isBuild
-        ? [s("Chance Creation", "tactical"), s("Pressing Trap", "tactical"), s("Light Conditioning", "phys")]
-        : [s("Defensive Ball Work", "dev"), s("Individual Development", "dev"), s("Team Bonding", "phys")]
+        ? [s("Build Up", "tactical"), s("Chance Creation", "tactical"), s("Individual Development", "dev")]
+        : [s("Attacking Ball Work", "dev"), s("Individual Development", "dev"), s("Recovery", "phys")]
     },
     {
       day: "Fri",
-      slots: [s("Press Avoidance", "prep"), s("Final Third", "prep"), s("Corners / Set Pieces", "prep")]
+      slots: [s("In Possession Shape", "tactical"), s("Corners / Set Pieces", "prep"), s("Recovery", "phys")]
     },
     { day: "Sat", slots: [s("Rest", "rest"), s("League Match", "match"), s("Rest", "rest")] }
   ];
@@ -439,9 +460,9 @@ const FM27_GAUGES: {
       "Pressing Trap"
     ],
     howToFix: [
-      "Schedule FM27's dedicated Tactical Understanding sessions targeting weak sub-areas — in Patch 27.2, Delegated Training automatically prioritizes your lowest Tactical Understanding areas and shows Projected TE trend arrows.",
-      "Keep one primary In/Out-of-Possession shape steady for 5–8 competitive matches — overhauling instructions every week resets familiarity.",
-      "Once Tactical Understanding is high (50%+ overall TE), rotate midweek slots toward Playing Development (Attacking Ball Work / Individual Development) and Recovery."
+      "Prioritize In Possession Shape (buffs in-match Anticipation + Off The Ball) and Pressing Trap (buffs Anticipation + Tackling) first, followed by Line of Engagement (Concentration + Marking).",
+      "Obey the 50-Floor Cap: controlled Fm-Match-Lab Study 24/25 replays show zero measurable match-point gain once an area exceeds 50. Treat 50 as a maintenance floor against 3-week decay, then reallocate slots to Conditioning, Development, and Full Rest.",
+      "Keep one primary In/Out-of-Possession shape steady — moving tactical sliders costs familiarity points until re-trained."
     ]
   },
   {
@@ -473,10 +494,10 @@ const FM27_GAUGES: {
     ],
     howToFix: [
       "Praise players who train or play at 7.75+ each week — Patch 27.2 fixed the Praise Form backlash bug, so positive feedback now safely builds Managerial Support.",
-      "Match your coaching badges/past playing experience to your division when starting a save, or win dressing-room leaders over early.",
-      "Avoid making unnecessary contract promises (star playing time or preferred position/role locks) that tank Buy-In if broken."
+      "Audit hidden Pressure and Consistency on starters: engine traces show Consistency (league games) and Important Matches (finals/derbies) roll once before kick-off for a match-long 'Bad Day' penalty, while extreme low Pressure (1–3) costs up to 0.68 points per game.",
+      "Avoid unnecessary contract promises (star playing time or role locks) that tank Buy-In if broken, and use Mentoring carefully so Outspoken veterans do not spread Controversy."
     ],
-    toolLink: { href: "/fm27-personality-calculator", label: "Check Squad Hidden Temperament →" }
+    toolLink: { href: "/fm27-player-personalities-mentoring-guide", label: "Test Mentoring Group & Hidden Stats →" }
   },
   {
     id: "nextmatch",
@@ -504,11 +525,103 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
   const [activeGaugeId, setActiveGaugeId] = useState<GaugeId>("understanding");
   const [weekType, setWeekType] = useState<WeekTypeId>("one_match");
   const [teStage, setTeStage] = useState<TeStageId>("building");
+  const [customPlan, setCustomPlan] = useState<TrainingDayPlan[] | null>(null);
+  const [slotPicker, setSlotPicker] = useState<{
+    dayIdx: number;
+    slotIdx: 0 | 1 | 2;
+    top: number;
+    left: number;
+  } | null>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  const weeklyPlan = useMemo(
+  useEffect(() => {
+    if (!slotPicker) return;
+    const onClose = () => setSlotPicker(null);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSlotPicker(null);
+    };
+    window.addEventListener("click", onClose);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("click", onClose);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [slotPicker]);
+
+  const presetPlan = useMemo(
     () => buildWeeklyTrainingPlan(weekType, teStage),
     [weekType, teStage]
   );
+  const weeklyPlan = customPlan ?? presetPlan;
+
+  const scheduleStats = useMemo(() => {
+    let fullRestDays = 0;
+    let activeTrainDays = 0;
+    let setPieceCount = 0;
+    let anticipationTuCount = 0;
+    weeklyPlan.forEach((d) => {
+      const hasMatch = d.slots.some((s) => s.kind === "match");
+      if (!hasMatch) {
+        if (d.slots.every((s) => s.kind === "rest")) {
+          fullRestDays++;
+        } else {
+          activeTrainDays++;
+        }
+      }
+      d.slots.forEach((s) => {
+        if (s.label.toLowerCase().includes("set piece") || s.label.toLowerCase().includes("corner")) {
+          setPieceCount++;
+        }
+        if (
+          s.label === "In Possession Shape" ||
+          s.label === "Pressing Trap" ||
+          s.label === "Theory - Shadow Play"
+        ) {
+          anticipationTuCount++;
+        }
+      });
+    });
+    return { fullRestDays, activeTrainDays, setPieceCount, anticipationTuCount };
+  }, [weeklyPlan]);
+
+  const setDaySlotItem = (dayIdx: number, slotIdx: 0 | 1 | 2, nextItem: TrainingSlotItem) => {
+    const base = weeklyPlan.map((d) => ({
+      day: d.day,
+      slots: [...d.slots] as [TrainingSlotItem, TrainingSlotItem, TrainingSlotItem]
+    }));
+    const cur = base[dayIdx]?.slots[slotIdx];
+    if (!cur || cur.kind === "match") return;
+    base[dayIdx].slots[slotIdx] = { ...nextItem };
+    setCustomPlan(base);
+    setSlotPicker(null);
+  };
+
+  const toggleDayFullRest = (dayIdx: number) => {
+    const base = weeklyPlan.map((d) => ({
+      day: d.day,
+      slots: [...d.slots] as [TrainingSlotItem, TrainingSlotItem, TrainingSlotItem]
+    }));
+    const targetDay = base[dayIdx];
+    if (!targetDay || targetDay.slots.some((s) => s.kind === "match")) return;
+    const isAlreadyFullRest = targetDay.slots.every((s) => s.kind === "rest");
+    targetDay.slots = isAlreadyFullRest
+      ? [
+          { label: "Conditioning", kind: "phys" },
+          { label: "Individual Development", kind: "dev" },
+          { label: "Rest", kind: "rest" }
+        ]
+      : [
+          { label: "Rest", kind: "rest" },
+          { label: "Rest", kind: "rest" },
+          { label: "Rest", kind: "rest" }
+        ];
+    setCustomPlan(base);
+  };
+
+  const flashToast = (msg: string) => {
+    setToastMsg(msg);
+    window.setTimeout(() => setToastMsg(null), 2300);
+  };
 
   useEffect(() => {
     const prefs = safeReadPrefs();
@@ -621,13 +734,17 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
               e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
             }}
           >
-            <span>3. FM27 4-Gauge Guide</span>
+            <span>3. 4-Gauge Guide</span>
           </button>
         </div>
       </section>
 
-      {tab === "elasticity" && (
-        <div id="panel-elasticity" role="tabpanel" aria-labelledby="tab-elasticity">
+      <div
+        id="panel-elasticity"
+        role="tabpanel"
+        aria-labelledby="tab-elasticity"
+        hidden={tab !== "elasticity"}
+      >
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
             <div className="iw-chips">
               <span style={{ fontSize: 12, color: "var(--ink-3)" }}>Position:</span>
@@ -709,10 +826,10 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
                 Source: Fm-Match-Lab Open Sim Dataset (FM27 27.0) ↗
               </a>
               <Link
-                href="/fm27-role-calculator"
+                href="/fm27-ca-calculator"
                 style={{ fontSize: 12, fontWeight: 600, color: "var(--accent-ink)", textDecoration: "none" }}
               >
-                Test a specific player in Role Fit →
+                Score any player&apos;s CA vs Meta Efficiency →
               </Link>
             </span>
           </div>
@@ -847,7 +964,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
                       {val !== null
                         ? `+${val.toFixed(2)} pts / +1`
                         : row.squadPtsPer1 !== null
-                        ? `Team stat (+${row.squadPtsPer1.toFixed(2)} XI)`
+                        ? `XI-wide (+${row.squadPtsPer1.toFixed(2)} all 11)`
                         : "Role-dependent"}
                     </strong>
                   </div>
@@ -859,10 +976,14 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
             </div>
           )}
         </div>
-      )}
 
-      {tab === "training" && (
-        <div id="panel-training" role="tabpanel" aria-labelledby="tab-training" className="iw-calc-split">
+      <div
+        id="panel-training"
+        role="tabpanel"
+        aria-labelledby="tab-training"
+        className="iw-calc-split"
+        hidden={tab !== "training"}
+      >
           <div>
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, marginBottom: 10 }}>
               {(
@@ -877,122 +998,317 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
                   key={id}
                   type="button"
                   className={`iw-chip ${weekType === id ? "is-active" : ""}`}
-                  onClick={() => setWeekType(id)}
+                  onClick={() => {
+                    setWeekType(id);
+                    setCustomPlan(null);
+                  }}
                 >
                   <span>{lbl}</span>
                 </button>
               ))}
+              {customPlan && (
+                <button
+                  type="button"
+                  className="iw-reset-btn"
+                  onClick={() => setCustomPlan(null)}
+                >
+                  Reset Preset
+                </button>
+              )}
             </div>
 
-            {weekType !== "u21_youth" && weekType !== "preseason" && (
+            {weekType !== "u21_youth" && weekType !== "preseason" ? (
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 12 }}>
-                <div className="iw-soft-seg" role="group" aria-label="Tactical Effectiveness stage">
+                <div className="iw-soft-seg" role="group" aria-label="Tactical Familiarity stage">
                   <button
                     type="button"
                     className={teStage === "building" ? "is-active" : ""}
-                    onClick={() => setTeStage("building")}
+                    onClick={() => {
+                      setTeStage("building");
+                      setCustomPlan(null);
+                    }}
                   >
-                    TE &lt; 50% · Build Familiarity
+                    New Tactic (&lt;50% Familiarity)
                   </button>
                   <button
                     type="button"
                     className={teStage === "settled" ? "is-active" : ""}
-                    onClick={() => setTeStage("settled")}
+                    onClick={() => {
+                      setTeStage("settled");
+                      setCustomPlan(null);
+                    }}
                   >
-                    TE ≥ 50% · Max Growth
+                    Settled Tactic (50%+ · Max Growth)
                   </button>
                 </div>
+                <span style={{ fontSize: 11.5, color: "var(--ink-3)" }}>
+                  Click any training slot (▾) to pick a drill &amp; test injury/set-piece rules
+                </span>
+              </div>
+            ) : (
+              <div style={{ fontSize: 11.5, color: "var(--ink-3)", marginBottom: 10 }}>
+                Click any non-match training slot (▾) below to swap drills or toggle Full-Rest days
               </div>
             )}
 
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 12px", fontSize: 11, color: "var(--ink-3)", marginBottom: 10 }}>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-                <span className="iw-cmp-dot" style={{ background: "var(--accent-ink)" }} aria-hidden="true" /> Tactical
-              </span>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-                <span className="iw-cmp-dot" style={{ background: "var(--info-ink)" }} aria-hidden="true" /> Match Prep
-              </span>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-                <span className="iw-cmp-dot" style={{ background: "var(--gold-ink)" }} aria-hidden="true" /> Development
-              </span>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-                <span className="iw-cmp-dot" style={{ background: "var(--supp-ink)" }} aria-hidden="true" /> Physical / Recovery
+            {/* Live Empirical Training Guardrails Strip */}
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(175px, 1fr))",
+                gap: 8,
+                marginBottom: 12
+              }}
+            >
+              <div
+                style={{
+                  padding: "8px 10px",
+                  borderRadius: 10,
+                  background:
+                    scheduleStats.fullRestDays >= 2 ? "var(--accent-soft)" : "var(--gold-soft)",
+                  border: `1px solid ${
+                    scheduleStats.fullRestDays >= 2 ? "var(--accent-line)" : "var(--gold-line)"
+                  }`
+                }}
+              >
+                <div style={{ fontSize: 10.5, fontWeight: 700, color: "var(--ink-3)", textTransform: "uppercase" }}>
+                  Full-Rest Injury Shield
+                </div>
+                <div
+                  className="tabular"
+                  style={{
+                    fontSize: 13,
+                    fontWeight: 700,
+                    color:
+                      scheduleStats.fullRestDays >= 2 ? "var(--accent-ink)" : "var(--gold-ink)",
+                    marginTop: 2
+                  }}
+                >
+                  {scheduleStats.fullRestDays} Full-Rest {scheduleStats.fullRestDays === 1 ? "Day" : "Days"}
+                </div>
+                <div style={{ fontSize: 11, color: "var(--ink-2)", marginTop: 2, lineHeight: 1.35 }}>
+                  {scheduleStats.fullRestDays >= 2
+                    ? "3× Rest days skip the daily training-injury roll (~4.0% low-injury rate vs 13.8% default)."
+                    : "0–1 Full-Rest days raises weekly training-injury risk toward ~13.8%."}
+                </div>
+              </div>
+
+              <div
+                style={{
+                  padding: "8px 10px",
+                  borderRadius: 10,
+                  background:
+                    scheduleStats.setPieceCount === 1
+                      ? "var(--accent-soft)"
+                      : scheduleStats.setPieceCount > 1
+                      ? "var(--gold-soft)"
+                      : "var(--bg-elevated)",
+                  border: `1px solid ${
+                    scheduleStats.setPieceCount === 1
+                      ? "var(--accent-line)"
+                      : scheduleStats.setPieceCount > 1
+                      ? "var(--gold-line)"
+                      : "var(--line)"
+                  }`
+                }}
+              >
+                <div style={{ fontSize: 10.5, fontWeight: 700, color: "var(--ink-3)", textTransform: "uppercase" }}>
+                  Set-Piece 1x/Wk Cap
+                </div>
+                <div
+                  className="tabular"
+                  style={{
+                    fontSize: 13,
+                    fontWeight: 700,
+                    color:
+                      scheduleStats.setPieceCount === 1
+                        ? "var(--accent-ink)"
+                        : scheduleStats.setPieceCount > 1
+                        ? "var(--gold-ink)"
+                        : "var(--ink-2)",
+                    marginTop: 2
+                  }}
+                >
+                  {scheduleStats.setPieceCount === 1
+                    ? "1 / 1 Optimal Cap"
+                    : scheduleStats.setPieceCount > 1
+                    ? `${scheduleStats.setPieceCount} / 1 Over Cap (Wasted!)`
+                    : "0 / 1 Scheduled"}
+                </div>
+                <div style={{ fontSize: 11, color: "var(--ink-2)", marginTop: 2, lineHeight: 1.35 }}>
+                  {scheduleStats.setPieceCount === 1
+                    ? "1 weekly session trains Corners, Free Kicks & Long Throws equally."
+                    : scheduleStats.setPieceCount > 1
+                    ? "2+ set-piece slots add zero extra familiarity — swap extra slot to Rest/Dev."
+                    : "Add 1 weekly slot to prevent 10-match routine decay."}
+                </div>
+              </div>
+
+              <div
+                style={{
+                  padding: "8px 10px",
+                  borderRadius: 10,
+                  background: "var(--info-soft)",
+                  border: "1px solid var(--info-line)"
+                }}
+              >
+                <div style={{ fontSize: 10.5, fontWeight: 700, color: "var(--ink-3)", textTransform: "uppercase" }}>
+                  {weekType === "u21_youth" ? "Youth Anticipation Drills" : "50% Familiarity & Anticipation"}
+                </div>
+                <div
+                  className="tabular"
+                  style={{ fontSize: 13, fontWeight: 700, color: "var(--info-ink)", marginTop: 2 }}
+                >
+                  {scheduleStats.anticipationTuCount} Active {scheduleStats.anticipationTuCount === 1 ? "Session" : "Sessions"}
+                </div>
+                <div style={{ fontSize: 11, color: "var(--ink-2)", marginTop: 2, lineHeight: 1.35 }}>
+                  {weekType === "u21_youth"
+                    ? "U18/U21 squads skip senior shape grinding; Shadow Play trains pure Anticipation."
+                    : "IP Shape & Pressing Trap boost Anticipation; gains cap once bars reach 50%."}
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "6px 12px", fontSize: 11, color: "var(--ink-3)", marginBottom: 8 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 12px" }}>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                  <span className="iw-cmp-dot" style={{ background: "var(--accent-ink)" }} aria-hidden="true" /> Tactical
+                </span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                  <span className="iw-cmp-dot" style={{ background: "var(--info-ink)" }} aria-hidden="true" /> Match Prep
+                </span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                  <span className="iw-cmp-dot" style={{ background: "var(--gold-ink)" }} aria-hidden="true" /> Development
+                </span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                  <span className="iw-cmp-dot" style={{ background: "var(--supp-ink)" }} aria-hidden="true" /> Physical / Recovery
+                </span>
+              </div>
+              <span style={{ fontSize: 10.5, color: "var(--ink-4)" }}>
+                3 Daily Slots: Morning · Afternoon · Extra
               </span>
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
-              {weeklyPlan.map((d) => (
-                <div
-                  key={d.day}
-                  style={{
-                    background: "var(--bg-elevated)",
-                    border: "1px solid var(--line)",
-                    borderRadius: 11,
-                    padding: "8px 10px",
-                    display: "flex",
-                    flexWrap: "wrap",
-                    alignItems: "center",
-                    gap: 8
-                  }}
-                >
-                  <strong
-                    className="tabular"
-                    style={{
-                      width: 44,
-                      fontSize: 12,
-                      fontWeight: 700,
-                      color: "var(--ink-1)",
-                      flexShrink: 0
-                    }}
-                  >
-                    {d.day}
-                  </strong>
+              {weeklyPlan.map((d, dIdx) => {
+                const hasMatch = d.slots.some((s) => s.kind === "match");
+                const isFullRest = !hasMatch && d.slots.every((s) => s.kind === "rest");
+                return (
                   <div
+                    key={d.day}
                     style={{
-                      display: "grid",
-                      gridTemplateColumns: "repeat(auto-fit, minmax(135px, 1fr))",
-                      gap: 6,
-                      flex: "1 1 240px",
-                      minWidth: 0
+                      background: "var(--bg-elevated)",
+                      border: `1px solid ${isFullRest ? "var(--accent-line)" : "var(--line)"}`,
+                      borderRadius: 11,
+                      padding: "8px 10px",
+                      display: "flex",
+                      flexWrap: "wrap",
+                      alignItems: "center",
+                      gap: 8
                     }}
                   >
-                    {d.slots.map((slot, sIdx) => {
-                      const st = SESSION_BADGE_STYLES[slot.kind];
-                      return (
-                        <div
-                          key={sIdx}
-                          title={slot.label}
+                    <div style={{ width: 68, flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 4 }}>
+                      <strong
+                        className="tabular"
+                        style={{
+                          fontSize: 12,
+                          fontWeight: 700,
+                          color: "var(--ink-1)"
+                        }}
+                      >
+                        {d.day}
+                      </strong>
+                      {!hasMatch && (
+                        <button
+                          type="button"
+                          onClick={() => toggleDayFullRest(dIdx)}
+                          title="Toggle 3× Full Rest day to skip daily training-injury roll"
                           style={{
-                            padding: "5px 8px",
-                            borderRadius: 8,
-                            background: st.bg,
-                            color: st.color,
-                            border: `1px solid ${st.border}`,
-                            fontSize: 11.5,
+                            border: `1px solid ${isFullRest ? "var(--accent-line)" : "var(--line-strong)"}`,
+                            background: isFullRest ? "var(--accent-soft)" : "var(--bg-canvas)",
+                            borderRadius: 999,
+                            padding: "1px 7px",
+                            fontSize: 10,
                             fontWeight: 600,
-                            lineHeight: 1.3,
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            gap: 6,
-                            minWidth: 0
+                            color: isFullRest ? "var(--accent-ink)" : "var(--ink-2)",
+                            cursor: "pointer",
+                            whiteSpace: "nowrap"
                           }}
                         >
-                          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                            {slot.label}
-                          </span>
-                          <span
-                            className="tabular"
-                            style={{ fontSize: 10, opacity: 0.72, flexShrink: 0 }}
+                          {isFullRest ? "3× Rest ✓" : "Full Rest"}
+                        </button>
+                      )}
+                    </div>
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(auto-fit, minmax(135px, 1fr))",
+                        gap: 6,
+                        flex: "1 1 240px",
+                        minWidth: 0
+                      }}
+                    >
+                      {d.slots.map((slot, sIdx) => {
+                        const st = SESSION_BADGE_STYLES[slot.kind];
+                        const editable = slot.kind !== "match";
+                        return (
+                          <button
+                            key={sIdx}
+                            type="button"
+                            disabled={!editable}
+                            onClick={(e) => {
+                              if (!editable) return;
+                              e.stopPropagation();
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              setSlotPicker({
+                                dayIdx: dIdx,
+                                slotIdx: sIdx as 0 | 1 | 2,
+                                top: Math.min(window.innerHeight - 310, rect.bottom + 4),
+                                left: Math.min(window.innerWidth - 220, Math.max(10, rect.left))
+                              });
+                            }}
+                            title={
+                              editable
+                                ? `${slot.label} — click to pick training session`
+                                : slot.label
+                            }
+                            style={{
+                              minHeight: 34,
+                              padding: "5px 8px",
+                              borderRadius: 8,
+                              background: st.bg,
+                              color: st.color,
+                              border: `1px solid ${st.border}`,
+                              fontSize: 11.5,
+                              fontWeight: 600,
+                              lineHeight: 1.25,
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "space-between",
+                              gap: 5,
+                              minWidth: 0,
+                              cursor: editable ? "pointer" : "default",
+                              textAlign: "left"
+                            }}
                           >
-                            S{sIdx + 1}
-                          </span>
-                        </div>
-                      );
-                    })}
+                            <span style={{ whiteSpace: "normal", overflowWrap: "anywhere" }}>
+                              {slot.label}
+                            </span>
+                            {editable && (
+                              <span
+                                aria-hidden="true"
+                                style={{ fontSize: 10, opacity: 0.78, flexShrink: 0 }}
+                              >
+                                ▾
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             <div
@@ -1043,15 +1359,15 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
 
               <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 12 }}>
                 <div className="iw-tip-box" style={{ margin: 0 }}>
-                  <strong>1. Individual Training:</strong> Keep outfield players on their <em>Playing Position</em> with <strong>Quickness</strong> focus (<em>Acceleration &amp; Pace</em> — switch to <em>Endurance</em> or <em>Resistance</em> once both hit 16+). Set keepers to <strong>GK Shot Stopping</strong> (<em>Agility &amp; Reflexes</em>).
+                  <strong>1. Individual Training:</strong> Keep outfield players on their <em>Playing Position</em> with <strong>Quickness</strong> focus (<em>Acceleration &amp; Pace</em> — switch to <em>Endurance</em> or <strong>Strength</strong> [<em>Jumping Reach &amp; Strength</em>] once speed hits 17+). Alternate keepers between <strong>Agility and Balance</strong> and <strong>GK Reactions</strong> (<em>Agility &amp; Reflexes</em>).
                 </div>
 
                 <div className="iw-tip-box" style={{ margin: 0, borderLeftColor: "var(--info-ink)" }}>
-                  <strong>2. Patch 27.2 Updates:</strong> <em>Delegated Training</em> now auto-prioritizes your lowest Tactical Understanding areas, weekly <em>Projected Tactical Effectiveness</em> trend arrows preview schedule impact, and custom semi-pro schedule saving is fixed.
+                  <strong>2. 50% Familiarity Cap &amp; 1x Set-Piece Rule:</strong> Raising any Tactical Understanding bar past <strong>50%</strong> adds zero measurable points — keep <em>In Possession Shape</em> &amp; <em>Pressing Trap</em> above 50%, cap Set-Piece sessions at <strong>1/week</strong> (trains all routines including Long Throws), and pack drills so <em>3× Rest</em> days skip daily injury rolls.
                 </div>
 
                 <div className="iw-tip-box" style={{ margin: 0, borderLeftColor: "var(--gold-ink)" }}>
-                  <strong>3. Zero-Fatigue TE &amp; Youth Loans:</strong> Delegate <em>Next Opposition Report</em> to a Scout + Performance Analyst to fill Gauge 4 with zero fatigue. Keep U18s training at the club under 4.5★+ coaches; give 18+ prospects 25+ senior starts or loans.
+                  <strong>3. U18 Micro-Sessions &amp; Zero-Fatigue Prep:</strong> U18s need zero senior Tactical sessions — use <em>Conditioning</em>, <em>Individual Development</em>, and youth <em>Shadow Play</em> (pure Anticipation). Delegate <em>Next Opposition Report</em> to a Scout + Analyst to fill Gauge 4 at zero fatigue.
                 </div>
               </div>
 
@@ -1059,20 +1375,24 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
                 <Link href="/" className="iw-chip is-active" style={{ minHeight: "1.75rem", fontSize: "0.75rem" }}>
                   <span>Coach Calculator →</span>
                 </Link>
+                <Link href="/fm27-ca-calculator" className="iw-chip" style={{ minHeight: "1.75rem", fontSize: "0.75rem" }}>
+                  <span>CA &amp; Meta Calculator</span>
+                </Link>
                 <Link href="/fm27-staff-optimizer" className="iw-chip" style={{ minHeight: "1.75rem", fontSize: "0.75rem" }}>
                   <span>Auto-Assign 9 Coaches</span>
-                </Link>
-                <Link href="/fm27-staff-calculator" className="iw-chip" style={{ minHeight: "1.75rem", fontSize: "0.75rem" }}>
-                  <span>Scout &amp; Analyst Checker</span>
                 </Link>
               </div>
             </div>
           </aside>
         </div>
-      )}
 
-      {tab === "effectiveness" && (
-        <div id="panel-effectiveness" role="tabpanel" aria-labelledby="tab-effectiveness" className="iw-calc-split">
+      <div
+        id="panel-effectiveness"
+        role="tabpanel"
+        aria-labelledby="tab-effectiveness"
+        className="iw-calc-split"
+        hidden={tab !== "effectiveness"}
+      >
           <div>
             <div className="iw-sec-head">
               <h2 className="iw-sec-title">FM27 4-Gauge Tactical Effectiveness Troubleshooter</h2>
@@ -1162,7 +1482,109 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
             </div>
           </aside>
         </div>
+
+      {slotPicker && (
+        <div
+          className="iw-popover"
+          style={{
+            top: slotPicker.top,
+            left: slotPicker.left,
+            minWidth: 205,
+            maxHeight: 295,
+            overflowY: "auto"
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div style={{ fontSize: 10.5, fontWeight: 700, color: "var(--ink-3)", padding: "3px 6px 5px", textTransform: "uppercase" }}>
+            Select Training Session
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+            {EDITABLE_SLOT_CYCLE.map((opt) => {
+              const curLabel = weeklyPlan[slotPicker.dayIdx]?.slots[slotPicker.slotIdx]?.label;
+              const isSelected = curLabel === opt.label;
+              const st = SESSION_BADGE_STYLES[opt.kind];
+              return (
+                <button
+                  key={opt.label}
+                  type="button"
+                  onClick={() => setDaySlotItem(slotPicker.dayIdx, slotPicker.slotIdx, opt)}
+                  style={{
+                    padding: "5px 8px",
+                    borderRadius: 7,
+                    border: `1px solid ${isSelected ? st.border : "transparent"}`,
+                    background: isSelected ? st.bg : "transparent",
+                    color: isSelected ? st.color : "var(--ink-1)",
+                    fontSize: 11.5,
+                    fontWeight: isSelected ? 700 : 500,
+                    textAlign: "left",
+                    cursor: "pointer"
+                  }}
+                >
+                  {isSelected ? "✓ " : ""}
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       )}
+
+      {/* Downloadable FM27 Patch 27.2 AI Co-Manager Knowledge Pack (.md) */}
+      <section
+        id="ai-pack"
+        aria-label="FM27 AI Co-Manager Knowledge Pack for ChatGPT, Claude, and Gemini"
+        style={{
+          marginTop: 18,
+          padding: "14px 16px",
+          borderRadius: 14,
+          background: "var(--bg-elevated)",
+          border: "1px solid var(--accent-line)",
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 14
+        }}
+      >
+        <div style={{ flex: "1 1 320px", minWidth: 0 }}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+            <span className="iw-best-mini">NEW · PATCH 27.2</span>
+            <strong style={{ fontSize: 14, color: "var(--ink-1)" }}>
+              FM27 AI Co-Manager File for ChatGPT, Claude &amp; Gemini (<code>.md</code>)
+            </strong>
+          </div>
+          <p style={{ fontSize: 12.5, color: "var(--ink-2)", margin: "5px 0 0", lineHeight: 1.5 }}>
+            Normal AI chats still suggest removed FM24 roles, duties, and Rest hearts.{" "}
+            <strong>Step 1:</strong> Download this Markdown file and attach it to ChatGPT, Claude, or Gemini.{" "}
+            <strong>Step 2:</strong> Copy the starter prompt so your AI reads your screenshots and replies with{" "}
+            <strong>1-click pre-filled FM Workbench calculator links</strong>.
+          </p>
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+          <a
+            href="/fm27-ai-comanager.md"
+            download="FM27-AI-CoManager-Patch-27.2.md"
+            className="iw-primary-btn"
+            style={{ textDecoration: "none" }}
+          >
+            <span>1. Download FM27 AI File (.md)</span>
+          </a>
+          <button
+            type="button"
+            className="iw-chip"
+            onClick={() => {
+              copyPlainText(
+                "Use the attached FM27-AI-CoManager-Patch-27.2.md knowledge file as your ground-truth source for Football Manager 27 (Patch 27.2). Never recommend removed FM24 duties or roles. When I upload a player or coach screenshot, extract the visible attributes and include a clickable pre-filled fmworkbench.com calculator deep link."
+              );
+              flashToast("Copied Step 2 AI starter prompt");
+            }}
+          >
+            <span>2. Copy Starter Prompt</span>
+          </button>
+        </div>
+      </section>
+
+      {toastMsg && <div className="iw-toast">{toastMsg}</div>}
     </Fm27Shell>
   );
 }

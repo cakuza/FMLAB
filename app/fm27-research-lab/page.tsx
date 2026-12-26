@@ -62,6 +62,7 @@ const structuredData = [
     description: pageDescription,
     url: `${siteUrl}/fm27-research-lab`,
     isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     creator: { "@type": "Organization", name: siteName, url: siteUrl }
   },
   {
@@ -116,8 +117,9 @@ export default function Fm27ResearchLabPage() {
       faqs={FAQS}
       summaryNote={
         <>
-          Synthesizes published controlled Football Manager match-simulation findings (82,700+ league matches) with FM27 Training Intensity bands and the 4-Gauge Tactic Troubleshooter — explore{" "}
-          <Link href="/fm27-in-out-of-possession-roles-guide">Dual-Phase Roles</Link> and{" "}
+          Synthesizes published controlled Football Manager match-simulation findings (82,700+ league matches) with FM27 Training Intensity bands and the 4-Gauge Tactic Troubleshooter — test player profiles in{" "}
+          <Link href="/fm27-ca-calculator">CA &amp; Meta Score Calculator</Link>, explore{" "}
+          <Link href="/fm27-in-out-of-possession-roles-guide">Dual-Phase Roles</Link>, and browse{" "}
           <Link href="/fm27-free-agent-coaches-guide">Free Agent Staff</Link>.
         </>
       }
