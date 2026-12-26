@@ -83,7 +83,7 @@ export default function Fm27WonderkidsPage() {
           heading: "Separating Affordable Transfer Fees From Low Weekly Wages",
           paragraphs: [
             "Wonderkid lists often blur two very different financial numbers: weekly wage and actual club asking price. A teenager earning £4.3k per week at Ajax or Barcelona looks cheap on salary screens, yet clubs still demand £34M to £51M or massive sell-on clauses to release a dynamic 160–190 Potential Ability asset like Abdellah Ouazane. Filtering by starting transfer fee tier keeps smaller clubs focused on genuinely reachable signings.",
-            "Inside the FM27 Patch 27.1 snapshot, standout sub-£3.5M transfer bargains include Däulet Orynbasar (Qaırat-Jastar, ~£1.2M), Rui Araki (Gamba Osaka, ~£2.9M), Adnan Efe Fettahoğlu (Fenerbahçe, ~£360k), Belal Ateya (Al Ahly, fixed PA 165, under £3M), Laciné Megnan (Montpellier, ~£2.7M), and Matteo Cocchi (Inter U23, ~£2.5M). For zero-budget saves, unattached 19-year-old Lazola Maku (fixed PA 150) headlines the true free-agent U21 group."
+            "Inside the FM27 Patch 27.2 snapshot, standout sub-£3.5M transfer bargains include Däulet Orynbasar (Qaırat-Jastar, ~£1.2M), Rui Araki (Gamba Osaka, ~£2.9M), Adnan Efe Fettahoğlu (Fenerbahçe, ~£360k), Belal Ateya (Al Ahly, fixed PA 165, under £3M), Laciné Megnan (Montpellier, ~£2.7M), and Matteo Cocchi (Inter U23, ~£2.5M). For zero-budget saves, unattached 19-year-old Lazola Maku (fixed PA 150) headlines the true free-agent U21 group."
           ]
         },
         {
@@ -102,7 +102,7 @@ export default function Fm27WonderkidsPage() {
         }
       ]}
       table={{
-        caption: "Standout FM27 27.1.0 Wonderkids by Position (Elite vs. Low-Wage Bargain)",
+        caption: "Standout FM27 (Patch 27.2) Wonderkids by Position (Elite vs. Low-Wage Bargain)",
         headers: ["Position Group", "Highest-PA Elite Wonderkid", "Best Low-Wage / Bargain Alternative"],
         rows: [
           ["Goalkeeper (GK)", "Dennis Seimen (Stuttgart · PA 168), Robin Risser (Lens · CA 140 / PA 162)", "Rui Araki (Gamba Osaka · ~£2.9M · £360/wk), Kerem Matışlı (Bursaspor · ~£1.6M), Quenten Attigah (AZ)"],
@@ -116,7 +116,8 @@ export default function Fm27WonderkidsPage() {
       faqs={WONDERKIDS_FAQS}
       summaryNote={
         <>
-          All CA, PA, ages, wages, and clubs verified against the FM27 (27.1.0 / 27.1.1) Pre-Game Editor as of July 13, 2026 — check hidden Professionalism in{" "}
+          All CA, PA, ages, wages, and clubs verified against the FM27 (Patch 27.2) Pre-Game Editor — audit attribute efficiency in{" "}
+          <Link href="/fm27-ca-calculator">CA &amp; Meta Score Calculator</Link>, check hidden Professionalism in{" "}
           <Link href="/fm27-personality-calculator">Personality Decoder</Link>, test tactical roles in{" "}
           <Link href="/fm27-role-calculator">Player Role Fit</Link>, or browse{" "}
           <Link href="/fm27-best-free-agents">FM27 Free Agents &amp; Bosman 2027</Link>.

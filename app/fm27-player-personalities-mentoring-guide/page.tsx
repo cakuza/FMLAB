@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Fm27MentoringSimulator } from "@/components/fm27/Fm27MentoringSimulator";
 import { defaultOgImage, siteUrl } from "@/lib/siteMetadata";
 
-const pageTitle = "FM27 Personalities, Media Handling & Mentoring Guide | FM Workbench";
+const pageTitle = "FM27 Mentoring Group Simulator & Personalities Guide | FM Workbench";
 const pageDescription =
-  "Learn how hidden Professionalism, Ambition, Pressure, and Controversy work in FM27, how Media Handling Styles narrow wonderkid stats, and how to run Mentoring.";
+  "Simulate 3-player FM27 Mentoring Groups for hidden Professionalism, Controversy & Player Trait (PPM) risks, plus Media Handling rules for wonderkid growth.";
 const canonicalUrl = `${siteUrl}/fm27-player-personalities-mentoring-guide`;
 
 export const metadata: Metadata = {
-  title: "FM27 Personalities, Media Handling & Mentoring Guide",
+  title: { absolute: pageTitle },
   description: pageDescription,
   alternates: { canonical: "/fm27-player-personalities-mentoring-guide" },
   openGraph: {
@@ -47,7 +48,7 @@ export default function PersonalitiesMentoringGuidePage() {
         author: { "@type": "Organization", name: "FM Workbench", url: siteUrl },
         publisher: { "@type": "Organization", name: "FM Workbench", url: siteUrl },
         datePublished: "2026-12-09T00:00:00+00:00",
-        dateModified: "2026-12-09T00:00:00+00:00",
+        dateModified: "2026-12-26T00:00:00+00:00",
         mainEntityOfPage: { "@id": `${canonicalUrl}#webpage` }
       },
       {
@@ -115,11 +116,13 @@ export default function PersonalitiesMentoringGuidePage() {
       />
       <div className="content-page">
         <div className="content-body">
-          <h1 className="tool-heading">FM27 Player Personalities, Media Handling &amp; Mentoring Guide</h1>
+          <h1 className="tool-heading">FM27 Mentoring Group Simulator, Personalities &amp; Media Handling Guide</h1>
 
           <p>
-            <strong>How do you tell if a wonderkid will actually reach his Potential Ability in FM27?</strong> Five star scout reports alone are not enough: hidden attributes—led by <strong>Professionalism</strong>, <strong>Ambition</strong>, and <strong>Pressure</strong>—govern how hard a player trains week after week, and intersecting his visible <em>Personality</em> with his <em>Media Handling Style</em> lets you read those hidden numbers without opening an editor.
+            <strong>How do you tell if a mentoring group will turn a wonderkid into an elite professional—or quietly contaminate him with high Controversy and xG-killing Player Traits?</strong> Use the interactive <strong>3-Player Mentoring &amp; PPM Risk Simulator</strong> below to check your Senior Mentor and academy prospects before grouping them in FM27, then consult our hidden-attribute reference below.
           </p>
+
+          <Fm27MentoringSimulator />
 
           <h2>The Hidden Mental Attributes Behind Every Personality Label</h2>
           <p>
@@ -250,7 +253,7 @@ export default function PersonalitiesMentoringGuidePage() {
           <div className="mt-8 text-xs text-gray-500">
             <h3 className="font-semibold text-gray-400 mb-2">Sources and methodology notes</h3>
             <p className="mb-2">Personality and Media Handling thresholds follow Football Manager&apos;s 1–20 integer evaluation priority rules across FM26 and FM27. Mentoring speed in game also depends on squad hierarchy, social groups, and playing time.</p>
-            <p>Last updated: December 9, 2026.</p>
+            <p>Last updated: December 26, 2026 (Patch 27.2 verified).</p>
             <p>FM Workbench is an unofficial fan-made tool. It is not affiliated with, endorsed by, or sponsored by Sports Interactive or SEGA.</p>
           </div>
         </div>

@@ -132,6 +132,7 @@ html {
 }
 
 .iw-root .tabular { font-variant-numeric: tabular-nums; }
+.iw-root [hidden] { display: none !important; }
 .iw-root .sr-only {
   position: absolute;
   width: 1px;
@@ -323,7 +324,11 @@ html {
   display: inline-flex;
   align-items: center;
   gap: 2px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
+.iw-soft-seg::-webkit-scrollbar { display: none; }
 .iw-soft-seg button {
   min-height: 1.5rem;
   padding: 0.1875rem 0.625rem;
@@ -698,6 +703,9 @@ html {
   grid-template-columns: minmax(0, 1.66fr) minmax(300px, 1fr);
   gap: 1.125rem;
   align-items: start;
+}
+.iw-calc-split > * {
+  min-width: 0;
 }
 @media (max-width: 1040px) {
   .iw-calc-split { grid-template-columns: minmax(0, 1fr); }
@@ -2469,8 +2477,8 @@ html {
     margin: 0 -0.875rem;
     padding: 0 0.875rem 2px 0.25rem;
     scroll-padding-inline: 0.875rem;
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 12px, #000 calc(100% - 22px), transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0%, #000 12px, #000 calc(100% - 22px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 10px, #000 calc(100% - 34px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 10px, #000 calc(100% - 34px), transparent 100%);
   }
   .iw-rail-nav::-webkit-scrollbar { display: none; }
   .iw-rail-item {

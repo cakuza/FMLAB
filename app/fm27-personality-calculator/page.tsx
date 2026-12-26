@@ -63,6 +63,7 @@ const structuredData = [
     description: pageDescription,
     url: `${siteUrl}/fm27-personality-calculator`,
     isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     creator: { "@type": "Organization", name: siteName, url: siteUrl }
   },
   {
@@ -122,8 +123,9 @@ export default function Fm27PersonalityPage() {
       faqs={FAQS}
       summaryNote={
         <>
-          Intersects all 40 Football Manager Personalities with Media Handling Styles to solve exact 1–20 hidden mental attribute bounds — see our{" "}
-          <Link href="/fm27-player-personalities-mentoring-guide">FM27 Personalities &amp; Mentoring Guide</Link> for youth intake and mentoring workflows.
+          Intersects all 40 Football Manager Personalities with Media Handling Styles to solve exact 1–20 hidden mental attribute bounds — pair with our{" "}
+          <Link href="/fm27-player-personalities-mentoring-guide">3-Player Mentoring Group Simulator</Link> and{" "}
+          <Link href="/fm27-ca-calculator">CA &amp; Meta Score Calculator</Link>.
         </>
       }
     />

@@ -6,7 +6,7 @@ import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Teams to Manage, Save Ideas & Transfer Budgets (2026–27)";
 const pageDescription =
-  "Explore 34 Football Manager 27 save ideas and 2026–27 club transfer budgets — Leicester & Sheffield Wednesday in League One, Bursaspor, Como (£25.8M), Paris FC & Arsenal (£152.7M) with matched signings.";
+  "Explore 34 FM27 save ideas and 2026–27 club transfer budgets — Leicester, Sheff Wed, Bursaspor, Como (£25.8M), Paris FC & Arsenal (£152.7M) with targets.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
@@ -61,6 +61,7 @@ const structuredData = [
     description: pageDescription,
     url: `${siteUrl}/fm27-teams-to-manage`,
     isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     creator: { "@type": "Organization", name: siteName, url: siteUrl }
   },
   {

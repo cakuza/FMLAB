@@ -519,9 +519,9 @@ describe("SEO structure", () => {
     }
   });
 
-  it("sitemap contains all 28 canonical pages (13 tools/DBs + /guides hub + 9 editorial guides + 5 trust/reference pages) with accurate lastmod dates", () => {
+  it("sitemap contains all 29 canonical pages (14 tools/DBs + /guides hub + 9 editorial guides + 5 trust/reference pages) with accurate lastmod dates", () => {
     const entries = sitemap();
-    expect(entries.length).toBe(28);
+    expect(entries.length).toBe(29);
     const urls = entries.map((e) => e.url);
     for (const requiredPath of [
       "https://www.fmworkbench.com",
@@ -536,6 +536,7 @@ describe("SEO structure", () => {
       "/fm27-staff-calculator",
       "/fm27-personality-calculator",
       "/fm27-role-calculator",
+      "/fm27-ca-calculator",
       "/fm27-research-lab",
       "/guides",
       "/fm27-wonderkid-bargains-pa-brackets-guide",
@@ -732,6 +733,7 @@ describe("SEO structure", () => {
       "app/fm27-staff-calculator/page.tsx",
       "app/fm27-personality-calculator/page.tsx",
       "app/fm27-role-calculator/page.tsx",
+      "app/fm27-ca-calculator/page.tsx",
       "app/fm27-research-lab/page.tsx",
       "app/fm27-best-coaches/page.tsx",
       "app/fm27-football-legends/page.tsx",
@@ -741,10 +743,13 @@ describe("SEO structure", () => {
       "app/fm27-teams-to-manage/page.tsx",
       "app/fm27-best-tactics/page.tsx"
     ];
+    const layoutChromeSrc = readFileSync(resolve(process.cwd(), "components/LayoutChrome.tsx"), "utf8");
     for (const p of toolPages) {
       const src = readFileSync(resolve(process.cwd(), p), "utf8");
       expect(src).toContain("sections={[");
       expect(src).not.toContain("creativecommons.org/licenses");
+      const routePath = p === "app/page.tsx" ? "/" : `/${p.split("/")[1]}`;
+      expect(layoutChromeSrc, `${routePath} must be in SELF_SHELLED_ROUTES`).toContain(`"${routePath}"`);
     }
 
     const datasetPages = [
@@ -825,7 +830,7 @@ describe("SEO structure", () => {
 
   it("keeps every canonical page rendered <title> at or under 70 characters for Bing & SERP compliance", () => {
     const canonicalRoutes = sitemap().map((e) => new URL(e.url).pathname);
-    expect(canonicalRoutes.length).toBe(28);
+    expect(canonicalRoutes.length).toBe(29);
     for (const routePath of canonicalRoutes) {
       const filePath =
         routePath === "/"
@@ -885,6 +890,18 @@ describe("SEO structure", () => {
         expect(lower, `${routePath} contains "${phrase}"`).not.toContain(phrase);
       }
     }
+
+    const aiPackSrc = readFileSync(resolve(process.cwd(), "public/fm27-ai-comanager.md"), "utf8");
+    expect(aiPackSrc).toContain("https://www.fmworkbench.com/fm27-ca-calculator?pos=");
+    expect(aiPackSrc).toContain("Mezzala");
+    expect(aiPackSrc).toContain("Patch 27.2");
+    expect(aiPackSrc.toLowerCase()).not.toContain("whiteland");
+
+    const mentoringPageSrc = readFileSync(
+      resolve(process.cwd(), "app/fm27-player-personalities-mentoring-guide/page.tsx"),
+      "utf8"
+    );
+    expect(mentoringPageSrc).toContain("<Fm27MentoringSimulator />");
   });
 
 });

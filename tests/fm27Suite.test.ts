@@ -576,7 +576,7 @@ describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Te
     const hoydGuideSrc = readFileSync(resolve(process.cwd(), "app/fm27-hoyd-youth-intake-scouting-guide/page.tsx"), "utf8");
     const persPageSrc = readFileSync(resolve(process.cwd(), "app/fm27-personality-calculator/page.tsx"), "utf8");
 
-    expect(aboutSrc).toContain("thirteen integrated tools and databases");
+    expect(aboutSrc).toContain("fourteen integrated tools and databases");
     expect(privacySrc).toContain("fmwb_fm27_rec_saved_v1");
     expect(privacySrc).toContain("fmwb_fm27_opt_squad_v1");
     expect(hoydGuideSrc).not.toContain("Kyle Macaulay");

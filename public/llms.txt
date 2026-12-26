@@ -18,11 +18,13 @@ URL: https://www.fmworkbench.com
 - FM27 Scout, Physio, Analyst & HoYD Checker: https://www.fmworkbench.com/fm27-staff-calculator
 - FM27 Personality & Media Handling Decoder: https://www.fmworkbench.com/fm27-personality-calculator
 - FM27 Dual-Phase Player Role Fit Calculator: https://www.fmworkbench.com/fm27-role-calculator
-- FM27 Meta Attributes & Training Guide: https://www.fmworkbench.com/fm27-research-lab
+- FM27 CA & Match-Engine Meta Score Calculator (supports pre-filled ?pos=&pac=&acc=&jr=&wf= deep links): https://www.fmworkbench.com/fm27-ca-calculator
+- FM27 Meta Attributes & Weekly Training Planner: https://www.fmworkbench.com/fm27-research-lab
+- FM27 AI Co-Manager Knowledge Pack (.md for ChatGPT, Claude & Gemini): https://www.fmworkbench.com/fm27-ai-comanager.md
 
 ## Purpose
 
-Helps Football Manager 2027 and FM26 players estimate which training assignment best fits any coach based on visible word-based or 1–20 staff attributes, and scout verified 4.0★–5.0★ specialists and signable retired football legends.
+Provides 14 interactive Football Manager 2027 (Patch 27.2) and FM26 calculators, match-engine efficiency tools, mentoring simulators, and verified player/staff databases — covering coaching star ratings (0.5★–5.0★), Estimated Current Ability (1–200) vs 1–100 Match-Engine Meta Score, 79 dual-phase (In-Possession & Out-of-Possession) player roles, 40 hidden-attribute personalities, weekly training schedules, wonderkids, free agents, and 2026–27 club save budgets.
 
 ## Inputs
 
@@ -67,13 +69,25 @@ FM Workbench is not affiliated with Sports Interactive, SEGA, or Football Manage
 
 "FM Workbench is an unofficial FM27 and FM26 fan tool that estimates coaching assignment star ratings (0.5–5.0) from visible word-based or 1–20 attributes and indexes 321 elite coaches plus 32 signable football legends."
 
-## Guides
+## Guides & Data Studies (10)
+
+- All Guides & Patch 27.2 Data Studies Hub: https://www.fmworkbench.com/guides
+  Central index connecting all 10 verified FM27 and FM26 recruitment data studies, tactical role guides, mentoring simulators, and coaching references.
+
+- FM27 Wonderkid Bargains, Negative PA Brackets & Fee-vs-Wage Study: https://www.fmworkbench.com/fm27-wonderkid-bargains-pa-brackets-guide
+  Empirical breakdown of all 91 tracked U21 wonderkids by actual club asking fee, zero-fee free agents, and 30-point negative Potential Ability brackets.
+
+- FM27 Bosman & Free-Agent Calendar Guide (Day-1, Dec 2026 & June 2027): https://www.fmworkbench.com/fm27-bosman-expiring-contracts-calendar-guide
+  Maps all 82 tracked unattached and expiring contracts across four signing windows, including retirement locks and England's domestic pre-contract rule.
+
+- FM27 Day-1 Club Rebuild Guide (2026–27 Budgets, PSR & Tier Playbooks): https://www.fmworkbench.com/fm27-day-one-club-rebuild-budgets-guide
+  Compares all 34 curated 2026–27 save ideas across five budget tiers from £0 climbs up to £152.7M war chests.
 
 - FM27 Free Agent Coaches & Backroom Staff Guide: https://www.fmworkbench.com/fm27-free-agent-coaches-guide
   How to build a 4.5 to 5-star coaching team on zero compensation budget, respecting GK, Fitness, and Set Piece contract locks.
 
-- FM27 Player Personalities, Media Handling & Mentoring Guide: https://www.fmworkbench.com/fm27-player-personalities-mentoring-guide
-  Explains hidden Professionalism, Ambition, Pressure, and Controversy bounds, plus first-team mentoring and youth intake triage.
+- FM27 Mentoring Group Simulator & Player Personalities Guide: https://www.fmworkbench.com/fm27-player-personalities-mentoring-guide
+  Interactive 3-player Mentoring Group & Player Trait (PPM) Risk Checker plus exact hidden Professionalism, Ambition, Pressure, and Controversy bounds.
 
 - FM27 In-Possession & Out-of-Possession Roles Guide: https://www.fmworkbench.com/fm27-in-out-of-possession-roles-guide
   Covers all 40 In-Possession and 39 Out-of-Possession roles, rest-defence pairings, and 1–20 Key vs Preferable attributes.

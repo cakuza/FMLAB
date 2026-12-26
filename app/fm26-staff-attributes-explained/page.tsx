@@ -37,18 +37,19 @@ export default function StaffAttributesExplainedPage() {
         isPartOf: { "@id": `${canonicalUrl}#webpage` },
         headline: "FM27 & FM26 Staff Attributes Explained",
         description: pageDescription,
-        author: { "@type": "Organization", name: "FM Workbench" },
-        publisher: { "@type": "Organization", name: "FM Workbench" },
+        image: `${siteUrl}${defaultOgImage.url}`,
+        author: { "@type": "Organization", name: "FM Workbench", url: siteUrl },
+        publisher: { "@type": "Organization", name: "FM Workbench", url: siteUrl },
         datePublished: "2026-06-23T00:00:00+00:00",
-        dateModified: "2026-12-07T00:00:00+00:00",
+        dateModified: "2026-12-26T00:00:00+00:00",
         mainEntityOfPage: { "@id": `${canonicalUrl}#webpage` }
       },
       {
         "@type": "BreadcrumbList",
         "@id": `${canonicalUrl}#breadcrumb`,
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
-          { "@type": "ListItem", position: 2, name: "Staff Attributes Explained" }
+          { "@type": "ListItem", position: 1, name: "FM Workbench", item: siteUrl },
+          { "@type": "ListItem", position: 2, name: "Staff Attributes Explained", item: canonicalUrl }
         ]
       },
       {
@@ -68,7 +69,7 @@ export default function StaffAttributesExplainedPage() {
             name: "Can I still see the 1–20 numbers for staff in FM27 and FM26?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "No, the official user interface in FM27 and FM26 exclusively uses qualitative descriptive bands for staff attributes on default profiles. The underlying 1–20 numbers remain hidden unless viewed through external pre-game or in-game editors."
+              text: "In FM26 and default FM27, staff profiles display eight qualitative word bands. However, FM27 Patch 27.2 added a built-in Preferences toggle allowing managers to switch staff attributes between qualitative words (Unsuited to Elite) and traditional 1–20 numbers—both modes are supported directly in the FM Workbench Coach Calculator."
             }
           },
           {
@@ -114,9 +115,9 @@ export default function StaffAttributesExplainedPage() {
             <strong>What are staff attributes in FM27 and FM26?</strong> Introduced in Football Manager 26 and carried directly into Football Manager 27, staff profiles display qualitative descriptive bands instead of raw 1–20 numbers. These levels determine a coach&apos;s capability in specific areas like Attacking, Defending, or Fitness without exposing the exact underlying number. This shift encourages managers to evaluate backroom staff more holistically.
           </p>
 
-          <h2>The Shift from Numbers to Qualitative Bands</h2>
+          <h2>The Shift from Numbers to Qualitative Bands (and Patch 27.2&apos;s Numeric Toggle)</h2>
           <p>
-            For years, players relied on the traditional 1–20 scale to evaluate staff. Across FM26 and FM27, Sports Interactive uses eight qualitative word bands on staff profiles. Visible word labels represent broad attribute bands, meaning two coaches with the same word rating might have slight differences under the hood. FM Workbench uses a deterministic estimate based on the words entered; identical word inputs produce identical FM Workbench estimates.
+            For years, players relied on the traditional 1–20 scale to evaluate staff. Across FM26 and default FM27, Sports Interactive uses eight qualitative word bands on staff profiles, while <strong>FM27 Patch 27.2</strong> also introduced an optional Preferences setting to display 1–20 staff integers directly. Because FM27 still lacks a native Compare Staff screen in either mode, FM Workbench uses a deterministic estimate based on the words entered; identical word inputs produce identical FM Workbench estimates alongside exact 1–20 comparisons.
           </p>
           
           <h3>The Eight Word Levels</h3>
@@ -251,7 +252,7 @@ export default function StaffAttributesExplainedPage() {
             
             <div className="faq-item mb-6">
               <h3 className="text-lg font-semibold mb-2">Can I still see the 1–20 numbers for staff in FM27 and FM26?</h3>
-              <p>No, the official user interface in FM27 and FM26 exclusively uses qualitative descriptive bands for staff attributes on default profiles. The underlying 1–20 numbers remain hidden unless viewed through external pre-game or in-game editors.</p>
+              <p>In FM26 and default FM27, staff profiles display eight qualitative word bands. However, FM27 Patch 27.2 added a built-in Preferences toggle allowing managers to switch staff attributes between qualitative words (Unsuited to Elite) and traditional 1–20 numbers—both modes are supported directly in the FM Workbench Coach Calculator.</p>
             </div>
             
             <div className="faq-item mb-6">
@@ -279,7 +280,7 @@ export default function StaffAttributesExplainedPage() {
           <div className="mt-8 text-xs text-gray-500">
             <h3 className="font-semibold text-gray-400 mb-2">Sources and methodology notes</h3>
             <p className="mb-2">This guide covers the qualitative eight-band staff attribute system shared across Football Manager 27 and Football Manager 26. FM Workbench is unofficial and does not claim access to an official published formula. The estimated outputs represent a practical tool derived from the visible bands.</p>
-            <p>Last updated: December 7, 2026.</p>
+            <p>Last updated: December 26, 2026.</p>
             <p>FM Workbench is an unofficial fan-made tool. It is not affiliated with, endorsed by, or sponsored by Sports Interactive or SEGA. All Football Manager trademarks belong to their respective owners.</p>
           </div>
 

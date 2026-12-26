@@ -62,6 +62,7 @@ const structuredData = [
     description: pageDescription,
     url: `${siteUrl}/fm27-staff-calculator`,
     isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     creator: { "@type": "Organization", name: siteName, url: siteUrl }
   },
   {
