@@ -35,7 +35,12 @@ export const ROUTE_TO_TOOL: Record<string, string> = {
   "/fm27-best-tactics": "tactics",
   "/fm27-personality-calculator": "personality",
   "/fm27-role-calculator": "rolecalc",
+  "/fm27-ca-calculator": "cacalc",
   "/fm27-research-lab": "research",
+  "/guides": "guides",
+  "/fm27-wonderkid-bargains-pa-brackets-guide": "wonderkidstudy",
+  "/fm27-bosman-expiring-contracts-calendar-guide": "bosmanstudy",
+  "/fm27-day-one-club-rebuild-budgets-guide": "rebuildstudy",
   "/fm27-free-agent-coaches-guide": "freeagentguide",
   "/fm27-player-personalities-mentoring-guide": "mentoringguide",
   "/fm27-in-out-of-possession-roles-guide": "rolesguide",
@@ -45,7 +50,8 @@ export const ROUTE_TO_TOOL: Record<string, string> = {
   "/methodology": "methodology",
   "/about": "about",
   "/contact": "contact",
-  "/privacy": "privacy"
+  "/privacy": "privacy",
+  "/terms": "terms"
 };
 
 const recentEventMap = new Map<string, number>();
@@ -223,7 +229,12 @@ export function normalizeButtonActionLabel(rawLabel: string): string | null {
   if (/^(?:[1-9]|1\d|20|[+-])$/.test(cleaned)) return "attr_change";
 
   const low = cleaned.toLowerCase();
-  if (WORD_BAND_SET.has(low) || low.startsWith("increase ") || low.startsWith("decrease ")) {
+  if (
+    WORD_BAND_SET.has(low) ||
+    low.startsWith("increase ") ||
+    low.startsWith("decrease ") ||
+    low.startsWith("select 1 to 20 value for ")
+  ) {
     return "attr_change";
   }
 
@@ -264,6 +275,9 @@ export function normalizeButtonActionLabel(rawLabel: string): string | null {
   ) {
     return "pref_toggle";
   }
+
+  if (/^player a\b/i.test(cleaned)) return "Player A";
+  if (/^player b\b/i.test(cleaned)) return "Player B";
 
   const normalized = cleaned
     .replace(/\bShow All \d+\s+/i, "Show All ")
@@ -393,6 +407,10 @@ export function handleWorkspaceClickCapture(
     const anchor = el.closest("a[href]") as HTMLAnchorElement | null;
     if (anchor) {
       if (anchor.closest('[data-fm-track="skip"]')) return;
+      if (anchor.hasAttribute("download")) {
+        trackToolInteract(activeNav, "file_download", 1000);
+        return;
+      }
       const href = anchor.getAttribute("href") || "";
       if (href.startsWith("/")) {
         const to = resolveRouteToolId(href);

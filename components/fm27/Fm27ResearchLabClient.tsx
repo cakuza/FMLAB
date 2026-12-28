@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { copyPlainText, Fm27QuickStart, Fm27Shell, safeReadPrefs, safeWritePrefs } from "./Fm27Shell";
+import { trackToolInteract } from "@/lib/fm27Analytics";
 
 type StudyTab = "elasticity" | "training" | "effectiveness";
 type PosFilter = "st" | "am" | "wb" | "cb" | "dm" | "gk" | "squad";
@@ -1566,13 +1567,17 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
             download="FM27-AI-CoManager-Patch-27.2.md"
             className="iw-primary-btn"
             style={{ textDecoration: "none" }}
+            data-fm-track="skip"
+            onClick={() => trackToolInteract("research", "ai_md_download", 1000)}
           >
             <span>1. Download FM27 AI File (.md)</span>
           </a>
           <button
             type="button"
             className="iw-chip"
+            data-fm-track="skip"
             onClick={() => {
+              trackToolInteract("research", "ai_prompt_copy", 1000);
               copyPlainText(
                 "Use the attached FM27-AI-CoManager-Patch-27.2.md knowledge file as your ground-truth source for Football Manager 27 (Patch 27.2). Never recommend removed FM24 duties or roles. When I upload a player or coach screenshot, extract the visible attributes and include a clickable pre-filled fmworkbench.com calculator deep link."
               );

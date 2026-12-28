@@ -67,7 +67,9 @@ import {
   classifyCopyFormat,
   classifyFileImportAction,
   emitFm27Event,
+  handleWorkspaceClickCapture,
   normalizeButtonActionLabel,
+  resolveRouteToolId,
   sanitizeEventProps,
   trackClubSelect,
   trackCommandPaletteSelect,
@@ -738,6 +740,17 @@ describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Te
     expect(normalizeButtonActionLabel("Hide quick steps")).toBeNull();
     expect(normalizeButtonActionLabel("Dark")).toBe("pref_toggle");
     expect(normalizeButtonActionLabel("Clear search")).toBe("clear_search");
+    expect(normalizeButtonActionLabel("Select 1 to 20 value for Concentration")).toBe("attr_change");
+    expect(normalizeButtonActionLabel("Player A (67 Meta · ~122 CA)")).toBe("Player A");
+    expect(normalizeButtonActionLabel("Player B (50 Meta · ~155 CA)")).toBe("Player B");
+
+    expect(resolveRouteToolId("/fm27-ca-calculator")).toBe("cacalc");
+    expect(resolveRouteToolId("/fm27-ca-calculator?pos=st")).toBe("cacalc");
+    expect(resolveRouteToolId("/guides")).toBe("guides");
+    expect(resolveRouteToolId("/fm27-wonderkid-bargains-pa-brackets-guide")).toBe("wonderkidstudy");
+    expect(resolveRouteToolId("/fm27-bosman-expiring-contracts-calendar-guide")).toBe("bosmanstudy");
+    expect(resolveRouteToolId("/fm27-day-one-club-rebuild-budgets-guide")).toBe("rebuildstudy");
+    expect(resolveRouteToolId("/terms")).toBe("terms");
 
     expect(classifyFileImportAction("image/*")).toBe("screenshot_ocr");
     expect(classifyFileImportAction(".html,.htm,.txt")).toBe("staff_table_import");
@@ -779,6 +792,24 @@ describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Te
       kind: "tool",
       target: "research"
     });
+    expect(classifyCommandPaletteHref("/fm27-ca-calculator")).toEqual({
+      kind: "tool",
+      target: "cacalc"
+    });
+
+    const researchLabSrc = readFileSync(
+      resolve(process.cwd(), "components/fm27/Fm27ResearchLabClient.tsx"),
+      "utf8"
+    );
+    expect(researchLabSrc).toContain('trackToolInteract("research", "ai_md_download"');
+    expect(researchLabSrc).toContain('trackToolInteract("research", "ai_prompt_copy"');
+
+    const mentoringSimSrc = readFileSync(
+      resolve(process.cwd(), "components/fm27/Fm27MentoringSimulator.tsx"),
+      "utf8"
+    );
+    expect(mentoringSimSrc).toContain('name="mentor_personality"');
+    expect(mentoringSimSrc).toContain("name={`mentee_${idx + 1}_role`}");
 
     // 4. End-to-end @vercel/analytics track() dispatch & anti-spam cooldown via temporary window mock
     const emitted: { kind: string; payload: { name: string; data?: Record<string, unknown> } }[] = [];
@@ -824,6 +855,17 @@ describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Te
         expect(keys.length).toBeGreaterThan(0);
         expect(keys.length).toBeLessThanOrEqual(2);
       }
+
+      // Download anchor emits tool_interact(file_download) rather than cross_tool_jump
+      const downloadAnchor = {
+        closest: (sel: string) => (sel === "a[href]" ? downloadAnchor : null),
+        hasAttribute: (attr: string) => attr === "download",
+        getAttribute: (attr: string) => (attr === "href" ? "/fm27-ai-comanager.md" : null)
+      };
+      handleWorkspaceClickCapture(downloadAnchor as unknown as EventTarget, "research");
+      expect(emitted.length).toBe(10);
+      expect(emitted[9].payload.name).toBe("tool_interact");
+      expect(emitted[9].payload.data).toEqual({ tool: "research", action: "file_download" });
     } finally {
       if (!hadWindow) delete g.window;
       else g.window = prevWindow;

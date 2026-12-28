@@ -305,6 +305,7 @@ export function Fm27MentoringSimulator() {
           <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 11.5, color: "var(--ink-2)" }}>
             <span>Visible Personality</span>
             <select
+              name="mentor_personality"
               value={mentor.personalityId}
               style={SELECT_STYLE}
               onChange={(e) => {
@@ -323,6 +324,7 @@ export function Fm27MentoringSimulator() {
           <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 11.5, color: "var(--ink-2)" }}>
             <span>Media Handling Style</span>
             <select
+              name="mentor_media"
               value={mentor.mediaStyle}
               style={SELECT_STYLE}
               onChange={(e) => {
@@ -350,6 +352,7 @@ export function Fm27MentoringSimulator() {
           <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 11.5, color: "var(--ink-2)" }}>
             <span>Dressing-Room Hierarchy</span>
             <select
+              name="mentor_hierarchy"
               value={mentor.hierarchy}
               style={SELECT_STYLE}
               onChange={(e) => {
@@ -532,6 +535,7 @@ export function Fm27MentoringSimulator() {
                 <label style={{ display: "flex", flexDirection: "column", gap: 3, fontSize: 11, color: "var(--ink-3)" }}>
                   <span>Personality</span>
                   <select
+                    name={`mentee_${idx + 1}_personality`}
                     value={m.personalityId}
                     style={SELECT_STYLE}
                     onChange={(e) => updateMentee(idx, { personalityId: e.target.value })}
@@ -547,6 +551,7 @@ export function Fm27MentoringSimulator() {
                 <label style={{ display: "flex", flexDirection: "column", gap: 3, fontSize: 11, color: "var(--ink-3)" }}>
                   <span>Media Handling</span>
                   <select
+                    name={`mentee_${idx + 1}_media`}
                     value={m.mediaStyle}
                     style={SELECT_STYLE}
                     onChange={(e) =>
@@ -565,6 +570,7 @@ export function Fm27MentoringSimulator() {
                 <label style={{ display: "flex", flexDirection: "column", gap: 3, fontSize: 11, color: "var(--ink-3)" }}>
                   <span>Target FM27 Role</span>
                   <select
+                    name={`mentee_${idx + 1}_role`}
                     value={m.roleArchetype}
                     style={SELECT_STYLE}
                     onChange={(e) =>
@@ -584,6 +590,7 @@ export function Fm27MentoringSimulator() {
                 <label style={{ display: "flex", flexDirection: "column", gap: 3, fontSize: 11, color: "var(--ink-3)" }}>
                   <span>Training Squad</span>
                   <select
+                    name={`mentee_${idx + 1}_squad`}
                     value={m.squadUnit}
                     style={SELECT_STYLE}
                     onChange={(e) =>
