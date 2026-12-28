@@ -904,13 +904,14 @@ describe("SEO structure", () => {
     expect(mentoringPageSrc).toContain("<Fm27MentoringSimulator />");
   });
 
-  it("resolves #shortlist anchor, aligns 27.1 databases to Data: 27.1 without altering Patch 27.2 feature notes, and ships brand icons", () => {
-    // 1. Always-visible #shortlist anchor on /fm27-best-coaches
+  it("keeps #shortlist tab handler intact without synthetic id, aligns 27.1 databases to Data: 27.1, and ships brand icons", () => {
+    // 1. Keep #shortlist hash tab switch without synthetic id="shortlist"
     const coachesClientSrc = readFileSync(
       resolve(process.cwd(), "components/fm27/Fm27CoachesClient.tsx"),
       "utf8"
     );
-    expect(coachesClientSrc).toContain('id={initialMode === "coaches" ? "shortlist" : undefined}');
+    expect(coachesClientSrc).not.toContain('id={initialMode === "coaches" ? "shortlist" : undefined}');
+    expect(coachesClientSrc).toContain('if (h === "shortlist")');
 
     // 2. All 6 Data: 27.1 database pages declare Data: 27.1 byline and omit 27.2 from pageTitle
     const db271Pages = [
