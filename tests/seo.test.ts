@@ -952,4 +952,18 @@ describe("SEO structure", () => {
     expect(layoutSrc).toContain('url: "/apple-touch-icon.png"');
   });
 
+  it("assigns person-named aria-label and title to Compare and Save icon buttons on Legends and Coaches views", () => {
+    const coachesClientSrc = readFileSync(
+      resolve(process.cwd(), "components/fm27/Fm27CoachesClient.tsx"),
+      "utf8"
+    );
+    expect(coachesClientSrc).toContain("Compare ${l.name} side-by-side");
+    expect(coachesClientSrc).toContain("Remove ${l.name} from comparison");
+    expect(coachesClientSrc).toContain("Save ${l.name} to shortlist");
+    expect(coachesClientSrc).toContain("Remove ${l.name} from shortlist");
+    expect(coachesClientSrc).toContain("Compare ${c.name} side-by-side");
+    expect(coachesClientSrc).toContain("Save ${c.name} to shortlist");
+    expect(coachesClientSrc).toContain('aria-label="Close comparison"');
+  });
+
 });
