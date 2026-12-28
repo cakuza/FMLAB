@@ -1200,7 +1200,10 @@ export function Fm27CoachesClient({
                         <button
                           type="button"
                           className={`iw-icon-act ${inCmp ? "is-cmp" : ""}`}
-                          title="Compare side-by-side"
+                          data-fm-track="skip"
+                          aria-pressed={inCmp}
+                          aria-label={inCmp ? `Remove ${c.name} from comparison` : `Compare ${c.name} side-by-side`}
+                          title={inCmp ? `Remove ${c.name} from comparison` : `Compare ${c.name} side-by-side`}
                           onClick={(e) => {
                             e.stopPropagation();
                             toggleCompare(c.id);
@@ -1211,7 +1214,9 @@ export function Fm27CoachesClient({
                         <button
                           type="button"
                           className={`iw-icon-act ${saved ? "is-saved" : ""}`}
-                          title="Save to shortlist"
+                          aria-pressed={saved}
+                          aria-label={saved ? `Remove ${c.name} from shortlist` : `Save ${c.name} to shortlist`}
+                          title={saved ? `Remove ${c.name} from shortlist` : `Save ${c.name} to shortlist`}
                           onClick={(e) => {
                             e.stopPropagation();
                             toggleShortlist(c.id);
@@ -1325,6 +1330,10 @@ export function Fm27CoachesClient({
                     <button
                       type="button"
                       className={`iw-icon-act ${inCmp ? "is-cmp" : ""}`}
+                      data-fm-track="skip"
+                      aria-pressed={inCmp}
+                      aria-label={inCmp ? `Remove ${l.name} from comparison` : `Compare ${l.name} side-by-side`}
+                      title={inCmp ? `Remove ${l.name} from comparison` : `Compare ${l.name} side-by-side`}
                       onClick={(e) => {
                         e.stopPropagation();
                         toggleCompare(l.id);
@@ -1335,6 +1344,9 @@ export function Fm27CoachesClient({
                     <button
                       type="button"
                       className={`iw-icon-act ${saved ? "is-saved" : ""}`}
+                      aria-pressed={saved}
+                      aria-label={saved ? `Remove ${l.name} from shortlist` : `Save ${l.name} to shortlist`}
+                      title={saved ? `Remove ${l.name} from shortlist` : `Save ${l.name} to shortlist`}
                       onClick={(e) => {
                         e.stopPropagation();
                         toggleShortlist(l.id);
@@ -1756,7 +1768,13 @@ export function Fm27CoachesClient({
           <div className="iw-sheet" style={{ maxWidth: 700 }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 12 }}>
               <div style={{ fontSize: 16, fontWeight: 600 }}>Side-by-Side Staff Comparison</div>
-              <button type="button" className="iw-icon-act" onClick={() => setCompareOpen(false)}>
+              <button
+                type="button"
+                className="iw-icon-act"
+                aria-label="Close comparison"
+                title="Close comparison"
+                onClick={() => setCompareOpen(false)}
+              >
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M18 6 6 18M6 6l12 12" />
                 </svg>

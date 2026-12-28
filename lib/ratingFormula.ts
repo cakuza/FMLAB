@@ -69,9 +69,39 @@ const resolveAttributeLevel = (
     selections[attributeKey] as keyof typeof attributeLevelById
   ] ?? attributeLevelById[defaultAttributeLevel];
 
+const ORDERED_LEVEL_IDS = [
+  "unsuited",
+  "reasonable",
+  "competent",
+  "average",
+  "good",
+  "very-good",
+  "outstanding",
+  "elite"
+] as const;
+
+type LevelId = (typeof ORDERED_LEVEL_IDS)[number];
+
+const LEVEL_INDEX_BY_ID: Record<LevelId, number> = {
+  unsuited: 0,
+  reasonable: 1,
+  competent: 2,
+  average: 3,
+  good: 4,
+  "very-good": 5,
+  outstanding: 6,
+  elite: 7
+};
+
+const LEVEL_VALUES_BY_KEY: Record<AttributeValueKey, readonly number[]> = {
+  estimatedValue: ORDERED_LEVEL_IDS.map((id) => attributeLevelById[id].estimatedValue),
+  minValue: ORDERED_LEVEL_IDS.map((id) => attributeLevelById[id].minValue),
+  maxValue: ORDERED_LEVEL_IDS.map((id) => attributeLevelById[id].maxValue)
+};
+
 const normalizedWeightEntries = (
   weights: Partial<Record<AttributeKey, number>>
-) => {
+): (readonly [AttributeKey, number])[] => {
   const entries = (Object.entries(weights) as [AttributeKey, number][])
     .filter(([, weight]) => Number.isFinite(weight) && weight > 0);
   const totalWeight = entries.reduce((total, [, weight]) => total + weight, 0);
@@ -83,21 +113,36 @@ const normalizedWeightEntries = (
   return entries.map(([key, weight]) => [key, weight / totalWeight] as const);
 };
 
+const NORMALIZED_WEIGHTS_BY_CATEGORY: Partial<
+  Record<TrainingCategoryId, readonly (readonly [AttributeKey, number])[]>
+> = Object.fromEntries(
+  trainingCategories.map((category) => [
+    category.id,
+    normalizedWeightEntries(category.weights)
+  ])
+);
+
+const getCategoryWeightEntries = (category: ResolvedCategory) =>
+  NORMALIZED_WEIGHTS_BY_CATEGORY[category.id] ??
+  normalizedWeightEntries(category.weights);
+
 const weightedAverage = (
   selections: AttributeSelectionInput,
   weights: Partial<Record<AttributeKey, number>>,
-  valueKey: AttributeValueKey
+  valueKey: AttributeValueKey,
+  precomputedEntries?: readonly (readonly [AttributeKey, number])[]
 ) => {
-  const entries = normalizedWeightEntries(weights);
+  const entries = precomputedEntries ?? normalizedWeightEntries(weights);
 
   if (entries.length === 0) {
     return 0;
   }
 
-  const weightedValue = entries.reduce((total, [attributeKey, weight]) => {
-    const level = resolveAttributeLevel(selections, attributeKey);
-    return total + level[valueKey] * weight;
-  }, 0);
+  let weightedValue = 0;
+  for (let i = 0; i < entries.length; i++) {
+    const [attributeKey, weight] = entries[i];
+    weightedValue += resolveAttributeLevel(selections, attributeKey)[valueKey] * weight;
+  }
 
   return weightedValue;
 };
@@ -447,9 +492,9 @@ const adjustAverageForCalibration = (
 };
 
 const getInfluentialAttributes = (
-  weights: Partial<Record<AttributeKey, number>>
+  category: ResolvedCategory
 ): InfluentialAttribute[] =>
-  normalizedWeightEntries(weights)
+  [...getCategoryWeightEntries(category)]
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3)
     .map(([key, weight]) => ({
@@ -460,9 +505,9 @@ const getInfluentialAttributes = (
 
 const getImprovementTip = (
   selections: AttributeSelectionInput,
-  weights: Partial<Record<AttributeKey, number>>
+  category: ResolvedCategory
 ) => {
-  const bestCandidate = normalizedWeightEntries(weights)
+  const bestCandidate = getCategoryWeightEntries(category)
     .filter(
       ([attributeKey]) =>
         resolveAttributeLevel(selections, attributeKey).id !== "elite"
@@ -483,17 +528,6 @@ const getImprovementTip = (
   return `Improving ${attributeLabels[attributeKey]} should have the clearest impact on this category.`;
 };
 
-const ORDERED_LEVEL_IDS = [
-  "unsuited",
-  "reasonable",
-  "competent",
-  "average",
-  "good",
-  "very-good",
-  "outstanding",
-  "elite"
-] as const;
-
 const rawCalibratedForValueKey = (
   category: ResolvedCategory,
   selections: AttributeSelectionInput,
@@ -501,7 +535,12 @@ const rawCalibratedForValueKey = (
 ) =>
   adjustAverageForCalibration(
     adjustAverageForMentalSupport(
-      weightedAverage(selections, category.weights, valueKey),
+      weightedAverage(
+        selections,
+        category.weights,
+        valueKey,
+        getCategoryWeightEntries(category)
+      ),
       category,
       selections,
       valueKey
@@ -511,50 +550,71 @@ const rawCalibratedForValueKey = (
     valueKey
   );
 
-const DP_TABLE_CACHE = new Map<string, { keys: AttributeKey[]; strides: number[]; dp: Float64Array }>();
+type MentalTriple = { d: number; det: number; m: number };
 
-const getOrBuildCategoryDp = (
-  category: ResolvedCategory,
-  valueKey: AttributeValueKey
-) => {
-  const cacheKey = `${category.id}:${valueKey}`;
-  const cached = DP_TABLE_CACHE.get(cacheKey);
+const MENTAL_FRONTIER_CACHE = new Map<string, MentalTriple[]>();
+const MONOTONIC_QUERY_CACHE = new Map<string, number>();
+
+const getMentalRegimeWinners = (
+  valueKey: AttributeValueKey,
+  dMax: number,
+  detMax: number,
+  mMax: number
+): MentalTriple[] => {
+  const cacheKey = `${valueKey}:${(dMax << 6) | (detMax << 3) | mMax}`;
+  const cached = MENTAL_FRONTIER_CACHE.get(cacheKey);
   if (cached) return cached;
 
-  const keys = Object.keys(category.weights) as AttributeKey[];
-  const n = keys.length;
-  const strides = new Array<number>(n);
-  let total = 1;
-  for (let d = n - 1; d >= 0; d--) {
-    strides[d] = total;
-    total *= 8;
-  }
+  const vals = LEVEL_VALUES_BY_KEY[valueKey];
+  const bestByRegime = new Map<number, { sum: number; triples: MentalTriple[]; seen: Set<string> }>();
 
-  const dp = new Float64Array(total);
-  const probe: AttributeSelectionInput = {};
-  const coords = new Array<number>(n).fill(0);
+  for (let d = 0; d <= dMax; d++) {
+    const vd = vals[d];
+    const unsuitBit = d === 0 ? 64 : 0;
+    for (let det = 0; det <= detMax; det++) {
+      const vdet = vals[det];
+      for (let m = 0; m <= mMax; m++) {
+        const vm = vals[m];
+        const sum = vd + vdet + vm;
+        const ma = sum / 3;
+        const regime =
+          (ma <= 7 ? 1 : 128) |
+          (ma >= 8 ? 2 : 0) |
+          (ma >= 15 ? 4 : 0) |
+          (ma >= 16 ? 8 : 0) |
+          (ma >= 18 ? 16 : 0) |
+          (d === 7 && det === 7 && m === 7 ? 32 : 0) |
+          unsuitBit;
 
-  for (let flat = 0; flat < total; flat++) {
-    let rem = flat;
-    for (let d = 0; d < n; d++) {
-      const c = Math.floor(rem / strides[d]);
-      rem -= c * strides[d];
-      coords[d] = c;
-      probe[keys[d]] = ORDERED_LEVEL_IDS[c];
-    }
-    let best = rawCalibratedForValueKey(category, probe, valueKey);
-    for (let d = 0; d < n; d++) {
-      if (coords[d] > 0) {
-        const prev = dp[flat - strides[d]];
-        if (prev > best) best = prev;
+        const prev = bestByRegime.get(regime);
+        if (!prev || sum > prev.sum) {
+          const canon = det <= m ? `${d}:${det}:${m}` : `${d}:${m}:${det}`;
+          bestByRegime.set(regime, {
+            sum,
+            triples: [{ d, det, m }],
+            seen: new Set([canon])
+          });
+        } else if (sum === prev.sum) {
+          // Keep distinct canonical max-sum triples so exact IEEE-754 tie behavior is preserved.
+          const canon = det <= m ? `${d}:${det}:${m}` : `${d}:${m}:${det}`;
+          if (!prev.seen.has(canon)) {
+            prev.seen.add(canon);
+            prev.triples.push({ d, det, m });
+          }
+        }
       }
     }
-    dp[flat] = best;
   }
 
-  const entry = { keys, strides, dp };
-  DP_TABLE_CACHE.set(cacheKey, entry);
-  return entry;
+  const out: MentalTriple[] = [];
+  bestByRegime.forEach((entry) => {
+    for (let i = 0; i < entry.triples.length; i++) {
+      out.push(entry.triples[i]);
+    }
+  });
+
+  MENTAL_FRONTIER_CACHE.set(cacheKey, out);
+  return out;
 };
 
 const monotonicCalibratedForValueKey = (
@@ -563,22 +623,48 @@ const monotonicCalibratedForValueKey = (
   valueKey: AttributeValueKey
 ) => {
   if (category.id !== "setPieces") {
-    const { keys, strides, dp } = getOrBuildCategoryDp(category, valueKey);
-    let flat = 0;
-    for (let d = 0; d < keys.length; d++) {
-      const curId = resolveAttributeLevel(selections, keys[d]).id;
-      const idx = ORDERED_LEVEL_IDS.indexOf(curId);
-      flat += (idx >= 0 ? idx : 3) * strides[d];
+    const pKey = category.keyAttributes[0];
+    const sKey = category.keyAttributes[1];
+    const pMax = pKey ? LEVEL_INDEX_BY_ID[resolveAttributeLevel(selections, pKey).id] : 3;
+    const sMax = sKey ? LEVEL_INDEX_BY_ID[resolveAttributeLevel(selections, sKey).id] : 0;
+    const dMax = LEVEL_INDEX_BY_ID[resolveAttributeLevel(selections, "discipline").id];
+    const detMax = LEVEL_INDEX_BY_ID[resolveAttributeLevel(selections, "determination").id];
+    const mMax = LEVEL_INDEX_BY_ID[resolveAttributeLevel(selections, "motivating").id];
+
+    const queryKey = `${category.id}:${valueKey}:${pMax}:${sMax}:${dMax}:${detMax}:${mMax}`;
+    const cached = MONOTONIC_QUERY_CACHE.get(queryKey);
+    if (cached !== undefined) return cached;
+
+    const mentalWinners = getMentalRegimeWinners(valueKey, dMax, detMax, mMax);
+    const probe: AttributeSelectionInput = {};
+    let best = -Infinity;
+
+    for (let p = 0; p <= pMax; p++) {
+      if (pKey) probe[pKey] = ORDERED_LEVEL_IDS[p];
+      for (let s = 0; s <= sMax; s++) {
+        if (sKey) probe[sKey] = ORDERED_LEVEL_IDS[s];
+        for (let wi = 0; wi < mentalWinners.length; wi++) {
+          const w = mentalWinners[wi];
+          probe.discipline = ORDERED_LEVEL_IDS[w.d];
+          probe.determination = ORDERED_LEVEL_IDS[w.det];
+          probe.motivating = ORDERED_LEVEL_IDS[w.m];
+          const val = rawCalibratedForValueKey(category, probe, valueKey);
+          if (val > best) best = val;
+        }
+      }
     }
-    return dp[flat];
+
+    if (MONOTONIC_QUERY_CACHE.size > 4096) MONOTONIC_QUERY_CACHE.clear();
+    MONOTONIC_QUERY_CACHE.set(queryKey, best);
+    return best;
   }
 
   // For setPieces, tacticalKnowledge, tactical & technical are already non-decreasing in rawCalibratedForValueKey;
   // evaluate exact transitive max over the 4 thresholded keys (setPieces, discipline, determination, motivating).
-  const spMax = Math.max(0, ORDERED_LEVEL_IDS.indexOf(resolveAttributeLevel(selections, "setPieces").id));
-  const dMax = Math.max(0, ORDERED_LEVEL_IDS.indexOf(resolveAttributeLevel(selections, "discipline").id));
-  const detMax = Math.max(0, ORDERED_LEVEL_IDS.indexOf(resolveAttributeLevel(selections, "determination").id));
-  const mMax = Math.max(0, ORDERED_LEVEL_IDS.indexOf(resolveAttributeLevel(selections, "motivating").id));
+  const spMax = LEVEL_INDEX_BY_ID[resolveAttributeLevel(selections, "setPieces").id];
+  const dMax = LEVEL_INDEX_BY_ID[resolveAttributeLevel(selections, "discipline").id];
+  const detMax = LEVEL_INDEX_BY_ID[resolveAttributeLevel(selections, "determination").id];
+  const mMax = LEVEL_INDEX_BY_ID[resolveAttributeLevel(selections, "motivating").id];
   const baseSel: AttributeSelectionInput = {
     tacticalKnowledge: resolveAttributeLevel(selections, "tacticalKnowledge").id,
     tactical: resolveAttributeLevel(selections, "tactical").id,
@@ -633,8 +719,8 @@ export const calculateRating = (
       maxStars: averageToStars(calibratedMaxAverage)
     },
     label: getRatingLabel(score),
-    influentialAttributes: getInfluentialAttributes(category.weights),
-    improvementTip: getImprovementTip(selections, category.weights)
+    influentialAttributes: getInfluentialAttributes(category),
+    improvementTip: getImprovementTip(selections, category)
   };
 };
 
@@ -652,6 +738,7 @@ export const calculateAssignmentRatings = (
   trainingCategories.map((category) => {
     const result = calculateRating(category.id, selections);
     const { label: ratingLabel, ...ratingFields } = result;
+    const catWeights = getCategoryWeightEntries(category);
 
     return {
       ...ratingFields,
@@ -662,9 +749,7 @@ export const calculateAssignmentRatings = (
       keyAttributes: category.keyAttributes.map((key) => ({
         key,
         label: attributeLabels[key],
-        weight: normalizedWeightEntries(category.weights).find(
-          ([attributeKey]) => attributeKey === key
-        )?.[1] ?? 0
+        weight: catWeights.find(([attributeKey]) => attributeKey === key)?.[1] ?? 0
       }))
     };
   });

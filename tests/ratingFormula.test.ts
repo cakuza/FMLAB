@@ -969,4 +969,145 @@ describe("calculateRating", () => {
     }
     expect(keys).toHaveLength(12);
   });
+
+  it("matches exact brute-force prefix-max oracle across 500 seeded random profiles × 9 categories with fast cold start", () => {
+    const levelIds = attributeLevels.map((l) => l.id);
+    const valMap = Object.fromEntries(attributeLevels.map((l) => [l.id, l]));
+
+    const rawRef = (
+      cat: (typeof trainingCategories)[number],
+      sel: AttributeSelections,
+      vk: "estimatedValue" | "minValue" | "maxValue"
+    ) => {
+      const entries = (Object.entries(cat.weights) as [keyof AttributeSelections, number][]).filter(
+        ([, w]) => Number.isFinite(w) && w > 0
+      );
+      const tot = entries.reduce((acc, [, w]) => acc + w, 0);
+      let avg = entries.reduce((acc, [k, w]) => acc + valMap[sel[k]][vk] * (w / tot), 0);
+
+      const mAvg =
+        (valMap[sel.discipline][vk] + valMap[sel.determination][vk] + valMap[sel.motivating][vk]) / 3;
+      const pKey = cat.keyAttributes[0];
+      const pVal = pKey ? valMap[sel[pKey]][vk] : valMap.average[vk];
+      const poss = valMap[sel.possession][vk];
+      const tac = valMap[sel.tactical][vk];
+      const tech = valMap[sel.technical][vk];
+      const auth = valMap[sel.discipline];
+      const sp = valMap[sel.setPieces][vk];
+      const avgRef = valMap.average[vk];
+      const allMentalElite =
+        sel.discipline === "elite" && sel.determination === "elite" && sel.motivating === "elite";
+
+      if (mAvg >= 18) avg += 1;
+      else if (mAvg <= 7 && cat.id === "possessionTactical") avg += 0;
+      else if (mAvg <= 7 && (cat.id === "setPieces" || pVal < 16)) avg -= 1;
+
+      if (cat.id === "attackingTactical" && mAvg <= 7 && pVal > avgRef && pVal < 20) avg -= 1.5;
+      if ((cat.id === "attackingTactical" || cat.id === "defendingTactical") && mAvg >= 15 && pVal === avgRef && tac >= 13) avg += 0.3;
+      if ((cat.id === "attackingTactical" || cat.id === "defendingTactical") && mAvg >= 8 && pVal === avgRef && tac <= 2) avg += 0.5;
+      if (cat.id === "attackingTechnical" && mAvg >= 16 && pVal <= 5 && tech >= 20) avg += 0.3;
+      if ((cat.id === "attackingTechnical" || cat.id === "defendingTechnical" || cat.id === "possessionTechnical") && mAvg >= 8 && pVal === avgRef && tech <= 2) avg += 0.5;
+      if (cat.id === "defendingTactical" && mAvg > 7 && pVal <= 8 && tac >= 13) avg -= 1.5;
+      if (allMentalElite && cat.id !== "possessionTactical" && cat.id !== "setPieces") avg += 0.4;
+      if (cat.id === "possessionTactical" && poss >= 13 && tac >= 16) avg += 0.5;
+      if (cat.id === "possessionTactical" && mAvg >= 8 && poss <= 2 && tac >= 10.5) avg += 0.9;
+      if (cat.id === "possessionTactical" && mAvg >= 8 && poss === avgRef && tac === 8) avg += 0.5;
+      if (cat.id === "possessionTactical" && mAvg >= 8 && poss === avgRef && tac >= 18.5) avg += 1;
+      if ((cat.id === "possessionTactical" || cat.id === "possessionTechnical") && mAvg >= 8 && poss === 5) avg += 1.2;
+      if (cat.id === "possessionTactical" && mAvg >= 18 && poss >= 8) avg += 1.4;
+      if (cat.id === "possessionTactical" && mAvg >= 16 && poss >= 10 && tac >= 16) avg += 0.9;
+      if (cat.id === "possessionTechnical" && mAvg <= 7 && poss === 8) avg += 1;
+      if (cat.id === "possessionTechnical" && mAvg >= 8 && poss === avgRef && tech === 8) avg += 1;
+      if (cat.id === "possessionTechnical" && mAvg >= 8 && poss === avgRef && tech >= 18.5) avg += 1;
+      if (cat.id === "possessionTechnical" && mAvg >= 18 && poss >= 13) avg += 0.6;
+      if (cat.id === "possessionTechnical" && mAvg >= 15 && poss >= 16 && tech >= 10) avg += 0.9;
+      if (cat.id === "possessionTechnical" && mAvg >= 15 && poss >= 16 && sel.technical === "competent") avg += 1.1;
+      if (cat.id === "goalkeeping" && mAvg <= 7 && pVal >= 16) avg -= 1;
+      if (cat.id === "goalkeeping" && mAvg >= 15 && pVal <= 2) avg += 0.5;
+      if ((cat.id === "goalkeeping" || cat.id === "fitness") && mAvg >= 18 && pVal <= 5) avg += 0.3;
+      if ((cat.id === "goalkeeping" || cat.id === "fitness") && auth.id === "unsuited" && pVal <= 5) avg -= 1;
+      if (cat.id === "fitness" && mAvg <= 7 && pVal <= 5 && auth.id !== "unsuited") avg += 1;
+      if (cat.id === "setPieces" && mAvg <= 7 && sp <= 13) avg -= 1.3;
+      if (cat.id === "setPieces" && mAvg >= 8 && !allMentalElite && sp === avgRef) {
+        avg += Math.max(0, (avgRef - tac) * 0.08) + Math.max(0, (avgRef - tech) * 0.08);
+      }
+      if (cat.id === "setPieces" && mAvg >= 18 && sp >= 13) avg += 0.8;
+      if (cat.id === "setPieces" && allMentalElite && sp < 13) avg += 1.5;
+      if (cat.id === "setPieces" && auth.id === "unsuited" && sp <= 13) avg -= 1.3;
+      return avg;
+    };
+
+    const avgToStarsRef = (avg: number) => {
+      const n = 0.5 + ((avg - 1) / 19) * 4.5;
+      const r = Math.round((n + 1e-9) / 0.5) * 0.5;
+      return Math.min(Math.max(r, 0.5), 5);
+    };
+
+    const brutePrefixMax = (
+      cat: (typeof trainingCategories)[number],
+      sel: AttributeSelections,
+      vk: "estimatedValue" | "minValue" | "maxValue"
+    ) => {
+      const probe: AttributeSelections = { ...sel };
+      const keys =
+        cat.id === "setPieces"
+          ? (["setPieces", "discipline", "determination", "motivating"] as const)
+          : cat.keyAttributes.length === 1
+            ? ([cat.keyAttributes[0], "discipline", "determination", "motivating"] as const)
+            : ([cat.keyAttributes[0], cat.keyAttributes[1], "discipline", "determination", "motivating"] as const);
+      const maxIdxs = keys.map((k) => levelIds.indexOf(sel[k]));
+      let best = -Infinity;
+      const walk = (depth: number) => {
+        if (depth === keys.length) {
+          const v = rawRef(cat, probe, vk);
+          if (v > best) best = v;
+          return;
+        }
+        const k = keys[depth];
+        for (let i = 0; i <= maxIdxs[depth]; i++) {
+          probe[k] = levelIds[i];
+          walk(depth + 1);
+        }
+      };
+      walk(0);
+      return best;
+    };
+
+    // Deterministic LCG PRNG (500 profiles × 9 categories = 4,500 evaluations)
+    let seed = 20261228;
+    const nextInt = (max: number) => {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      return seed % max;
+    };
+
+    // Measure first 9-category cold call latency (< 50 ms on CI/dev; previously ~800 ms)
+    const t0 = performance.now();
+    calculateAssignmentRatings(createDefaultSelections());
+    const coldMs = performance.now() - t0;
+    expect(coldMs).toBeLessThan(50);
+
+    const mismatches: string[] = [];
+    for (let s = 0; s < 500; s++) {
+      const sel = {} as AttributeSelections;
+      for (const attr of allAttributes) {
+        sel[attr.key] = levelIds[nextInt(8)];
+      }
+      for (const cat of trainingCategories) {
+        const actual = calculateRating(cat.id, sel);
+        const expEst = brutePrefixMax(cat, sel, "estimatedValue");
+        const expMin = brutePrefixMax(cat, sel, "minValue");
+        const expMax = brutePrefixMax(cat, sel, "maxValue");
+        const expScore = Math.round(Math.min(Math.max((expEst / 20) * 100, 0), 100));
+        if (
+          actual.stars !== avgToStarsRef(expEst) ||
+          actual.score !== expScore ||
+          actual.range.minStars !== avgToStarsRef(expMin) ||
+          actual.range.maxStars !== avgToStarsRef(expMax)
+        ) {
+          mismatches.push(`sample=${s} cat=${cat.id}`);
+        }
+      }
+    }
+    expect(mismatches).toEqual([]);
+  });
 });
