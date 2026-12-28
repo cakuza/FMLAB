@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { defaultOgImage, siteUrl } from "@/lib/siteMetadata";
 
-const pageTitle = "FM27 & FM26 Guides, Patch 27.2 Studies & Reference | FM Workbench";
+const pageTitle = "FM27 & FM26 Guides, Data Studies & Reference | FM Workbench";
 const pageDescription =
-  "Read 10 verified FM27 (Patch 27.2) & FM26 guides and data studies on wonderkid PA brackets, Bosman calendars, club budgets, dual-phase roles, and mentoring.";
+  "Read 10 verified FM27 & FM26 guides and data studies (Data: 27.1) on wonderkid PA brackets, Bosman calendars, club budgets, dual-phase roles, and mentoring.";
 const canonicalUrl = `${siteUrl}/guides`;
 
 export const metadata: Metadata = {
-  title: "FM27 & FM26 Guides, Patch 27.2 Studies & Reference",
+  title: "FM27 & FM26 Guides, Data Studies & Reference",
   description: pageDescription,
   alternates: { canonical: "/guides" },
   openGraph: {
@@ -59,9 +59,9 @@ export default function GuidesHubPage() {
       />
       <div className="content-page">
         <div className="content-body">
-          <h1>FM27 &amp; FM26 Guides &amp; Patch 27.2 Data Studies</h1>
+          <h1>FM27 &amp; FM26 Guides &amp; Data Studies</h1>
           <p className="content-sub">
-            By the FM Workbench Team · Verified on Football Manager 27 Patch 27.2 &amp; FM26
+            By the FM Workbench Team · FM27 Mechanics &amp; Data: 27.1 Studies
           </p>
 
           <p>

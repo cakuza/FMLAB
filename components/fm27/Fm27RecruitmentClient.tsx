@@ -551,11 +551,11 @@ export function Fm27RecruitmentClient({
   const countLabel =
     mode === "freeagents"
       ? faWindow === "free_now" && !qNorm && faPos === "ALL" && !faUnder27 && !faLowWage && !faHideRet && !savedOnly
-        ? `${filteredFa.length} unattached Day-1 free agents (${FM27_FREE_AGENTS.length} total incl. 2026/27 Bosman · 27.1.0 Launch DB, est. wages)`
-        : `${filteredFa.length} FM27 27.1.0 ${filteredFa.length === 1 ? "free agent / expiring contract" : "free agents & expiring contracts"} (July 2026 DB · est. wages)`
+        ? `${filteredFa.length} unattached Day-1 free agents (${FM27_FREE_AGENTS.length} total incl. 2026/27 Bosman · Data: 27.1 · 27.1.0 Launch DB, est. wages)`
+        : `${filteredFa.length} FM27 ${filteredFa.length === 1 ? "free agent / expiring contract" : "free agents & expiring contracts"} · Data: 27.1 (July 2026 DB · est. wages)`
       : mode === "wonderkids"
-        ? `${filteredWk.length} U21 ${filteredWk.length === 1 ? "wonderkid" : "wonderkids"} · FM27 27.1.0 Launch DB (est. market fee & wage tiers)`
-        : `${filteredBr.length} FM27 27.1.0 ${filteredBr.length === 1 ? "HoYD, Scout or Medical specialist" : "HoYDs, Scouts & Medical specialists"} (word-band attributes)`;
+        ? `${filteredWk.length} U21 ${filteredWk.length === 1 ? "wonderkid" : "wonderkids"} · Data: 27.1 (27.1.0 Launch DB · est. market fee & wage tiers)`
+        : `${filteredBr.length} FM27 ${filteredBr.length === 1 ? "HoYD, Scout or Medical specialist" : "HoYDs, Scouts & Medical specialists"} · Data: 27.1 (27.1.0 word-band attributes)`;
 
   const onSelectBackroomDept = (nextDept: "all" | BackroomDept) => {
     setBrDept(nextDept);
@@ -1778,7 +1778,7 @@ export function Fm27RecruitmentClient({
 
                 <div className="iw-result-kpi-pair" style={{ marginTop: 10 }}>
                   <div>
-                    <div style={{ fontSize: 11, color: "var(--ink-3)" }}>FM27 27.1.0 Ability</div>
+                    <div style={{ fontSize: 11, color: "var(--ink-3)" }}>FM27 Ability (Data: 27.1)</div>
                     <div className="tabular" style={{ fontSize: 16, fontWeight: 700, color: "var(--ink-1)" }}>
                       CA {activeFa.ca}{" "}
                       <span style={{ fontSize: 12.5, color: "var(--ink-3)", fontWeight: 500 }}>

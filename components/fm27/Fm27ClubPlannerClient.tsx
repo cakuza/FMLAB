@@ -252,7 +252,7 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
         <div className="iw-h1-wrap">
           <h1 className="iw-h1">FM27 Teams to Manage &amp; Day-1 Save Planner</h1>
           <span className="iw-h1-sub tabular">
-            {FM27_SAVE_CLUBS.length} 2026–27 club storylines · starting budgets, Day-1 checklist, budget-matched signings &amp; dual-phase roles
+            {FM27_SAVE_CLUBS.length} 2026–27 club storylines · Data: 27.1 · starting budgets, Day-1 checklist, budget-matched signings &amp; dual-phase roles
           </span>
         </div>
 

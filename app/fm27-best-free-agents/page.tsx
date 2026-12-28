@@ -6,7 +6,7 @@ import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Best Free Agents & Expiring Contracts (2027 List)";
 const pageDescription =
-  "Sign 82 Football Manager 27 (Patch 27.2 verified) free agents and 2027 Bosman stars — Karim Benzema, Riyad Mahrez, Lazola Maku, Harry Kane, and Neymar.";
+  "Sign 82 Football Manager 27 free agents and 2027 Bosman stars (Data: 27.1) — Karim Benzema, Riyad Mahrez, Lazola Maku, Harry Kane, and Neymar.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
@@ -77,6 +77,7 @@ export default function Fm27BestFreeAgentsPage() {
   const seoFooter = (
     <Fm27SeoGuide
       faqGroupId="free-agents-players"
+      byline="FM Workbench Team · Data: 27.1 (27.1.0 Launch DB)"
       heading="FM27 Free Agents, Young Free Prospects & 2027 Bosman Windows"
       sections={[
         {
@@ -114,7 +115,7 @@ export default function Fm27BestFreeAgentsPage() {
       faqs={FREE_AGENTS_FAQS}
       summaryNote={
         <>
-          Verified against the Football Manager 27 starting database (July 13, 2026) and updated for the Patch 27.2 free-agent retirement-cancellation fix — compare tactical role pairs in{" "}
+          Compiled from the Football Manager 27 starting database (Data: 27.1, July 13, 2026) with notes on the Patch 27.2 free-agent retirement-cancellation fix — compare tactical role pairs in{" "}
           <Link href="/fm27-role-calculator">Player Role Fit</Link>, scout U21 bargains in{" "}
           <Link href="/fm27-wonderkids">FM27 Wonderkids</Link>, or hire free-agent backroom coaches in{" "}
           <Link href="/fm27-best-coaches">Best Coaches</Link>.

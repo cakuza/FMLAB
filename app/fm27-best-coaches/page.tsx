@@ -4,7 +4,7 @@ import { Fm27CoachesClient } from "@/components/fm27/Fm27CoachesClient";
 import { buildFaqJsonLd, Fm27SeoGuide, type SeoFaqItem } from "@/components/fm27/Fm27SeoGuide";
 import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
 
-const pageTitle = "FM27 Best Coaches (27.2): 5-Star Staff & Free Agents List";
+const pageTitle = "FM27 Best Coaches: 5-Star Staff & Free Agents (Data: 27.1)";
 const pageDescription =
   "Compare 321 verified 4.0★–5.0★ Football Manager 27 coaches across Attacking, Defending, Possession, Fitness, GK & Set Pieces, including 95 €0 free agents.";
 
@@ -81,6 +81,7 @@ export default function Fm27BestCoachesPage() {
   const seoFooter = (
     <Fm27SeoGuide
       faqGroupId="best-coaches"
+      byline="FM Workbench Team · Data: 27.1 (FM27 Starting Database)"
       heading="FM27 Best Coaches by All 9 Training Categories & Common Questions"
       sections={[
         {
