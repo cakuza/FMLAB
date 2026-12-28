@@ -325,9 +325,6 @@ export function Fm27CoachesClient({
         const h = (typeof rawHash === "string" ? rawHash : window.location.hash || "").replace(/^#/, "");
         if (h === "shortlist") {
           setViewTab("shortlist");
-          window.requestAnimationFrame(() => {
-            document.getElementById("shortlist")?.scrollIntoView({ block: "start" });
-          });
         } else if (h === "") {
           setViewTab(initialMode);
         } else if (h.includes("zone=") || h.includes("q=")) {
@@ -668,12 +665,7 @@ export function Fm27CoachesClient({
       shortlistCountOverride={totalGlobalSavedCount}
       onSelectShortlistTab={() => {
         const nextTab = viewTab === "shortlist" ? initialMode : "shortlist";
-        if (nextTab === "shortlist") {
-          setQ("");
-          window.requestAnimationFrame(() => {
-            document.getElementById("shortlist")?.scrollIntoView({ block: "start" });
-          });
-        }
+        if (nextTab === "shortlist") setQ("");
         setViewTab(nextTab);
         try {
           window.history.replaceState(
@@ -698,11 +690,7 @@ export function Fm27CoachesClient({
       theme={theme}
       seoFooter={viewTab === "shortlist" ? null : seoFooter}
     >
-      <header
-        id={initialMode === "coaches" ? "shortlist" : undefined}
-        className="iw-top-bar"
-        style={initialMode === "coaches" ? { scrollMarginTop: 16 } : undefined}
-      >
+      <header className="iw-top-bar">
         <div className="iw-h1-wrap">
           <h1 className="iw-h1">{displayedHeading}</h1>
           <span className="iw-h1-sub tabular">
