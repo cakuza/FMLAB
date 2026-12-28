@@ -89,6 +89,7 @@ export default function Fm27TeamsToManagePage() {
   const seoFooter = (
     <Fm27SeoGuide
       faqGroupId="teams-to-manage"
+      byline="FM Workbench Team · Data: 27.1 (2026–27 Starting Budgets)"
       heading="FM27 Save Archetypes, Starting Transfer Budgets & Rebuilds"
       sections={[
         {

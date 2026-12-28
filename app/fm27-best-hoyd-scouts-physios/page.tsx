@@ -77,6 +77,7 @@ export default function Fm27BestBackroomStaffPage() {
   const seoFooter = (
     <Fm27SeoGuide
       faqGroupId="backroom-db"
+      byline="FM Workbench Team · Data: 27.1 (27.1.0 Launch DB)"
       heading="FM27 Non-Coaching Staff Benchmarks & Common Questions"
       sections={[
         {

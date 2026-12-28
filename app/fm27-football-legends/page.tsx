@@ -77,6 +77,7 @@ export default function Fm27FootballLegendsPage() {
   const seoFooter = (
     <Fm27SeoGuide
       faqGroupId="football-legends"
+      byline="FM Workbench Team · Data: 27.1 (FM27 Starting Database)"
       heading="Hiring Ex-Player Football Legends in FM27"
       sections={[
         {

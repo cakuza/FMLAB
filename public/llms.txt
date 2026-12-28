@@ -71,7 +71,7 @@ FM Workbench is not affiliated with Sports Interactive, SEGA, or Football Manage
 
 ## Guides & Data Studies (10)
 
-- All Guides & Patch 27.2 Data Studies Hub: https://www.fmworkbench.com/guides
+- All Guides & FM27 Data Studies Hub: https://www.fmworkbench.com/guides
   Central index connecting all 10 verified FM27 and FM26 recruitment data studies, tactical role guides, mentoring simulators, and coaching references.
 
 - FM27 Wonderkid Bargains, Negative PA Brackets & Fee-vs-Wage Study: https://www.fmworkbench.com/fm27-wonderkid-bargains-pa-brackets-guide

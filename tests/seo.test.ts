@@ -645,7 +645,7 @@ describe("SEO structure", () => {
     expect(legSrc).toContain("summaryNote=");
     expect(bestSrc).toContain('h1Title="FM27 Best Coaches"');
     expect(legSrc).toContain('h1Title="FM27 Football Legends"');
-    expect(bestSrc).toContain('FM27 Best Coaches (27.2): 5-Star Staff & Free Agents List');
+    expect(bestSrc).toContain('FM27 Best Coaches: 5-Star Staff & Free Agents (Data: 27.1)');
     expect(bestSrc).toContain('Defending · Tactical');
     expect(bestSrc).toContain('Set Pieces');
     expect(legSrc).toContain('FM27 Football Legends: 32 Ex-Player Coaches & Staff');
@@ -660,7 +660,7 @@ describe("SEO structure", () => {
     expect(backroomDbSrc).toContain('FM27 Best Head of Youth Development (HoYD), Scouts & Physios');
 
     const wkSrc = readFileSync(resolve(process.cwd(), "app/fm27-wonderkids/page.tsx"), "utf8");
-    expect(wkSrc).toContain('FM27 Best Wonderkids & Cheap Bargains List (27.2)');
+    expect(wkSrc).toContain('FM27 Best Wonderkids & Cheap Bargains List (Data: 27.1)');
   });
 
   it("formula files are unchanged: ratingFormula exports calculateRating", () => {
@@ -902,6 +902,54 @@ describe("SEO structure", () => {
       "utf8"
     );
     expect(mentoringPageSrc).toContain("<Fm27MentoringSimulator />");
+  });
+
+  it("resolves #shortlist anchor, aligns 27.1 databases to Data: 27.1 without altering Patch 27.2 feature notes, and ships brand icons", () => {
+    // 1. Always-visible #shortlist anchor on /fm27-best-coaches
+    const coachesClientSrc = readFileSync(
+      resolve(process.cwd(), "components/fm27/Fm27CoachesClient.tsx"),
+      "utf8"
+    );
+    expect(coachesClientSrc).toContain('id={initialMode === "coaches" ? "shortlist" : undefined}');
+
+    // 2. All 6 Data: 27.1 database pages declare Data: 27.1 byline and omit 27.2 from pageTitle
+    const db271Pages = [
+      "app/fm27-wonderkids/page.tsx",
+      "app/fm27-best-coaches/page.tsx",
+      "app/fm27-best-free-agents/page.tsx",
+      "app/fm27-best-hoyd-scouts-physios/page.tsx",
+      "app/fm27-teams-to-manage/page.tsx",
+      "app/fm27-football-legends/page.tsx"
+    ];
+    for (const p of db271Pages) {
+      const src = readFileSync(resolve(process.cwd(), p), "utf8");
+      expect(src, `${p} must override Fm27SeoGuide byline with Data: 27.1`).toContain(
+        'byline="FM Workbench Team · Data: 27.1'
+      );
+      const titleMatch = src.match(/const pageTitle\s*=\s*"([^"]+)"/);
+      expect(titleMatch?.[1] || "", `${p} pageTitle must not claim 27.2`).not.toContain("27.2");
+    }
+
+    // Preserve genuine Patch 27.2 game-feature explanations
+    expect(readFileSync(resolve(process.cwd(), "app/page.tsx"), "utf8")).toContain(
+      "Patch 27.2 added a built-in Preferences toggle"
+    );
+    expect(
+      readFileSync(resolve(process.cwd(), "app/fm26-staff-attributes-explained/page.tsx"), "utf8")
+    ).toContain("Patch 27.2 added a built-in Preferences toggle");
+
+    // 3. Brand favicon.ico, icon.svg, apple-touch-icon.png & metadata.icons wiring
+    const icoBuf = readFileSync(resolve(process.cwd(), "public/favicon.ico"));
+    expect(icoBuf.subarray(0, 4).toString("hex")).toBe("00000100");
+    const svgSrc = readFileSync(resolve(process.cwd(), "public/icon.svg"), "utf8");
+    expect(svgSrc).toContain("<svg");
+    const appleBuf = readFileSync(resolve(process.cwd(), "public/apple-touch-icon.png"));
+    expect(appleBuf.subarray(0, 4).toString("hex")).toBe("89504e47");
+
+    const layoutSrc = readFileSync(resolve(process.cwd(), "app/layout.tsx"), "utf8");
+    expect(layoutSrc).toContain('url: "/favicon.ico"');
+    expect(layoutSrc).toContain('url: "/icon.svg"');
+    expect(layoutSrc).toContain('url: "/apple-touch-icon.png"');
   });
 
 });
