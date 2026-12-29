@@ -73,10 +73,10 @@ export default function BosmanCalendarStudyPage() {
           },
           {
             "@type": "Question",
-            name: "Is Karim Benzema a good multi-year signing in FM27?",
+            name: "Is Karim Benzema locked to one season by his Ret tag in FM27?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "No. Karim Benzema shares the top Day-1 free-agent Current Ability (CA 145) with Riyad Mahrez, but starts July 13, 2026 with an active Ret tag confirming end-of-Season-1 retirement — treat him strictly as a one-year title-push finisher and mentor."
+              text: "It depends on your game patch. Karim Benzema (CA 145) starts July 13, 2026 carrying an end-of-Season-1 retirement flag (Ret): on Patch 27.1 free agents did not cancel retirement plans upon signing (locking him strictly to one campaign), whereas FM27 Patch 27.2 fixed that bug so joining a new club can cancel his planned retirement — though at age 38 on £75k–£110k/wk demands he is still best budgeted on a one-year or 1+1 mentor contract."
             }
           },
           {
@@ -141,7 +141,7 @@ export default function BosmanCalendarStudyPage() {
                   <td className="py-3 px-4 font-medium">Day-1 Senior Free Agents</td>
                   <td className="py-3 px-4">30 players</td>
                   <td className="py-3 px-4">July 13, 2026 (Instant join)</td>
-                  <td className="py-3 px-4">Karim Benzema (CA 145 · Ret), Riyad Mahrez (145), Christian Eriksen (144 · Inj), Raphaël Guerreiro (142), Oleksandr Zinchenko (141)</td>
+                  <td className="py-3 px-4">Karim Benzema (CA 145 · Ret S1 in 27.1; cancellable in 27.2), Riyad Mahrez (145), Christian Eriksen (144 · Inj), Raphaël Guerreiro (142), Oleksandr Zinchenko (141)</td>
                 </tr>
                 <tr>
                   <td className="py-3 px-4 font-medium">Unattached U23 Prospects</td>
@@ -170,7 +170,7 @@ export default function BosmanCalendarStudyPage() {
             High Current Ability alone can mislead on July 13. Three recurring opening-day pitfalls drain wage budgets quickly if managers rush offers without checking profile flags:
           </p>
           <ul>
-            <li><strong>Retirement Lock (Ret):</strong> Karim Benzema shares the highest unattached Current Ability (CA 145) with Riyad Mahrez, yet his end-of-Season-1 retirement date means every pound of signing-on bonus buys strictly one campaign.</li>
+            <li><strong>Retirement Flag (Ret — Patch 27.1 vs 27.2):</strong> Karim Benzema shares the highest unattached Current Ability (CA 145) with Riyad Mahrez and opens July 13 with an end-of-Season-1 Ret flag. In Patch 27.1 that locked him strictly to one campaign, whereas Patch 27.2 fixed unattached veterans so signing for a new club can cancel planned retirement — still keep signing-on bonuses structured around a one-year or 1+1 mentor deal at age 38.</li>
             <li><strong>Opening-Day Injuries (Inj):</strong> Christian Eriksen (CA 144) and Matías Vecino (CA 132) open the save injured. Always verify exact medical recovery timelines before handing out Regular Starter promises.</li>
             <li><strong>Hidden Attitude &amp; Wage Skew:</strong> At age 26, Jadon Sancho (CA 135) offers huge upside, yet low Determination (6) alongside £55k–£74k/wk demands requires careful mentoring and realistic squad-role limits.</li>
           </ul>
@@ -221,8 +221,8 @@ export default function BosmanCalendarStudyPage() {
             </div>
 
             <div className="faq-item mb-6">
-              <h3 className="text-lg font-semibold mb-2">Is Karim Benzema a good multi-year signing in FM27?</h3>
-              <p>No. Karim Benzema shares the top Day-1 free-agent Current Ability (CA 145) with Riyad Mahrez, but starts July 13, 2026 with an active Ret tag confirming end-of-Season-1 retirement — treat him strictly as a one-year title-push finisher and mentor.</p>
+              <h3 className="text-lg font-semibold mb-2">Is Karim Benzema locked to one season by his Ret tag in FM27?</h3>
+              <p>It depends on your game patch. Karim Benzema (CA 145) starts July 13, 2026 carrying an end-of-Season-1 retirement flag (Ret): on Patch 27.1 free agents did not cancel retirement plans upon signing (locking him strictly to one campaign), whereas FM27 Patch 27.2 fixed that bug so joining a new club can cancel his planned retirement — though at age 38 on £75k–£110k/wk demands he is still best budgeted on a one-year or 1+1 mentor contract.</p>
             </div>
 
             <div className="faq-item mb-6">
