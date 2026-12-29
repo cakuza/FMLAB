@@ -133,7 +133,7 @@ function buildWeeklyTrainingPlan(weekType: WeekTypeId, teStage: TeStageId): Trai
 
 interface OutfieldStudyRow {
   attr: string;
-  squadPtsPer1: number | null; // Fm-Match-Lab Study 01 (32,700 matches, whole-XI +1 point over 38 matches)
+  squadPtsPer1: number | null; // Fm-Match-Lab Study 12 (21,000 matches, 1–20 dose-response) & Study 01 (32,700 matches) over 38 matches
   slotPtsPer1: Record<OutfieldSlot, number | null>; // Fm-Match-Lab Study 13b (50,000 matches, solo-slot +1 point over 38 matches); null = within ±0.03 solo-slot noise
   curveNote: string;
   isRoleSpecific?: boolean;
@@ -289,8 +289,8 @@ const POSITION_ROLE_TYPES: Record<PosFilter, RoleTypeGuide[]> = {
   ]
 };
 
-// 100% Verbatim Published Data from Fm-Match-Lab Open Dataset (github.com/caiograco289/Fm-Match-Lab):
-// - Study 01 (32,700 matches): Whole-XI +1 attribute level across 38-match league season
+// Published Data from Fm-Match-Lab Open Dataset (github.com/caiograco289/Fm-Match-Lab):
+// - Study 12 (21,000 matches, 1–20 dose-response xPts; Strength & Finishing from Study 12 actual Points / goal-conversion table) & Study 01 (32,700 matches): Whole-squad +1 level over 38 matches
 // - Study 13b (50,000 matches): Single-position +1 attribute level across 38-match league season
 // Zero interpolated, rescaled, or fabricated decimals!
 const OUTFIELD_STUDY_ROWS: OutfieldStudyRow[] = [
@@ -346,19 +346,19 @@ const OUTFIELD_STUDY_ROWS: OutfieldStudyRow[] = [
     attr: "Strength",
     squadPtsPer1: 1.37,
     slotPtsPer1: { st: null, am: null, wb: null, cb: null, dm: null },
-    curveNote: "Strong team-wide impact (+1.37 pts across Full XI); minimal gain when upgraded on just one player"
+    curveNote: "From Study 12 actual Points / goal-conversion table (+0.69 pts/game across 1→20; +0.34 in xPts-only table) — converts chances into goals; minimal solo-slot xPts"
   },
   {
     attr: "Work Rate",
     squadPtsPer1: 0.65,
     slotPtsPer1: { st: null, am: null, wb: null, cb: null, dm: null },
-    curveNote: "Helps across the Full XI (+0.65 pts), tapering off past ~13; minimal gain on one player alone"
+    curveNote: "Helps across the Full Squad (+0.65 pts), flattening from ~9–12 upward; minimal gain on one player alone"
   },
   {
     attr: "Finishing",
     squadPtsPer1: 0.55,
     slotPtsPer1: { st: null, am: null, wb: null, cb: null, dm: null },
-    curveNote: "Adds +0.55 pts across the Full XI, but Pace & Jumping Reach create far more goals per ability point"
+    curveNote: "Actual goal-conversion Points metric (+0.55 pts across Full Squad; 0.00 in Study 12 xPts table) — converts shots rather than creating new chances"
   },
   // Role-Specific / High-CA-Cost Attributes (Zero fake decimals — shown honestly!)
   {
@@ -462,7 +462,7 @@ const FM27_GAUGES: {
     ],
     howToFix: [
       "Prioritize In Possession Shape (buffs in-match Anticipation + Off The Ball) and Pressing Trap (buffs Anticipation + Tackling) first, followed by Line of Engagement (Concentration + Marking).",
-      "Obey the 50-Floor Cap: controlled Fm-Match-Lab Study 24/25 replays show zero measurable match-point gain once an area exceeds 50. Treat 50 as a maintenance floor against 3-week decay, then reallocate slots to Conditioning, Development, and Full Rest.",
+      "Target the 85+ / 40+ UI Split (Studies 25 & 29): keep In Possession Shape and Pressing Trap at 85+ on the Tactical Effectiveness display while holding Line of Engagement, Build Up, Chance Creation, and Passing Style at 40+. Pushing the top two from 85 to 100 while letting those four drop below 40 costs +6.8 xPts/season.",
       "Keep one primary In/Out-of-Possession shape steady — moving tactical sliders costs familiarity points until re-trained."
     ]
   },
@@ -487,16 +487,16 @@ const FM27_GAUGES: {
     id: "buyin",
     number: "Gauge 3",
     title: "Player Buy-In",
-    subtitle: "Dressing-room belief in your tactical plan & management",
+    subtitle: "No measurable direct in-match xPts effect (Study 25) — tracks dressing-room morale, managerial support & promise health",
     inGameSubAreas: [
       "Managerial Support",
       "Teammates & Staff Relationships",
       "Manager Tendencies"
     ],
     howToFix: [
-      "Praise players who train or play at 7.75+ each week — Patch 27.2 fixed the Praise Form backlash bug, so positive feedback now safely builds Managerial Support.",
-      "Audit hidden Pressure and Consistency on starters: engine traces show Consistency (league games) and Important Matches (finals/derbies) roll once before kick-off for a match-long 'Bad Day' penalty, while extreme low Pressure (1–3) costs up to 0.68 points per game.",
-      "Avoid unnecessary contract promises (star playing time or role locks) that tank Buy-In if broken, and use Mentoring carefully so Outspoken veterans do not spread Controversy."
+      "Direct Match Impact (Study 25, 80,000 matches): Varying the Player Buy-In gauge byte from 8 to 95 produced no measurable direct xPts gain inside the match engine. Use it as a save-management indicator for locker-room harmony, contract-promise compliance, and managerial backing rather than an on-pitch stat boost.",
+      "Praise players who train or play at 7.75+ each week — Patch 27.2 fixed the Praise Form backlash bug, so positive feedback now safely builds Managerial Support and prevents dressing-room mutinies.",
+      "Avoid unnecessary contract promises (star playing time or role locks) that trigger transfer requests if broken, and audit hidden Pressure (1–3 costs up to 0.68 pts/game in Study 27) and Mentoring groups separately."
     ],
     toolLink: { href: "/fm27-player-personalities-mentoring-guide", label: "Test Mentoring Group & Hidden Stats →" }
   },
@@ -504,15 +504,15 @@ const FM27_GAUGES: {
     id: "nextmatch",
     number: "Gauge 4",
     title: "Next Match Info",
-    subtitle: "Pre-match opposition scouting & analyst report preparation (Zero player fatigue!)",
+    subtitle: "No measurable direct in-match xPts effect (Study 25) — provides pre-match opposition scouting & analyst reports at zero fatigue",
     inGameSubAreas: [
       "Opposition Scouting Report",
       "Opposition Tactical & Data Analysis Report"
     ],
     howToFix: [
-      "Open Staff → Responsibilities → Delegation → Scouting and ensure 'Provide Next Opposition Report' is assigned to an active Scout and Performance Analyst.",
-      "Hire a Performance Analyst with strong Analysing Data + Tactical Knowledge and a Scout with strong Judging Ability + Tactical Knowledge.",
-      "Unlike pitch sessions, filling Next Match Info costs zero player condition or injury risk."
+      "Direct Match Impact (Study 25, 80,000 matches): Varying Next Match Info from 8 to 95 produced no measurable automatic xPts boost on the pitch. Its real value is giving you pre-match opposition formation, weakness, and analyst reports so you can make informed tactical adjustments.",
+      "Open Staff → Responsibilities → Delegation → Scouting and assign 'Provide Next Opposition Report' to an active Scout (Judging Ability + Tactical Knowledge) and Performance Analyst (Analysing Data + Tactical Knowledge).",
+      "Because delegation is handled by backroom staff off the pitch, filling Next Match Info costs zero player condition or training-injury risk."
     ],
     toolLink: { href: "/fm27-staff-calculator", label: "Check Performance Analyst & Scout →" }
   }
@@ -814,8 +814,8 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
           <div className="iw-sec-head">
             <h2 className="iw-sec-title">
               {posFilter === "squad"
-                ? "Full Starting XI: League Points Gained per +1 Attribute across All 11 Starters (38 Matches · 32,700-Match Sim)"
-                : "Single Starter: League Points Gained per +1 Attribute on 1 Position Only (38 Matches · 50,000-Match Sim)"}
+                ? "Full Squad: League Points Gained per +1 Attribute Level (38 Matches · Study 12 21,000-Match 1–20 Dose-Response & Study 01 32,700-Match Sim)"
+                : "Single Starter: League Points Gained per +1 Attribute on 1 Position Only (38 Matches · Study 13b 50,000-Match Sim)"}
             </h2>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
               <a
@@ -972,7 +972,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
                 );
               })}
               <div style={{ fontSize: "0.75rem", color: "var(--ink-4)", marginTop: 4 }}>
-                Data source: Open <code>Fm-Match-Lab</code> controlled Football Manager match-engine dataset (82,700+ simulated league matches).
+                Data source: Open <code>Fm-Match-Lab</code> dataset — Study 12 (21,000-match 1–20 dose-response; Strength &amp; Finishing from actual Points / goal-conversion table), Study 13b (50,000-match single-position), and Study 01 (32,700-match whole-squad; 103,700+ matches combined).
               </div>
             </div>
           )}
@@ -1029,7 +1029,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
                       setCustomPlan(null);
                     }}
                   >
-                    New Tactic (&lt;50% Familiarity)
+                    Building Tactic (&lt;85 Key / &lt;40 Core)
                   </button>
                   <button
                     type="button"
@@ -1039,7 +1039,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
                       setCustomPlan(null);
                     }}
                   >
-                    Settled Tactic (50%+ · Max Growth)
+                    Settled Split (85+ Key / 40+ Core)
                   </button>
                 </div>
                 <span style={{ fontSize: 11.5, color: "var(--ink-3)" }}>
@@ -1154,7 +1154,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
                 }}
               >
                 <div style={{ fontSize: 10.5, fontWeight: 700, color: "var(--ink-3)", textTransform: "uppercase" }}>
-                  {weekType === "u21_youth" ? "Youth Anticipation Drills" : "50% Familiarity & Anticipation"}
+                  {weekType === "u21_youth" ? "Youth Anticipation Drills" : "85+ / 40+ Familiarity Split"}
                 </div>
                 <div
                   className="tabular"
@@ -1165,7 +1165,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
                 <div style={{ fontSize: 11, color: "var(--ink-2)", marginTop: 2, lineHeight: 1.35 }}>
                   {weekType === "u21_youth"
                     ? "U18/U21 squads skip senior shape grinding; Shadow Play trains pure Anticipation."
-                    : "IP Shape & Pressing Trap boost Anticipation; gains cap once bars reach 50%."}
+                    : "Keep IP Shape & Pressing Trap at 85+ and the other 4 areas at 40+ on screen."}
                 </div>
               </div>
             </div>
@@ -1364,7 +1364,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
                 </div>
 
                 <div className="iw-tip-box" style={{ margin: 0, borderLeftColor: "var(--info-ink)" }}>
-                  <strong>2. 50% Familiarity Cap &amp; 1x Set-Piece Rule:</strong> Raising any Tactical Understanding bar past <strong>50%</strong> adds zero measurable points — keep <em>In Possession Shape</em> &amp; <em>Pressing Trap</em> above 50%, cap Set-Piece sessions at <strong>1/week</strong> (trains all routines including Long Throws), and pack drills so <em>3× Rest</em> days skip daily injury rolls.
+                  <strong>2. 85+ / 40+ Familiarity Split &amp; 1x Set-Piece Rule:</strong> Keep <em>In Possession Shape</em> &amp; <em>Pressing Trap</em> at <strong>85+</strong> on the Tactical Effectiveness display and hold <em>Line of Engagement</em>, <em>Build Up</em>, <em>Chance Creation</em> &amp; <em>Passing Style</em> at <strong>40+</strong> (Study 29). Cap Set-Piece sessions at <strong>1/week</strong> and use <em>3× Rest</em> days to skip daily injury rolls.
                 </div>
 
                 <div className="iw-tip-box" style={{ margin: 0, borderLeftColor: "var(--gold-ink)" }}>

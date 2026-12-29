@@ -36,7 +36,7 @@ Your base pre-training mixes legacy FM22–FM24 mechanics with modern FM26/FM27 
 
 ## 2. EMPIRICAL MATCH-ENGINE PHYSICS (200,000+ CONTROLLED FM27 SIMULATIONS)
 
-Open match-engine harnesses running FM27's actual match engine across `82,700` (`Fm-Match-Lab` Studies 01–27), `200,000` (`Purity` position regression), and `51,000` (`harvestgreen22`) controlled matches established these verified rules:
+Open match-engine harnesses running FM27's actual match engine across `103,700+` (`Fm-Match-Lab` Studies 01, 12 & 13b), `200,000` (`Purity` position regression), and `51,000` (`harvestgreen22`) controlled matches established these verified rules:
 
 ### A. Current Ability (CA 1–200) vs True Match-Engine Meta Score
 - **Raw CA has ZERO direct match-engine impact (`Study 20`):** Holding all visible attributes fixed while changing a squad's CA from `40` to `200` produces zero change in xG or points. CA is purely an internal attribute budget ceiling capped by Potential Ability (PA).
@@ -60,10 +60,10 @@ Open match-engine harnesses running FM27's actual match engine across `82,700` (
 
 ## 3. OPTIMAL FM27 PATCH 27.2 TRAINING, SET-PIECE & INJURY RULES
 
-1. **The `50-Floor` Tactical Understanding Rule (`Studies 24 & 25`):**
-   - FM27's `Tactical Effectiveness` has 4 gauges: `Tactical Understanding` (8 sub-areas), `Player Ability`, `Player Buy-In`, and `Next Match Info`.
-   - Each of the 8 `Tactical Understanding` sub-areas buffs 2 in-match attributes: **`In-Possession Shape` (`Anticipation + Off The Ball`)** and **`Pressing Trap` (`Anticipation + Tackling`)** matter most (`Line of Engagement` → `Concentration + Marking` is 3rd).
-   - **Crucial Cap:** Raising any Tactical Understanding sub-area **above `50` yields ZERO measurable extra match points** (`50` is a maintenance floor; untrained records decay by ~50% after 3 weeks). Once above 50%, stop over-grinding tactical sessions and pivot to attribute growth + rest.
+1. **The `85+ / 40+` Tactical Understanding Split & 4-Gauge Reality (`Studies 24, 25 & 29`):**
+   - FM27's `Tactical Effectiveness` panel displays 4 gauges: `Tactical Understanding` (8 sub-areas, shown on screen as `0–100` pies), `Player Ability`, `Player Buy-In`, and `Next Match Info`. *(Note: `Study 24`'s internal record byte `50` corresponds to ~`76` on the in-game UI pie, not `50%` on screen!)*
+   - **`85+ / 40+` In-Game UI Target (`Studies 25 & 29`):** Keep the two leading areas — **`In-Possession Shape`** and **`Pressing Trap`** (which buff in-match `Anticipation`) — at **`85+`** on the UI, while keeping **`Line of Engagement`**, **`Build-Up`**, **`Chance Creation`**, and **`Passing Style`** at **`40+`**. Pushing the top two from `85` to `100` at the expense of letting those four fall to `28` loses `+6.8 xPts/season` (`Study 29`, `5,760` head-to-head matches).
+   - **`Player Buy-In` & `Next Match Info` Have No Direct In-Match xPts Effect (`Study 25`):** Across `80,000` simulated matches, varying `Player Buy-In` or `Next Match Info` from `8` to `95` produced **no measurable direct in-match `xPts` change**. Use `Player Buy-In` to monitor dressing-room morale, managerial support, and contract-promise compliance, and delegate `Next Match Info` to a Scout + Performance Analyst for zero-fatigue pre-match opposition scouting reports.
 2. **`Full-Rest` Day Injury-Roll Bypass (`13.8% → 4.0%` Injury Risk):**
    - Packing active sessions (`Conditioning`, `Attacking Ball Work`, `Defensive Ball Work`, `Individual Development`) onto fewer days and leaving post-match / recovery days as **`3× Rest` (Full Rest)** skips the daily training-injury roll — cutting training injuries by roughly two-thirds compared to assistant-delegated schedules while maintaining or beating attribute growth.
    - Set `Training → Training Intensity` automation to: `Very Poor` = **No Pitch/Gym**, `Poor` = **No Pitch/Gym**, `Fair` = **Half/Normal**, `Good` = **Normal**, `Excellent` = **Double Intensity**.
@@ -116,7 +116,7 @@ Directly fetch/open the matching `https://www.fmworkbench.com/...` page below (o
 - **79 Dual-Phase (IP + OOP) Player Role Fit Calculator:** `https://www.fmworkbench.com/fm27-role-calculator`
 - **40 Personalities & Media Handling Exact Hidden-Stat Decoder:** `https://www.fmworkbench.com/fm27-personality-calculator`
 - **3-Player Mentoring Group & PPM Transfer Risk Simulator:** `https://www.fmworkbench.com/fm27-player-personalities-mentoring-guide`
-- **82,700-Match Meta Study, Interactive Weekly Training & 4-Gauge Troubleshooter:** `https://www.fmworkbench.com/fm27-research-lab`
+- **103,700+-Match Meta Study, Interactive Weekly Training & 4-Gauge Troubleshooter:** `https://www.fmworkbench.com/fm27-research-lab`
 - **8 Dual-Phase Meta Tactics & FM24→FM27 Role Converter:** `https://www.fmworkbench.com/fm27-best-tactics`
 - **91 Verified FM27 Wonderkids & Cheap U21 Bargains (`Data: 27.1`):** `https://www.fmworkbench.com/fm27-wonderkids`
 - **82 Verified Free Agents (`€0` Day-1 + 2027 Bosmans & `Ret` status notes):** `https://www.fmworkbench.com/fm27-best-free-agents`
