@@ -59,7 +59,7 @@ export default function PrivacyPage() {
           FM Workbench is hosted on Vercel. Vercel may collect standard server access
           logs including IP address, browser type, referring URL, and page requested.
           This is standard web-hosting infrastructure logging. Refer to{" "}
-          <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">
+          <a href="https://vercel.com/legal/privacy-notice" target="_blank" rel="noopener noreferrer">
             Vercel&apos;s Privacy Policy
           </a>{" "}
           for details of what Vercel retains.
@@ -85,11 +85,11 @@ export default function PrivacyPage() {
           Google&apos;s use of advertising cookies enables it and its partners to serve ads
           based on your visit to FM Workbench and other sites on the internet. You can
           opt out of personalised advertising by visiting{" "}
-          <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer">
+          <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">
             Google Ads Settings
           </a>{" "}
           or opt out of third-party vendor cookies for personalised advertising at{" "}
-          <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">
+          <a href="https://optout.aboutads.info/" target="_blank" rel="noopener noreferrer">
             aboutads.info
           </a>
           . Visitors in the European Economic Area (EEA), the UK, and Switzerland are
@@ -128,7 +128,7 @@ export default function PrivacyPage() {
           <li>
             <strong>Vercel &amp; Vercel Web Analytics</strong> — hosting, CDN, and
             cookie-free aggregate usage analytics.{" "}
-            <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">
+            <a href="https://vercel.com/legal/privacy-notice" target="_blank" rel="noopener noreferrer">
               Privacy policy
             </a>
           </li>
@@ -141,7 +141,7 @@ export default function PrivacyPage() {
           <li>
             <strong>Google Fonts</strong> — web font (Inter, served cleanly via Next.js font
             optimisation).{" "}
-            <a href="https://developers.google.com/fonts/faq/privacy" target="_blank" rel="noopener noreferrer">
+            <a href="https://fonts.google.com/faq#privacy" target="_blank" rel="noopener noreferrer">
               Privacy FAQ
             </a>
           </li>

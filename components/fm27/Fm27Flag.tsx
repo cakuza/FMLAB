@@ -23,12 +23,14 @@ export function Fm27Stars({
   size?: number;
   showNum?: boolean;
 }) {
+  const rawUid = React.useId();
+  const uid = rawUid.replace(/[^a-zA-Z0-9_-]/g, "");
   return (
     <span className="iw-stars-inline" aria-label={`${value.toFixed(1)} stars`}>
       {[1, 2, 3, 4, 5].map((i) => {
         const isFull = value >= i;
         const isHalf = !isFull && value >= i - 0.5;
-        const gradId = `iwsg_${i}_${size}`;
+        const gradId = `iwsg_${uid}_${i}`;
         return (
           <svg key={i} width={size} height={size} viewBox="0 0 20 20">
             {isHalf && (

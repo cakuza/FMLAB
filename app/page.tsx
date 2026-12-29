@@ -54,6 +54,14 @@ const HOME_FAQS: SeoFaqItem[] = [
 const structuredData = [
   {
     "@context": "https://schema.org",
+    "@type": "Organization",
+    name: siteName,
+    url: siteUrl,
+    logo: `${siteUrl}/apple-touch-icon.png`,
+    email: "contact@fmworkbench.com"
+  },
+  {
+    "@context": "https://schema.org",
     "@type": "WebSite",
     name: siteName,
     url: siteUrl,

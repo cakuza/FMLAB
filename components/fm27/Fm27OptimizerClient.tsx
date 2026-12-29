@@ -450,6 +450,7 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
             ref={fileRef}
             type="file"
             accept=".html,.htm,.txt,.csv,.tsv"
+            aria-label="Import staff table file (.html, .csv, .tsv)"
             style={{ display: "none" }}
             onChange={(e) => {
               const f = e.target.files?.[0];
@@ -507,6 +508,7 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
               ref={ocrFileRef}
               type="file"
               accept="image/*"
+              aria-label="Upload custom coach screenshot for OCR"
               style={{ display: "none" }}
               onChange={(e) => {
                 const f = e.target.files?.[0];
