@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "audit:site": "node scripts/audit-site.mjs"
   },
   "dependencies": {
     "@radix-ui/react-tooltip": "^1.4.1",

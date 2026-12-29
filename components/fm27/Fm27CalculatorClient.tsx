@@ -238,6 +238,71 @@ function buildLevelsFromNums(nums: Record<AttributeKey, number>): Record<Attribu
   return out;
 }
 
+export function computeCategoryImprovementTip(
+  cat: TrainingCategory,
+  stars: number,
+  scale: "words" | "nums",
+  editNums: Record<AttributeKey, number>,
+  editLevels: Record<AttributeKey, number>,
+  wordSelections: Record<AttributeKey, AttributeLevelId>
+): string {
+  let tip = `Maximum 5.0★ training ceiling reached for ${SHORT_ROLE_LABELS[cat.id]}.`;
+  if (stars < 5.0) {
+    const target = Math.min(5.0, stars + 0.5);
+    let bestStep: { delta: number; weight: number; text: string } | null = null;
+    for (const [k, w] of Object.entries(cat.weights) as [AttributeKey, number][]) {
+      if (scale === "nums" && cat.id === "setPieces" && (k === "tactical" || k === "technical")) {
+        continue;
+      }
+      if (scale === "nums") {
+        const orig = editNums[k];
+        for (let v = orig + 1; v <= 20; v++) {
+          const probe = { ...editNums, [k]: v };
+          if (calcNumericCategory(cat, probe).stars >= target) {
+            const delta = v - orig;
+            if (!bestStep || delta < bestStep.delta || (delta === bestStep.delta && w > bestStep.weight)) {
+              bestStep = {
+                delta,
+                weight: w,
+                text: `+${delta} ${attributeLabels[k]} (${orig} → ${v}) reaches ${target.toFixed(1)}★ in ${SHORT_ROLE_LABELS[cat.id]}.`
+              };
+            }
+            break;
+          }
+        }
+      } else {
+        const origIdx = editLevels[k];
+        for (let idx = origIdx + 1; idx < attributeLevels.length; idx++) {
+          const probeSel = { ...wordSelections, [k]: attributeLevels[idx].id };
+          if (calculateRating(cat.id, probeSel).stars >= target) {
+            const delta = idx - origIdx;
+            if (!bestStep || delta < bestStep.delta || (delta === bestStep.delta && w > bestStep.weight)) {
+              bestStep = {
+                delta,
+                weight: w,
+                text: `${attributeLabels[k]} → ${attributeLevels[idx].label} reaches ${target.toFixed(1)}★ in ${SHORT_ROLE_LABELS[cat.id]}.`
+              };
+            }
+            break;
+          }
+        }
+      }
+    }
+
+    if (bestStep) {
+      tip = bestStep.text;
+    } else {
+      const fallback = (Object.entries(cat.weights) as [AttributeKey, number][])
+        .filter(([k]) => (scale === "nums" ? editNums[k] < 20 : editLevels[k] < 7))
+        .sort((a, b) => b[1] - a[1])[0];
+      tip = fallback
+        ? `Improving ${attributeLabels[fallback[0]]} gives the biggest star boost for ${SHORT_ROLE_LABELS[cat.id]}.`
+        : `This profile is maxed out for ${SHORT_ROLE_LABELS[cat.id]}.`;
+    }
+  }
+  return tip;
+}
+
 export function Fm27CalculatorClient({
   seoFooter
 }: {
@@ -594,61 +659,6 @@ export function Fm27CalculatorClient({
         score = typeof verified === "number" ? Math.round(verified * 20) : nr.score;
       }
 
-      let tip = `Maximum 5.0★ training ceiling reached for ${SHORT_ROLE_LABELS[cat.id]}.`;
-      if (stars < 5.0) {
-        const target = Math.min(5.0, stars + 0.5);
-        let bestStep: { delta: number; weight: number; text: string } | null = null;
-        for (const [k, w] of Object.entries(cat.weights) as [AttributeKey, number][]) {
-          if (scale === "nums" && cat.id === "setPieces" && (k === "tactical" || k === "technical")) {
-            continue;
-          }
-          if (scale === "nums") {
-            const orig = editNums[k];
-            for (let v = orig + 1; v <= 20; v++) {
-              const probe = { ...editNums, [k]: v };
-              if (calcNumericCategory(cat, probe).stars >= target) {
-                const delta = v - orig;
-                if (!bestStep || delta < bestStep.delta || (delta === bestStep.delta && w > bestStep.weight)) {
-                  bestStep = {
-                    delta,
-                    weight: w,
-                    text: `+${delta} ${attributeLabels[k]} (${orig} → ${v}) reaches ${target.toFixed(1)}★ in ${SHORT_ROLE_LABELS[cat.id]}.`
-                  };
-                }
-                break;
-              }
-            }
-          } else {
-            const origIdx = editLevels[k];
-            for (let idx = origIdx + 1; idx < attributeLevels.length; idx++) {
-              const probeSel = { ...wordSelections, [k]: attributeLevels[idx].id };
-              if (calculateRating(cat.id, probeSel).stars >= target) {
-                const delta = idx - origIdx;
-                if (!bestStep || delta < bestStep.delta || (delta === bestStep.delta && w > bestStep.weight)) {
-                  bestStep = {
-                    delta,
-                    weight: w,
-                    text: `${attributeLabels[k]} → ${attributeLevels[idx].label} reaches ${target.toFixed(1)}★ in ${SHORT_ROLE_LABELS[cat.id]}.`
-                  };
-                }
-                break;
-              }
-            }
-          }
-        }
-
-        if (bestStep) {
-          tip = bestStep.text;
-        } else {
-          const fallback = (Object.entries(cat.weights) as [AttributeKey, number][])
-            .filter(([k]) => (scale === "nums" ? editNums[k] < 20 : editLevels[k] < 7))
-            .sort((a, b) => b[1] - a[1])[0];
-          tip = fallback
-            ? `Improving ${attributeLabels[fallback[0]]} gives the biggest star boost for ${SHORT_ROLE_LABELS[cat.id]}.`
-            : `This profile is maxed out for ${SHORT_ROLE_LABELS[cat.id]}.`;
-        }
-      }
-
       return {
         ...cat,
         displayLabel: DISPLAY_ROLE_LABELS[cat.id],
@@ -656,31 +666,32 @@ export function Fm27CalculatorClient({
         stars,
         minStars,
         maxStars,
-        score,
-        tip
+        score
       };
     });
-  }, [scale, wordSelections, editNums, editLevels, editLoadedDbEntry]);
+  }, [scale, wordSelections, editNums, editLoadedDbEntry]);
 
   const comparison = useMemo(
     () =>
-      compareTwoCoachProfiles(
-        {
-          name: labelA,
-          scale,
-          nums,
-          levels,
-          verifiedRoles: loadedDbEntry?.verifiedRoles
-        },
-        {
-          name: labelB,
-          scale,
-          nums: numsB,
-          levels: levelsB,
-          verifiedRoles: loadedDbEntryB?.verifiedRoles
-        }
-      ),
-    [labelA, labelB, scale, nums, levels, loadedDbEntry, numsB, levelsB, loadedDbEntryB]
+      compareMode
+        ? compareTwoCoachProfiles(
+            {
+              name: labelA,
+              scale,
+              nums,
+              levels,
+              verifiedRoles: loadedDbEntry?.verifiedRoles
+            },
+            {
+              name: labelB,
+              scale,
+              nums: numsB,
+              levels: levelsB,
+              verifiedRoles: loadedDbEntryB?.verifiedRoles
+            }
+          )
+        : null,
+    [compareMode, labelA, labelB, scale, nums, levels, loadedDbEntry, numsB, levelsB, loadedDbEntryB]
   );
 
   const byId = useMemo(
@@ -694,6 +705,18 @@ export function Fm27CalculatorClient({
   const bestOverall = sorted[0];
   const maxStars = bestOverall.stars;
   const active = byId[selectedCat] ?? evaluated[0];
+  const activeTip = useMemo(
+    () =>
+      computeCategoryImprovementTip(
+        active,
+        active.stars,
+        scale,
+        editNums,
+        editLevels,
+        wordSelections
+      ),
+    [active, scale, editNums, editLevels, wordSelections]
+  );
   const isBestSelected = active.stars === maxStars;
   const activeZone = ZONES_6.find((z) => z.cats.includes(active.id)) ?? ZONES_6[0];
 
@@ -1570,7 +1593,7 @@ export function Fm27CalculatorClient({
               {!compareMode && isBestSelected && <span className="iw-best-mini">BEST</span>}
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-              {compareMode ? (
+              {compareMode && comparison ? (
                 <strong className="tabular" style={{ fontSize: 12.5, whiteSpace: "nowrap" }}>
                   <span style={{ color: "var(--accent-ink)" }}>
                     A {comparison.byId[active.id].starsA.toFixed(1)}★
@@ -1600,7 +1623,7 @@ export function Fm27CalculatorClient({
           className="iw-result-panel"
           aria-label={compareMode ? "Coach A vs Coach B training star comparison" : "Calculated training star ratings"}
         >
-          {compareMode ? (
+          {compareMode && comparison ? (
             (() => {
               const activeCmp = comparison.byId[active.id];
               const winnerLabel =
@@ -1954,7 +1977,7 @@ export function Fm27CalculatorClient({
                   }}
                 >
                   <span style={{ color: "var(--accent-ink)", fontWeight: 700 }}>›</span>
-                  <span>{active.tip}</span>
+                  <span>{activeTip}</span>
                 </div>
               </div>
 
@@ -2178,6 +2201,7 @@ export function Fm27CalculatorClient({
                 ref={scanFileRef}
                 type="file"
                 accept="image/*"
+                aria-label="Upload coach screenshot for OCR"
                 style={{ display: "none" }}
                 onChange={(e) => {
                   const f = e.target.files?.[0];
@@ -2218,6 +2242,7 @@ export function Fm27CalculatorClient({
                 value={scanRawText}
                 onChange={(e) => setScanRawText(e.target.value)}
                 rows={4}
+                aria-label="Paste coach attribute lines"
                 className="iw-paste-area"
                 placeholder={"Attacking Very Good\nTechnical Elite\nAuthority Good\nDetermination Very Good\nMotivating Outstanding"}
               />

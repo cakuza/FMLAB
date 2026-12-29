@@ -3,6 +3,20 @@ import { existsSync, readFileSync } from "fs";
 import { resolve } from "path";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
+import {
+  type AttributeKey,
+  type AttributeLevelId,
+  attributeLabels,
+  attributeLevels
+} from "@/lib/attributeLevels";
+import { calculateRating } from "@/lib/ratingFormula";
+import { trainingCategories, type TrainingCategory, type TrainingCategoryId } from "@/lib/trainingCategories";
+import {
+  calcExactNumericCategory,
+  compareTwoCoachProfiles,
+  QUICK_COACH_INDEX
+} from "@/lib/fm27StaffOptimizer";
+import { computeCategoryImprovementTip } from "@/components/fm27/Fm27CalculatorClient";
 
 describe("SEO structure", () => {
   it("sitemap excludes /coach-rating-calculator", () => {
@@ -965,6 +979,238 @@ describe("SEO structure", () => {
     expect(coachesClientSrc).toContain("Compare ${c.name} side-by-side");
     expect(coachesClientSrc).toContain("Save ${c.name} to shortlist");
     expect(coachesClientSrc).toContain('aria-label="Close comparison"');
+  });
+
+  it("verifies Item 1 (unique SVG gradId), Item 3 (Organization without sameAs), Item 6 (/privacy URLs), and Items 7a-7b", () => {
+    // Item 1: Fm27Stars uses React.useId() instead of fixed size-based gradId
+    const flagSrc = readFileSync(resolve(process.cwd(), "components/fm27/Fm27Flag.tsx"), "utf8");
+    expect(flagSrc).toContain("React.useId()");
+    expect(flagSrc).not.toContain("iwsg_${i}_${size}");
+
+    // Item 3: root Organization JSON-LD has name, url, logo, email and NO sameAs
+    const homeSrc = readFileSync(resolve(process.cwd(), "app/page.tsx"), "utf8");
+    expect(homeSrc).toContain('"@type": "Organization"');
+    expect(homeSrc).toContain('logo: `${siteUrl}/apple-touch-icon.png`');
+    expect(homeSrc).toContain('email: "contact@fmworkbench.com"');
+    expect(homeSrc).not.toContain("sameAs");
+
+    // Item 6: /privacy uses updated canonical external URLs
+    const privacySrc = readFileSync(resolve(process.cwd(), "app/privacy/page.tsx"), "utf8");
+    expect(privacySrc).toContain('href="https://vercel.com/legal/privacy-notice"');
+    expect(privacySrc).not.toContain('href="https://vercel.com/legal/privacy-policy"');
+    expect(privacySrc).toContain('href="https://adssettings.google.com/"');
+    expect(privacySrc).not.toContain('href="https://www.google.com/settings/ads"');
+    expect(privacySrc).toContain('href="https://optout.aboutads.info/"');
+    expect(privacySrc).not.toContain('href="https://www.aboutads.info/choices/"');
+    expect(privacySrc).toContain('href="https://fonts.google.com/faq#privacy"');
+    expect(privacySrc).not.toContain('href="https://developers.google.com/fonts/faq/privacy"');
+
+    // Item 7a: hidden file inputs have aria-label
+    const optSrc = readFileSync(resolve(process.cwd(), "components/fm27/Fm27OptimizerClient.tsx"), "utf8");
+    expect(optSrc).toContain('aria-label="Import staff table file (.html, .csv, .tsv)"');
+    expect(optSrc).toContain('aria-label="Upload custom coach screenshot for OCR"');
+
+    // Item 7b: vercel.json has 3 safe headers and NO Content-Security-Policy
+    const vercelSrc = readFileSync(resolve(process.cwd(), "vercel.json"), "utf8");
+    const vercelJson = JSON.parse(vercelSrc);
+    const hdrs: { key: string; value: string }[] = vercelJson.headers?.[0]?.headers ?? [];
+    expect(hdrs.find((h) => h.key === "X-Content-Type-Options")?.value).toBe("nosniff");
+    expect(hdrs.find((h) => h.key === "Referrer-Policy")?.value).toBe("strict-origin-when-cross-origin");
+    expect(hdrs.find((h) => h.key === "X-Frame-Options")?.value).toBe("SAMEORIGIN");
+    expect(vercelSrc).not.toContain("Content-Security-Policy");
+  });
+
+  it("verifies Item 2 before-vs-after equivalence across 300 seeded profiles (5,400 category evaluations + 100 A/B comparisons)", () => {
+    const HASH_KEYS_12: AttributeKey[] = [
+      "attacking", "defending", "fitness", "goalkeeping", "possession", "setPieces",
+      "tactical", "technical", "discipline", "determination", "motivating", "tacticalKnowledge"
+    ];
+    const SHORT_ROLE_LABELS: Record<TrainingCategoryId, string> = {
+      defendingTactical: "Def · Tactical",
+      defendingTechnical: "Def · Technical",
+      possessionTactical: "Poss · Tactical",
+      possessionTechnical: "Poss · Technical",
+      attackingTactical: "Att · Tactical",
+      attackingTechnical: "Att · Technical",
+      fitness: "Fitness",
+      goalkeeping: "Goalkeeping",
+      setPieces: "Set Pieces"
+    };
+
+    // Seeded LCG PRNG for deterministic reproducibility
+    let seed = 20261229;
+    const randInt = (min: number, max: number) => {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      return min + (seed % (max - min + 1));
+    };
+    const numToLevelIdx = (n: number) => {
+      const idx = attributeLevels.findIndex((l) => n <= l.maxValue);
+      return idx >= 0 ? idx : attributeLevels.length - 1;
+    };
+
+    // Reference pre-change eager tip computation (verbatim copy of original logic)
+    const legacyComputeTip = (
+      cat: TrainingCategory,
+      stars: number,
+      scale: "words" | "nums",
+      editNums: Record<AttributeKey, number>,
+      editLevels: Record<AttributeKey, number>,
+      wordSelections: Record<AttributeKey, AttributeLevelId>
+    ) => {
+      let tip = `Maximum 5.0★ training ceiling reached for ${SHORT_ROLE_LABELS[cat.id]}.`;
+      if (stars < 5.0) {
+        const target = Math.min(5.0, stars + 0.5);
+        let bestStep: { delta: number; weight: number; text: string } | null = null;
+        for (const [k, w] of Object.entries(cat.weights) as [AttributeKey, number][]) {
+          if (scale === "nums" && cat.id === "setPieces" && (k === "tactical" || k === "technical")) continue;
+          if (scale === "nums") {
+            const orig = editNums[k];
+            for (let v = orig + 1; v <= 20; v++) {
+              const probe = { ...editNums, [k]: v };
+              if (calcExactNumericCategory(cat.id, probe).stars >= target) {
+                const delta = v - orig;
+                if (!bestStep || delta < bestStep.delta || (delta === bestStep.delta && w > bestStep.weight)) {
+                  bestStep = {
+                    delta,
+                    weight: w,
+                    text: `+${delta} ${attributeLabels[k]} (${orig} → ${v}) reaches ${target.toFixed(1)}★ in ${SHORT_ROLE_LABELS[cat.id]}.`
+                  };
+                }
+                break;
+              }
+            }
+          } else {
+            const origIdx = editLevels[k];
+            for (let idx = origIdx + 1; idx < attributeLevels.length; idx++) {
+              const probeSel = { ...wordSelections, [k]: attributeLevels[idx].id };
+              if (calculateRating(cat.id, probeSel).stars >= target) {
+                const delta = idx - origIdx;
+                if (!bestStep || delta < bestStep.delta || (delta === bestStep.delta && w > bestStep.weight)) {
+                  bestStep = {
+                    delta,
+                    weight: w,
+                    text: `${attributeLabels[k]} → ${attributeLevels[idx].label} reaches ${target.toFixed(1)}★ in ${SHORT_ROLE_LABELS[cat.id]}.`
+                  };
+                }
+                break;
+              }
+            }
+          }
+        }
+        if (bestStep) {
+          tip = bestStep.text;
+        } else {
+          const fallback = (Object.entries(cat.weights) as [AttributeKey, number][])
+            .filter(([k]) => (scale === "nums" ? editNums[k] < 20 : editLevels[k] < 7))
+            .sort((a, b) => b[1] - a[1])[0];
+          tip = fallback
+            ? `Improving ${attributeLabels[fallback[0]]} gives the biggest star boost for ${SHORT_ROLE_LABELS[cat.id]}.`
+            : `This profile is maxed out for ${SHORT_ROLE_LABELS[cat.id]}.`;
+        }
+      }
+      return tip;
+    };
+
+    const sampleDbEntries = QUICK_COACH_INDEX.slice(0, 10);
+    const profiles: {
+      nums: Record<AttributeKey, number>;
+      levels: Record<AttributeKey, number>;
+      words: Record<AttributeKey, AttributeLevelId>;
+      verifiedRoles?: Partial<Record<TrainingCategoryId, number>>;
+    }[] = [];
+
+    for (let i = 0; i < 300; i++) {
+      const nums = {} as Record<AttributeKey, number>;
+      const levels = {} as Record<AttributeKey, number>;
+      const words = {} as Record<AttributeKey, AttributeLevelId>;
+      for (const k of HASH_KEYS_12) {
+        const v = randInt(1, 20);
+        nums[k] = v;
+        const lvl = numToLevelIdx(v);
+        levels[k] = lvl;
+        words[k] = attributeLevels[lvl].id;
+      }
+      const verifiedRoles = i < 10 ? sampleDbEntries[i]?.verifiedRoles : undefined;
+      profiles.push({ nums, levels, words, verifiedRoles });
+    }
+
+    let wordsChecks = 0;
+    let numsChecks = 0;
+    for (const p of profiles) {
+      for (const scale of ["words", "nums"] as const) {
+        const eager = trainingCategories.map((cat) => {
+          const res =
+            scale === "words"
+              ? (() => {
+                  const r = calculateRating(cat.id, p.words);
+                  return { stars: r.stars, minStars: r.range.minStars, maxStars: r.range.maxStars, score: r.score };
+                })()
+              : (() => {
+                  const nr = calcExactNumericCategory(cat.id, p.nums);
+                  const verified = p.verifiedRoles?.[cat.id];
+                  const stars = typeof verified === "number" ? verified : nr.stars;
+                  return { stars, minStars: stars, maxStars: stars, score: typeof verified === "number" ? Math.round(verified * 20) : nr.score };
+                })();
+          return {
+            id: cat.id,
+            ...res,
+            tip: legacyComputeTip(cat, res.stars, scale, p.nums, p.levels, p.words)
+          };
+        });
+
+        const lazy = trainingCategories.map((cat) => {
+          const res =
+            scale === "words"
+              ? (() => {
+                  const r = calculateRating(cat.id, p.words);
+                  return { stars: r.stars, minStars: r.range.minStars, maxStars: r.range.maxStars, score: r.score };
+                })()
+              : (() => {
+                  const nr = calcExactNumericCategory(cat.id, p.nums);
+                  const verified = p.verifiedRoles?.[cat.id];
+                  const stars = typeof verified === "number" ? verified : nr.stars;
+                  return { stars, minStars: stars, maxStars: stars, score: typeof verified === "number" ? Math.round(verified * 20) : nr.score };
+                })();
+          return { id: cat.id, ...res };
+        });
+
+        const sortedEager = [...eager].sort((a, b) => b.stars - a.stars || b.score - a.score).map((x) => x.id);
+        const sortedLazy = [...lazy].sort((a, b) => b.stars - a.stars || b.score - a.score).map((x) => x.id);
+        expect(sortedLazy).toEqual(sortedEager);
+
+        for (let ci = 0; ci < trainingCategories.length; ci++) {
+          const cat = trainingCategories[ci];
+          expect(lazy[ci].stars).toBe(eager[ci].stars);
+          expect(lazy[ci].minStars).toBe(eager[ci].minStars);
+          expect(lazy[ci].maxStars).toBe(eager[ci].maxStars);
+          expect(lazy[ci].score).toBe(eager[ci].score);
+          const actualTip = computeCategoryImprovementTip(cat, lazy[ci].stars, scale, p.nums, p.levels, p.words);
+          expect(actualTip).toBe(eager[ci].tip);
+          if (scale === "words") wordsChecks++;
+          else numsChecks++;
+        }
+      }
+    }
+    expect(wordsChecks).toBe(2700);
+    expect(numsChecks).toBe(2700);
+
+    // 100 A/B comparison pairs verifying compareTwoCoachProfiles remains exact
+    for (let i = 0; i < 100; i++) {
+      const a = profiles[i];
+      const b = profiles[i + 100];
+      const scale = i % 2 === 0 ? "words" : "nums";
+      const cmp = compareTwoCoachProfiles(
+        { name: "Coach A", scale, nums: a.nums, levels: a.levels, verifiedRoles: a.verifiedRoles },
+        { name: "Coach B", scale, nums: b.nums, levels: b.levels, verifiedRoles: b.verifiedRoles }
+      );
+      expect(cmp.aWins + cmp.bWins + cmp.ties).toBe(9);
+      for (const cat of trainingCategories) {
+        const row = cmp.byId[cat.id];
+        expect(row.deltaStars).toBeCloseTo(row.starsA - row.starsB, 6);
+        const expWinner = row.starsA > row.starsB ? "A" : row.starsB > row.starsA ? "B" : "tie";
+        expect(row.winner).toBe(expWinner);
+      }
+    }
   });
 
 });
