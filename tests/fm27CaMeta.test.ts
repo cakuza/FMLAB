@@ -7,6 +7,12 @@ import {
   nonLinearMetaUnit,
   parseCaCalculatorDeepLink
 } from "@/lib/fm27CaMeta";
+import {
+  evaluateDivisionBenchmark,
+  FM27_DIVISION_BENCHMARKS,
+  formatBenchmarkWage,
+  formatOrdinalPercentile
+} from "@/lib/fm27LeagueBenchmarks";
 
 describe("fm27CaMeta engine", () => {
   it("keeps baseline all-12 profile near mid-tier Premier League CA (~105–120) and Meta (~50–62)", () => {
@@ -322,5 +328,128 @@ describe("fm27CaMeta engine", () => {
     expect(afterBeast.estimatedCa).toBe(beforeBeast.estimatedCa);
     expect(afterBeast.metaScore100).toBe(beforeBeast.metaScore100);
     expect(afterBeast.efficiencyTier).toBe(beforeBeast.efficiencyTier);
+  });
+
+  it("embeds 8 verified db\\2700 divisions totaling 162 clubs with monotonic quartiles and EPL > Championship > League One hierarchy", () => {
+    expect(FM27_DIVISION_BENCHMARKS).toHaveLength(8);
+    const totalClubs = FM27_DIVISION_BENCHMARKS.reduce((acc, d) => acc + d.clubs, 0);
+    expect(totalClubs).toBe(162);
+
+    const posKeys = ["gk", "cb", "fb", "dm", "cm", "am", "w", "st"] as const;
+    for (const div of FM27_DIVISION_BENCHMARKS) {
+      for (const pg of posKeys) {
+        const cell = div.positions[pg];
+        expect(cell.n).toBeGreaterThan(20);
+        for (const arr of [cell.ca, cell.meta, cell.wageGbp]) {
+          expect(arr[0]).toBeLessThanOrEqual(arr[1]);
+          expect(arr[1]).toBeLessThanOrEqual(arr[2]);
+          expect(arr[2]).toBeLessThanOrEqual(arr[3]);
+        }
+      }
+    }
+
+    const epl = FM27_DIVISION_BENCHMARKS.find((d) => d.id === "epl")!;
+    const champ = FM27_DIVISION_BENCHMARKS.find((d) => d.id === "championship")!;
+    const l1 = FM27_DIVISION_BENCHMARKS.find((d) => d.id === "leagueone")!;
+    for (const pg of posKeys) {
+      expect(epl.positions[pg].ca[1]).toBeGreaterThan(champ.positions[pg].ca[1]);
+      expect(champ.positions[pg].ca[1]).toBeGreaterThan(l1.positions[pg].ca[1]);
+      expect(epl.positions[pg].wageGbp[1]).toBeGreaterThan(champ.positions[pg].wageGbp[1]);
+      expect(champ.positions[pg].wageGbp[1]).toBeGreaterThan(l1.positions[pg].wageGbp[1]);
+    }
+  });
+
+  it("classifies Meta Beast as bargain_surplus, High-CA Trap as wage_trap, flips on custom wage demand, and formats EUR at 1.17", () => {
+    const beast = evaluateCaMetaProfile({
+      pos: "st",
+      attrs: createDefaultCaAttrs(
+        {
+          pace: 18,
+          acceleration: 18,
+          jumpingReach: 17,
+          stamina: 16,
+          anticipation: 16,
+          finishing: 15,
+          balance: 16,
+          strength: 16,
+          concentration: 14,
+          dribbling: 14,
+          workRate: 13
+        },
+        10
+      ),
+      weakFoot: 4,
+      extraPositions: 0
+    });
+    const beastBench = evaluateDivisionBenchmark({
+      divisionId: "epl",
+      pos: "st",
+      metaScore100: beast.metaScore100,
+      estimatedCa: beast.estimatedCa
+    });
+    expect(beastBench.moneyballSignal).toBe("bargain_surplus");
+    expect(beastBench.metaPercentile).toBeGreaterThan(beastBench.caPercentile + 15);
+
+    const trap = evaluateCaMetaProfile({
+      pos: "am",
+      attrs: createDefaultCaAttrs({
+        pace: 9,
+        acceleration: 9,
+        jumpingReach: 8,
+        stamina: 10,
+        strength: 8,
+        balance: 9,
+        anticipation: 11,
+        concentration: 10,
+        workRate: 7,
+        passing: 18,
+        vision: 19,
+        technique: 19,
+        firstTouch: 18,
+        flair: 19,
+        decisions: 18,
+        composure: 17,
+        offTheBall: 17,
+        finishing: 15
+      }),
+      weakFoot: 19,
+      extraPositions: 2
+    });
+    const trapBench = evaluateDivisionBenchmark({
+      divisionId: "epl",
+      pos: "am",
+      metaScore100: trap.metaScore100,
+      estimatedCa: trap.estimatedCa
+    });
+    expect(trapBench.moneyballSignal).toBe("wage_trap");
+    expect(trapBench.caPercentile).toBeGreaterThan(trapBench.metaPercentile + 18);
+
+    // Custom weekly wage override flips bargain_surplus vs wage_trap deterministically
+    const cheapAsk = evaluateDivisionBenchmark({
+      divisionId: "epl",
+      pos: "st",
+      metaScore100: 71,
+      estimatedCa: 142,
+      weeklyWageGbp: 45000
+    });
+    expect(cheapAsk.moneyballSignal).toBe("bargain_surplus");
+    expect(cheapAsk.hasCustomWage).toBe(true);
+
+    const hugeAsk = evaluateDivisionBenchmark({
+      divisionId: "epl",
+      pos: "st",
+      metaScore100: 66,
+      estimatedCa: 142,
+      weeklyWageGbp: 260000
+    });
+    expect(hugeAsk.moneyballSignal).toBe("wage_trap");
+    expect(hugeAsk.hasCustomWage).toBe(true);
+
+    expect(formatBenchmarkWage(100000, "GBP")).toBe("£100k/wk");
+    expect(formatBenchmarkWage(100000, "EUR")).toBe("€117k/wk");
+    expect(formatOrdinalPercentile(1)).toBe("1st");
+    expect(formatOrdinalPercentile(2)).toBe("2nd");
+    expect(formatOrdinalPercentile(11)).toBe("11th");
+    expect(formatOrdinalPercentile(93)).toBe("93rd");
   });
 });

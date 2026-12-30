@@ -26,6 +26,15 @@ import {
   type PlayerPosGroup,
   POSITION_GROUPS
 } from "@/lib/fm27PlayerRoles";
+import {
+  type BenchmarkCurrency,
+  EUR_PER_GBP_RATE,
+  evaluateDivisionBenchmark,
+  FM27_DIVISION_BENCHMARKS,
+  type Fm27DivisionId,
+  formatBenchmarkWage,
+  formatOrdinalPercentile
+} from "@/lib/fm27LeagueBenchmarks";
 import { runDualPassBrowserOcr } from "@/lib/fm27StaffOptimizer";
 import { trackToolInteract } from "@/lib/fm27Analytics";
 import {
@@ -172,6 +181,9 @@ const TIER_BADGE_STYLE: Record<
 export function Fm27CaCalculatorClient({ seoFooter }: { seoFooter: React.ReactNode }) {
   const pathname = usePathname();
   const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [curr, setCurr] = useState<BenchmarkCurrency>("GBP");
+  const [benchmarkDiv, setBenchmarkDiv] = useState<Fm27DivisionId>("epl");
+  const [wageInputK, setWageInputK] = useState<string>("");
   const [pos, setPos] = useState<PlayerPosGroup>("st");
   const [inputMode, setInputMode] = useState<CaMetaInputMode>("fast");
 
@@ -248,6 +260,7 @@ export function Fm27CaCalculatorClient({ seoFooter }: { seoFooter: React.ReactNo
   useEffect(() => {
     const prefs = safeReadPrefs();
     if (prefs.theme === "light") setTheme("light");
+    if (prefs.currency === "EUR") setCurr("EUR");
 
     const applyUrlParams = () => {
       try {
@@ -507,6 +520,43 @@ export function Fm27CaCalculatorClient({ seoFooter }: { seoFooter: React.ReactNo
   ]);
 
   const activeResult = compareOpen && editingSlot === "b" && comparison ? comparison.b : resultA;
+
+  const parsedWeeklyWageGbp = useMemo(() => {
+    const num = parseFloat(wageInputK.trim());
+    if (!Number.isFinite(num) || num <= 0) return null;
+    return curr === "EUR" ? (num * 1000) / EUR_PER_GBP_RATE : num * 1000;
+  }, [wageInputK, curr]);
+
+  const divisionBench = useMemo(
+    () =>
+      evaluateDivisionBenchmark({
+        divisionId: benchmarkDiv,
+        pos,
+        metaScore100: activeResult.metaScore100,
+        estimatedCa: activeResult.estimatedCa,
+        weeklyWageGbp: parsedWeeklyWageGbp
+      }),
+    [benchmarkDiv, pos, activeResult.metaScore100, activeResult.estimatedCa, parsedWeeklyWageGbp]
+  );
+
+  const benchSignalStyle =
+    divisionBench.moneyballSignal === "bargain_surplus"
+      ? {
+          bg: "var(--accent-soft)",
+          color: "var(--accent-ink)",
+          border: "var(--accent-line)"
+        }
+      : divisionBench.moneyballSignal === "wage_trap"
+      ? {
+          bg: "var(--danger-soft)",
+          color: "var(--danger-ink)",
+          border: "var(--danger-line)"
+        }
+      : {
+          bg: "var(--bg-canvas)",
+          color: "var(--ink-2)",
+          border: "var(--line)"
+        };
 
   // Keep URL query/hash shareable when user edits
   const shareUrl = useMemo(() => {
@@ -1327,7 +1377,7 @@ export function Fm27CaCalculatorClient({ seoFooter }: { seoFooter: React.ReactNo
                   className="iw-reset-btn"
                   onClick={() => {
                     copyPlainText(
-                      `FM27 ${activeResult.posShort} Summary: Meta ${activeResult.metaScore100}/100 (${activeResult.gdDeltaPer38 >= 0 ? "+" : ""}${activeResult.gdDeltaPer38} Goals/38 Games) vs Est. CA ~${activeResult.estimatedCa}/200 — ${activeResult.efficiencyLabel}. Best Focus: ${activeResult.trainingFocuses[0]?.focusName ?? "Quickness"}.`
+                      `FM27 ${activeResult.posShort} Summary: Meta ${activeResult.metaScore100}/100 (${activeResult.gdDeltaPer38 >= 0 ? "+" : ""}${activeResult.gdDeltaPer38} Goals/38 Games) vs Est. CA ~${activeResult.estimatedCa}/200 — ${activeResult.efficiencyLabel}. ${divisionBench.divisionShort}: ${formatOrdinalPercentile(divisionBench.metaPercentile)} %ile Meta (${divisionBench.metaTierLabel}) vs ${formatOrdinalPercentile(divisionBench.caPercentile)} %ile CA. Best Focus: ${activeResult.trainingFocuses[0]?.focusName ?? "Quickness"}.`
                     );
                     showToast("Copied text summary to clipboard");
                   }}
@@ -1594,6 +1644,272 @@ export function Fm27CaCalculatorClient({ seoFooter }: { seoFooter: React.ReactNo
                 >
                   {activeResult.efficiencySummary}
                 </p>
+              </div>
+            </div>
+
+            {/* Verified db\2700 8-Division Positional Benchmark Card */}
+            <div style={{ marginTop: 12 }}>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 6,
+                  flexWrap: "wrap",
+                  marginBottom: 6
+                }}
+              >
+                <span
+                  style={{
+                    fontSize: 11,
+                    fontWeight: 600,
+                    color: "var(--ink-3)",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.04em"
+                  }}
+                >
+                  Division Benchmark (Data: 27.1)
+                </span>
+                <div style={{ display: "inline-flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                  <select
+                    value={benchmarkDiv}
+                    onChange={(e) => {
+                      const next = e.target.value as Fm27DivisionId;
+                      setBenchmarkDiv(next);
+                      trackToolInteract("cacalc", `bench_div_${next}`, 400);
+                    }}
+                    aria-label="Benchmark league division"
+                    style={{
+                      minHeight: 26,
+                      borderRadius: 7,
+                      border: "1px solid var(--line-strong)",
+                      background: "var(--bg-elevated)",
+                      color: "var(--ink-1)",
+                      padding: "2px 7px",
+                      fontSize: 11.5,
+                      fontWeight: 600,
+                      maxWidth: 148
+                    }}
+                  >
+                    {FM27_DIVISION_BENCHMARKS.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.shortName}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="iw-soft-seg" role="group" aria-label="Benchmark wage currency">
+                    <button
+                      type="button"
+                      className={curr === "GBP" ? "is-active" : ""}
+                      onClick={() => {
+                        setCurr("GBP");
+                        safeWritePrefs({ currency: "GBP" });
+                      }}
+                      aria-label="Show benchmark wages in GBP"
+                    >
+                      £
+                    </button>
+                    <button
+                      type="button"
+                      className={curr === "EUR" ? "is-active" : ""}
+                      onClick={() => {
+                        setCurr("EUR");
+                        safeWritePrefs({ currency: "EUR" });
+                      }}
+                      aria-label="Show benchmark wages in EUR"
+                    >
+                      €
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                style={{
+                  borderRadius: 10,
+                  padding: "9px 11px",
+                  background: "var(--bg-elevated)",
+                  border: "1px solid var(--line)"
+                }}
+              >
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "1fr 1fr",
+                    gap: 8
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: 10.5, fontWeight: 600, color: "var(--ink-3)" }}>
+                      Pitch Meta Rank
+                    </div>
+                    <div
+                      className="tabular"
+                      style={{ fontSize: 15, fontWeight: 700, color: "var(--accent-ink)", lineHeight: 1.25 }}
+                    >
+                      {formatOrdinalPercentile(divisionBench.metaPercentile)} %ile
+                    </div>
+                    <div
+                      style={{
+                        fontSize: 10.5,
+                        color: "var(--ink-2)",
+                        marginTop: 1,
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis"
+                      }}
+                      title={`${divisionBench.metaTierLabel} · Median ${divisionBench.medianMeta} Meta (n=${divisionBench.sampleSize})`}
+                    >
+                      {divisionBench.metaTierLabel} (Med {divisionBench.medianMeta})
+                    </div>
+                    <div
+                      style={{
+                        marginTop: 5,
+                        height: 4,
+                        borderRadius: 999,
+                        background: "var(--bg-canvas)",
+                        overflow: "hidden"
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: `${divisionBench.metaPercentile}%`,
+                          height: "100%",
+                          background: "var(--accent)",
+                          borderRadius: 999
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: 10.5, fontWeight: 600, color: "var(--ink-3)" }}>
+                      CA &amp; Wage Tier
+                    </div>
+                    <div
+                      className="tabular"
+                      style={{ fontSize: 15, fontWeight: 700, color: "var(--info-ink)", lineHeight: 1.25 }}
+                    >
+                      {formatOrdinalPercentile(divisionBench.caPercentile)} %ile
+                    </div>
+                    <div
+                      style={{
+                        fontSize: 10.5,
+                        color: "var(--ink-2)",
+                        marginTop: 1,
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis"
+                      }}
+                      title={`Median ${divisionBench.medianCa} CA · Median ${formatBenchmarkWage(divisionBench.medianWageGbp, curr)}`}
+                    >
+                      Med {divisionBench.medianCa} CA · {formatBenchmarkWage(divisionBench.medianWageGbp, curr)}
+                    </div>
+                    <div
+                      style={{
+                        marginTop: 5,
+                        height: 4,
+                        borderRadius: 999,
+                        background: "var(--bg-canvas)",
+                        overflow: "hidden"
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: `${divisionBench.caPercentile}%`,
+                          height: "100%",
+                          background: "var(--info-ink)",
+                          borderRadius: 999
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    marginTop: 9,
+                    paddingTop: 8,
+                    borderTop: "1px solid var(--line)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 8,
+                    flexWrap: "wrap"
+                  }}
+                >
+                  <div className="tabular" style={{ fontSize: 11, color: "var(--ink-2)", minWidth: 0, lineHeight: 1.4 }}>
+                    <span>
+                      Pitch-Value:{" "}
+                      <strong style={{ color: "var(--ink-1)" }}>
+                        {formatBenchmarkWage(divisionBench.fairWageForMetaGbp, curr)}
+                      </strong>
+                    </span>
+                    <span style={{ color: "var(--ink-3)" }}> · </span>
+                    <span>
+                      CA Ask:{" "}
+                      <strong style={{ color: "var(--ink-1)" }}>
+                        ~{formatBenchmarkWage(divisionBench.expectedWageForCaGbp, curr)}
+                      </strong>
+                    </span>
+                  </div>
+                  <label
+                    htmlFor="ca-bench-wage-input"
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 4,
+                      fontSize: 10.5,
+                      color: "var(--ink-3)",
+                      flexShrink: 0
+                    }}
+                  >
+                    <span>{curr === "EUR" ? "€k:" : "£k:"}</span>
+                    <input
+                      id="ca-bench-wage-input"
+                      type="number"
+                      inputMode="decimal"
+                      min={0}
+                      step="0.5"
+                      value={wageInputK}
+                      onChange={(e) => setWageInputK(e.target.value)}
+                      placeholder="Wage k/wk"
+                      aria-label="Optional player weekly wage in thousands per week"
+                      style={{
+                        width: 86,
+                        height: 24,
+                        borderRadius: 6,
+                        border: "1px solid var(--line-strong)",
+                        background: "var(--bg-canvas)",
+                        color: "var(--ink-1)",
+                        padding: "0 6px",
+                        fontSize: 11,
+                        outline: "none"
+                      }}
+                    />
+                  </label>
+                </div>
+
+                <div
+                  style={{
+                    marginTop: 7,
+                    padding: "6px 8px",
+                    borderRadius: 7,
+                    background: benchSignalStyle.bg,
+                    border: `1px solid ${benchSignalStyle.border}`,
+                    fontSize: 11,
+                    color: "var(--ink-2)",
+                    lineHeight: 1.4
+                  }}
+                >
+                  <strong style={{ color: benchSignalStyle.color, marginRight: 5 }}>
+                    {divisionBench.moneyballLabel}:
+                  </strong>
+                  <span>{divisionBench.verdictText}</span>
+                </div>
+                <div style={{ marginTop: 4, fontSize: 10, color: "var(--ink-3)" }}>
+                  Benchmarked on {divisionBench.clubs} {divisionBench.divisionShort} clubs (20-man first-team squads, n={divisionBench.sampleSize} {activeResult.posShort} fits · Data: 27.1).
+                </div>
               </div>
             </div>
 
