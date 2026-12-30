@@ -47,7 +47,7 @@ export default function DualPhaseRolesGuidePage() {
         author: { "@type": "Organization", name: "FM Workbench", url: siteUrl },
         publisher: { "@type": "Organization", name: "FM Workbench", url: siteUrl },
         datePublished: "2026-12-09T00:00:00+00:00",
-        dateModified: "2026-12-09T00:00:00+00:00",
+        dateModified: "2026-12-30T00:00:00+00:00",
         mainEntityOfPage: { "@id": `${canonicalUrl}#webpage` }
       },
       {
@@ -163,7 +163,7 @@ export default function DualPhaseRolesGuidePage() {
                 </tr>
                 <tr>
                   <td className="py-3 px-4 font-medium">Centre-Back Pair (DC)</td>
-                  <td className="py-3 px-4">Ball-Playing CB / Wide CB (IP) + Stopping CB &amp; Covering CB (OOP)</td>
+                  <td className="py-3 px-4">Ball-Playing CB (IP) + Stopping CB &amp; Covering CB (OOP)</td>
                   <td className="py-3 px-4">One aggressive aerial stopper challenges early while a fast reader covers space in behind.</td>
                 </tr>
                 <tr>
@@ -255,7 +255,7 @@ export default function DualPhaseRolesGuidePage() {
           <div className="mt-8 text-xs text-gray-500">
             <h3 className="font-semibold text-gray-400 mb-2">Sources and methodology notes</h3>
             <p className="mb-2">Role names and highlighted Key/Preferable attribute sets follow the dual-phase tactical framework shared across Football Manager 26 and Football Manager 27.</p>
-            <p>Last updated: December 9, 2026.</p>
+            <p>Last updated: December 30, 2026.</p>
             <p>FM Workbench is an unofficial fan-made tool. It is not affiliated with, endorsed by, or sponsored by Sports Interactive or SEGA.</p>
           </div>
         </div>

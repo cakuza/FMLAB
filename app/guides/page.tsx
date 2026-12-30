@@ -69,7 +69,7 @@ export default function GuidesHubPage() {
             repeatable save decisions rather than recycled general advice. Our datasets
             track 321 senior coaches, 91 U21 wonderkids, 82 free agents and expiring
             contracts, 55 Heads of Youth Development, scouts, and medical staff, 34
-            2026–27 club starting budgets, and 79 dual-phase player roles verified inside
+            2026–27 club save profiles (20 verified and 14 estimated starting budgets), and 79 dual-phase player roles verified inside
             the tactics creator.
           </p>
           <p>
@@ -163,7 +163,7 @@ export default function GuidesHubPage() {
             <li>
               <Link href="/fm26-coach-star-ratings-guide" className="guide-title">FM27 &amp; FM26 Coach Star Ratings Guide</Link>
               <span className="guide-desc">Documents how half-star steps from 0.5★ to 5.0★ respond to coaching skill,
-              mental leadership, badge progression, and Light versus Heavy workload.</span>
+              mental support attributes, staff attribute development, assignment overlap, and coaching workload.</span>
             </li>
             <li>
               <Link href="/fm26-staff-attributes-explained" className="guide-title">Staff Attributes Explained (Word Bands to Coaching Roles)</Link>

@@ -47,7 +47,7 @@ export default function DayOneClubRebuildStudyPage() {
         author: { "@type": "Organization", name: "FM Workbench", url: siteUrl },
         publisher: { "@type": "Organization", name: "FM Workbench", url: siteUrl },
         datePublished: "2026-12-18T00:00:00+00:00",
-        dateModified: "2026-12-18T00:00:00+00:00",
+        dateModified: "2026-12-30T00:00:00+00:00",
         mainEntityOfPage: { "@id": `${canonicalUrl}#webpage` }
       },
       {
@@ -68,7 +68,7 @@ export default function DayOneClubRebuildStudyPage() {
             name: "Which club starts FM27 with the biggest transfer budget?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Arsenal leads our verified Patch 27.1 starting-budget dataset at £152.7M, followed among English clubs by Brighton (£67.7M) and in Serie A by Como 1907 (£25.8M). West Ham United tops the EFL Championship cohort at £25.0M."
+              text: "Arsenal leads our Patch 27.1 starting-budget dataset (20 verified exact club budgets and 14 lower-tier or secondary estimates) at £152.7M, followed among English clubs by Brighton (£67.7M) and in Serie A by Como 1907 (£25.8M). West Ham United tops the EFL Championship cohort at £25.0M."
             }
           },
           {
@@ -119,10 +119,10 @@ export default function DayOneClubRebuildStudyPage() {
           <h1 className="tool-heading">FM27 Day-1 Club Rebuild Guide: 2026–27 Budgets, PSR &amp; Tier Playbooks</h1>
 
           <p>
-            <strong>The first 48 in-game hours decide whether a Football Manager 27 rebuild stabilizes financially or falls behind on wages and training.</strong> Yet most Day-1 guides treat a £152.7M title contender the same way as a £0 lower-league rescue. Using our <strong>34 verified 2026–27 clubs</strong> from the <Link href="/fm27-teams-to-manage">Teams &amp; Save Ideas planner</Link>, this playbook breaks down realistic starting budgets, opening-day sequencing, and stamina-matched tactical shapes across five distinct tiers.
+            <strong>The first 48 in-game hours decide whether a Football Manager 27 rebuild stabilizes financially or falls behind on wages and training.</strong> Yet most Day-1 guides treat a £152.7M title contender the same way as a £0 lower-league rescue. Using all <strong>34 2026–27 clubs (20 verified and 14 estimated Data: 27.1 starting budgets)</strong> from the <Link href="/fm27-teams-to-manage">Teams &amp; Save Ideas planner</Link>, this playbook breaks down realistic starting budgets, opening-day sequencing, and stamina-matched tactical shapes across five distinct tiers.
           </p>
 
-          <h2>Five Starting-Budget Playbooks (34 Verified 2026–27 Clubs)</h2>
+          <h2>Five Starting-Budget Playbooks (34 2026–27 Clubs: 20 Verified, 14 Estimated)</h2>
           <p>
             Every club in the Patch 27.1 dataset maps to one of five financial tiers reflecting both transfer room and expected wage ceiling:
           </p>
@@ -221,7 +221,7 @@ export default function DayOneClubRebuildStudyPage() {
           <div className="faq-section mt-8">
             <div className="faq-item mb-6">
               <h3 className="text-lg font-semibold mb-2">Which club starts FM27 with the biggest transfer budget?</h3>
-              <p>Arsenal leads our verified Patch 27.1 starting-budget dataset at £152.7M, followed among English clubs by Brighton (£67.7M) and in Serie A by Como 1907 (£25.8M). West Ham United tops the EFL Championship cohort at £25.0M.</p>
+              <p>Arsenal leads our Patch 27.1 starting-budget dataset (20 verified exact club budgets and 14 lower-tier or secondary estimates) at £152.7M, followed among English clubs by Brighton (£67.7M) and in Serie A by Como 1907 (£25.8M). West Ham United tops the EFL Championship cohort at £25.0M.</p>
             </div>
 
             <div className="faq-item mb-6">
@@ -253,8 +253,8 @@ export default function DayOneClubRebuildStudyPage() {
 
           <div className="mt-8 text-xs text-gray-500">
             <h3 className="font-semibold text-gray-400 mb-2">Sources and methodology notes</h3>
-            <p className="mb-2">Compiled by the FM Workbench Team from our verified 2026–27 Football Manager 27 (Patch 27.1) club dataset. Starting transfer budgets vary slightly when toggling first-window transfer activity, currencies, or community database packs.</p>
-            <p>Last updated: December 18, 2026.</p>
+            <p className="mb-2">Compiled by the FM Workbench Team from our 34-club 2026–27 Football Manager 27 (Data: 27.1) save planner (20 verified exact starting transfer budgets and 14 estimated lower-division or secondary budgets, labeled individually on each club card). Starting transfer budgets vary slightly when toggling first-window transfer activity, currencies, or community database packs.</p>
+            <p>Last updated: December 30, 2026.</p>
             <p>FM Workbench is an unofficial fan-made tool. It is not affiliated with, endorsed by, or sponsored by Sports Interactive or SEGA.</p>
           </div>
         </div>
