@@ -224,7 +224,7 @@ export function Fm27CaCalculatorClient({ seoFooter }: { seoFooter: React.ReactNo
     left: number;
   } | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
-  const [hydratedUrl, setHydratedUrl] = useState<boolean>(false);
+  const hydratedUrlRef = useRef<boolean>(false);
 
   const resultPanelRef = useRef<HTMLElement | null>(null);
   const imgFileRef = useRef<HTMLInputElement | null>(null);
@@ -303,7 +303,7 @@ export function Fm27CaCalculatorClient({ seoFooter }: { seoFooter: React.ReactNo
     };
 
     applyUrlParams();
-    setHydratedUrl(true);
+    hydratedUrlRef.current = true;
     window.addEventListener("hashchange", applyUrlParams);
     window.addEventListener("popstate", applyUrlParams);
     return () => {
@@ -598,7 +598,7 @@ export function Fm27CaCalculatorClient({ seoFooter }: { seoFooter: React.ReactNo
   ]);
 
   useEffect(() => {
-    if (!hydratedUrl || activePreset === "meta_monster_st") return;
+    if (!hydratedUrlRef.current || activePreset === "meta_monster_st") return;
     try {
       const q = buildCaCalculatorQuery(
         {
@@ -615,7 +615,7 @@ export function Fm27CaCalculatorClient({ seoFooter }: { seoFooter: React.ReactNo
     } catch {
       // ignore sandbox errors
     }
-  }, [hydratedUrl, activePreset, pos, attrsA, weakFootA, extraPosA, scoutSpread, inputMode, customNamedA, nameA]);
+  }, [activePreset, pos, attrsA, weakFootA, extraPosA, scoutSpread, inputMode, customNamedA, nameA]);
 
   const applyPreset = (p: (typeof SAMPLE_PRESETS)[number]) => {
     setPos(p.pos);
@@ -989,12 +989,18 @@ export function Fm27CaCalculatorClient({ seoFooter }: { seoFooter: React.ReactNo
           aria-label="Active player slot for editing"
           style={{ marginTop: 10 }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", maxWidth: "100%", minWidth: 0 }}>
             <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ink-2)" }}>Editing Profile:</span>
-            <div className="iw-soft-seg" role="group" aria-label="Select Player A or Player B">
+            <div
+              className="iw-soft-seg"
+              role="group"
+              aria-label="Select Player A or Player B"
+              style={{ flexWrap: "wrap", maxWidth: "100%", borderRadius: 12 }}
+            >
               <button
                 type="button"
                 className={`tabular ${editingSlot === "a" ? "is-active" : ""}`}
+                style={{ flex: "1 1 auto", textAlign: "center" }}
                 onClick={() => setEditingSlot("a")}
               >
                 Player A ({resultA.metaScore100} Meta · ~{resultA.estimatedCa} CA)
@@ -1002,6 +1008,7 @@ export function Fm27CaCalculatorClient({ seoFooter }: { seoFooter: React.ReactNo
               <button
                 type="button"
                 className={`tabular ${editingSlot === "b" ? "is-active" : ""}`}
+                style={{ flex: "1 1 auto", textAlign: "center" }}
                 onClick={() => setEditingSlot("b")}
               >
                 Player B ({comparison?.b.metaScore100} Meta · ~{comparison?.b.estimatedCa} CA)
