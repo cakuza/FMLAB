@@ -41,7 +41,7 @@ export default function StaffAttributesExplainedPage() {
         author: { "@type": "Organization", name: "FM Workbench", url: siteUrl },
         publisher: { "@type": "Organization", name: "FM Workbench", url: siteUrl },
         datePublished: "2026-06-23T00:00:00+00:00",
-        dateModified: "2026-12-26T00:00:00+00:00",
+        dateModified: "2026-12-30T00:00:00+00:00",
         mainEntityOfPage: { "@id": `${canonicalUrl}#webpage` }
       },
       {
@@ -77,7 +77,7 @@ export default function StaffAttributesExplainedPage() {
             name: "How do I compare two coaches with the exact same word bands?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Coaches with identical word bands may still perform slightly differently due to where they fall within that hidden band. However, for practical purposes, evaluating their combination of Mental and Coaching attributes is the best way to separate them. Our calculator can estimate their assignment rating to help you decide."
+              text: "When two coaches share the exact same word bands across every relevant attribute, any word-band estimate will rate them identically because each band covers more than one hidden value. In FM27 Patch 27.2 or later, enable the 1–20 numeric staff attributes option in Preferences to see their exact numbers; in FM26 or default word view, separate them by secondary category coverage, wage demands, age, coaching licence upside, and personality."
             }
           },
           {
@@ -117,7 +117,7 @@ export default function StaffAttributesExplainedPage() {
 
           <h2>The Shift from Numbers to Qualitative Bands (and Patch 27.2&apos;s Numeric Toggle)</h2>
           <p>
-            For years, players relied on the traditional 1–20 scale to evaluate staff. Across FM26 and default FM27, Sports Interactive uses eight qualitative word bands on staff profiles, while <strong>FM27 Patch 27.2</strong> also introduced an optional Preferences setting to display 1–20 staff integers directly. Because FM27 still lacks a native Compare Staff screen in either mode, FM Workbench uses a deterministic estimate based on the words entered; identical word inputs produce identical FM Workbench estimates alongside exact 1–20 comparisons.
+            For years, players relied on the traditional 1–20 scale to evaluate staff. Across FM26 and default FM27, Sports Interactive uses eight qualitative word bands on staff profiles, while <strong>FM27 Patch 27.2</strong> also introduced an optional Preferences setting to display 1–20 staff integers directly. Because FM27 still lacks a native Compare Staff screen in either mode, the FM Workbench calculator lets you compare two coaches side by side using either word bands or 1–20 numbers. In word-band mode, identical word inputs produce identical FM Workbench estimates.
           </p>
           
           <h3>The Eight Word Levels</h3>
@@ -257,7 +257,7 @@ export default function StaffAttributesExplainedPage() {
             
             <div className="faq-item mb-6">
               <h3 className="text-lg font-semibold mb-2">How do I compare two coaches with the exact same word bands?</h3>
-              <p>Coaches with identical word bands may still perform slightly differently due to where they fall within that hidden band. However, for practical purposes, evaluating their combination of Mental and Coaching attributes is the best way to separate them. Our calculator can estimate their assignment rating to help you decide.</p>
+              <p>When two coaches share the exact same word bands across every relevant attribute, any word-band estimate will rate them identically because each band covers more than one hidden value. In FM27 Patch 27.2 or later, enable the 1–20 numeric staff attributes option in Preferences to see their exact numbers; in FM26 or default word view, separate them by secondary category coverage, wage demands, age, coaching licence upside, and personality.</p>
             </div>
             
             <div className="faq-item mb-6">
@@ -280,7 +280,7 @@ export default function StaffAttributesExplainedPage() {
           <div className="mt-8 text-xs text-gray-500">
             <h3 className="font-semibold text-gray-400 mb-2">Sources and methodology notes</h3>
             <p className="mb-2">This guide covers the qualitative eight-band staff attribute system shared across Football Manager 27 and Football Manager 26. FM Workbench is unofficial and does not claim access to an official published formula. The estimated outputs represent a practical tool derived from the visible bands.</p>
-            <p>Last updated: December 26, 2026.</p>
+            <p>Last updated: December 30, 2026.</p>
             <p>FM Workbench is an unofficial fan-made tool. It is not affiliated with, endorsed by, or sponsored by Sports Interactive or SEGA. All Football Manager trademarks belong to their respective owners.</p>
           </div>
 

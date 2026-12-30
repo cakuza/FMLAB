@@ -41,7 +41,7 @@ export default function CoachStarRatingsGuidePage() {
         author: { "@type": "Organization", name: "FM Workbench", url: siteUrl },
         publisher: { "@type": "Organization", name: "FM Workbench", url: siteUrl },
         datePublished: "2026-06-23T00:00:00+00:00",
-        dateModified: "2026-12-26T00:00:00+00:00",
+        dateModified: "2026-12-30T00:00:00+00:00",
         mainEntityOfPage: { "@id": `${canonicalUrl}#webpage` }
       },
       {
@@ -161,12 +161,12 @@ export default function CoachStarRatingsGuidePage() {
             <li><strong>Changes in the coach&apos;s visible attributes:</strong> Staff Development means coaches have Current Ability and Potential Ability. Their underlying attributes can improve or decline over time, increasing or decreasing their star rating.</li>
             <li><strong>Workload and assignment overlap:</strong> Assignment workload may affect displayed coaching quality.</li>
             <li><strong>Game/database updates:</strong> Underlying attribute values or calculations may shift with official game updates.</li>
-            <li><strong>Hidden positions within broad word bands:</strong> In-game results may differ from calculator estimates because visible bands hide exact underlying values.</li>
+            <li><strong>Different exact values inside the same word band:</strong> Two coaches showing the same word label can hold slightly different underlying values, so in-game results may differ from calculator estimates by half a star.</li>
           </ul>
 
           <h3>The Impact of Coach Workload</h3>
           <p>
-            Assignment workload may affect displayed coaching quality. When a coach is assigned to too many categories, or when the ratio of players to coaches is high, the effectiveness of their training sessions may diminish visually in the game.
+            Assignment workload may affect displayed coaching quality. When one coach is split across too many categories, or when a squad has too many players per coach, training effectiveness drops and the star rating shown on the training screen can fall.
           </p>
           <p>
             Workload should be reviewed in your own save, balancing the number of assignments per coach with your club&apos;s requirements and resources, rather than following a strict universal limit.
@@ -248,7 +248,7 @@ export default function CoachStarRatingsGuidePage() {
           <div className="mt-8 text-xs text-gray-500">
             <h3 className="font-semibold text-gray-400 mb-2">Sources and methodology notes</h3>
             <p className="mb-2">This guide covers the nine-role coaching system and qualitative attribute bands shared across Football Manager 27 and Football Manager 26. FM Workbench is unofficial and does not claim access to an official published formula. The estimated outputs represent a practical tool derived from the visible bands.</p>
-            <p>Last updated: December 7, 2026.</p>
+            <p>Last updated: December 30, 2026.</p>
             <p>FM Workbench is an unofficial fan-made tool. It is not affiliated with, endorsed by, or sponsored by Sports Interactive or SEGA. All Football Manager trademarks belong to their respective owners.</p>
           </div>
 
