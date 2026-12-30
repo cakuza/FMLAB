@@ -107,7 +107,7 @@ export default function Fm27FootballLegendsPage() {
         headers: ["Best Training Area", "Free-Agent Legends (€0 Compensation)", "Employed Legends (Compensation Required)"],
         rows: [
           ["Defending", "Pepe (5.0★), Adrien Silva (4.5★), Kolo Touré (4.0★), Luisão (4.0★), Ashley Cole (3.5★)", "Giuseppe Baresi (5.0★ · Inter), John Terry (4.0★ · Chelsea), Mauro Tassotti (4.0★ · Milan), Paulo Ferreira (4.0★ · Sporting CP)"],
-          ["Attacking", "Bobby Zamora (4.0★), Ruud van Nistelrooij (3.5★), Patrick Kluivert (3.5★), Javier Saviola (3.5★)", "Alexander Zickler (4.0★ · Al Shabab), Marek Mintál (4.0★ · Nürnberg), Alexander Meier (4.0★ · Frankfurt), Ariel Ortega (4.0★ · River Plate)"],
+          ["Attacking", "Bobby Zamora (4.0★), Javier Saviola (4.0★), Ruud van Nistelrooij (3.5★), Patrick Kluivert (3.5★)", "Alexander Zickler (4.0★ · Al Shabab), Marek Mintál (4.0★ · Nürnberg), Alexander Meier (4.0★ · Frankfurt), Ariel Ortega (4.0★ · River Plate)"],
           ["Possession & Technical", "Franck Ribéry (4.0★), Gerald Vanenburg (4.0★), Pablo Aimar (3.5★)", "Steve McManaman (4.0★ · Liverpool), Oliver Neuville (4.0★ · M'gladbach II), Paulo Ferreira (3.5★ Poss. · Sporting CP), Nicky Butt (3.5★ · Southampton)"],
           ["Goalkeeping & Set Pieces", "Víctor Valdés (4.5★ GK), Rodrigo Caio (4.0★ Set Pieces)", "Taffarel (4.5★ GK · Brazil Nat. Team), Lucho González (4.0★ Set Pieces & Att. Tech · San Jose Earthquakes), Robert Kovač (4.0★ Defending & Set Pieces · Dortmund)"]
         ]

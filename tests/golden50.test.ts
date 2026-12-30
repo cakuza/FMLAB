@@ -431,6 +431,13 @@ describe("50 Golden FM27 Game-Truth Scenarios", () => {
     expect(legInCoaches.length + extra.length).toBe(32);
     for (const x of extra) {
       expect(Boolean(x.sig)).toBe(true);
+      const r9Vals = Object.values(x.r9);
+      const maxR9 = Math.max(...r9Vals);
+      expect(x.ms, `${x.n} ms must match max(r9)`).toBe(maxR9);
+      expect(
+        x.r9[x.bc as keyof typeof x.r9],
+        `${x.n} bc must point to a max-star category`
+      ).toBe(maxR9);
     }
     for (const x of [...legInCoaches, ...extra]) {
       expect(["Pep Guardiola", "Xabi Alonso", "Thierry Henry", "Dennis Bergkamp"]).not.toContain(x.n);
