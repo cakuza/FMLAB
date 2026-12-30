@@ -96,7 +96,7 @@ export default function Fm27TeamsToManagePage() {
           heading: "Choosing Between War-Chest Giants, Fallen Giants, and Zero-Budget Climbs",
           paragraphs: [
             "A rewarding Football Manager 27 save hinges on choosing constraints that match the story you want to play across five to ten seasons. Arsenal leads the global Patch 27.1 starting budget table at £152.7M backed by elite academy prospects, while Como 1907 heads Serie A spending at £25.8M and West Ham United tops the Championship at £25.0M. By contrast, fallen-giant rebuilds like Leicester City and Sheffield Wednesday in League One, Bursaspor in TFF 1. Lig, Sampdoria in Serie B, and Real Zaragoza in Primera Federación demand disciplined wage cuts and smart free-transfer sequencing.",
-            "Pure restriction saves add another layer entirely. Athletic Club (£20.3M) enforces its authentic Basque-only recruitment policy, while zero-budget challenges such as Leeds United, Sheffield Wednesday, and Adana Demirspor test your ability to construct promotion-caliber squads solely through trials, academy graduates, zero-wage loans, and free-agent staff."
+            "Pure restriction saves add another layer entirely. Athletic Club (£20.3M) enforces its authentic Basque-only recruitment policy, while zero-budget challenges test your ability to secure Premier League survival at Leeds United or construct promotion-caliber squads at Sheffield Wednesday and Adana Demirspor solely through trials, academy graduates, zero-wage loans, and free-agent staff."
           ]
         },
         {

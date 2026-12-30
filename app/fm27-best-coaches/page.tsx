@@ -39,7 +39,7 @@ const BEST_COACHES_FAQS: SeoFaqItem[] = [
   },
   {
     q: "Who are the best Attacking, Defending, and Possession coaches in FM27?",
-    a: "Pepe and Giuseppe Baresi (Inter) reach 5.0★ in Defending Tactical, with Daniele Baldini (4.5★ free agent) leading Defending Technical. For Possession and Attacking Technical, Rodolfo Borrell (free agent), Nate Weiss (Stuttgart), Augusto Gama (Rio Ave), Jorge Rosário, and Gilberto Andrade deliver 4.5★ ratings."
+    a: "Pepe and Giuseppe Baresi (Inter) reach 5.0★ in Defending Tactical, with Daniele Baldini (4.5★ free agent) leading Defending Technical. Gilberto Andrade and Nélson Morgado hit 4.5★ in Possession Tactical, Rodolfo Borrell (free agent) and Nate Weiss (Stuttgart) reach 4.5★ across both Possession Technical and Attacking Technical, Jorge Rosário delivers 4.5★ in Possession Technical, and Augusto Gama (Rio Ave) hits 4.5★ in Attacking Technical."
   },
   {
     q: "How many coaches do I need for 4.5★ to 5.0★ training across all 9 categories?",

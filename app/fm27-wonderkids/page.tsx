@@ -117,7 +117,7 @@ export default function Fm27WonderkidsPage() {
       faqs={WONDERKIDS_FAQS}
       summaryNote={
         <>
-          All CA, PA, ages, wages, and clubs verified against the FM27 27.1 Pre-Game Editor (Data: 27.1) — audit attribute efficiency in{" "}
+          CA, PA, ages, and clubs verified against the FM27 27.1 database (Data: 27.1), paired with estimated starting market fee and wage tiers — audit attribute efficiency in{" "}
           <Link href="/fm27-ca-calculator">CA &amp; Meta Score Calculator</Link>, check hidden Professionalism in{" "}
           <Link href="/fm27-personality-calculator">Personality Decoder</Link>, test tactical roles in{" "}
           <Link href="/fm27-role-calculator">Player Role Fit</Link>, or browse{" "}
