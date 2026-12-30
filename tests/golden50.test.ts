@@ -419,9 +419,9 @@ describe("50 Golden FM27 Game-Truth Scenarios", () => {
     }
   });
 
-  it("47. Exactly 95 Free Agent coaches exist and all have w === 0", () => {
+  it("47. Exactly 89 Free Agent coaches exist and all have w === 0", () => {
     const free = FM27_RAW_PAYLOAD.coaches.filter((c) => c.c === "Free Agent");
-    expect(free.length).toBe(95);
+    expect(free.length).toBe(89);
     expect(free.every((c) => c.w === 0)).toBe(true);
   });
 

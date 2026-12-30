@@ -31,15 +31,15 @@ export const metadata: Metadata = {
 const WONDERKIDS_FAQS: SeoFaqItem[] = [
   {
     q: "Who has the highest Potential Ability (PA) among FM27 wonderkids?",
-    a: "Lamine Yamal (Barcelona, CA 180 / PA 195) holds the highest fixed potential in Football Manager 27 (Data: 27.1), followed by Pau Cubarsí (PA 185), Yan Diomandé (PA 185), Désiré Doué (PA 184), Arda Güler (PA 183), Jérémy Jacquet (PA 182), Nico Paz (PA 181), and dynamic 170–200 PA prospects Ayyoub Bouaddi and Max Dowman."
+    a: "Lamine Yamal (Barcelona, CA 180 / PA 195) holds the highest fixed potential in Football Manager 27 (Data: 27.1), followed by Pau Cubarsí (PA 185), Yan Diomandé (PA 185), Désiré Doué (PA 184), Arda Güler (PA 184), Jérémy Jacquet (PA 182), Nico Paz (PA 181), and dynamic 170–200 PA prospects Ayyoub Bouaddi and Max Dowman."
   },
   {
     q: "Who are the best cheap bargain wonderkids in FM27?",
-    a: "Top verified sub-£3.5M transfer bargains include Däulet Orynbasar (Qaırat-Jastar ST, PA 140–170, ~£1.2M), Rui Araki (Gamba Osaka GK, PA 150–180, ~£2.9M), Adnan Efe Fettahoğlu (Fenerbahçe AM, PA 140–170, ~£360k), Belal Ateya (Al Ahly, fixed PA 165, <£3M), Laciné Megnan (Montpellier ST, PA 150–180, ~£2.7M), Guille López (~£0.8M), Sergio Esteban (~£0.9M), and Matteo Cocchi (Inter U23 DL, ~£2.5M). Note that low-wage Ajax prodigy Abdellah Ouazane (£4.3k/wk, PA 160–190) carries a £34M–£51M starting club valuation."
+    a: "Top verified sub-£3.5M transfer bargains include Däulet Orynbasar (Qaırat-Jastar ST, PA 140–170, ~£1.2M), Rui Araki (Gamba Osaka GK, PA 150–180, ~£2.9M), Adnan Efe Fettahoğlu (Fenerbahçe AM, PA 130–160, ~£360k), Belal Ateya (Al Ahly, fixed PA 165, <£3M), Laciné Megnan (Montpellier ST, PA 150–180, ~£2.7M), Guille López (~£0.8M), Sergio Esteban (~£0.9M), and Matteo Cocchi (Inter U23 DL, ~£2.5M). Note that low-wage Ajax prodigy Abdellah Ouazane (£4.3k/wk, PA 160–190) carries a £34M–£51M starting club valuation."
   },
   {
     q: "Are there any true free agent wonderkids at the start of FM27?",
-    a: "Yes. South African midfielder Lazola Maku (19, DM/MC, fixed PA 150) headlines the genuinely uncontracted U21 pool on July 13, 2026 alongside Danilo Busiello (18, AMC/ST, PA 130–160), Moïse Diarrassouba (17, AMR, PA 130–160), Jadel Katongo (21, DC/DR), Amourricho van Axel Dongen (21, AML), and Sam Rak-Sakyi (21, DM/MC)."
+    a: "Yes. Six genuinely uncontracted U21 prospects verified in FM27 Data: 27.1 (July 13, 2026) include Mamadou Sow (20, MC/DM, PA 120–150), Ahmed Khaled (19, AMR/ST/AMC, PA 120–150), Moïse Diarrassouba (17, AMR, PA 120–150), Amourricho van Axel Dongen (21, AML, CA 113 / PA 130), Sam Rak-Sakyi (21, DM/MC, PA 130), and Jadel Katongo (21, DC/DR, PA 126)."
   },
   {
     q: "What do PA ranges like 150–180 or 170–200 mean in Football Manager 27?",
@@ -84,7 +84,7 @@ export default function Fm27WonderkidsPage() {
           heading: "Separating Affordable Transfer Fees From Low Weekly Wages",
           paragraphs: [
             "Wonderkid lists often blur two very different financial numbers: weekly wage and actual club asking price. A teenager earning £4.3k per week at Ajax or Barcelona looks cheap on salary screens, yet clubs still demand £34M to £51M or massive sell-on clauses to release a dynamic 160–190 Potential Ability asset like Abdellah Ouazane. Filtering by starting transfer fee tier keeps smaller clubs focused on genuinely reachable signings.",
-            "Inside the FM27 27.1 snapshot, standout sub-£3.5M transfer bargains include Däulet Orynbasar (Qaırat-Jastar, ~£1.2M), Rui Araki (Gamba Osaka, ~£2.9M), Adnan Efe Fettahoğlu (Fenerbahçe, ~£360k), Belal Ateya (Al Ahly, fixed PA 165, under £3M), Laciné Megnan (Montpellier, ~£2.7M), and Matteo Cocchi (Inter U23, ~£2.5M). For zero-budget saves, unattached 19-year-old Lazola Maku (fixed PA 150) headlines the true free-agent U21 group."
+            "Inside the FM27 27.1 snapshot, standout sub-£3.5M transfer bargains include Däulet Orynbasar (Qaırat-Jastar, ~£1.2M), Rui Araki (Gamba Osaka, ~£2.9M), Adnan Efe Fettahoğlu (Fenerbahçe, ~£360k), Belal Ateya (Al Ahly, fixed PA 165, under £3M), Laciné Megnan (Montpellier, ~£2.7M), and Matteo Cocchi (Inter U23, ~£2.5M). For zero-budget saves, six uncontracted U21 prospects verified in Data: 27.1 — led by Mamadou Sow (20, PA 120–150), Ahmed Khaled (19, PA 120–150), and Moïse Diarrassouba (17, PA 120–150) — anchor the true free-agent U21 group."
           ]
         },
         {
@@ -109,8 +109,8 @@ export default function Fm27WonderkidsPage() {
           ["Goalkeeper (GK)", "Dennis Seimen (Stuttgart · PA 168), Robin Risser (Lens · CA 140 / PA 162)", "Rui Araki (Gamba Osaka · ~£2.9M · £360/wk), Kerem Matışlı (Bursaspor · ~£1.6M), Quenten Attigah (AZ)"],
           ["Centre-Back (CB)", "Pau Cubarsí (Barcelona · PA 185), Jérémy Jacquet (Liverpool · PA 182), Luka Vušković (178)", "Albert Navarro (Atalanta U23 · ~£2.8M), Kanta Doi (FC Tokyo · ~£1.7M), Jadel Katongo (Free)"],
           ["Full-Back / Wing-Back", "Nico O'Reilly (Man City · PA 175), Lewis Hall (Newcastle · PA 170)", "Matteo Cocchi (Inter U23 · ~£2.5M), Ângelo (São Paulo · ~£0.8M), Saba Kharebashvili (Başakşehir · ~£6.5M)"],
-          ["DM / Central Midfield", "Ayyoub Bouaddi (Man City · PA 170–200), Kobbie Mainoo (177), Warren Zaïre-Emery (160–190)", "Lazola Maku (Free · PA 150), Federico Steffanoni (Atalanta U23 · ~£2.9M), Zé Lucas (Cruzeiro · ~£6.5M)"],
-          ["AM / Winger", "Lamine Yamal (PA 195), Yan Diomandé (185), Max Dowman (170–200), Désiré Doué (184)", "Belal Ateya (Al Ahly · PA 165 · <£3M), Adnan Efe Fettahoğlu (Fenerbahçe · ~£360k), Danilo Busiello (Free)"],
+          ["DM / Central Midfield", "Ayyoub Bouaddi (Man City · PA 170–200), Kobbie Mainoo (177), Warren Zaïre-Emery (160–190)", "Mamadou Sow (Free · 120–150), Federico Steffanoni (Atalanta U23 · ~£2.9M), Zé Lucas (Cruzeiro · ~£6.5M)"],
+          ["AM / Winger", "Lamine Yamal (PA 195), Yan Diomandé (185), Max Dowman (170–200), Désiré Doué (184)", "Belal Ateya (Al Ahly · PA 165 · <£3M), Adnan Efe Fettahoğlu (Fenerbahçe · ~£360k), Ahmed Khaled (Free)"],
           ["Striker (ST)", "Francesco Pio Esposito (Inter · PA 172), Endrick (R. Madrid · PA 150–180)", "Däulet Orynbasar (Qaırat-Jastar · ~£1.2M), Laciné Megnan (Montpellier · ~£2.7M), Guille López (~£0.8M)"]
         ]
       }}

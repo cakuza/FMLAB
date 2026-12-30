@@ -592,7 +592,7 @@ describe("SEO structure", () => {
     const recData = readFileSync(resolve(process.cwd(), "lib/fm27RecruitmentData.ts"), "utf8");
     expect(recData).toContain("Karim Benzema");
     expect(recData).toContain("Retiring S1 (Ret)");
-    expect(recData).toContain("Lazola Maku");
+    expect(recData).toContain("Mamadou Sow");
     expect(recData).toContain("Lamine Yamal");
     expect(recData).toContain("Rui Araki");
     expect(recData).toContain("Per Mertesacker");

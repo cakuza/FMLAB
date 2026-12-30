@@ -35,7 +35,7 @@ const BACKROOM_DB_FAQS: SeoFaqItem[] = [
   },
   {
     q: "Who are the best free agent Scouts in Football Manager 27?",
-    a: "Unattached scouts available on Day 1 include Riccardo Pecini (20 Judging Player Ability and 20 Judging Player Potential with Average Adaptability — deploy as Chief Scout or in Italy/France), Jamie Kyte and Pep Boada (Elite Judging Player Potential), David Ebberson (Elite Judging Player Ability), Toninho Cruz and Antonio Fernández (Elite Adaptability for international roaming), Gaby Ruiz, Simon Wells, Markus Pilawa, and Eren Mert."
+    a: "Unattached scouts available on Day 1 include Riccardo Pecini (20 Judging Player Ability and 20 Judging Player Potential with Average Adaptability — deploy as Chief Scout or in Italy/France), Jamie Kyte (Elite Judging Player Potential), Pep Boada (Outstanding 18/19 judging, Very Good Adaptability), David Ebberson (Elite Judging Player Ability), Toninho Cruz and Antonio Fernández (Elite Adaptability for international roaming), Roberto Marta (Triple-Outstanding), Simon Wells, Markus Pilawa, and Eren Mert."
   },
   {
     q: "Who are the best free agent Physiotherapists and Sports Scientists in FM27?",
@@ -91,7 +91,7 @@ export default function Fm27BestBackroomStaffPage() {
           heading: "Deploying Free-Agent Scouts by Adaptability Profile",
           paragraphs: [
             "Reading Adaptability accurately prevents one of the most common scouting mistakes in Football Manager. Unattached Chief Scout Riccardo Pecini carries maximum 20/20 Judging Player Ability and Potential, making him outstanding for reviewing reports, managing domestic assignments, or working inside Italy and France — yet his Average Adaptability makes him less ideal for remote roaming assignments in unfamiliar continents.",
-            "Pair report-verification aces like Pecini, Jamie Kyte, and Pep Boada with high-Adaptability travellers such as Toninho Cruz, Antonio Fernández, or Gaby Ruiz. Dividing domestic precision from international roaming maximizes global knowledge speed without inflating your scouting travel expenses."
+            "Pair report-verification aces like Pecini, Jamie Kyte, and Pep Boada with high-Adaptability travellers such as Toninho Cruz, Antonio Fernández, or Roberto Marta. Dividing domestic precision from international roaming maximizes global knowledge speed without inflating your scouting travel expenses."
           ]
         },
         {
@@ -107,8 +107,8 @@ export default function Fm27BestBackroomStaffPage() {
         headers: ["Department", "Best Free-Agent Hires", "Best Club-Contracted Hires"],
         rows: [
           ["Head of Youth Development", "Per Mertesacker (Model Citizen), Jean-Sébastien Mérieux (Model Citizen), Ariel Paolorossi, Mauro Bianchessi", "Andreas Steiert (Freiburg · Model Citizen), Pablo Blanco (Sevilla · Model Pro), José Ramón Alexanko (Barcelona)"],
-          ["Scouts (Wonderkid & Domestic)", "Riccardo Pecini, Jamie Kyte, Pep Boada, David Ebberson, Simon Wells, Markus Pilawa", "Lluís Lainz (Barcelona), James Smith (Everton), Roberto Marta (Atalanta), Peter Braund (Ipswich)"],
-          ["Roaming International Scouts", "Toninho Cruz (Elite Adaptability), Gaby Ruiz (Outstanding Adaptability), Antonio Fernández (Elite Adaptability)", "João Amaral (Barcelona · Elite Adaptability), Sam Jewell (Chelsea · Elite Adaptability), Mark Curtis (Arsenal · Elite Adaptability)"],
+          ["Scouts (Wonderkid & Domestic)", "Riccardo Pecini, Jamie Kyte, Pep Boada, David Ebberson, Simon Wells, Markus Pilawa", "Lluís Lainz (Barcelona), James Smith (Everton), Gaby Ruiz (Valladolid), Andrés Pardo (Leganés), Peter Braund (Ipswich)"],
+          ["Roaming International Scouts", "Toninho Cruz (Elite Adaptability), Roberto Marta (Triple-Outstanding), Antonio Fernández (Elite Adaptability)", "João Amaral (Barcelona · Elite Adaptability), Sam Jewell (Chelsea · Elite Adaptability), Mark Curtis (Arsenal · Elite Adaptability)"],
           ["Physios & Sports Scientists", "Lieven Maesschalck, Maik Liesbrock, Charles de Oliveira Costa, Jon Fearn, Emili Ricart, Helge Riepenhof", "Sascha Weiß (Wolfsburg), Marco Dellacasa (Inter), Robert Percy Marshall (Bournemouth · Sports Sci)"]
         ]
       }}

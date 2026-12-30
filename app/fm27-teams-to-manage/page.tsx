@@ -43,11 +43,11 @@ const FAQS: SeoFaqItem[] = [
   },
   {
     q: "How should I approach a £0 budget save like Sheffield Wednesday, Leeds United, or Adana Demirspor?",
-    a: "On Day 1, keep transfer spend at £0: invite uncontracted under-23 academy releases on trial, target affordable Day-1 free agents (Lazola Maku, Danilo Busiello, Jadel Katongo, Sam Rak-Sakyi, or Oleksandr Zinchenko / Simon Mignolet at Premier League level), fill coaching gaps with zero-compensation free-agent staff, and borrow Big-6 U21s on zero-wage loans."
+    a: "On Day 1, keep transfer spend at £0: invite uncontracted under-23 academy releases on trial, target affordable Day-1 free agents (Mamadou Sow, Ahmed Khaled, Moïse Diarrassouba, Jadel Katongo, Sam Rak-Sakyi, or Oleksandr Zinchenko / Simon Mignolet at Premier League level), fill coaching gaps with zero-compensation free-agent staff, and borrow Big-6 U21s on zero-wage loans."
   },
   {
     q: "Does the Day-1 Club Planner match real signings to my club's actual transfer budget?",
-    a: "Yes. Every club and budget tier filters our 91-wonderkid, 82-free-agent, 95-free-agent-coach, and 55-backroom databases strictly by your club's starting budget ceiling and tier reputation — and honors Athletic Club's Basque-only recruitment policy."
+    a: "Yes. Every club and budget tier filters our 91-wonderkid, 82-free-agent, 89-free-agent-coach, and 55-backroom databases strictly by your club's starting budget ceiling and tier reputation — and honors Athletic Club's Basque-only recruitment policy."
   }
 ];
 

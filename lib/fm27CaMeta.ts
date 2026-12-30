@@ -2,7 +2,7 @@
 // Pure deterministic module isolated from React UI components.
 // Combines positional CA attribute cost estimation (including Weak Foot & extra natural positions)
 // with published controlled FM27 match-engine position regressions and non-linear threshold curves
-// (Purity 200k-match regression, Fm-Match-Lab Study 01/13b 82.7k matches, harvestgreen22 51k matches).
+// (Purity 200k-match regression, Fm-Match-Lab Studies 01/12/13b 103.7k+ matches, harvestgreen22 51k matches).
 
 import {
   GK_TECH_KEYS,

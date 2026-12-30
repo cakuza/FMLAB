@@ -77,7 +77,7 @@ export default function AboutPage() {
           </li>
           <li>
             <Link href="/fm27-best-coaches">FM27 Best Coaches (321)</Link> — scout verified
-            4.0★–5.0★ specialists (including 95 free-agent coaches) with weekly/annual wages and 1-click search copy.
+            4.0★–5.0★ specialists (including 89 free-agent coaches) with weekly/annual wages and 1-click search copy.
           </li>
           <li>
             <Link href="/fm27-best-hoyd-scouts-physios">Best HoYD, Scouts &amp; Physios (55)</Link> — filter

@@ -39,7 +39,7 @@ const FAQS: SeoFaqItem[] = [
   },
   {
     q: "What are the non-linear attribute thresholds in FM27?",
-    a: "Open match-engine regressions spanning Purity's 200,000-match positional study and Fm-Match-Lab's 82,700-match dataset show three major breakpoints: Pace and Acceleration carry steeper penalties below 13 and 11 respectively; Jumping Reach surges most sharply between 16 and 20 on Centre-Backs and Strikers; and Work Rate drops sharply at 6 or below while flattening above 9."
+    a: "Open match-engine regressions spanning Purity's 200,000-match positional study and Fm-Match-Lab's 103,700+-match dataset (Studies 01, 12 & 13b) show three major breakpoints: Pace and Acceleration carry steeper penalties below 13 and 11 respectively; Jumping Reach surges most sharply between 16 and 20 on Centre-Backs and Strikers; and Work Rate drops sharply at 6 or below while flattening above 9."
   },
   {
     q: "How do I use this FM27 CA Calculator on Console (PS5/Xbox) or with Attribute Masking enabled?",
@@ -47,7 +47,7 @@ const FAQS: SeoFaqItem[] = [
   },
   {
     q: "Are the Current Ability and Meta Score numbers official Sports Interactive values?",
-    a: "No. FM Workbench is an unofficial fan-made utility. Estimated CA (1–200) is an approximation of positional attribute and Weak-Foot budget consumption, and Meta Score (1–100) synthesizes open community match-engine regressions (Purity 200,000-match and Fm-Match-Lab 82,700-match datasets) for comparison purposes without reading game memory."
+    a: "No. FM Workbench is an unofficial fan-made utility. Estimated CA (1–200) is an approximation of positional attribute and Weak-Foot budget consumption, and Meta Score (1–100) synthesizes open community match-engine regressions (Purity 200,000-match and Fm-Match-Lab 103,700+-match datasets) for comparison purposes without reading game memory."
   }
 ];
 
@@ -108,7 +108,7 @@ export default function Fm27CaCalculatorPage() {
         {
           heading: "Key Attribute Breakpoints and Individual Training Focus Priority",
           paragraphs: [
-            "Open simulation datasets (combining Purity's 200,000-match positional regression with Fm-Match-Lab's 82,700-match harness) confirm that attribute gains in FM27 do not pay evenly from 1 to 20. Lifting Pace from 10 to 13 or Acceleration from 8 to 11 removes steep sluggishness penalties, whereas Jumping Reach rewards stacking to the top: moving a Centre-Back or Target Forward from 16 to 20 Jumping Reach roughly doubles per-point aerial goal impact.",
+            "Open simulation datasets (combining Purity's 200,000-match positional regression with Fm-Match-Lab's 103,700+-match harness across Studies 01, 12 & 13b) confirm that attribute gains in FM27 do not pay evenly from 1 to 20. Lifting Pace from 10 to 13 or Acceleration from 8 to 11 removes steep sluggishness penalties, whereas Jumping Reach rewards stacking to the top: moving a Centre-Back or Target Forward from 16 to 20 Jumping Reach roughly doubles per-point aerial goal impact.",
             "Use the calculator's Best Individual Training Focus ranking to assign Individual Training → Additional Focus slots accurately. Prioritize Quickness on outfield prospects until speed reaches 17, switch aerial Centre-Backs and strikers onto Strength (which trains Jumping Reach alongside Strength), use Endurance until Work Rate clears 9 and Stamina clears 13, and alternate Goalkeepers between Agility and Balance and GK Reactions to push Agility and Reflexes."
           ]
         }
@@ -154,7 +154,7 @@ export default function Fm27CaCalculatorPage() {
         <>
           Unofficial fan-made CA and Meta estimator built for comparison across PC, Mac, and Console saves — pair with{" "}
           <Link href="/fm27-role-calculator">79 Dual-Phase Role Fit</Link>,{" "}
-          <Link href="/fm27-research-lab">82,700-Match Research &amp; Training Planner</Link>, and{" "}
+          <Link href="/fm27-research-lab">103,700+-Match Research &amp; Training Planner</Link>, and{" "}
           <Link href="/fm27-personality-calculator">Personality Decoder</Link>.
         </>
       }

@@ -268,7 +268,7 @@ export const FM27_SAVE_CLUBS: Fm27SaveClubRecord[] = [
     story: "fallen_giant",
     storyTag: "3rd-Tier Rescue",
     budgetM: 0.5,
-    whyManage: "One decade after lifting the Premier League trophy, points deductions and consecutive drops land Leicester in EFL League One with Premier League facilities and squad talent (Stephy Mavididi, Wout Faes).",
+    whyManage: "One decade after lifting the Premier League trophy, points deductions and consecutive drops land Leicester in EFL League One with Premier League facilities and squad talent (Will Smallbone, Emil Riis, Stephy Mavididi).",
     threeYearGoal: "Win back-to-back promotions out of League One & the Championship to re-establish Premier League status.",
     day1Priority: "Offload unsustainable legacy earners immediately, lean on unattached English freebies, and restore dressing-room morale.",
     tacticalOverride: {
@@ -597,7 +597,7 @@ export const FM27_SAVE_CLUBS: Fm27SaveClubRecord[] = [
     storyTag: "#1 Serie A Budget + Nico Paz",
     budgetM: 25.8,
     budgetVerifiedExact: true,
-    whyManage: "Backed by ambitious ownership and boasting the biggest starting budget in Serie A (£25.8M) alongside Nico Paz (PA 181), Jacobo Ramón, and Moise Kean.",
+    whyManage: "Backed by ambitious ownership and boasting the biggest starting budget in Serie A (£25.8M) alongside Nico Paz (PA 181), Jacobo Ramón, and Trevoh Chalobah.",
     threeYearGoal: "Turn picturesque Como into a Serie A Champions League qualifier and break into Italy's traditional top four.",
     day1Priority: "Protect Nico Paz from Real Madrid buy-back/bids and add 2–3 sub-£10M Serie A starters or Bosman veterans.",
     tacticalOverride: {
@@ -682,7 +682,7 @@ export const FM27_SAVE_CLUBS: Fm27SaveClubRecord[] = [
     story: "rivalry_tycoon",
     storyTag: "Data-Led Süper Lig Disruptor",
     budgetM: 3.5,
-    whyManage: "İzmir's Gürsel Aksel atmosphere paired with data-driven Sport Republic ownership and exciting young core (Juan, Sinclair Armstrong, Taha Altıkardeş, Faustino Anjorin).",
+    whyManage: "İzmir's Gürsel Aksel atmosphere paired with data-driven Sport Republic ownership and exciting young core (Juan Santos, Arda Okan Kurtulan, Taha Altıkardeş, Malcom Bokélé).",
     threeYearGoal: "Turn İzmir's data project into a consistent European qualifier and Türkiye's fourth title contender.",
     day1Priority: "Play high-tempo vertical football suited to Armstrong & Juan and exploit sub-£3M wonderkids plus Süper Lig Bosman deals."
   },
@@ -700,7 +700,7 @@ export const FM27_SAVE_CLUBS: Fm27SaveClubRecord[] = [
     story: "promoted_survival",
     storyTag: "Super Depor Back in La Liga",
     budgetM: 3.0,
-    whyManage: "Promoted back to La Liga for 2026–27 with beloved Galician academy wingers Yeremay Hernández & David Mella, Marc Casadó, and veteran Pierre-Emerick Aubameyang.",
+    whyManage: "Promoted back to La Liga for 2026–27 with beloved Galician academy wingers Yeremay Hernández & David Mella, goalkeeper Leo Román, and veteran Pierre-Emerick Aubameyang.",
     threeYearGoal: "Consolidate top-flight survival around Yeremay & Mella and awaken the spirit of 2000s Super Depor in Europe.",
     day1Priority: "Protect Yeremay & Mella from release-clause raids and use compact mid-block counter transitions."
   },
@@ -872,7 +872,7 @@ export const FM27_SAVE_CLUBS: Fm27SaveClubRecord[] = [
     story: "elite_rebuild",
     storyTag: "Kadıköy Title Hunt + Fettahoğlu",
     budgetM: 7.5,
-    whyManage: "End the Süper Lig championship wait at Kadıköy while mentoring homegrown PA 140–170 steal Adnan Efe Fettahoğlu alongside high-stakes Champions League nights.",
+    whyManage: "End the Süper Lig championship wait at Kadıköy while mentoring homegrown PA 130–160 (-8) steal Adnan Efe Fettahoğlu alongside high-stakes Champions League nights.",
     threeYearGoal: "Deliver the long-awaited Süper Lig championship in Year 1 and sustain European knockout pedigree with Turkish youth.",
     day1Priority: "Promote or loan-develop Adnan Efe Fettahoğlu cleanly and use ~£7.5M plus Bosman windows on decisive prime starters."
   }
