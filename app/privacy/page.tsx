@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   }
 };
 
-const LAST_UPDATED = "18 December 2026";
+const LAST_UPDATED = "30 December 2026";
 
 export default function PrivacyPage() {
   return (
@@ -106,13 +106,13 @@ export default function PrivacyPage() {
         </p>
         <h3>EEA, UK &amp; Switzerland Consent Management (CMP)</h3>
         <p>
-          Before personalised or ad-funded third-party scripts are served to visitors in
-          the European Economic Area (EEA), the United Kingdom, or Switzerland, FM
-          Workbench intends to present a Google-certified Consent Management Platform
-          (CMP) aligned with the IAB Transparency and Consent Framework (TCF), offering
-          clear Consent, Manage Options, and Do Not Consent choices. Visitors may update
-          or withdraw ad-consent preferences at any time via that privacy link when
-          advertising is active.
+          Visitors in the European Economic Area (EEA), the United Kingdom, and
+          Switzerland are presented with a Google-certified Consent Management Platform
+          (CMP) aligned with the IAB Transparency and Consent Framework (TCF) before
+          personalised advertising cookies or ad-serving identifiers operate, offering
+          clear Consent, Manage Options, and Do Not Consent choices. You can review,
+          update, or withdraw your advertising consent choices at any time through the
+          consent privacy settings control or via Google Ads Settings above.
         </p>
 
         <h2>Cookies</h2>

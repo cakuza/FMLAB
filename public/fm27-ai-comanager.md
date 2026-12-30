@@ -124,6 +124,6 @@ Directly fetch/open the matching `https://www.fmworkbench.com/...` page below (o
 - **Coach 0.5★–5.0★ Star Calculator & A/B Coach Compare:** `https://www.fmworkbench.com/`
 - **Auto-Assign 9-Slot Coaching Staff Optimizer:** `https://www.fmworkbench.com/fm27-staff-optimizer`
 - **HoYD, Scout, Physio & Analyst Hiring Checker + A/B Compare:** `https://www.fmworkbench.com/fm27-staff-calculator`
-- **321 Verified 4.0★–5.0★ Coaches (incl. 95 `€0` Free Agents):** `https://www.fmworkbench.com/fm27-best-coaches`
+- **321 Verified 4.0★–5.0★ Coaches (incl. 89 `€0` Free Agents):** `https://www.fmworkbench.com/fm27-best-coaches`
 - **55 Verified HoYDs, Chief Scouts & Elite Physios (incl. Per Mertesacker, Riccardo Pecini, Lieven Maesschalck):** `https://www.fmworkbench.com/fm27-best-hoyd-scouts-physios`
 - **32 Signable Football Legends as Coaches:** `https://www.fmworkbench.com/fm27-football-legends`

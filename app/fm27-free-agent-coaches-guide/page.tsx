@@ -88,7 +88,7 @@ export default function FreeAgentCoachesGuidePage() {
           },
           {
             "@type": "Question",
-            name: "Why don't all 95 free agent coaches show up in my FM27 save?",
+            name: "Why don't all 89 free agent coaches show up in my FM27 save?",
             acceptedAnswer: {
               "@type": "Answer",
               text: "Staff availability depends on your loaded leagues and initial database size. Loading major European and South American nations or starting with a Large custom database makes the full pool searchable."
@@ -126,7 +126,7 @@ export default function FreeAgentCoachesGuidePage() {
             Every Football Manager save starts with an inherited coaching room full of mismatched contracts: general coaches with weak mental foundations, redundant fitness staff, or empty Set Pieces coverage. When you try to poach employed coaches from rival Premier League, LaLiga, Bundesliga, or Serie A clubs, compensation clauses quickly drain hundreds of thousands—or even millions—from your summer transfer budget.
           </p>
           <p>
-            Unattached coaches carry <strong>zero compensation cost</strong>. In our verified <Link href="/fm27-best-coaches">FM27 Best Coaches database</Link>, 95 of the 321 elite 4.0★–5.0★ specialists begin the game without a club, alongside 17 unattached former stars in the <Link href="/fm27-football-legends">FM27 Football Legends directory</Link>. Even clubs outside the top five leagues can often attract 4.5★ free agents when reputation and wage room allow.
+            Unattached coaches carry <strong>zero compensation cost</strong>. In our verified <Link href="/fm27-best-coaches">FM27 Best Coaches database</Link>, 89 of the 321 elite 4.0★–5.0★ specialists begin the game without a club, alongside 16 unattached former stars in the <Link href="/fm27-football-legends">FM27 Football Legends directory</Link>. Even clubs outside the top five leagues can often attract 4.5★ free agents when reputation and wage room allow.
           </p>
 
           <h2>Understanding Contract Role Locks Before You Offer Terms</h2>
@@ -215,7 +215,7 @@ export default function FreeAgentCoachesGuidePage() {
           <div className="p-6 my-8 rounded-lg">
             <h2 className="mt-0 text-xl font-bold">Find Free-Agent Upgrades for Your Club</h2>
             <p className="mb-4">
-              Browse all 95 verified unattached coaches or let the optimizer match your current staff across all nine roles.
+              Browse all 89 verified unattached coaches or let the optimizer match your current staff across all nine roles.
             </p>
             <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
               <Link href="/fm27-best-coaches" className="inline-block px-6 py-3 font-semibold rounded">
@@ -246,7 +246,7 @@ export default function FreeAgentCoachesGuidePage() {
             </div>
 
             <div className="faq-item mb-6">
-              <h3 className="text-lg font-semibold mb-2">Why don&apos;t all 95 free agent coaches show up in my FM27 save?</h3>
+              <h3 className="text-lg font-semibold mb-2">Why don&apos;t all 89 free agent coaches show up in my FM27 save?</h3>
               <p>Staff availability depends on your loaded leagues and initial database size. Loading major European and South American nations or starting with a Large custom database makes the full pool searchable.</p>
             </div>
 

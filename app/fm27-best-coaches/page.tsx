@@ -6,7 +6,7 @@ import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Best Coaches: 5-Star Staff & Free Agents (Data: 27.1)";
 const pageDescription =
-  "Compare 321 verified 4.0★–5.0★ Football Manager 27 coaches across Attacking, Defending, Possession, Fitness, GK & Set Pieces, including 95 €0 free agents.";
+  "Compare 321 verified 4.0★–5.0★ Football Manager 27 coaches across Attacking, Defending, Possession, Fitness, GK & Set Pieces, including 89 €0 free agents.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
@@ -87,7 +87,7 @@ export default function Fm27BestCoachesPage() {
         {
           heading: "Structuring a Zero-Compensation Backroom Rebuild on Day One",
           paragraphs: [
-            "Before paying six- or seven-figure compensation to poach coaches from rival clubs, check the 95 unattached specialists inside this database. A fresh save opens with immediate five-star and four-and-a-half-star quality available for zero transfer fee: Ulf Häfelinger, Holger Broich, Mário Monteiro, and Scott Piri cover Fitness at the ceiling, Pepe anchors Defending Tactical, Víctor Valdés and Adriano Bonaiuti lock down Goalkeeping, and Rodolfo Borrell stretches across both Possession and Attacking Technical.",
+            "Before paying six- or seven-figure compensation to poach coaches from rival clubs, check the 89 unattached specialists inside this database. A fresh save opens with immediate five-star and four-and-a-half-star quality available for zero transfer fee: Ulf Häfelinger, Holger Broich, Mário Monteiro, and Scott Piri cover Fitness at the ceiling, Pepe anchors Defending Tactical, Víctor Valdés and Adriano Bonaiuti lock down Goalkeeping, and Rodolfo Borrell stretches across both Possession and Attacking Technical.",
             "Saving compensation early preserves transfer budget for players while upgrading training session quality from week one of pre-season. Always filter by your club's weakest category first and sort by wage band so smaller clubs avoid wasting time negotiating with Elite earners who will reject lower-tier reputation."
           ]
         },
@@ -124,7 +124,7 @@ export default function Fm27BestCoachesPage() {
       faqs={BEST_COACHES_FAQS}
       summaryNote={
         <>
-          Curated Football Manager 27 database of 321 verified 4.0★–5.0★ specialist coaches and 95 free agents — evaluate custom regens in the{" "}
+          Curated Football Manager 27 database of 321 verified 4.0★–5.0★ specialist coaches and 89 free agents — evaluate custom regens in the{" "}
           <Link href="/">FM27 Coach Calculator</Link>, balance slots in{" "}
           <Link href="/fm27-staff-optimizer">Auto-Assign Staff</Link>, or read our{" "}
           <Link href="/fm27-free-agent-coaches-guide">Free Agent Coaches Guide</Link>.

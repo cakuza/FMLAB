@@ -6,7 +6,7 @@ import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Football Legends: 32 Ex-Player Coaches & Staff";
 const pageDescription =
-  "Sign 32 verified former football legends as first-team coaches in FM27, including 17 €0 free agents like Pepe, Víctor Valdés, Ribéry, Van Nistelrooij & Aimar.";
+  "Sign 32 verified former football legends as first-team coaches in FM27, including 16 €0 free agents like Pepe, Víctor Valdés, Ribéry, Van Nistelrooij & Aimar.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 const LEGENDS_FAQS: SeoFaqItem[] = [
   {
     q: "Which football legends are free agent coaches at the start of FM27?",
-    a: "Seventeen of the 32 verified former players start FM27 unattached, led by Pepe (5.0★ Defending Tactical), Víctor Valdés (4.5★ Goalkeeping), Adrien Silva (4.5★ Defending Tactical), Franck Ribéry, Gerald Vanenburg, Kolo Touré, Luisão, Bobby Zamora, and Rodrigo Caio."
+    a: "Sixteen of the 32 verified former players start FM27 unattached, led by Pepe (5.0★ Defending Tactical), Víctor Valdés (4.5★ Goalkeeping), Adrien Silva (4.5★ Defending Tactical), Franck Ribéry, Gerald Vanenburg, Kolo Touré, Luisão, Bobby Zamora, and Rodrigo Caio."
   },
   {
     q: "Why aren't managers like Pep Guardiola, Xabi Alonso, or Thierry Henry included?",
@@ -84,7 +84,7 @@ export default function Fm27FootballLegendsPage() {
           heading: "Why Only Signable First-Team Coaches Make This Directory",
           paragraphs: [
             "Many Football Manager players search for iconic retired names only to discover those staff profiles refuse first-team Coach roles because their job preferences lock them strictly to Manager, Head Coach, Director of Football, or Media roles. Instead of inflating this list with unhireable managers, every entry among these 32 ex-players is verified to accept coaching assignments in FM27.",
-            "Seventeen of the 32 start unattached on July 13, 2026, making them realistic additions for club-identity saves and storylines as well as genuinely strong training contributors. Pepe reaches the 5.0★ ceiling in Defending Tactical, Víctor Valdés delivers 4.5★ Goalkeeping coaching, and Adrien Silva hits 4.5★ in Defending Tactical with zero club buyout."
+            "Sixteen of the 32 start unattached on July 13, 2026, making them realistic additions for club-identity saves and storylines as well as genuinely strong training contributors. Pepe reaches the 5.0★ ceiling in Defending Tactical, Víctor Valdés delivers 4.5★ Goalkeeping coaching, and Adrien Silva hits 4.5★ in Defending Tactical with zero club buyout."
           ]
         },
         {
@@ -106,16 +106,16 @@ export default function Fm27FootballLegendsPage() {
         caption: "Notable Signable Ex-Player Coaches by FM27 Training Specialty",
         headers: ["Best Training Area", "Free-Agent Legends (€0 Compensation)", "Employed Legends (Compensation Required)"],
         rows: [
-          ["Defending", "Pepe (5.0★), Adrien Silva (4.5★), Kolo Touré (4.0★), Luisão (4.0★), Ashley Cole (3.5★)", "Giuseppe Baresi (5.0★ · Inter), John Terry (4.0★ · Chelsea), Mauro Tassotti (4.0★ · Milan), Paulo Ferreira (4.0★ · Lyon)"],
+          ["Defending", "Pepe (5.0★), Adrien Silva (4.5★), Kolo Touré (4.0★), Luisão (4.0★), Ashley Cole (3.5★)", "Giuseppe Baresi (5.0★ · Inter), John Terry (4.0★ · Chelsea), Mauro Tassotti (4.0★ · Milan), Paulo Ferreira (4.0★ · Sporting CP)"],
           ["Attacking", "Bobby Zamora (4.0★), Ruud van Nistelrooij (3.5★), Patrick Kluivert (3.5★), Javier Saviola (3.5★)", "Alexander Zickler (4.0★ · Al Shabab), Marek Mintál (4.0★ · Nürnberg), Alexander Meier (4.0★ · Frankfurt), Ariel Ortega (4.0★ · River Plate)"],
-          ["Possession & Technical", "Franck Ribéry (4.0★), Gerald Vanenburg (4.0★), Pablo Aimar (3.5★), Nicky Butt (3.5★)", "Steve McManaman (4.0★ · Liverpool), Oliver Neuville (4.0★ · M'gladbach II), Paulo Ferreira (3.5★ Poss. · Lyon)"],
-          ["Goalkeeping & Set Pieces", "Víctor Valdés (4.5★ GK), Rodrigo Caio (4.0★ Set Pieces)", "Taffarel (4.5★ GK · Brazil Nat. Team), Lucho González (4.0★ Set Pieces & Att. Tech · Porto), Robert Kovač (4.0★ Defending & Set Pieces · Dortmund)"]
+          ["Possession & Technical", "Franck Ribéry (4.0★), Gerald Vanenburg (4.0★), Pablo Aimar (3.5★)", "Steve McManaman (4.0★ · Liverpool), Oliver Neuville (4.0★ · M'gladbach II), Paulo Ferreira (3.5★ Poss. · Sporting CP), Nicky Butt (3.5★ · Southampton)"],
+          ["Goalkeeping & Set Pieces", "Víctor Valdés (4.5★ GK), Rodrigo Caio (4.0★ Set Pieces)", "Taffarel (4.5★ GK · Brazil Nat. Team), Lucho González (4.0★ Set Pieces & Att. Tech · San Jose Earthquakes), Robert Kovač (4.0★ Defending & Set Pieces · Dortmund)"]
         ]
       }}
       faqs={LEGENDS_FAQS}
       summaryNote={
         <>
-          Football Manager 27 directory of 32 verified, signable former players (including 17 free-agent coaches) — open verified profiles in the{" "}
+          Football Manager 27 directory of 32 verified, signable former players (including 16 free-agent coaches) — open verified profiles in the{" "}
           <Link href="/">FM27 Coach Calculator</Link> or browse{" "}
           <Link href="/fm27-best-coaches">321 Best Coaches</Link>.
         </>

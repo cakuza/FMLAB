@@ -223,8 +223,8 @@ export default function HoydScoutingMedicalGuidePage() {
                 <tr>
                   <td className="py-3 px-4 font-medium">José Ramón Alexanko</td>
                   <td className="py-3 px-4">FC Barcelona</td>
-                  <td className="py-3 px-4">Elite · Elite · Elite</td>
-                  <td className="py-3 px-4"><strong>Professional</strong> — Rare triple-Elite youth assessment benchmark for Champions League clubs.</td>
+                  <td className="py-3 px-4">Outstanding · Very Good · Outstanding</td>
+                  <td className="py-3 px-4"><strong>Professional</strong> — Veteran La Masia director (18/16/18 in FM27 Data: 27.1) for top-flight clubs.</td>
                 </tr>
                 <tr>
                   <td className="py-3 px-4 font-medium">Volker Kersting</td>
@@ -273,8 +273,8 @@ export default function HoydScoutingMedicalGuidePage() {
               <tbody>
                 <tr>
                   <td className="py-3 px-4 font-medium">Scouts &amp; Chief Scouts</td>
-                  <td className="py-3 px-4">Markus Pilawa (GER), Simon Wells (ENG), Gaby Ruiz (ESP), Andrés Pardo (ESP), Rob Newman (ENG), Toninho Cruz (POR)</td>
-                  <td className="py-3 px-4">João Amaral &amp; Lluís Lainz (Barcelona), Sam Jewell (Chelsea), Mark Curtis (Arsenal), Peter Braund (Ipswich Town)</td>
+                  <td className="py-3 px-4">Markus Pilawa (GER), Simon Wells (ENG), Roberto Marta (ITA), Rob Newman (ENG), Toninho Cruz (POR)</td>
+                  <td className="py-3 px-4">João Amaral &amp; Lluís Lainz (Barcelona), Sam Jewell (Chelsea), Mark Curtis (Arsenal), Gaby Ruiz (Valladolid), Andrés Pardo (Leganés), Peter Braund (Ipswich Town)</td>
                 </tr>
                 <tr>
                   <td className="py-3 px-4 font-medium">Physiotherapists (Elite Physiotherapy)</td>

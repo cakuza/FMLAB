@@ -47,7 +47,7 @@ const TOOL_ITEMS = [
   { href: "/fm27-best-hoyd-scouts-physios", title: "HoYD, Scouts & Physios (55)", keywords: "hoyd head of youth development scouts chief scout physio sports scientist free agents", meta: "55 Specialists", icon: UserCheck },
   { href: "/fm27-football-legends", title: "Football Legends (32)", keywords: "football legends ex players icons signable coaches", meta: "32 Legends", icon: Award },
   { href: "/fm27-wonderkids", title: "Wonderkids & Bargains (91)", keywords: "wonderkids bargains cheap young players u21 potential ability", meta: "91 U21 Targets", icon: Gem },
-  { href: "/fm27-best-free-agents", title: `Free Agents & Bosman (${FM27_FREE_AGENTS.length})`, keywords: "free agents expiring contracts bosman 2027 benzema mahrez kane neymar son", meta: `${FM27_FREE_AGENTS.length} Players`, icon: UserPlus },
+  { href: "/fm27-best-free-agents", title: `Free Agents & Bosman (${FM27_FREE_AGENTS.length})`, keywords: "free agents expiring contracts bosman 2027 benzema eriksen kane neymar son", meta: `${FM27_FREE_AGENTS.length} Players`, icon: UserPlus },
   { href: "/fm27-teams-to-manage", title: "Teams & Save Ideas (34)", keywords: "teams to manage save ideas fallen giants transfer budgets club planner rebuild lower league youth academy", meta: "34 Clubs", icon: Trophy },
   { href: "/fm27-best-tactics", title: "Best Tactics & Shapes (8)", keywords: "best tactics formations 4231 433 424 3421 442 gegenpress possession counter dual phase instructions role converter", meta: "8 Blueprints", icon: Layers },
   { href: "/fm27-best-coaches#shortlist", title: "Saved Shortlist", keywords: "saved shortlist bookmarks targets coaches wonderkids free agents", meta: "Browser Saved", icon: Bookmark },

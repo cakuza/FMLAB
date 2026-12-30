@@ -619,11 +619,14 @@ describe("FM27 Suite (Phases 1–5) Deterministic Anti-Hallucination Contract Te
     expect(ocrRes.nums.determination).toBe(19);
     expect(ocrRes.nums.motivating).toBe(15);
 
-    // 3. Recruitment & solver consistency (Katongo + Sam Rak-Sakyi in Free Agents, Maku fixed-PA note, Level-headed Controversy <=14, HoYD poor non-regen label)
+    // 3. Recruitment & solver consistency (Katongo + Sam Rak-Sakyi + Data: 27.1-verified Sow/Khaled synced between Free Agents & Wonderkids)
     expect(FM27_FREE_AGENTS.some((f) => f.id === "wk_katongo")).toBe(true);
     expect(FM27_FREE_AGENTS.some((f) => f.id === "wk_raksakyi")).toBe(true);
-    const makuWk = FM27_WONDERKIDS.find((w) => w.id === "pl_maku")!;
-    expect(makuWk.scoutNote).toContain("Highest fixed-PA (150)");
+    const msowWk = FM27_WONDERKIDS.find((w) => w.id === "fa_msow")!;
+    expect(msowWk.club).toBe("Free Agent");
+    expect(msowWk.scoutNote).toContain("Data: 27.1");
+    expect(FM27_FREE_AGENTS.some((f) => f.id === "fa_msow")).toBe(true);
+    expect(FM27_FREE_AGENTS.some((f) => f.id === "fa_akhaled")).toBe(true);
     const lvlHeaded = MEDIA_HANDLING_STYLES.find((m) => m.id === "level_headed")!;
     expect(lvlHeaded.hint).toContain("Controversy ≤14");
     const poorHoyd = HOYD_PERSONALITIES.find((h) => h.id === "poor")!;

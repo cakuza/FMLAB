@@ -6,7 +6,7 @@ import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
 
 const pageTitle = "FM27 Best Free Agents & Expiring Contracts (2027 List)";
 const pageDescription =
-  "Sign 82 Football Manager 27 free agents and 2027 Bosman stars (Data: 27.1) — Karim Benzema, Riyad Mahrez, Lazola Maku, Harry Kane, and Neymar.";
+  "Sign 82 Football Manager 27 free agents and 2027 Bosman stars (Data: 27.1) — Karim Benzema, Christian Eriksen, Javi Serrano, Harry Kane, and Neymar.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 const FREE_AGENTS_FAQS: SeoFaqItem[] = [
   {
     q: "Who are the best free agents at the start of Football Manager 27?",
-    a: "Karim Benzema (CA 145) and Riyad Mahrez (CA 145) share the highest Current Ability among unattached players when a fresh FM27 save opens on July 13, 2026, followed by Christian Eriksen (CA 144), Francesco Acerbi (CA 143), Raphaël Guerreiro (CA 142), Solly March (CA 142), Oleksandr Zinchenko (CA 141), James Milner (CA 140), and Luuk de Jong (CA 139)."
+    a: "Karim Benzema (CA 145) holds the highest Current Ability among unattached players when a fresh FM27 save opens on July 13, 2026, followed by Christian Eriksen (CA 144), Francesco Acerbi (CA 143), Solly March (CA 142), Oleksandr Zinchenko (CA 141), James Milner (CA 141), Luuk de Jong (CA 139), Adam Webster (CA 138), and Raphaël Guerreiro (CA 136)."
   },
   {
     q: "Why does Karim Benzema have a Ret tag in FM27, and does Patch 27.2 change it?",
@@ -39,11 +39,11 @@ const FREE_AGENTS_FAQS: SeoFaqItem[] = [
   },
   {
     q: "Who are the best young free agents and free goalkeepers in FM27?",
-    a: "South African midfielder Lazola Maku (19, fixed PA 150) and Spanish holding midfielder Javi Serrano (23, CA 114 / PA 146) lead the uncontracted under-23 pool alongside Danilo Busiello (18, PA 130–160), Moïse Diarrassouba (17, PA 130–160), Jadel Katongo (21), Sam Rak-Sakyi (21), Rodrigo Ramos (22), Ayman Benarous (22), Marcel Beifus (23), and Amourricho van Axel Dongen (21). Top free-agent goalkeepers include Simon Mignolet (38), Juan Carlos (38), Vicente Guaita (39), prime-age Sergio Rico (32), and U23 backup Tobi Oluwayemi (23)."
+    a: "Spanish holding midfielder Javi Serrano (23, CA 114 / PA 146) leads the uncontracted under-23 pool verified in FM27 Data: 27.1 alongside Moïse Diarrassouba (17, PA 120–150), Mamadou Sow (20, PA 120–150), Ahmed Khaled (19, PA 120–150), Jeppe Corfitzen (21, PA 110–140), Daniel Rigge (20, PA 110–140), Marcel Beifus (23, CA 115 / PA 130), and Amourricho van Axel Dongen (21, CA 113 / PA 130). Top free-agent goalkeepers include Simon Mignolet (38, CA 129), Juan Carlos (38, CA 128), Sergio Rico (32, CA 125 / PA 150), Vicente Guaita (39, CA 122), and U23 keepers Tobi Oluwayemi (23) and Matéo Husselin (20)."
   },
   {
     q: "Which FM27 expiring contracts can be approached on Day 1 vs January 2027?",
-    a: "Players whose contracts expire on December 31, 2026 — including Heung-Min Son (LAFC), Neymar (Santos), Evander, Arthur, and Thiago Silva — are already inside their final six months on July 13, 2026 and can be offered pre-contracts immediately. Contracts ending June 30, 2027 — led by Harry Kane (CA 188), Thibaut Courtois (CA 181), Bruno Fernandes (CA 178), Virgil van Dijk (CA 176), and Alisson (CA 172) — open for foreign Bosman talks on January 1, 2027, while England-to-England domestic approaches open one month before expiry (May 31, 2027) and U23/U24 expiring prospects may carry statutory training or tribunal compensation."
+    a: "Players whose contracts expire on December 31, 2026 — including Heung-Min Son (LAFC), Neymar (Santos), Evander, Arthur, and Thiago Silva — are already inside their final six months on July 13, 2026 and can be offered pre-contracts immediately. Contracts ending June 30, 2027 — led by Harry Kane (CA 188), Thibaut Courtois (CA 181), Bruno Fernandes (CA 178), Virgil van Dijk (CA 177), and Alisson (CA 172) — open for foreign Bosman talks on January 1, 2027, while England-to-England domestic approaches open one month before expiry (May 31, 2027) and U23/U24 expiring prospects may carry statutory training or tribunal compensation."
   },
   {
     q: "Which free agents start FM27 injured on opening day?",
@@ -83,8 +83,8 @@ export default function Fm27BestFreeAgentsPage() {
         {
           heading: "Distinguishing One-Season Finishers From Multi-Year Free Value",
           paragraphs: [
-            "Opening day on July 13, 2026 presents an unusually strong crop of unattached veterans, headlined by Karim Benzema and Riyad Mahrez sharing CA 145 alongside Christian Eriksen (144), Francesco Acerbi (143), Raphaël Guerreiro (142), Solly March (142), and Oleksandr Zinchenko (141). Treating every veteran equally wastes wage budget: Benzema opens July 13 with an end-of-Season-1 Ret flag (strictly a one-season lock in Patch 27.1, whereas Patch 27.2 allows free agents to cancel retirement plans after signing for a new club), while Eriksen and Matías Vecino open the save carrying active injury flags.",
-            "Before locking high signing-on bonuses or Star Player promises onto aging free agents, confirm medical recovery length and expected physical decline. Prime-age options such as goalkeeper Sergio Rico (32) and development-ready U23 releases like Lazola Maku (19, PA 150) or Javi Serrano (23, PA 146) often return far stronger resale and multi-season value."
+            "Opening day on July 13, 2026 presents an unusually strong crop of unattached veterans, headlined by Karim Benzema (CA 145) alongside Christian Eriksen (144), Francesco Acerbi (143), Solly March (142), Oleksandr Zinchenko (141), James Milner (141), and Raphaël Guerreiro (136). Treating every veteran equally wastes wage budget: Benzema opens July 13 with an end-of-Season-1 Ret flag (strictly a one-season lock in Patch 27.1, whereas Patch 27.2 allows free agents to cancel retirement plans after signing for a new club), while Eriksen and Matías Vecino open the save carrying active injury flags.",
+            "Before locking high signing-on bonuses or Star Player promises onto aging free agents, confirm medical recovery length and expected physical decline. Prime-age options such as goalkeeper Sergio Rico (32) and development-ready U23 releases like Javi Serrano (23, PA 146) or Moïse Diarrassouba (17, PA 120–150) often return far stronger resale and multi-season value."
           ]
         },
         {
@@ -106,10 +106,10 @@ export default function Fm27BestFreeAgentsPage() {
         caption: "FM27 Contract Expiry & Free Transfer Approach Windows (27.1.0 Database)",
         headers: ["Signing Window", "When You Can Offer Contract", "Standout FM27 27.1.0 Targets"],
         rows: [
-          ["Day-1 Free Agents", "July 13, 2026 (Zero-fee instant join)", "Karim Benzema (CA 145 · Ret S1 in 27.1; cancellable in 27.2), Riyad Mahrez (145), Christian Eriksen (144), Acerbi (143), Guerreiro (142), Zinchenko (141), James Milner (140), Simon Mignolet (GK)"],
-          ["U23 Free Prospects", "July 13, 2026 (Zero-fee instant join)", "Lazola Maku (19 · PA 150), Javi Serrano (23 · PA 146), Danilo Busiello (18), Moïse Diarrassouba (17), Rodrigo Ramos (22), Marcel Beifus (23), Tobi Oluwayemi (GK)"],
+          ["Day-1 Free Agents", "July 13, 2026 (Zero-fee instant join)", "Karim Benzema (CA 145 · Ret S1 in 27.1; cancellable in 27.2), Christian Eriksen (144), Acerbi (143), Solly March (142), Zinchenko (141), James Milner (141), Raphaël Guerreiro (136), Simon Mignolet (GK)"],
+          ["U23 Free Prospects", "July 13, 2026 (Zero-fee instant join)", "Javi Serrano (23 · PA 146), Moïse Diarrassouba (17 · 120–150), Mamadou Sow (20 · 120–150), Ahmed Khaled (19 · 120–150), Marcel Beifus (23), Jeppe Corfitzen (21), Matéo Husselin (GK)"],
           ["Dec 31, 2026 Expiries", "July 13, 2026 (Final 6 months · watch MLS options)", "Neymar (138 · Santos), Arthur (137 · Santos), Thiago Silva (136), Israel Reyes (136), Heung-Min Son (143 · LAFC MLS), Evander (138 · MLS)"],
-          ["Jun 30, 2027 Expiries (Bosman)", "Jan 1, 2027 (Foreign) · May 31, 2027 (Eng Domestic)", "Harry Kane (CA 188), Thibaut Courtois (181), Bruno Fernandes (178), Virgil van Dijk (176), Alisson (172), Dimarco (163), Pulisic (158), Mateus Mané (18 · U19 Tribunal Comp)"]
+          ["Jun 30, 2027 Expiries (Bosman)", "Jan 1, 2027 (Foreign) · May 31, 2027 (Eng Domestic)", "Harry Kane (CA 188), Thibaut Courtois (181), Bruno Fernandes (178), Virgil van Dijk (177), Alisson (172), Dimarco (163), Pulisic (158), Mateus Mané (18 · U19 Tribunal Comp)"]
         ]
       }}
       faqs={FREE_AGENTS_FAQS}

@@ -76,7 +76,7 @@ export default function WonderkidBargainsStudyPage() {
             name: "How many truly free U21 wonderkids exist at the start of FM27?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Our verified Patch 27.1 cohort tracks six completely uncontracted U21 prospects on July 13, 2026, led by South African midfielder Lazola Maku (fixed PA 150) alongside Danilo Busiello, Moïse Diarrassouba, Jadel Katongo, Amourricho van Axel Dongen, and Sam Rak-Sakyi."
+              text: "Our verified Patch 27.1 cohort tracks six completely uncontracted U21 prospects on July 13, 2026 in the FM27 27.1 database: Mamadou Sow (20, PA 120–150), Ahmed Khaled (19, PA 120–150), Moïse Diarrassouba (17, PA 120–150), Amourricho van Axel Dongen (21, PA 130), Sam Rak-Sakyi (21, PA 130), and Jadel Katongo (21, PA 126)."
             }
           },
           {
@@ -141,7 +141,7 @@ export default function WonderkidBargainsStudyPage() {
                   <td className="py-3 px-4 font-medium">Uncontracted Free U21s</td>
                   <td className="py-3 px-4">6 players</td>
                   <td className="py-3 px-4">£0 transfer fee</td>
-                  <td className="py-3 px-4">Lazola Maku (fixed PA 150), Danilo Busiello (130–160), Moïse Diarrassouba (130–160), Jadel Katongo</td>
+                  <td className="py-3 px-4">Mamadou Sow (20 · 120–150), Ahmed Khaled (19 · 120–150), Moïse Diarrassouba (17 · 120–150), Jadel Katongo (21)</td>
                 </tr>
                 <tr>
                   <td className="py-3 px-4 font-medium">Bargain Tier (≤ £8M)</td>
@@ -173,7 +173,7 @@ export default function WonderkidBargainsStudyPage() {
             Contrast that trap with genuine low-fee, low-wage signings pulled from lower-reputation leagues or second-string squads. Goalkeeper Rui Araki (Gamba Osaka, PA 150–180) combines roughly <strong>£360 per week</strong> wages with an estimated <strong>~£2.9M</strong> starting fee. Striker Däulet Orynbasar (Qaırat-Jastar, PA 140–170) sits near <strong>~£1.2M</strong>, Fenerbahçe attacking midfielder Adnan Efe Fettahoğlu trades near <strong>~£360k</strong>, Belal Ateya (Al Ahly) locks a fixed <strong>PA 165</strong> under <strong>£3M</strong>, Laciné Megnan (Montpellier) starts around <strong>~£2.7M</strong>, and Matteo Cocchi (Inter U23) opens around <strong>~£2.5M</strong>.
           </p>
           <p>
-            For clubs running zero transfer budget in Season 1, skipping bids altogether and approaching the six uncontracted U21 free agents — led by Lazola Maku, Danilo Busiello, Moïse Diarrassouba, Jadel Katongo, Amourricho van Axel Dongen, and Sam Rak-Sakyi — secures resale value without paying a penny in upfront fees.
+            For clubs running zero transfer budget in Season 1, skipping bids altogether and approaching the six uncontracted U21 free agents — Mamadou Sow, Ahmed Khaled, Moïse Diarrassouba, Amourricho van Axel Dongen, Sam Rak-Sakyi, and Jadel Katongo — secures squad depth and upside without paying a penny in upfront fees.
           </p>
 
           <h2>Fixed PA Versus Negative 30-Point PA Brackets</h2>
@@ -223,7 +223,7 @@ export default function WonderkidBargainsStudyPage() {
 
             <div className="faq-item mb-6">
               <h3 className="text-lg font-semibold mb-2">How many truly free U21 wonderkids exist at the start of FM27?</h3>
-              <p>Our verified Patch 27.1 cohort tracks six completely uncontracted U21 prospects on July 13, 2026, led by South African midfielder Lazola Maku (fixed PA 150) alongside Danilo Busiello, Moïse Diarrassouba, Jadel Katongo, Amourricho van Axel Dongen, and Sam Rak-Sakyi.</p>
+              <p>Our verified Patch 27.1 cohort tracks six completely uncontracted U21 prospects on July 13, 2026 in the FM27 27.1 database: Mamadou Sow (20, PA 120–150), Ahmed Khaled (19, PA 120–150), Moïse Diarrassouba (17, PA 120–150), Amourricho van Axel Dongen (21, PA 130), Sam Rak-Sakyi (21, PA 130), and Jadel Katongo (21, PA 126).</p>
             </div>
 
             <div className="faq-item mb-6">

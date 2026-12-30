@@ -208,13 +208,13 @@ const MOBILE_DRAWER_ITEMS: {
   desc: string;
 }[] = [
   { href: "/", nav: "calculator", title: "Coach Calculator", desc: "Check any coach's 0.5★–5★ rating from FM27 words or screenshot" },
-  { href: "/fm27-best-coaches", nav: "coaches", title: "Best Coaches (321)", desc: "4.0★–5★ FM27 specialists (incl. 95 free-agent coaches)" },
+  { href: "/fm27-best-coaches", nav: "coaches", title: "Best Coaches (321)", desc: "4.0★–5★ FM27 specialists (incl. 89 free-agent coaches)" },
   { href: "/fm27-best-hoyd-scouts-physios", nav: "backroomdb", title: "HoYD, Scouts & Physios (55)", desc: "Academy leads, scouts & Elite physios (incl. free agents)" },
   { href: "/fm27-football-legends", nav: "legends", title: "Football Legends (32)", desc: "Iconic ex-players signable as first-team coaches" },
   { href: "/fm27-staff-optimizer", nav: "optimizer", title: "Auto-Assign Staff", desc: "Add coaches or import a staff table to solve all 9 roles" },
   { href: "/fm27-staff-calculator", nav: "staffcalc", title: "Staff Hiring Checker", desc: "Evaluate Scout, HoYD youth intake, Physio & Analyst key stats" },
   { href: "/fm27-wonderkids", nav: "wonderkids", title: "Wonderkids & Bargains (91)", desc: "27.1.0 U21 wonderkids filtered by budget & free gems" },
-  { href: "/fm27-best-free-agents", nav: "freeagents", title: `Free Agents & Bosman (${FM27_FREE_AGENTS.length})`, desc: "Day-1 free players (Benzema, Mahrez) & 2026/27 Bosman deals" },
+  { href: "/fm27-best-free-agents", nav: "freeagents", title: `Free Agents & Bosman (${FM27_FREE_AGENTS.length})`, desc: "Day-1 free players (Benzema, Eriksen) & 2026/27 Bosman deals" },
   { href: "/fm27-teams-to-manage", nav: "saves", title: "Teams & Save Ideas (34)", desc: "Fallen giants, youth factories, starting budgets & Day-1 blueprints" },
   { href: "/fm27-best-tactics", nav: "tactics", title: "Best Tactics & Shapes (8)", desc: "Dual-phase IP/OOP pitch board, team instructions & FM24→27 role converter" },
   { href: "/fm27-personality-calculator", nav: "personality", title: "Personality Decoder", desc: "Pick Personality + Media Style to reveal hidden Professionalism" },

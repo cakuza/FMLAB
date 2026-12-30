@@ -139,7 +139,7 @@ export function Fm27RecruitmentClient({
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
-  // Free Agents state — defaults to "free_now" (40 verified unattached Day-1 free agents so Benzema & Mahrez lead Row #1)
+  // Free Agents state — defaults to "free_now" (42 verified unattached Day-1 & U23 free agents so Benzema & Eriksen lead Row #1)
   const [faWindow, setFaWindow] = useState<FaWindowFilter>("free_now");
   const [faPos, setFaPos] = useState<"ALL" | PlayerPosSlot>("ALL");
   const [faUnder27, setFaUnder27] = useState(false);
