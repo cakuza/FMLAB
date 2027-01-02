@@ -100,3 +100,6 @@ FM Workbench is not affiliated with Sports Interactive, SEGA, or Football Manage
 
 - FM27 & FM26 Coach Star Ratings Guide: https://www.fmworkbench.com/fm26-coach-star-ratings-guide
   Explains how coach star ratings are assignment-specific estimates, why they fluctuate, and how to build a balanced coaching team.
+
+- Methodology & Calibration Standards: https://www.fmworkbench.com/methodology
+  Outlines the 12-attribute calculator structure, 50-coach calibration benchmarks, accuracy limits, and unofficial approximation disclosures.

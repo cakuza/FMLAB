@@ -37,7 +37,7 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
   const [phaseView, setPhaseView] = useState<"ip" | "oop" | "both">("ip");
   const [selectedSlotCode, setSelectedSlotCode] = useState<string>("STC");
   const [convQuery, setConvQuery] = useState<string>("");
-  const [hashReady, setHashReady] = useState<boolean>(false);
+  const hashReadyRef = useRef<boolean>(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const inspectorRef = useRef<HTMLDivElement | null>(null);
@@ -105,18 +105,16 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
     };
 
     applyHash();
-    const raf = window.requestAnimationFrame(() => applyHash());
-    const t70 = window.setTimeout(() => {
+    const rafReady = window.requestAnimationFrame(() => {
       applyHash();
-      setHashReady(true);
-    }, 70);
+      hashReadyRef.current = true;
+    });
 
     window.addEventListener("hashchange", onHashChange);
     window.addEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
     window.addEventListener("fmwb-prefs-sync", syncPrefs);
     return () => {
-      window.cancelAnimationFrame(raf);
-      window.clearTimeout(t70);
+      window.cancelAnimationFrame(rafReady);
       window.removeEventListener("hashchange", onHashChange);
       window.removeEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
       window.removeEventListener("fmwb-prefs-sync", syncPrefs);
@@ -137,7 +135,13 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
   }, [filteredTactics, tacticId]);
 
   useEffect(() => {
-    if (!hashReady) return;
+    if (!activeTactic.slots.some((s) => s.slotCode === selectedSlotCode)) {
+      setSelectedSlotCode(activeTactic.slots[activeTactic.slots.length - 1]?.slotCode ?? "GK");
+    }
+  }, [activeTactic, selectedSlotCode]);
+
+  useEffect(() => {
+    if (!hashReadyRef.current) return;
     const params = new URLSearchParams();
     if (view !== "board") params.set("view", view);
     if (view === "board" && activeTactic.id !== "tac_4231_gegenpress") {
@@ -153,7 +157,7 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
     } catch {
       // ignore sandbox history errors
     }
-  }, [hashReady, view, activeTactic.id, phaseView, convQuery]);
+  }, [view, activeTactic.id, phaseView, convQuery]);
 
   const activeSlot =
     activeTactic.slots.find((s) => s.slotCode === selectedSlotCode) ??
@@ -884,7 +888,15 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
                   return (
                     <tr
                       key={s.slotCode}
+                      tabIndex={0}
                       onClick={() => setSelectedSlotCode(s.slotCode)}
+                      onKeyDown={(e) => {
+                        if (e.target !== e.currentTarget) return;
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setSelectedSlotCode(s.slotCode);
+                        }
+                      }}
                       style={{
                         cursor: "pointer",
                         background: isSel ? "var(--accent-soft)" : undefined
@@ -940,7 +952,7 @@ export function Fm27TacticsClient({ seoFooter }: { seoFooter: React.ReactNode })
                 placeholder="Search Mezzala, Segundo Volante..."
                 aria-label="Search legacy Football Manager roles"
                 className="iw-search-pill"
-                style={{ width: 245, paddingLeft: 12 }}
+                style={{ width: "100%", maxWidth: 245, paddingLeft: 12 }}
               />
             </div>
           </section>
