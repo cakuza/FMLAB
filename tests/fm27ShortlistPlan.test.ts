@@ -65,16 +65,26 @@ describe("fm27ShortlistPlan & club tactic links", () => {
     expect(summary.headroomMinM).toBe(Math.round((152.7 - summary.feeMaxM) * 10) / 10);
   });
 
-  it("exports RFC-4180 CSV with header and proper quoting", () => {
+  it("exports RFC-4180 CSV with header, proper quoting, and linked Free-Agent Wonderkid wage range", () => {
+    const paidWk = FM27_WONDERKIDS.find((w) => w.club !== "Free Agent")!;
+    const freeWk = FM27_WONDERKIDS.find(
+      (w) =>
+        w.club === "Free Agent" &&
+        FM27_FREE_AGENTS.some((f) => f.id === w.id && f.estWageMinK && f.estWageMaxK)
+    )!;
     const csv = buildShortlistCsv({
       coachIds: [FM27_RAW_PAYLOAD.coaches[0].id],
-      recIds: [FM27_WONDERKIDS[0].id, FM27_BACKROOM_STAFF[0].id],
+      recIds: [paidWk.id, freeWk.id, FM27_BACKROOM_STAFF[0].id],
       curr: "GBP",
       period: "wk"
     });
     const rows = csv.split("\r\n");
     expect(rows[0]).toBe("Category,Name,Age,Nationality,Club,Role / Specialty,Rating / CA,PA / Tier,Est. Transfer Fee,Wage");
-    expect(rows.length).toBe(4);
+    expect(rows.length).toBe(5);
+    const freeWkRow = rows.find((r) => r.includes(freeWk.name))!;
+    expect(freeWkRow).toBeTruthy();
+    expect(freeWkRow.endsWith(",Free Agent")).toBe(false);
+    expect(freeWkRow).toMatch(/£[\d.]+(?:k)?\/wk-£[\d.]+(?:k)?\/wk$/);
   });
 
   it("maps 34/34 save clubs to an existing tactic blueprint ID inside FM27_TACTICS", () => {

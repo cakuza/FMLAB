@@ -422,7 +422,7 @@ html {
 .iw-rec-table .iw-col-rec-ability { width: 98px; white-space: nowrap; }
 .iw-rec-table .iw-col-rec-role { width: 108px; }
 .iw-rec-table .iw-col-rec-wage { width: 136px; }
-.iw-rec-table .iw-col-rec-act { width: 68px; white-space: nowrap; }
+.iw-rec-table .iw-col-rec-act { width: 78px; white-space: nowrap; }
 .iw-backroom-table .iw-col-rec-role { width: 92px; }
 .iw-backroom-table .iw-col-club { width: 114px; }
 .iw-backroom-table .iw-col-rec-wage { width: 152px; }
@@ -450,11 +450,16 @@ html {
   .iw-rec-table .iw-col-rec-wage { width: 116px; }
 }
 @media (max-width: 640px) {
+  .iw-rec-table th,
+  .iw-rec-table td {
+    padding-left: 0.3125rem;
+    padding-right: 0.3125rem;
+  }
   .iw-rec-table .iw-col-rec-wage { display: none; }
   .iw-root .iw-mobile-wage-inline { display: inline-flex; }
   .iw-rec-table .iw-col-rec-ability { width: 70px; font-size: 0.78125rem; }
   .iw-rec-table .iw-col-rec-role { width: 84px; }
-  .iw-rec-table .iw-col-rec-act { width: 60px; }
+  .iw-rec-table .iw-col-rec-act { width: 74px; }
   .iw-smart-bar .iw-sort-pill {
     flex-shrink: 0;
     white-space: nowrap;

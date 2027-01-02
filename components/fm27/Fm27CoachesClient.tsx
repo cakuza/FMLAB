@@ -476,8 +476,25 @@ export function Fm27CoachesClient({
     return Math.max(...cats.map((k) => m[k] || 0));
   };
 
+  const isSharedPreview = viewTab === "shortlist" && sharedPlan !== null;
+
   const toggleShortlist = (id: string) => {
     const item = BY_ID.get(id);
+    if (isSharedPreview && sharedPlan) {
+      const nextCoachIds = sharedPlan.coachIds.filter((x) => x !== id);
+      if (nextCoachIds.length === 0 && sharedPlan.recIds.length === 0) {
+        setSharedPlan(null);
+        try {
+          window.history.replaceState(null, "", "#shortlist");
+        } catch {
+          // ignore
+        }
+      } else {
+        setSharedPlan({ ...sharedPlan, coachIds: nextCoachIds });
+      }
+      showToast(`Removed ${item?.name ?? "coach"} from shared preview`);
+      return;
+    }
     const exists = shortlist.includes(id);
     const next = exists ? shortlist.filter((x) => x !== id) : [...shortlist, id];
     setShortlist(next);
@@ -603,7 +620,7 @@ export function Fm27CoachesClient({
           ? LEGENDS.filter((l) => !l.signable)
           : LEGENDS
     : viewTab === "shortlist"
-      ? shortlist.map((id) => BY_ID.get(id)).filter((x): x is StaffRecord => Boolean(x))
+      ? activeShortlistCoaches.map((id) => BY_ID.get(id)).filter((x): x is StaffRecord => Boolean(x))
       : COACHES;
 
   const savedRecItems = useMemo(() => {
@@ -712,6 +729,11 @@ export function Fm27CoachesClient({
     safeWriteShortlist(nextCoaches);
     safeWriteRecSaved(nextRecs);
     setSharedPlan(null);
+    try {
+      window.history.replaceState(null, "", "#shortlist");
+    } catch {
+      // ignore
+    }
     showToast("Merged shared shortlist into your saved list");
   };
 
@@ -746,6 +768,21 @@ export function Fm27CoachesClient({
   };
 
   const removeRecSavedItem = (id: string, name: string) => {
+    if (isSharedPreview && sharedPlan) {
+      const nextRecIds = sharedPlan.recIds.filter((x) => x !== id);
+      if (sharedPlan.coachIds.length === 0 && nextRecIds.length === 0) {
+        setSharedPlan(null);
+        try {
+          window.history.replaceState(null, "", "#shortlist");
+        } catch {
+          // ignore
+        }
+      } else {
+        setSharedPlan({ ...sharedPlan, recIds: nextRecIds });
+      }
+      showToast(`Removed "${name}" from shared preview`);
+      return;
+    }
     const next = recSavedIds.filter((x) => x !== id);
     setRecSavedIds(next);
     safeWriteRecSaved(next);
@@ -760,7 +797,26 @@ export function Fm27CoachesClient({
     );
   }, [savedRecItems, q]);
 
-  const totalGlobalSavedCount = shortlist.length + savedRecItems.length;
+  const ownValidRecCount = useMemo(() => {
+    const seen = new Set<string>();
+    let n = 0;
+    for (const id of recSavedIds) {
+      if (seen.has(id)) continue;
+      if (
+        FM27_WONDERKIDS.some((x) => x.id === id) ||
+        FM27_FREE_AGENTS.some((x) => x.id === id) ||
+        FM27_BACKROOM_STAFF.some((x) => x.id === id)
+      ) {
+        seen.add(id);
+        n += 1;
+      }
+    }
+    return n;
+  }, [recSavedIds]);
+
+  const ownTotalSavedCount = shortlist.length + ownValidRecCount;
+  const displayedShortlistCount = activeShortlistCoaches.length + savedRecItems.length;
+  const copyCount = isSharedPreview ? displayedShortlistCount : ownTotalSavedCount;
 
   const hasActiveCoachFilter =
     viewTab === "shortlist" ||
@@ -778,10 +834,11 @@ export function Fm27CoachesClient({
   return (
     <Fm27Shell
       activeNav={viewTab}
-      shortlistCountOverride={totalGlobalSavedCount}
+      shortlistCountOverride={ownTotalSavedCount}
       onSelectShortlistTab={() => {
         const nextTab = viewTab === "shortlist" ? initialMode : "shortlist";
         if (nextTab === "shortlist") setQ("");
+        setSharedPlan(null);
         setViewTab(nextTab);
         try {
           window.history.replaceState(
@@ -795,6 +852,7 @@ export function Fm27CoachesClient({
       }}
       onSelectPrimaryNav={(target) => {
         if (target === initialMode && viewTab === "shortlist") {
+          setSharedPlan(null);
           setViewTab(initialMode);
           try {
             window.history.replaceState(null, "", window.location.pathname);
@@ -811,7 +869,9 @@ export function Fm27CoachesClient({
           <h1 className="iw-h1">{displayedHeading}</h1>
           <span className="iw-h1-sub tabular">
             {viewTab === "shortlist"
-              ? `${totalGlobalSavedCount} saved ${totalGlobalSavedCount === 1 ? "target" : "targets"} (${shortlist.length} ${shortlist.length === 1 ? "coach" : "coaches"} · ${savedRecItems.length} ${savedRecItems.length === 1 ? "player / staff" : "players & backroom staff"} · stored in this browser)`
+              ? isSharedPreview
+                ? `${displayedShortlistCount} shared ${displayedShortlistCount === 1 ? "target" : "targets"} (${activeShortlistCoaches.length} ${activeShortlistCoaches.length === 1 ? "coach" : "coaches"} · ${savedRecItems.length} ${savedRecItems.length === 1 ? "player / staff" : "players & backroom staff"} · preview only — your saved list is untouched)`
+                : `${ownTotalSavedCount} saved ${ownTotalSavedCount === 1 ? "target" : "targets"} (${shortlist.length} ${shortlist.length === 1 ? "coach" : "coaches"} · ${savedRecItems.length} ${savedRecItems.length === 1 ? "player / staff" : "players & backroom staff"} · stored in this browser)`
               : isLegends
                 ? `${filteredLegends.length} ${lsub === "pitch" ? (filteredLegends.length === 1 ? "signable legend coach" : "signable legend coaches") : (filteredLegends.length === 1 ? "football legend" : "football legends")} · Data: 27.1`
                 : `${filteredCoaches.length} ${filteredCoaches.length === 1 ? "specialist" : "specialists"} · Data: 27.1`}
@@ -823,11 +883,12 @@ export function Fm27CoachesClient({
             type="button"
             className="iw-chip"
             onClick={() => {
-              if (totalGlobalSavedCount === 0) {
+              if (copyCount === 0) {
                 showToast("Shortlist is empty — bookmark any coach, player, or staff target first");
                 return;
               }
-              const coachLines = shortlist
+              const sourceCoaches = isSharedPreview ? activeShortlistCoaches : shortlist;
+              const coachLines = sourceCoaches
                 .map((id) => {
                   const it = BY_ID.get(id);
                   return it
@@ -845,7 +906,7 @@ export function Fm27CoachesClient({
           >
             <span>Copy Shortlist</span>
             <strong className="tabular" style={{ color: "var(--accent-ink)" }}>
-              {totalGlobalSavedCount}
+              {copyCount}
             </strong>
           </button>
 
@@ -992,14 +1053,15 @@ export function Fm27CoachesClient({
         {viewTab === "shortlist" ? (
           <div className="iw-chips">
             <span className="iw-chip is-active">
-              <span>All Saved Targets</span>
-              <span className="tabular">{totalGlobalSavedCount}</span>
+              <span>{isSharedPreview ? "Shared Preview Targets" : "All Saved Targets"}</span>
+              <span className="tabular">{copyCount}</span>
             </span>
             {initialMode === "coaches" ? (
               <button
                 type="button"
                 className="iw-chip"
                 onClick={() => {
+                  setSharedPlan(null);
                   setViewTab("coaches");
                   try {
                     window.history.replaceState(null, "", window.location.pathname);
@@ -1031,7 +1093,7 @@ export function Fm27CoachesClient({
                 </Link>
               </>
             )}
-            {shortlist.length > 0 && (
+            {!isSharedPreview && shortlist.length > 0 && (
               <Link href="/fm27-staff-optimizer" className="iw-chip is-active" style={{ textDecoration: "none" }}>
                 <span>Auto-Assign {shortlist.length} Saved {shortlist.length === 1 ? "Coach" : "Coaches"} →</span>
               </Link>
@@ -1042,7 +1104,7 @@ export function Fm27CoachesClient({
             <Link href="/fm27-best-free-agents" className="iw-chip" style={{ textDecoration: "none" }}>
               <span>Free Agents ({FM27_FREE_AGENTS.length}) →</span>
             </Link>
-            {totalGlobalSavedCount > 0 && (
+            {!isSharedPreview && ownTotalSavedCount > 0 && (
               <button
                 type="button"
                 className="iw-reset-btn"
@@ -1359,7 +1421,9 @@ export function Fm27CoachesClient({
               <tbody>
                 {visibleCoaches.map((c) => {
                   const sc = scoreForItem(c);
-                  const saved = shortlist.includes(c.id);
+                  const saved = isSharedPreview
+                    ? activeShortlistCoaches.includes(c.id)
+                    : shortlist.includes(c.id);
                   const inCmp = compareIds.includes(c.id);
                   const entries = (Object.entries(c.roles) as [RawRoleKey, number][]).sort(
                     (a, b) => b[1] - a[1]

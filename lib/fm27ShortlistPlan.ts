@@ -308,6 +308,13 @@ export function buildShortlistCsv(params: {
   for (const id of dedupeFilter(params.recIds, VALID_REC_IDS, 200)) {
     const wk = WK_BY_ID.get(id);
     if (wk) {
+      const linkedFa = wk.club === "Free Agent" ? FA_BY_ID.get(id) : undefined;
+      const wkWageStr =
+        wk.club === "Free Agent"
+          ? linkedFa?.estWageMinK && linkedFa?.estWageMaxK
+            ? `${fmtWageVal(linkedFa.estWageMinK)}-${fmtWageVal(linkedFa.estWageMaxK)}`
+            : "Free Agent"
+          : fmtWageVal(wk.wageK);
       lines.push(
         [
           "Wonderkid",
@@ -319,7 +326,7 @@ export function buildShortlistCsv(params: {
           `CA ${wk.ca}`,
           `PA ${wk.pa}`,
           fmtFeeRange(wk.askMinM, wk.askMaxM),
-          wk.club === "Free Agent" ? "Free Agent" : fmtWageVal(wk.wageK)
+          wkWageStr
         ]
           .map(escapeCsvCell)
           .join(",")

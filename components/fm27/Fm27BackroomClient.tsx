@@ -126,6 +126,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
   const editHoydFormationMatch = isEditingB ? hoydFormationMatchB : hoydFormationMatch;
   const labelA = loadedStaffName || "Candidate A";
   const labelB = loadedStaffNameB || "Candidate B";
+  const hasUrlBandsRef = useRef<boolean>(false);
 
   const showToast = (msg: string) => {
     if (toastTimerRef.current !== null) {
@@ -199,6 +200,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
             }
           }
         }
+        hasUrlBandsRef.current = hasBandParam;
         if (hasBandParam) {
           // Ensure non-specified tie-breakers start at solid Good (13) rather than skewed defaults
           setNums(nextNums);
@@ -237,7 +239,8 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
       scoutMode === "foreign" &&
       analystMode === "performance" &&
       hoydPers === "model_citizen" &&
-      !loadedStaffName;
+      !loadedStaffName &&
+      !hasUrlBandsRef.current;
     if (isInitialDefault && !window.location.hash) return;
     const params = new URLSearchParams((window.location.hash || "").replace(/^#/, ""));
     params.set("role", selectedRole);
@@ -251,20 +254,22 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
       params.set("name", loadedStaffName);
     } else {
       params.delete("name");
-      for (const k of [
-        "wwy",
-        "jpa",
-        "jpp",
-        "adaptability",
-        "physiotherapy",
-        "sportsScience",
-        "analyzingData",
-        "peopleManagement",
-        "tacticalKnowledge",
-        "determination",
-        "motivating"
-      ]) {
-        params.delete(k);
+      if (!hasUrlBandsRef.current) {
+        for (const k of [
+          "wwy",
+          "jpa",
+          "jpp",
+          "adaptability",
+          "physiotherapy",
+          "sportsScience",
+          "analyzingData",
+          "peopleManagement",
+          "tacticalKnowledge",
+          "determination",
+          "motivating"
+        ]) {
+          params.delete(k);
+        }
       }
     }
     try {
@@ -302,6 +307,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
       setLoadedStaffNameB(null);
       setHoydFormationMatchB(true);
     } else {
+      hasUrlBandsRef.current = false;
       setNums(base);
       setLevels(buildDefaultLevels(base));
       setHoydPers("model_citizen");
@@ -311,6 +317,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
   };
 
   const swapCandidates = () => {
+    hasUrlBandsRef.current = false;
     setNums(numsB);
     setLevels(levelsB);
     setHoydPers(hoydPersB);
@@ -356,6 +363,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
       setNumsB({ ...cleanNums, ...(res.nums as Record<BackroomAttrKey, number>) });
       setLoadedStaffNameB(null);
     } else {
+      hasUrlBandsRef.current = false;
       setLevels({ ...cleanLevels, ...(res.levels as Record<BackroomAttrKey, number>) });
       setNums({ ...cleanNums, ...(res.nums as Record<BackroomAttrKey, number>) });
       setLoadedStaffName(null);
@@ -467,7 +475,10 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
 
   const stepAttr = (key: BackroomAttrKey, dir: -1 | 1) => {
     if (isEditingB) setLoadedStaffNameB(null);
-    else setLoadedStaffName(null);
+    else {
+      hasUrlBandsRef.current = false;
+      setLoadedStaffName(null);
+    }
     if (scale === "words") {
       const next = Math.min(7, Math.max(0, editLevels[key] + dir));
       const est = Math.round(attributeLevels[next].estimatedValue);
@@ -1271,6 +1282,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
                         setNumsB((prev) => ({ ...prev, [popover.key]: n }));
                         setLevelsB((prev) => ({ ...prev, [popover.key]: numToLevelIdx(n) }));
                       } else {
+                        hasUrlBandsRef.current = false;
                         setLoadedStaffName(null);
                         setNums((prev) => ({ ...prev, [popover.key]: n }));
                         setLevels((prev) => ({ ...prev, [popover.key]: numToLevelIdx(n) }));
@@ -1311,6 +1323,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
                       setLevelsB((prev) => ({ ...prev, [popover.key]: idx }));
                       setNumsB((prev) => ({ ...prev, [popover.key]: Math.round(lvl.estimatedValue) }));
                     } else {
+                      hasUrlBandsRef.current = false;
                       setLoadedStaffName(null);
                       setLevels((prev) => ({ ...prev, [popover.key]: idx }));
                       setNums((prev) => ({ ...prev, [popover.key]: Math.round(lvl.estimatedValue) }));

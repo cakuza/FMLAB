@@ -230,6 +230,22 @@ export function Fm27CaCalculatorClient({ seoFooter }: { seoFooter: React.ReactNo
   const imgFileRef = useRef<HTMLInputElement | null>(null);
   const htmlFileRef = useRef<HTMLInputElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const currRef = useRef<BenchmarkCurrency>("GBP");
+
+  const switchCurrency = (nextCurr: BenchmarkCurrency) => {
+    if (nextCurr === currRef.current) return;
+    currRef.current = nextCurr;
+    setCurr(nextCurr);
+    setWageInputK((prev) => {
+      const num = parseFloat(prev.trim());
+      if (!Number.isFinite(num) || num <= 0) return prev;
+      const scaled =
+        nextCurr === "EUR"
+          ? Math.round(num * EUR_PER_GBP_RATE * 10) / 10
+          : Math.round((num / EUR_PER_GBP_RATE) * 10) / 10;
+      return String(scaled);
+    });
+  };
 
   useEffect(() => {
     isEditingBRef.current = compareOpen && editingSlot === "b";
@@ -258,27 +274,46 @@ export function Fm27CaCalculatorClient({ seoFooter }: { seoFooter: React.ReactNo
 
   // Hydrate theme + URL query (?pos=st&pac=18...) or hash (#pos=st&pac=18...) for static export & AI deep links
   useEffect(() => {
+    const initPrefs = safeReadPrefs();
+    const initCurr: BenchmarkCurrency = initPrefs.currency === "EUR" ? "EUR" : "GBP";
+    currRef.current = initCurr;
+    setTheme(initPrefs.theme === "light" ? "light" : "dark");
+    setCurr(initCurr);
+
     const syncPrefs = () => {
       const prefs = safeReadPrefs();
       setTheme(prefs.theme === "light" ? "light" : "dark");
-      setCurr(prefs.currency === "EUR" ? "EUR" : "GBP");
+      const nextCurr: BenchmarkCurrency = prefs.currency === "EUR" ? "EUR" : "GBP";
+      if (nextCurr !== currRef.current) {
+        currRef.current = nextCurr;
+        setCurr(nextCurr);
+        setWageInputK((prev) => {
+          const num = parseFloat(prev.trim());
+          if (!Number.isFinite(num) || num <= 0) return prev;
+          const scaled =
+            nextCurr === "EUR"
+              ? Math.round(num * EUR_PER_GBP_RATE * 10) / 10
+              : Math.round((num / EUR_PER_GBP_RATE) * 10) / 10;
+          return String(scaled);
+        });
+      }
     };
-    syncPrefs();
 
-    const applyUrlParams = () => {
+    const applyUrlParams = (preferHash = false) => {
       try {
         const rawSource =
-          window.location.search && window.location.search.length > 1
-            ? window.location.search
-            : window.location.hash || "";
+          preferHash && window.location.hash && window.location.hash.length > 1
+            ? window.location.hash
+            : window.location.search && window.location.search.length > 1
+              ? window.location.search
+              : window.location.hash || "";
         if (!rawSource) return;
         const parsed = parseCaCalculatorDeepLink(rawSource);
         if (!parsed.hasParams) return;
-        const prefsNow = safeReadPrefs();
         if (parsed.div) setBenchmarkDiv(parsed.div);
         if (typeof parsed.wage === "number") {
           const displayWage =
-            prefsNow.currency === "EUR"
+            currRef.current === "EUR"
               ? Math.round(parsed.wage * EUR_PER_GBP_RATE * 10) / 10
               : parsed.wage;
           setWageInputK(String(displayWage));
@@ -323,14 +358,19 @@ export function Fm27CaCalculatorClient({ seoFooter }: { seoFooter: React.ReactNo
       }
     };
 
-    applyUrlParams();
-    hydratedUrlRef.current = true;
-    window.addEventListener("hashchange", applyUrlParams);
-    window.addEventListener("popstate", applyUrlParams);
+    applyUrlParams(false);
+    const rafHydrated = window.requestAnimationFrame(() => {
+      hydratedUrlRef.current = true;
+    });
+    const onHashChange = () => applyUrlParams(true);
+    const onPopState = () => applyUrlParams(false);
+    window.addEventListener("hashchange", onHashChange);
+    window.addEventListener("popstate", onPopState);
     window.addEventListener("fmwb-prefs-sync", syncPrefs);
     return () => {
-      window.removeEventListener("hashchange", applyUrlParams);
-      window.removeEventListener("popstate", applyUrlParams);
+      window.cancelAnimationFrame(rafHydrated);
+      window.removeEventListener("hashchange", onHashChange);
+      window.removeEventListener("popstate", onPopState);
       window.removeEventListener("fmwb-prefs-sync", syncPrefs);
     };
   }, [pathname]);
@@ -1748,22 +1788,22 @@ export function Fm27CaCalculatorClient({ seoFooter }: { seoFooter: React.ReactNo
                     <button
                       type="button"
                       className={curr === "GBP" ? "is-active" : ""}
+                      aria-label="Show benchmark wages in GBP"
                       onClick={() => {
-                        setCurr("GBP");
+                        switchCurrency("GBP");
                         safeWritePrefs({ currency: "GBP" });
                       }}
-                      aria-label="Show benchmark wages in GBP"
                     >
                       £
                     </button>
                     <button
                       type="button"
                       className={curr === "EUR" ? "is-active" : ""}
+                      aria-label="Show benchmark wages in EUR"
                       onClick={() => {
-                        setCurr("EUR");
+                        switchCurrency("EUR");
                         safeWritePrefs({ currency: "EUR" });
                       }}
-                      aria-label="Show benchmark wages in EUR"
                     >
                       €
                     </button>
