@@ -258,9 +258,12 @@ export function Fm27CaCalculatorClient({ seoFooter }: { seoFooter: React.ReactNo
 
   // Hydrate theme + URL query (?pos=st&pac=18...) or hash (#pos=st&pac=18...) for static export & AI deep links
   useEffect(() => {
-    const prefs = safeReadPrefs();
-    if (prefs.theme === "light") setTheme("light");
-    if (prefs.currency === "EUR") setCurr("EUR");
+    const syncPrefs = () => {
+      const prefs = safeReadPrefs();
+      setTheme(prefs.theme === "light" ? "light" : "dark");
+      setCurr(prefs.currency === "EUR" ? "EUR" : "GBP");
+    };
+    syncPrefs();
 
     const applyUrlParams = () => {
       try {
@@ -271,6 +274,24 @@ export function Fm27CaCalculatorClient({ seoFooter }: { seoFooter: React.ReactNo
         if (!rawSource) return;
         const parsed = parseCaCalculatorDeepLink(rawSource);
         if (!parsed.hasParams) return;
+        const prefsNow = safeReadPrefs();
+        if (parsed.div) setBenchmarkDiv(parsed.div);
+        if (typeof parsed.wage === "number") {
+          const displayWage =
+            prefsNow.currency === "EUR"
+              ? Math.round(parsed.wage * EUR_PER_GBP_RATE * 10) / 10
+              : parsed.wage;
+          setWageInputK(String(displayWage));
+        }
+        const hasPlayerPayload =
+          Boolean(parsed.pos) ||
+          Boolean(parsed.mode) ||
+          typeof parsed.weakFoot === "number" ||
+          typeof parsed.extraPositions === "number" ||
+          typeof parsed.scoutSpread === "number" ||
+          Boolean(parsed.name) ||
+          Object.keys(parsed.patch).length > 0;
+        if (!hasPlayerPayload) return;
         const nextPos = parsed.pos ?? "st";
         if (parsed.pos) setPos(parsed.pos);
         if (parsed.mode) setInputMode(parsed.mode);
@@ -306,9 +327,11 @@ export function Fm27CaCalculatorClient({ seoFooter }: { seoFooter: React.ReactNo
     hydratedUrlRef.current = true;
     window.addEventListener("hashchange", applyUrlParams);
     window.addEventListener("popstate", applyUrlParams);
+    window.addEventListener("fmwb-prefs-sync", syncPrefs);
     return () => {
       window.removeEventListener("hashchange", applyUrlParams);
       window.removeEventListener("popstate", applyUrlParams);
+      window.removeEventListener("fmwb-prefs-sync", syncPrefs);
     };
   }, [pathname]);
 
@@ -558,7 +581,10 @@ export function Fm27CaCalculatorClient({ seoFooter }: { seoFooter: React.ReactNo
           border: "var(--line)"
         };
 
-  // Keep URL query/hash shareable when user edits
+  const canonicalWageGbpK =
+    parsedWeeklyWageGbp !== null ? Math.round((parsedWeeklyWageGbp / 1000) * 10) / 10 : undefined;
+
+  // Keep URL query shareable when user edits
   const shareUrl = useMemo(() => {
     const shareName =
       compareOpen && editingSlot === "b"
@@ -575,7 +601,8 @@ export function Fm27CaCalculatorClient({ seoFooter }: { seoFooter: React.ReactNo
         scoutSpread,
         name: shareName
       },
-      inputMode
+      inputMode,
+      { div: benchmarkDiv, wage: canonicalWageGbpK }
     );
     const origin =
       typeof window !== "undefined" && window.location.origin
@@ -594,12 +621,24 @@ export function Fm27CaCalculatorClient({ seoFooter }: { seoFooter: React.ReactNo
     activePreset,
     nameA,
     nameB,
-    inputMode
+    inputMode,
+    benchmarkDiv,
+    canonicalWageGbpK
   ]);
 
   useEffect(() => {
-    if (!hydratedUrlRef.current || activePreset === "meta_monster_st") return;
+    if (!hydratedUrlRef.current) return;
     try {
+      const isDefaultState =
+        activePreset === "meta_monster_st" &&
+        benchmarkDiv === "epl" &&
+        !wageInputK.trim();
+      if (isDefaultState) {
+        if (window.location.search || window.location.hash) {
+          window.history.replaceState(null, "", window.location.pathname);
+        }
+        return;
+      }
       const q = buildCaCalculatorQuery(
         {
           pos,
@@ -609,13 +648,14 @@ export function Fm27CaCalculatorClient({ seoFooter }: { seoFooter: React.ReactNo
           scoutSpread,
           name: customNamedA ? nameA : undefined
         },
-        inputMode
+        inputMode,
+        { div: benchmarkDiv, wage: canonicalWageGbpK }
       );
-      window.history.replaceState(null, "", `?${q}`);
+      window.history.replaceState(null, "", `${window.location.pathname}?${q}`);
     } catch {
       // ignore sandbox errors
     }
-  }, [activePreset, pos, attrsA, weakFootA, extraPosA, scoutSpread, inputMode, customNamedA, nameA]);
+  }, [activePreset, pos, attrsA, weakFootA, extraPosA, scoutSpread, inputMode, customNamedA, nameA, benchmarkDiv, wageInputK, canonicalWageGbpK]);
 
   const applyPreset = (p: (typeof SAMPLE_PRESETS)[number]) => {
     setPos(p.pos);

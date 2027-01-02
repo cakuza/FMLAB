@@ -4,9 +4,12 @@ import {
   compareTwoCaMetaProfiles,
   createDefaultCaAttrs,
   evaluateCaMetaProfile,
+  getTacticIdForShapeLock,
   nonLinearMetaUnit,
   parseCaCalculatorDeepLink
 } from "@/lib/fm27CaMeta";
+import { FM27_DUAL_ROLES } from "@/lib/fm27PlayerRoles";
+import { FM27_TACTICS } from "@/lib/fm27TacticsData";
 import {
   evaluateDivisionBenchmark,
   FM27_DIVISION_BENCHMARKS,
@@ -451,5 +454,70 @@ describe("fm27CaMeta engine", () => {
     expect(formatOrdinalPercentile(2)).toBe("2nd");
     expect(formatOrdinalPercentile(11)).toBe("11th");
     expect(formatOrdinalPercentile(93)).toBe("93rd");
+  });
+
+  it("round-trips 36 full attributes plus div and wage, safely ignores invalid values, and maps all role shapeLocks to valid tactics", () => {
+    const fullAttrs = createDefaultCaAttrs(
+      {
+        pace: 17,
+        acceleration: 16,
+        jumpingReach: 15,
+        passing: 18,
+        vision: 17,
+        firstTouch: 16,
+        technique: 17,
+        anticipation: 15,
+        concentration: 14,
+        stamina: 15,
+        workRate: 13
+      },
+      11
+    );
+    const q = buildCaCalculatorQuery(
+      {
+        pos: "am",
+        attrs: fullAttrs,
+        weakFoot: 14,
+        extraPositions: 1,
+        name: "Arda Test"
+      },
+      "full",
+      { div: "superlig", wage: 42.5 }
+    );
+    expect(q).toContain("div=superlig");
+    expect(q).toContain("wage=42.5");
+    const parsed = parseCaCalculatorDeepLink(`?${q}`);
+    expect(parsed.hasParams).toBe(true);
+    expect(parsed.pos).toBe("am");
+    expect(parsed.mode).toBe("full");
+    expect(parsed.div).toBe("superlig");
+    expect(parsed.wage).toBe(42.5);
+    expect(parsed.weakFoot).toBe(14);
+    expect(parsed.extraPositions).toBe(1);
+    expect(parsed.name).toBe("Arda Test");
+    expect(parsed.patch.passing).toBe(18);
+    expect(parsed.patch.pace).toBe(17);
+    expect(parsed.patch.workRate).toBe(13);
+
+    const invalid = parseCaCalculatorDeepLink("?pos=st&div=mars&wage=-10&pac=18");
+    expect(invalid.div).toBeUndefined();
+    expect(invalid.wage).toBeUndefined();
+    expect(invalid.patch.pace).toBe(18);
+
+    const invalidStr = parseCaCalculatorDeepLink("?div=invalid&wage=abc");
+    expect(invalidStr.hasParams).toBe(false);
+    expect(invalidStr.div).toBeUndefined();
+    expect(invalidStr.wage).toBeUndefined();
+
+    const tacticIds = new Set(FM27_TACTICS.map((t) => t.id));
+    const distinctLocks = Array.from(
+      new Set(FM27_DUAL_ROLES.map((r) => r.shapeLock).filter(Boolean))
+    );
+    expect(distinctLocks.length).toBeGreaterThan(0);
+    for (const lock of distinctLocks) {
+      const targetId = getTacticIdForShapeLock(lock);
+      expect(tacticIds.has(targetId), `shapeLock "${lock}" mapped to unknown tactic "${targetId}"`).toBe(true);
+    }
+    expect(tacticIds.has(getTacticIdForShapeLock(undefined))).toBe(true);
   });
 });

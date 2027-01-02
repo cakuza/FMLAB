@@ -15,6 +15,28 @@ import {
   POSITION_GROUPS,
   scorePlayerRoles
 } from "./fm27PlayerRoles";
+import { FM27_DIVISION_BENCHMARKS, type Fm27DivisionId } from "./fm27LeagueBenchmarks";
+import { FM27_TACTICS } from "./fm27TacticsData";
+
+const VALID_DIVISION_IDS = new Set<string>(FM27_DIVISION_BENCHMARKS.map((d) => d.id));
+const VALID_TACTIC_IDS = new Set<string>(FM27_TACTICS.map((t) => t.id));
+
+/**
+ * Deterministically maps a role's shapeLock tag (e.g. "Back-3", "2 DMs", "2 STs")
+ * to an existing tactic blueprint ID inside FM27_TACTICS.
+ */
+export function getTacticIdForShapeLock(shapeLock?: string): string {
+  const s = (shapeLock || "").trim();
+  const fallback = FM27_TACTICS[0]?.id ?? "tac_4231_gegenpress";
+  if (!s) return fallback;
+  let candidate = fallback;
+  if (/3\s*CB|Back-3|Wide\s*CB/i.test(s)) candidate = "tac_3421_box";
+  else if (/2\s*AM/i.test(s)) candidate = "tac_3421_box";
+  else if (/2\s*ST|Two\s*Striker|Front\s*Two/i.test(s)) candidate = "tac_424_overload";
+  else if (/2\s*DM|Double\s*Pivot/i.test(s)) candidate = "tac_4231_gegenpress";
+  else if (/1\s*DM|Single\s*DM|Lone\s*DM|4-3-3/i.test(s)) candidate = "tac_433_control";
+  return VALID_TACTIC_IDS.has(candidate) ? candidate : fallback;
+}
 
 export type CaMetaInputMode = "fast" | "full";
 
@@ -1060,6 +1082,8 @@ export function parseCaCalculatorDeepLink(rawSearchOrHash: string): {
   extraPositions?: number;
   scoutSpread?: number;
   name?: string;
+  div?: Fm27DivisionId;
+  wage?: number;
   patch: Partial<Record<PlayerAttrKey, number>>;
 } {
   const clean = rawSearchOrHash.replace(/^[?#]+/, "").trim();
@@ -1123,6 +1147,23 @@ export function parseCaCalculatorDeepLink(rawSearchOrHash: string): {
   const name = rawName ? rawName.slice(0, 48) : undefined;
   if (name) matchedAny = true;
 
+  let div: Fm27DivisionId | undefined;
+  const rawDiv = (params.get("div") || "").toLowerCase().trim();
+  if (rawDiv && VALID_DIVISION_IDS.has(rawDiv)) {
+    div = rawDiv as Fm27DivisionId;
+    matchedAny = true;
+  }
+
+  let wage: number | undefined;
+  const rawWage = params.get("wage");
+  if (rawWage !== null && rawWage.trim() !== "") {
+    const parsedW = parseFloat(rawWage.trim());
+    if (Number.isFinite(parsedW) && parsedW > 0 && parsedW <= 2000) {
+      wage = Math.round(parsedW * 10) / 10;
+      matchedAny = true;
+    }
+  }
+
   params.forEach((val, key) => {
     const kTrim = key.trim();
     const kLow = kTrim.toLowerCase();
@@ -1158,13 +1199,16 @@ export function parseCaCalculatorDeepLink(rawSearchOrHash: string): {
     extraPositions,
     scoutSpread,
     name,
+    div,
+    wage,
     patch
   };
 }
 
 export function buildCaCalculatorQuery(
   input: CaMetaProfileInput,
-  mode: CaMetaInputMode = "fast"
+  mode: CaMetaInputMode = "fast",
+  extra?: { div?: Fm27DivisionId; wage?: number }
 ): string {
   const params = new URLSearchParams();
   params.set("pos", input.pos);
@@ -1174,6 +1218,12 @@ export function buildCaCalculatorQuery(
   if (input.extraPositions > 0) params.set("mp", String(clamp(Math.round(input.extraPositions), 0, 3)));
   if (input.scoutSpread && input.scoutSpread > 0) {
     params.set("sp", String(clamp(Math.round(input.scoutSpread), 0, 3)));
+  }
+  if (extra?.div && VALID_DIVISION_IDS.has(extra.div) && extra.div !== "epl") {
+    params.set("div", extra.div);
+  }
+  if (typeof extra?.wage === "number" && Number.isFinite(extra.wage) && extra.wage > 0 && extra.wage <= 2000) {
+    params.set("wage", String(Math.round(extra.wage * 10) / 10));
   }
 
   const fastKeySet = new Set<PlayerAttrKey>(FAST_KEYS_BY_POS[input.pos]);
