@@ -101,13 +101,14 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
   const [hoydFormationMatchB, setHoydFormationMatchB] = useState<boolean>(true);
   const [loadedStaffNameB, setLoadedStaffNameB] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
   const [popover, setPopover] = useState<{ key: BackroomAttrKey; top: number; left: number } | null>(null);
 
   const [scanOpen, setScanOpen] = useState(false);
   const [scanBusy, setScanBusy] = useState(false);
   const [scanStatus, setScanStatus] = useState("");
   const [scanText, setScanText] = useState("");
-  const [hashReady, setHashReady] = useState<boolean>(false);
+  const hashReadyRef = useRef<boolean>(false);
   const scanFileRef = useRef<HTMLInputElement | null>(null);
   const resultPanelRef = useRef<HTMLElement | null>(null);
   const isEditingBRef = useRef<boolean>(false);
@@ -127,9 +128,23 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
   const labelB = loadedStaffNameB || "Candidate B";
 
   const showToast = (msg: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToastMsg(msg);
-    window.setTimeout(() => setToastMsg(null), 2100);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMsg(null);
+      toastTimerRef.current = null;
+    }, 2100);
   };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const prefs = safeReadPrefs();
@@ -200,17 +215,15 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
     };
     const onHash = () => syncRoleHash();
     syncRoleHash();
-    const raf = window.requestAnimationFrame(() => syncRoleHash());
-    const t70 = window.setTimeout(() => {
+    const rafReady = window.requestAnimationFrame(() => {
       syncRoleHash();
-      setHashReady(true);
-    }, 70);
+      hashReadyRef.current = true;
+    });
     window.addEventListener("hashchange", onHash);
     window.addEventListener("popstate", onHash);
     window.addEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
     return () => {
-      window.cancelAnimationFrame(raf);
-      window.clearTimeout(t70);
+      window.cancelAnimationFrame(rafReady);
       window.removeEventListener("hashchange", onHash);
       window.removeEventListener("popstate", onHash);
       window.removeEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
@@ -218,7 +231,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
   }, [pathname]);
 
   useEffect(() => {
-    if (!hashReady) return;
+    if (!hashReadyRef.current) return;
     const isInitialDefault =
       selectedRole === "physio" &&
       scoutMode === "foreign" &&
@@ -234,14 +247,32 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
     else params.delete("analystMode");
     if (selectedRole === "hoyd") params.set("pers", hoydPers);
     else params.delete("pers");
-    if (loadedStaffName) params.set("name", loadedStaffName);
-    else params.delete("name");
+    if (loadedStaffName) {
+      params.set("name", loadedStaffName);
+    } else {
+      params.delete("name");
+      for (const k of [
+        "wwy",
+        "jpa",
+        "jpp",
+        "adaptability",
+        "physiotherapy",
+        "sportsScience",
+        "analyzingData",
+        "peopleManagement",
+        "tacticalKnowledge",
+        "determination",
+        "motivating"
+      ]) {
+        params.delete(k);
+      }
+    }
     try {
       window.history.replaceState(null, "", `#${params.toString()}`);
     } catch {
       // ignore sandbox errors
     }
-  }, [hashReady, selectedRole, scoutMode, analystMode, hoydPers, loadedStaffName]);
+  }, [selectedRole, scoutMode, analystMode, hoydPers, loadedStaffName]);
 
   useEffect(() => {
     const closePop = () => setPopover(null);
@@ -435,6 +466,8 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
   );
 
   const stepAttr = (key: BackroomAttrKey, dir: -1 | 1) => {
+    if (isEditingB) setLoadedStaffNameB(null);
+    else setLoadedStaffName(null);
     if (scale === "words") {
       const next = Math.min(7, Math.max(0, editLevels[key] + dir));
       const est = Math.round(attributeLevels[next].estimatedValue);
@@ -478,7 +511,7 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
       const r = anchor.getBoundingClientRect();
       setPopover({
         key,
-        top: Math.min(window.innerHeight - 250, r.bottom + 5),
+        top: Math.max(8, Math.min(window.innerHeight - 250, r.bottom + 5)),
         left: Math.min(window.innerWidth - 210, Math.max(10, r.left - 12))
       });
     };
@@ -1234,9 +1267,11 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
                     }}
                     onClick={() => {
                       if (isEditingB) {
+                        setLoadedStaffNameB(null);
                         setNumsB((prev) => ({ ...prev, [popover.key]: n }));
                         setLevelsB((prev) => ({ ...prev, [popover.key]: numToLevelIdx(n) }));
                       } else {
+                        setLoadedStaffName(null);
                         setNums((prev) => ({ ...prev, [popover.key]: n }));
                         setLevels((prev) => ({ ...prev, [popover.key]: numToLevelIdx(n) }));
                       }
@@ -1272,9 +1307,11 @@ export function Fm27BackroomClient({ seoFooter }: { seoFooter: React.ReactNode }
                   }}
                   onClick={() => {
                     if (isEditingB) {
+                      setLoadedStaffNameB(null);
                       setLevelsB((prev) => ({ ...prev, [popover.key]: idx }));
                       setNumsB((prev) => ({ ...prev, [popover.key]: Math.round(lvl.estimatedValue) }));
                     } else {
+                      setLoadedStaffName(null);
                       setLevels((prev) => ({ ...prev, [popover.key]: idx }));
                       setNums((prev) => ({ ...prev, [popover.key]: Math.round(lvl.estimatedValue) }));
                     }

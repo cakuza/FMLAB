@@ -61,7 +61,7 @@ export default function CoachStarRatingsGuidePage() {
             name: "How are coach star ratings calculated in FM27 and FM26?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Coach star ratings in Football Manager 27 and FM26 are assignment-specific estimates. They range from 0.5 stars to 5.0 stars and indicate the estimated quality of training the coach can provide for a specific category based on their visible attributes."
+              text: "Coach star ratings in Football Manager 27 and FM26 are assignment-specific estimates ranging from 0.5 stars to 5.0 stars in half-star steps. Each category combines its primary coaching skill (such as Attacking, Defending, Possession, Fitness, Goalkeeping, or Set Pieces) with Tactical or Technical focus where applicable—or Tactical Knowledge on Set Pieces—plus supporting mental attributes (Authority, Determination, and Motivating)."
             }
           },
           {
@@ -112,7 +112,7 @@ export default function CoachStarRatingsGuidePage() {
           <h1 className="tool-heading">FM27 &amp; FM26 Coach Star Ratings Guide</h1>
 
           <p>
-            <strong>How are coach star ratings calculated in FM27 and FM26?</strong> Coach star ratings are assignment-specific estimates across both Football Manager 27 and Football Manager 26. They range from 0.5 stars to 5.0 stars and indicate the estimated quality of training the coach can provide for a specific category based on their visible attributes. A higher estimated star rating indicates a stronger coaching profile for that specific role.
+            <strong>How are coach star ratings calculated in FM27 and FM26?</strong> Coach star ratings in Football Manager 27 and FM26 are assignment-specific estimates ranging from 0.5 stars to 5.0 stars in half-star steps. Each category combines its primary coaching skill (such as Attacking, Defending, Possession, Fitness, Goalkeeping, or Set Pieces) with Tactical or Technical focus where applicable—or Tactical Knowledge on Set Pieces—plus supporting mental attributes (Authority, Determination, and Motivating).
           </p>
 
           <h2>The Assignment-Specific Nature of Star Ratings</h2>
@@ -215,7 +215,7 @@ export default function CoachStarRatingsGuidePage() {
           <div className="faq-section mt-8">
             <div className="faq-item mb-6">
               <h3 className="text-lg font-semibold mb-2">How are coach star ratings calculated in FM27 and FM26?</h3>
-              <p>Coach star ratings in Football Manager 27 and FM26 are assignment-specific estimates. They range from 0.5 stars to 5.0 stars and indicate the estimated quality of training the coach can provide for a specific category based on their visible attributes.</p>
+              <p>Coach star ratings in Football Manager 27 and FM26 are assignment-specific estimates ranging from 0.5 stars to 5.0 stars in half-star steps. Each category combines its primary coaching skill (such as Attacking, Defending, Possession, Fitness, Goalkeeping, or Set Pieces) with Tactical or Technical focus where applicable—or Tactical Knowledge on Set Pieces—plus supporting mental attributes (Authority, Determination, and Motivating).</p>
             </div>
             
             <div className="faq-item mb-6">
