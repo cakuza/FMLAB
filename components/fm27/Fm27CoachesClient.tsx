@@ -8,6 +8,13 @@ import {
   FM27_FREE_AGENTS,
   FM27_WONDERKIDS
 } from "@/lib/fm27RecruitmentData";
+import { FM27_SAVE_CLUBS } from "@/lib/fm27ClubPlannerData";
+import {
+  buildShortlistCsv,
+  computeShortlistBudgetSummary,
+  encodeShortlistShareHash,
+  parseShortlistShareHash
+} from "@/lib/fm27ShortlistPlan";
 import { Fm27Flag, Fm27Stars } from "./Fm27Flag";
 import {
   copyPlainText,
@@ -297,6 +304,8 @@ export function Fm27CoachesClient({
   const [sort, setSort] = useState<"stars_desc" | "wage_asc" | "wage_desc" | "age_asc">("stars_desc");
   const [shortlist, setShortlist] = useState<string[]>([]);
   const [recSavedIds, setRecSavedIds] = useState<string[]>([]);
+  const [planClubId, setPlanClubId] = useState<string>("");
+  const [sharedPlan, setSharedPlan] = useState<{ coachIds: string[]; recIds: string[] } | null>(null);
   const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({});
   const [showAllRows, setShowAllRows] = useState<boolean>(false);
   const [compareIds, setCompareIds] = useState<string[]>([]);
@@ -340,6 +349,16 @@ export function Fm27CoachesClient({
         const h = (typeof rawHash === "string" ? rawHash : window.location.hash || "").replace(/^#/, "");
         if (h === "shortlist") {
           setViewTab("shortlist");
+          setSharedPlan(null);
+        } else if (h.startsWith("shortlist&")) {
+          const parsed = parseShortlistShareHash(h);
+          setViewTab("shortlist");
+          if (parsed.clubId) setPlanClubId(parsed.clubId);
+          setSharedPlan(
+            parsed.isSharedPlan
+              ? { coachIds: parsed.coachIds, recIds: parsed.recIds }
+              : null
+          );
         } else if (h === "") {
           setViewTab(initialMode);
         } else if (h.includes("zone=") || h.includes("q=")) {
@@ -479,10 +498,15 @@ export function Fm27CoachesClient({
 
   const isLegends = viewTab === "legends";
 
+  const activeShortlistCoaches =
+    viewTab === "shortlist" && sharedPlan ? sharedPlan.coachIds : shortlist;
+  const activeShortlistRecIds =
+    viewTab === "shortlist" && sharedPlan ? sharedPlan.recIds : recSavedIds;
+
   const filteredCoaches = useMemo(() => {
     const isShortlistView = viewTab === "shortlist";
     const pool = isShortlistView
-      ? shortlist.map((id) => BY_ID.get(id)).filter((x): x is StaffRecord => Boolean(x))
+      ? activeShortlistCoaches.map((id) => BY_ID.get(id)).filter((x): x is StaffRecord => Boolean(x))
       : COACHES;
     const cats = isShortlistView ? null : activeCatsForZone();
     const qLow = q.trim().toLowerCase();
@@ -520,7 +544,7 @@ export function Fm27CoachesClient({
         return a.age - b.age;
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [viewTab, shortlist, zone, subStyle, freeOnly, multiOnly, safe55, minStars, q, sort]);
+  }, [viewTab, activeShortlistCoaches, zone, subStyle, freeOnly, multiOnly, safe55, minStars, q, sort]);
 
   const filteredLegends = useMemo(() => {
     const cats = activeCatsForZone();
@@ -594,17 +618,36 @@ export function Fm27CoachesClient({
       badge: string;
       href: string;
     }[] = [];
-    for (const id of recSavedIds) {
+    const symShort = curr === "EUR" ? "€" : "£";
+    const rateShort = curr === "EUR" ? 1.17 : 1;
+    const fmtFeeCompact = (minM: number, maxM: number) => {
+      if (maxM <= 0) return `${symShort}0`;
+      const lo = Math.round(minM * rateShort * 10) / 10;
+      const hi = Math.round(maxM * rateShort * 10) / 10;
+      return lo === hi ? `~${symShort}${hi}M` : `${symShort}${lo}–${hi}M`;
+    };
+    const fmtWageCompact = (k: number) => {
+      if (k <= 0) return "";
+      if (period === "yr") {
+        const y = k * 52 * rateShort;
+        return y >= 1000 ? `${symShort}${(y / 1000).toFixed(1)}M/yr` : `${symShort}${Math.round(y)}k/yr`;
+      }
+      const w = k * rateShort;
+      return w < 1 ? `${symShort}${Math.round(w * 1000)}/wk` : `${symShort}${Math.round(w * 10) / 10}k/wk`;
+    };
+
+    for (const id of activeShortlistRecIds) {
       if (seen.has(id)) continue;
       const wk = FM27_WONDERKIDS.find((x) => x.id === id);
       if (wk) {
         seen.add(id);
+        const feeTag = wk.club === "Free Agent" ? `${symShort}0 Free` : `Est. ${fmtFeeCompact(wk.askMinM, wk.askMaxM)}`;
         out.push({
           id,
           kind: "Wonderkid",
           name: wk.name,
           natCode: wk.natCode,
-          sub: `${wk.age} yrs · ${wk.pos} · ${wk.roleFit}`,
+          sub: `${wk.age} yrs · ${wk.pos} · ${wk.roleFit} · ${feeTag}`,
           club: wk.club,
           badge: `CA ${wk.ca} → PA ${wk.pa}`,
           href: `/fm27-wonderkids#q=${encodeURIComponent(wk.name)}`
@@ -614,12 +657,18 @@ export function Fm27CoachesClient({
       const fa = FM27_FREE_AGENTS.find((x) => x.id === id);
       if (fa) {
         seen.add(id);
+        const wTag =
+          fa.club === "Free Agent" && fa.estWageMinK && fa.estWageMaxK
+            ? `~${fmtWageCompact(fa.estWageMinK)}–${fmtWageCompact(fa.estWageMaxK)}`
+            : fa.wageK > 0
+              ? fmtWageCompact(fa.wageK)
+              : "";
         out.push({
           id,
           kind: "Free Agent / Bosman",
           name: fa.name,
           natCode: fa.natCode,
-          sub: `${fa.age} yrs · ${fa.pos} · ${fa.roleFit}`,
+          sub: `${fa.age} yrs · ${fa.pos} · ${fa.roleFit}${wTag ? ` · ${wTag}` : ""}`,
           club: fa.club === "Free Agent" ? "Free Agent" : `${fa.club} (${fa.expiryLabel})`,
           badge: `CA ${fa.ca} / PA ${fa.pa}`,
           href: `/fm27-best-free-agents#q=${encodeURIComponent(fa.name)}`
@@ -642,7 +691,59 @@ export function Fm27CoachesClient({
       }
     }
     return out;
-  }, [recSavedIds]);
+  }, [activeShortlistRecIds, curr, period]);
+
+  const budgetSummary = useMemo(
+    () =>
+      computeShortlistBudgetSummary({
+        coachIds: activeShortlistCoaches,
+        recIds: activeShortlistRecIds,
+        clubId: planClubId || null
+      }),
+    [activeShortlistCoaches, activeShortlistRecIds, planClubId]
+  );
+
+  const mergeSharedPlan = () => {
+    if (!sharedPlan) return;
+    const nextCoaches = Array.from(new Set([...shortlist, ...sharedPlan.coachIds]));
+    const nextRecs = Array.from(new Set([...recSavedIds, ...sharedPlan.recIds]));
+    setShortlist(nextCoaches);
+    setRecSavedIds(nextRecs);
+    safeWriteShortlist(nextCoaches);
+    safeWriteRecSaved(nextRecs);
+    setSharedPlan(null);
+    showToast("Merged shared shortlist into your saved list");
+  };
+
+  const shareShortlistLink = () => {
+    const hash = encodeShortlistShareHash({
+      coachIds: activeShortlistCoaches,
+      recIds: activeShortlistRecIds,
+      clubId: planClubId || null
+    });
+    const url = `https://www.fmworkbench.com/fm27-best-coaches#${hash}`;
+    copyPlainText(url);
+    showToast("Copied shareable shortlist link");
+  };
+
+  const downloadShortlistCsv = () => {
+    const csv = buildShortlistCsv({
+      coachIds: activeShortlistCoaches,
+      recIds: activeShortlistRecIds,
+      curr,
+      period
+    });
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "fm27-shortlist-plan.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast(`Exported ${budgetSummary.totalTargets} shortlisted targets as CSV`);
+  };
 
   const removeRecSavedItem = (id: string, name: string) => {
     const next = recSavedIds.filter((x) => x !== id);
@@ -1081,6 +1182,159 @@ export function Fm27CoachesClient({
           </select>
         </div>
       </section>
+
+      {viewTab === "shortlist" && sharedPlan && (
+        <section
+          aria-label="Shared shortlist preview banner"
+          style={{
+            background: "var(--info-soft)",
+            border: "1px solid var(--info-line)",
+            borderRadius: 12,
+            padding: "10px 12px",
+            marginBottom: 12,
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 8
+          }}
+        >
+          <span style={{ fontSize: 12.5, color: "var(--ink-1)" }}>
+            Viewing shared shortlist preview (<strong>{budgetSummary.totalTargets}</strong> targets) — your saved list is untouched.
+          </span>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            <button
+              type="button"
+              className="iw-chip is-active"
+              onClick={mergeSharedPlan}
+            >
+              Merge into My Shortlist
+            </button>
+            <button
+              type="button"
+              className="iw-chip"
+              onClick={() => {
+                setSharedPlan(null);
+                try {
+                  window.history.replaceState(null, "", "#shortlist");
+                } catch {
+                  // ignore
+                }
+              }}
+            >
+              Back to My Shortlist
+            </button>
+          </div>
+        </section>
+      )}
+
+      {viewTab === "shortlist" && (budgetSummary.totalTargets > 0 || Boolean(planClubId)) && (() => {
+        const symB = curr === "EUR" ? "€" : "£";
+        const rateB = curr === "EUR" ? 1.17 : 1;
+        const fmtM = (m: number) => `${symB}${(Math.abs(m) * rateB).toFixed(1).replace(/\.0$/, "")}M`;
+        const fmtW = (k: number) => {
+          if (period === "yr") {
+            const y = k * 52 * rateB;
+            return y >= 1000 ? `${symB}${(y / 1000).toFixed(2)}M/yr` : `${symB}${Math.round(y)}k/yr`;
+          }
+          const w = k * rateB;
+          return `${symB}${Math.round(w * 10) / 10}k/wk`;
+        };
+        const feeText =
+          budgetSummary.feeMaxM <= 0
+            ? `${symB}0`
+            : budgetSummary.feeMinM === budgetSummary.feeMaxM
+              ? `~${fmtM(budgetSummary.feeMaxM)}`
+              : `${fmtM(budgetSummary.feeMinM)}–${fmtM(budgetSummary.feeMaxM)}`;
+        const wageText =
+          budgetSummary.wageMaxK <= 0
+            ? "Unlisted / Free"
+            : budgetSummary.wageMinK === budgetSummary.wageMaxK
+              ? fmtW(budgetSummary.wageMaxK)
+              : `${fmtW(budgetSummary.wageMinK)}–${fmtW(budgetSummary.wageMaxK)}`;
+
+        return (
+          <section
+            aria-label="Shortlist budget and club cap planner"
+            style={{
+              background: "var(--bg-elevated)",
+              border: "1px solid var(--line)",
+              borderRadius: 12,
+              padding: "10px 12px",
+              marginBottom: 12,
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "10px 16px"
+            }}
+          >
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 16px", minWidth: 0 }}>
+              <select
+                value={planClubId}
+                onChange={(e) => setPlanClubId(e.target.value)}
+                className="iw-sort-pill"
+                aria-label="Compare shortlist against club starting transfer budget"
+              >
+                <option value="">No Club Budget Cap</option>
+                {FM27_SAVE_CLUBS.map((cl) => (
+                  <option key={cl.id} value={cl.id}>
+                    {cl.name} ({fmtM(cl.budgetM)})
+                  </option>
+                ))}
+              </select>
+
+              <div className="tabular" style={{ fontSize: 12 }}>
+                <span style={{ color: "var(--ink-3)" }}>Est. Transfer Fees: </span>
+                <strong style={{ color: "var(--ink-1)" }}>{feeText}</strong>
+              </div>
+
+              <div className="tabular" style={{ fontSize: 12 }}>
+                <span style={{ color: "var(--ink-3)" }}>Known Wages: </span>
+                <strong style={{ color: "var(--ink-1)" }}>{wageText}</strong>
+                {budgetSummary.unlistedWageCount > 0 && (
+                  <span style={{ color: "var(--ink-3)", fontSize: 11 }}>
+                    {" "}({budgetSummary.unlistedWageCount} free/unlisted)
+                  </span>
+                )}
+              </div>
+
+              {budgetSummary.clubBudgetM !== null && (
+                <span
+                  className={`iw-role-pill ${budgetSummary.withinTransferBudget ? "is-best" : ""}`}
+                  style={
+                    budgetSummary.withinTransferBudget
+                      ? undefined
+                      : { background: "var(--danger-soft)", color: "var(--danger-ink)", border: "1px solid var(--danger-line)" }
+                  }
+                >
+                  {budgetSummary.withinTransferBudget
+                    ? `Fits ${fmtM(budgetSummary.clubBudgetM)} Budget`
+                    : `Over by ${fmtM(budgetSummary.feeMinM - budgetSummary.clubBudgetM)}`}
+                </span>
+              )}
+            </div>
+
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              <button
+                type="button"
+                className="iw-chip"
+                onClick={shareShortlistLink}
+              >
+                Share Shortlist Link
+              </button>
+              <button
+                type="button"
+                className="iw-chip is-active"
+                disabled={budgetSummary.totalTargets === 0}
+                onClick={downloadShortlistCsv}
+              >
+                Export CSV
+              </button>
+            </div>
+          </section>
+        );
+      })()}
 
       {!isLegends ? (
         filteredCoaches.length > 0 ? (

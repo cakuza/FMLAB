@@ -12,6 +12,7 @@ import {
   type Fm27WonderkidRecord
 } from "./fm27RecruitmentData";
 import { QUICK_COACH_INDEX, type QuickCoachEntry, stripAccents } from "./fm27StaffOptimizer";
+import { FM27_TACTICS } from "./fm27TacticsData";
 
 export type ClubBudgetTierId =
   | "elite_giant"
@@ -1020,4 +1021,31 @@ export function buildClubSaveRecommendations(
       rolePairs: resolvedPairs
     }
   };
+}
+
+/**
+ * Resolves a curated FM27 club save record to a matching 11-slot dual-phase tactic ID
+ * inside FM27_TACTICS (direct recommendedClubIds match -> formation prefix -> tier fallback).
+ */
+export function findMatchingTacticIdForClub(club: Fm27SaveClubRecord): string {
+  const direct = FM27_TACTICS.find((t) => t.recommendedClubIds.includes(club.id));
+  if (direct) return direct.id;
+
+  const playbook =
+    CLUB_TIER_PLAYBOOKS.find((p) => p.id === club.tier) ?? CLUB_TIER_PLAYBOOKS[0];
+  const form = (club.tacticalOverride?.formation ?? playbook.tacticalBlueprint.formation).toLowerCase();
+
+  if (form.includes("3-4-2-1")) return "tac_3421_box";
+  if (form.includes("5-1-2-2") || form.includes("3-5-2")) return "tac_5122_aerial";
+  if (form.includes("diamond")) return "tac_442_diamond";
+  if (form.includes("4-4-2")) return "tac_442_underdog";
+  if (form.includes("4-2-4")) return "tac_424_overload";
+  if (form.includes("4-3-3")) {
+    return club.tier === "topflight_tight" ||
+      club.tier === "second_tier_climb" ||
+      club.tier === "lower_league_youth"
+      ? "tac_433_away_lock"
+      : "tac_433_control";
+  }
+  return "tac_4231_gegenpress";
 }

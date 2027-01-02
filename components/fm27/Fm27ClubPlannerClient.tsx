@@ -9,6 +9,7 @@ import {
   CLUB_TIER_PLAYBOOKS,
   type ClubBudgetTierId,
   type ClubStoryArchetype,
+  findMatchingTacticIdForClub,
   FM27_SAVE_CLUBS,
   type Fm27SaveClubRecord,
   localizeCurrencyText,
@@ -22,7 +23,11 @@ import {
   Fm27QuickStart,
   Fm27Shell,
   safeReadPrefs,
-  safeWritePrefs
+  safeReadRecSaved,
+  safeReadShortlist,
+  safeWritePrefs,
+  safeWriteRecSaved,
+  safeWriteShortlist
 } from "./Fm27Shell";
 
 const COUNTRY_GROUPS = [
@@ -48,7 +53,7 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
   const [sortBy, setSortBy] = useState<"featured" | "budget_desc" | "budget_asc" | "tier_desc">("featured");
   const [q, setQ] = useState<string>("");
   const [selectedClubId, setSelectedClubId] = useState<string>("cl_leicester");
-  const [hashReady, setHashReady] = useState<boolean>(false);
+  const hashReadyRef = useRef<boolean>(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const blueprintRef = useRef<HTMLElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -121,18 +126,16 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
     };
 
     applyHash();
-    const raf = window.requestAnimationFrame(() => applyHash());
-    const t70 = window.setTimeout(() => {
+    const rafReady = window.requestAnimationFrame(() => {
       applyHash();
-      setHashReady(true);
-    }, 70);
+      hashReadyRef.current = true;
+    });
 
     window.addEventListener("hashchange", onHashChange);
     window.addEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
     window.addEventListener("fmwb-prefs-sync", syncPrefs);
     return () => {
-      window.cancelAnimationFrame(raf);
-      window.clearTimeout(t70);
+      window.cancelAnimationFrame(rafReady);
       window.removeEventListener("hashchange", onHashChange);
       window.removeEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
       window.removeEventListener("fmwb-prefs-sync", syncPrefs);
@@ -207,7 +210,7 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
   }, [filteredClubs, selectedClubId]);
 
   useEffect(() => {
-    if (!hashReady) return;
+    if (!hashReadyRef.current) return;
     const params = new URLSearchParams();
     if (activeClub && activeClub.id !== "cl_leicester") params.set("club", activeClub.id);
     if (tier !== "all") params.set("tier", tier);
@@ -222,7 +225,7 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
     } catch {
       // ignore sandbox history errors
     }
-  }, [hashReady, activeClub, tier, story, country, q]);
+  }, [activeClub, tier, story, country, q]);
 
   const blueprint = useMemo(
     () => buildClubSaveRecommendations(activeClub, tier === "all" ? "second_tier_climb" : tier),
@@ -244,6 +247,48 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
     setSelectedClubId(club.id);
     trackClubSelect(club.name, club.tier, "pick");
     blueprintRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+
+  const saveDay1PackToShortlist = () => {
+    const existingCoaches = safeReadShortlist();
+    const existingRec = safeReadRecSaved();
+    const coachSet = new Set(existingCoaches);
+    const recSet = new Set(existingRec);
+
+    let added = 0;
+    for (const fc of blueprint.freeCoachTargets) {
+      if (!coachSet.has(fc.id)) {
+        coachSet.add(fc.id);
+        added++;
+      }
+    }
+    for (const wk of blueprint.wonderkidTargets) {
+      if (!recSet.has(wk.id)) {
+        recSet.add(wk.id);
+        added++;
+      }
+    }
+    for (const fa of blueprint.freeAgentTargets) {
+      if (!recSet.has(fa.id)) {
+        recSet.add(fa.id);
+        added++;
+      }
+    }
+    for (const br of blueprint.backroomTargets) {
+      if (!recSet.has(br.id)) {
+        recSet.add(br.id);
+        added++;
+      }
+    }
+
+    safeWriteShortlist(Array.from(coachSet));
+    safeWriteRecSaved(Array.from(recSet));
+    const clubLabel = activeClub ? activeClub.name : blueprint.playbook.shortName;
+    showToast(
+      added > 0
+        ? `Saved ${added} Day-1 targets for ${clubLabel} to Shortlist`
+        : `All ${clubLabel} Day-1 targets are already in your Shortlist`
+    );
   };
 
   return (
@@ -504,18 +549,35 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
               </div>
             </div>
             {activeClub && (
-              <button
-                type="button"
-                className="iw-chip"
-                data-fm-track="skip"
-                onClick={() => {
-                  const target = activeClub.clubAlias || activeClub.name;
-                  copyPlainText(target);
-                  showToast(`Copied "${target}" for FM27 New Save search`);
-                }}
-              >
-                <span>Copy Club Name</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="iw-chip is-active"
+                  data-fm-track="skip"
+                  onClick={saveDay1PackToShortlist}
+                >
+                  <span>Save Day-1 Pack to Shortlist</span>
+                </button>
+                <Link
+                  href={`/fm27-best-coaches#shortlist&club=${activeClub.id}`}
+                  className="iw-chip"
+                  style={{ textDecoration: "none" }}
+                >
+                  <span>Open Budgeted Shortlist →</span>
+                </Link>
+                <button
+                  type="button"
+                  className="iw-chip"
+                  data-fm-track="skip"
+                  onClick={() => {
+                    const target = activeClub.clubAlias || activeClub.name;
+                    copyPlainText(target);
+                    showToast(`Copied "${target}" for FM27 New Save search`);
+                  }}
+                >
+                  <span>Copy Club Name</span>
+                </button>
+              </>
             )}
           </div>
         </div>
@@ -775,6 +837,14 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
                 </Link>
               ))}
             </div>
+            {activeClub && (
+              <Link
+                href={`/fm27-best-tactics#tactic=${findMatchingTacticIdForClub(activeClub)}`}
+                style={{ fontSize: 11.5, fontWeight: 600, color: "var(--accent-ink)", textDecoration: "none", marginTop: "auto" }}
+              >
+                Open matching 11-slot tactic board →
+              </Link>
+            )}
           </div>
         </div>
       </section>
@@ -816,7 +886,15 @@ export function Fm27ClubPlannerClient({ seoFooter }: { seoFooter: React.ReactNod
                 return (
                   <tr
                     key={c.id}
+                    tabIndex={0}
                     onClick={() => selectClub(c)}
+                    onKeyDown={(e) => {
+                      if (e.target !== e.currentTarget) return;
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        selectClub(c);
+                      }
+                    }}
                     style={{
                       cursor: "pointer",
                       background: isSel ? "var(--accent-soft)" : undefined
