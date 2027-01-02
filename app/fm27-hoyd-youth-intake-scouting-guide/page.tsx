@@ -47,7 +47,7 @@ export default function HoydScoutingMedicalGuidePage() {
         author: { "@type": "Organization", name: "FM Workbench", url: siteUrl },
         publisher: { "@type": "Organization", name: "FM Workbench", url: siteUrl },
         datePublished: "2026-12-09T00:00:00+00:00",
-        dateModified: "2026-12-11T00:00:00+00:00",
+        dateModified: "2027-01-02T00:00:00+00:00",
         mainEntityOfPage: { "@id": `${canonicalUrl}#webpage` }
       },
       {
@@ -75,7 +75,7 @@ export default function HoydScoutingMedicalGuidePage() {
             name: "Who are the best Heads of Youth Development (HoYD) to sign in FM27?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Standout FM27 Heads of Youth Development combine Elite Working With Youngsters and Judging Player Potential with an elite Personality: Per Mertesacker (Unattached, Model Citizen) and Ariel Paolorossi (Unattached) lead the free-agent pool, while Andreas Steiert (SC Freiburg, Model Citizen), Pablo Blanco (Sevilla, Model Professional), José Ramón Alexanko (FC Barcelona, Professional), and Volker Kersting (Mainz 05, Professional) lead contracted academy directors."
+              text: "Standout FM27 Heads of Youth Development combine top-tier (Outstanding to Elite) Working With Youngsters and Judging Player Potential with strong Personalities: Per Mertesacker (Unattached, Model Citizen) and Ariel Paolorossi (Unattached, Fairly Determined — Elite WWY & Outstanding JPP) lead the free-agent pool, while Andreas Steiert (SC Freiburg, Model Citizen), Pablo Blanco (Sevilla, Model Professional), José Ramón Alexanko (FC Barcelona, Professional — Outstanding WWY & JPP), and Volker Kersting (Mainz 05, Professional) lead contracted academy directors."
             }
           },
           {
@@ -310,7 +310,7 @@ export default function HoydScoutingMedicalGuidePage() {
 
             <div className="faq-item mb-6">
               <h3 className="text-lg font-semibold mb-2">Who are the best Heads of Youth Development (HoYD) to sign in FM27?</h3>
-              <p>Standout FM27 Heads of Youth Development combine Elite Working With Youngsters and Judging Player Potential with an elite Personality: Per Mertesacker (Unattached, Model Citizen) and Ariel Paolorossi (Unattached) lead the free-agent pool, while Andreas Steiert (SC Freiburg, Model Citizen), Pablo Blanco (Sevilla, Model Professional), José Ramón Alexanko (FC Barcelona, Professional), and Volker Kersting (Mainz 05, Professional) lead contracted academy directors.</p>
+              <p>Standout FM27 Heads of Youth Development combine top-tier (Outstanding to Elite) Working With Youngsters and Judging Player Potential with strong Personalities: Per Mertesacker (Unattached, Model Citizen) and Ariel Paolorossi (Unattached, Fairly Determined — Elite WWY &amp; Outstanding JPP) lead the free-agent pool, while Andreas Steiert (SC Freiburg, Model Citizen), Pablo Blanco (Sevilla, Model Professional), José Ramón Alexanko (FC Barcelona, Professional — Outstanding WWY &amp; JPP), and Volker Kersting (Mainz 05, Professional) lead contracted academy directors.</p>
             </div>
 
             <div className="faq-item mb-6">
@@ -338,7 +338,7 @@ export default function HoydScoutingMedicalGuidePage() {
           <div className="mt-8 text-xs text-gray-500">
             <h3 className="font-semibold text-gray-400 mb-2">Sources and methodology notes</h3>
             <p className="mb-2">Key attributes reflect Football Manager 27 and FM26 in-game role highlights. Youth intake quality is also influenced by club Youth Recruitment, Junior Coaching, Youth Facilities, and nation youth rating.</p>
-            <p>Last updated: December 11, 2026.</p>
+            <p>Last updated: January 2, 2027.</p>
             <p>FM Workbench is an unofficial fan-made tool. It is not affiliated with, endorsed by, or sponsored by Sports Interactive or SEGA.</p>
           </div>
         </div>

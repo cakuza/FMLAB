@@ -92,7 +92,7 @@ export default function Fm27StaffCalculatorPage() {
         {
           heading: "Domestic Scouts Versus Roaming International Assignments",
           paragraphs: [
-            "Compare two unattached scouts when filling a recruitment seat at a Championship or Serie B club. Scout A carries Outstanding Judging Ability, Outstanding Judging Potential, and Poor Adaptability; Scout B holds Good in both judging stats with Elite Adaptability. For your domestic league assignment, Scout A delivers cleaner current and potential reports because Adaptability is not needed at home.",
+            "Compare two unattached scouts when filling a recruitment seat at a Championship or Serie B club. Scout A carries Outstanding Judging Ability, Outstanding Judging Potential, and Unsuited Adaptability; Scout B holds Good in both judging stats with Elite Adaptability. For your domestic league assignment, Scout A delivers cleaner current and potential reports because Adaptability is not needed at home.",
             "Send Scout B abroad instead, where unfamiliar languages and regions stall knowledge gain for low-Adaptability scouts. Switching the domestic toggle before comparing candidates keeps you from wasting strong home-league judges or misallocating limited travel budgets."
           ]
         },

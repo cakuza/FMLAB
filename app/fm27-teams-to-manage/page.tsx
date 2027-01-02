@@ -110,7 +110,7 @@ export default function Fm27TeamsToManagePage() {
           heading: "Checking League Playability and Currency Context Before Launching",
           paragraphs: [
             "All 34 club storylines reflect 2026–27 database realities, including clear callouts whenever a historic club sits below default playable tiers. Bucaspor 1928, for instance, competes in Türkiye's TFF 3. Lig (Tier 4), so starting that youth-factory climb requires installing a community lower-league database pack before save creation.",
-            "Use the workspace currency toggle to read every starting transfer budget, wage tier, and wonderkid asking price natively in GBP, EUR, or USD — keeping comparisons clean when jumping between Premier League, Serie A, La Liga, Bundesliga, and Süper Lig rebuilds."
+            "Use the workspace currency toggle to read every starting transfer budget, wage tier, and wonderkid asking price natively in GBP or EUR — keeping comparisons clean when jumping between Premier League, Serie A, La Liga, Bundesliga, and Süper Lig rebuilds."
           ]
         }
       ]}

@@ -192,7 +192,7 @@ export default function AboutPage() {
           </li>
           <li>
             <strong>Mid December 2026:</strong> Shipped 34 Teams &amp; Save Ideas, 8
-            dual-phase Best Tactics &amp; Shapes with pitch shift vectors, EUR/GBP/USD
+            dual-phase Best Tactics &amp; Shapes with pitch shift vectors, GBP/EUR
             conversion, Terms of Use, and expanded visible on-page methodology notes on
             every tool and database route.
           </li>
