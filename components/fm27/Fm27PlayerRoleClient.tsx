@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   FM27_DUAL_ROLES,
@@ -27,7 +28,11 @@ import {
 } from "./Fm27Shell";
 import { Fm27InfoTip } from "./Fm27Tooltip";
 import { runDualPassBrowserOcr } from "@/lib/fm27StaffOptimizer";
-import { parseCaCalculatorDeepLink } from "@/lib/fm27CaMeta";
+import {
+  buildCaCalculatorQuery,
+  getTacticIdForShapeLock,
+  parseCaCalculatorDeepLink
+} from "@/lib/fm27CaMeta";
 
 const ARCHETYPES: {
   id: string;
@@ -122,7 +127,7 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
     left: number;
   } | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
-  const [hashReady, setHashReady] = useState<boolean>(false);
+  const hashReadyRef = useRef<boolean>(false);
 
   const resultPanelRef = useRef<HTMLElement | null>(null);
   const imgFileRef = useRef<HTMLInputElement | null>(null);
@@ -155,9 +160,9 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
     if (prefs.theme === "light") setTheme("light");
     const syncFromHash = (rawHash?: string) => {
       try {
-        const searchStr = typeof rawHash === "string" ? "" : window.location.search || "";
         const h = typeof rawHash === "string" ? rawHash : window.location.hash || "";
-        const source = searchStr.length > 1 ? searchStr : h;
+        const searchStr = typeof rawHash === "string" ? "" : window.location.search || "";
+        const source = h.length > 1 ? h : searchStr;
         const clean = source.replace(/^[?#]+/, "");
         if (clean.includes("pos=")) {
           const deepParsed = parseCaCalculatorDeepLink(clean);
@@ -207,17 +212,15 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
     };
     const onHash = () => syncFromHash();
     syncFromHash();
-    const raf = window.requestAnimationFrame(() => syncFromHash());
-    const t50 = window.setTimeout(() => {
+    const rafReady = window.requestAnimationFrame(() => {
       syncFromHash();
-      setHashReady(true);
-    }, 70);
+      hashReadyRef.current = true;
+    });
     window.addEventListener("hashchange", onHash);
     window.addEventListener("popstate", onHash);
     window.addEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
     return () => {
-      window.cancelAnimationFrame(raf);
-      window.clearTimeout(t50);
+      window.cancelAnimationFrame(rafReady);
       window.removeEventListener("hashchange", onHash);
       window.removeEventListener("popstate", onHash);
       window.removeEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
@@ -225,11 +228,11 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
   }, [pathname]);
 
   useEffect(() => {
-    if (!hashReady) return;
+    if (!hashReadyRef.current) return;
     const activeRoleId = inspectPhase === "oop" ? selectedOopId : selectedIpId;
     const isInitialDefault =
       pos === "w" && activePreset === "explosive_if" && !activeRoleId && inspectPhase === "ip";
-    if (isInitialDefault && !window.location.hash) return;
+    if (isInitialDefault && !window.location.hash && !window.location.search) return;
     const params = new URLSearchParams();
     params.set("pos", pos);
     if (activeRoleId) params.set("role", activeRoleId);
@@ -239,11 +242,20 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
       if (basePlayer) params.set("player", basePlayer);
     }
     try {
-      window.history.replaceState(null, "", `#${params.toString()}`);
+      window.history.replaceState(null, "", `${window.location.pathname}#${params.toString()}`);
     } catch {
       // ignore sandbox errors
     }
-  }, [hashReady, pos, selectedIpId, selectedOopId, inspectPhase, activePreset, loadedPlayerRef]);
+  }, [pos, selectedIpId, selectedOopId, inspectPhase, activePreset, loadedPlayerRef]);
+
+  const caCalcHref = useMemo(() => {
+    const cleanName = loadedPlayerRef ? loadedPlayerRef.split(" (")[0]?.trim() : undefined;
+    const q = buildCaCalculatorQuery(
+      { pos, attrs, weakFoot: 9, extraPositions: 0, name: cleanName || undefined },
+      "full"
+    );
+    return `/fm27-ca-calculator?${q}`;
+  }, [pos, attrs, loadedPlayerRef]);
 
   const showToast = (msg: string) => {
     if (toastTimerRef.current !== null) {
@@ -872,6 +884,17 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
               </div>
             </div>
 
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
+              <Link
+                href={caCalcHref}
+                className="iw-chip is-active"
+                style={{ textDecoration: "none", minHeight: "1.75rem", fontSize: "0.75rem" }}
+                title="Send all 36 attributes to the CA Estimator, Meta Score & 8-League Benchmark Calculator"
+              >
+                <span>Check CA, Meta &amp; Div Rank →</span>
+              </Link>
+            </div>
+
             {/* Cross-Position Wonderkid Retrain Finder */}
             {pos !== "gk" && topPitchPos && (
               <div style={{ marginTop: 10 }}>
@@ -968,7 +991,17 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
                         >
                           {r.role.name}
                         </span>
-                        {r.role.shapeLock && <span className="iw-pers-tag">{r.role.shapeLock}</span>}
+                        {r.role.shapeLock && (
+                          <Link
+                            href={`/fm27-best-tactics#tactic=${getTacticIdForShapeLock(r.role.shapeLock)}`}
+                            className="iw-pers-tag"
+                            style={{ textDecoration: "none" }}
+                            title={`Open matching ${r.role.shapeLock} tactic blueprint`}
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            {r.role.shapeLock} ↗
+                          </Link>
+                        )}
                       </span>
                       <strong className="tabular" style={{ fontSize: 12.5, color: idx === 0 ? "var(--accent-ink)" : "var(--ink-2)" }}>
                         {r.score20.toFixed(1)}
@@ -1022,7 +1055,17 @@ export function Fm27PlayerRoleClient({ seoFooter }: { seoFooter: React.ReactNode
                         >
                           {r.role.name}
                         </span>
-                        {r.role.shapeLock && <span className="iw-pers-tag">{r.role.shapeLock}</span>}
+                        {r.role.shapeLock && (
+                          <Link
+                            href={`/fm27-best-tactics#tactic=${getTacticIdForShapeLock(r.role.shapeLock)}`}
+                            className="iw-pers-tag"
+                            style={{ textDecoration: "none" }}
+                            title={`Open matching ${r.role.shapeLock} tactic blueprint`}
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            {r.role.shapeLock} ↗
+                          </Link>
+                        )}
                       </span>
                       <strong className="tabular" style={{ fontSize: 12.5, color: idx === 0 ? "var(--accent-ink)" : "var(--ink-2)" }}>
                         {r.score20.toFixed(1)}

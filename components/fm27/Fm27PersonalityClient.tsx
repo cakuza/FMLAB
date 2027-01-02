@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   type MediaHandlingId,
@@ -66,7 +67,8 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
     left: number;
   } | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
-  const [hashReady, setHashReady] = useState<boolean>(false);
+  const toastTimerRef = useRef<number | null>(null);
+  const hashReadyRef = useRef<boolean>(false);
   const resultPanelRef = useRef<HTMLElement | null>(null);
   const batchFileRef = useRef<HTMLInputElement | null>(null);
 
@@ -124,17 +126,15 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
     };
     const onHash = () => syncFromHash();
     syncFromHash();
-    const raf = window.requestAnimationFrame(() => syncFromHash());
-    const t70 = window.setTimeout(() => {
+    const rafReady = window.requestAnimationFrame(() => {
       syncFromHash();
-      setHashReady(true);
-    }, 70);
+      hashReadyRef.current = true;
+    });
     window.addEventListener("hashchange", onHash);
     window.addEventListener("popstate", onHash);
     window.addEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
     return () => {
-      window.cancelAnimationFrame(raf);
-      window.clearTimeout(t70);
+      window.cancelAnimationFrame(rafReady);
       window.removeEventListener("hashchange", onHash);
       window.removeEventListener("popstate", onHash);
       window.removeEventListener("fmwb-cmdk-jump", onCmdk as EventListener);
@@ -142,7 +142,7 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
   }, [pathname]);
 
   useEffect(() => {
-    if (!hashReady) return;
+    if (!hashReadyRef.current) return;
     const isDefaultState =
       personalityId === "spirited" &&
       mediaStyles.length === 1 &&
@@ -160,11 +160,25 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
     } catch {
       // ignore sandbox errors
     }
-  }, [hashReady, personalityId, mediaStyles, age23Plus, isNewgen]);
+  }, [personalityId, mediaStyles, age23Plus, isNewgen]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   const showToast = (msg: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToastMsg(msg);
-    window.setTimeout(() => setToastMsg(null), 2100);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMsg(null);
+      toastTimerRef.current = null;
+    }, 2100);
   };
 
   const detRange: [number, number] | undefined = useMemo(
@@ -190,7 +204,48 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
     [personalityId, mediaStyles, age23Plus, isNewgen, detRange, leaRange]
   );
 
-  const batchResult = useMemo(() => parseYouthIntakeHtmlOrTsv(batchRaw), [batchRaw]);
+  const batchResult = useMemo(
+    () => (batchOpen ? parseYouthIntakeHtmlOrTsv(batchRaw) : null),
+    [batchOpen, batchRaw]
+  );
+
+  const exportBatchCsv = () => {
+    if (!batchResult || batchResult.rows.length === 0) return;
+    const esc = (v: string | number) => {
+      const s = String(v);
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const lines = [
+      "Name,Age,Personality,Media Handling,Valid Combo,Professionalism,Ambition,Pressure,Temperament"
+    ];
+    for (const r of batchResult.rows) {
+      lines.push(
+        [
+          r.name,
+          r.age,
+          r.personalityLabel,
+          r.mediaLabel,
+          r.valid ? "Yes" : "Check",
+          fmtRange(r.proRange),
+          fmtRange(r.ambRange),
+          fmtRange(r.preRange),
+          fmtRange(r.temRange)
+        ]
+          .map(esc)
+          .join(",")
+      );
+    }
+    const blob = new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "fm27-youth-intake-decoded.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast(`Downloaded ${batchResult.rows.length} decoded prospects as CSV`);
+  };
 
   const activePersonality = useMemo(
     () => PERSONALITIES.find((p) => p.id === personalityId) ?? PERSONALITIES[0],
@@ -438,14 +493,25 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
             placeholder="Name, Age, Personality, Media Handling Style, Det..."
           />
 
-          {batchResult.error ? (
+          {!batchResult || batchResult.error ? (
             <div className="iw-tip-box" style={{ borderColor: "var(--danger-line)", color: "var(--danger-ink)" }}>
-              {batchResult.error}
+              {batchResult?.error ?? "Paste or import rows to decode."}
             </div>
           ) : (
             <div className="iw-opt-table-wrap" role="region" aria-label="Decoded Youth Intake Prospects">
-              <div style={{ fontSize: "0.75rem", color: "var(--accent-ink)", fontWeight: 600, marginBottom: 6 }}>
-                Decoded {batchResult.rows.length} players (sorted by hidden Professionalism floor):
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginBottom: 6 }}>
+                <div style={{ fontSize: "0.75rem", color: "var(--accent-ink)", fontWeight: 600 }}>
+                  Decoded {batchResult.rows.length} players (sorted by hidden Professionalism floor):
+                </div>
+                {batchResult.rows.length > 0 && (
+                  <button
+                    type="button"
+                    className="iw-chip"
+                    onClick={exportBatchCsv}
+                  >
+                    Download CSV
+                  </button>
+                )}
               </div>
               <table className="iw-clean-table iw-opt-table">
                 <thead>
@@ -934,7 +1000,7 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                     </div>
                   </div>
                   <div>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, flexWrap: "wrap" }}>
                       <span style={{ fontSize: "0.6875rem", color: "var(--ink-3)" }}>Mentoring Group Fit</span>
                       <div className="iw-soft-seg" role="group" aria-label="Player age bracket for mentoring">
                         <button
@@ -1054,6 +1120,15 @@ export function Fm27PersonalityClient({ seoFooter }: { seoFooter: React.ReactNod
                 </div>
                 <div style={{ fontSize: 12, color: "var(--ink-3)", marginTop: 8, lineHeight: 1.5 }}>
                   <strong style={{ color: "var(--ink-2)" }}>Contract retention:</strong> {decoded.contractNote}
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
+                  <Link
+                    href="/fm27-player-personalities-mentoring-guide"
+                    className="iw-chip"
+                    style={{ textDecoration: "none", minHeight: "1.75rem", fontSize: "0.75rem" }}
+                  >
+                    <span>Test in 3-Player Mentoring Simulator →</span>
+                  </Link>
                 </div>
               </>
             )}
