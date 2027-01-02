@@ -47,7 +47,7 @@ export default function WonderkidBargainsStudyPage() {
         author: { "@type": "Organization", name: "FM Workbench", url: siteUrl },
         publisher: { "@type": "Organization", name: "FM Workbench", url: siteUrl },
         datePublished: "2026-12-18T00:00:00+00:00",
-        dateModified: "2026-12-18T00:00:00+00:00",
+        dateModified: "2027-01-02T00:00:00+00:00",
         mainEntityOfPage: { "@id": `${canonicalUrl}#webpage` }
       },
       {
@@ -89,7 +89,7 @@ export default function WonderkidBargainsStudyPage() {
           },
           {
             "@type": "Question",
-            name: "What is the cheapest verified wonderkid transfer fee tier to target in Season 1?",
+            name: "What is the cheapest wonderkid transfer fee tier (estimated asking fees) to target in Season 1?",
             acceptedAnswer: {
               "@type": "Answer",
               text: "Focus on the 34 tracked bargain-tier prospects priced up to £8M — 15 of which sit at or below £3.5M, including Däulet Orynbasar (~£1.2M), Rui Araki (~£2.9M), Adnan Efe Fettahoğlu (~£360k), Belal Ateya (fixed PA 165 under £3M), Laciné Megnan (~£2.7M), and Matteo Cocchi (~£2.5M)."
@@ -232,7 +232,7 @@ export default function WonderkidBargainsStudyPage() {
             </div>
 
             <div className="faq-item mb-6">
-              <h3 className="text-lg font-semibold mb-2">What is the cheapest verified wonderkid transfer fee tier to target in Season 1?</h3>
+              <h3 className="text-lg font-semibold mb-2">What is the cheapest wonderkid transfer fee tier (estimated asking fees) to target in Season 1?</h3>
               <p>Focus on the 34 tracked bargain-tier prospects priced up to £8M — 15 of which sit at or below £3.5M, including Däulet Orynbasar (~£1.2M), Rui Araki (~£2.9M), Adnan Efe Fettahoğlu (~£360k), Belal Ateya (fixed PA 165 under £3M), Laciné Megnan (~£2.7M), and Matteo Cocchi (~£2.5M).</p>
             </div>
 
@@ -251,7 +251,7 @@ export default function WonderkidBargainsStudyPage() {
           <div className="mt-8 text-xs text-gray-500">
             <h3 className="font-semibold text-gray-400 mb-2">Sources and methodology notes</h3>
             <p className="mb-2">Compiled by the FM Workbench Team from our verified Football Manager 27 (Patch 27.1.0 / 27.1.1) database snapshot as of July 13, 2026. Dynamic PA brackets vary per new career save, and transfer asking prices shift with loaded leagues and club reputation.</p>
-            <p>Last updated: December 18, 2026.</p>
+            <p>Last updated: January 2, 2027.</p>
             <p>FM Workbench is an unofficial fan-made tool. It is not affiliated with, endorsed by, or sponsored by Sports Interactive or SEGA.</p>
           </div>
         </div>
