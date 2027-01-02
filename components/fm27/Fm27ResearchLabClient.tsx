@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { copyPlainText, Fm27QuickStart, Fm27Shell, safeReadPrefs, safeWritePrefs } from "./Fm27Shell";
 import { trackToolInteract } from "@/lib/fm27Analytics";
@@ -534,6 +534,15 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
     left: number;
   } | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!slotPicker) return;
@@ -620,8 +629,14 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
   };
 
   const flashToast = (msg: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToastMsg(msg);
-    window.setTimeout(() => setToastMsg(null), 2300);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMsg(null);
+      toastTimerRef.current = null;
+    }, 2300);
   };
 
   useEffect(() => {
@@ -1089,7 +1104,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
                 </div>
                 <div style={{ fontSize: 11, color: "var(--ink-2)", marginTop: 2, lineHeight: 1.35 }}>
                   {scheduleStats.fullRestDays >= 2
-                    ? "3× Rest days skip the daily training-injury roll (~4.0% low-injury rate vs 13.8% default)."
+                    ? "Full-Rest days (3× Rest slots) skip the daily training-injury roll (~4.0% low-injury rate vs 13.8% default)."
                     : "0–1 Full-Rest days raises weekly training-injury risk toward ~13.8%."}
                 </div>
               </div>
@@ -1264,7 +1279,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
                               setSlotPicker({
                                 dayIdx: dIdx,
                                 slotIdx: sIdx as 0 | 1 | 2,
-                                top: Math.min(window.innerHeight - 310, rect.bottom + 4),
+                                top: Math.max(8, Math.min(window.innerHeight - 310, rect.bottom + 4)),
                                 left: Math.min(window.innerWidth - 220, Math.max(10, rect.left))
                               });
                             }}
@@ -1364,7 +1379,7 @@ export function Fm27ResearchLabClient({ seoFooter }: { seoFooter: React.ReactNod
                 </div>
 
                 <div className="iw-tip-box" style={{ margin: 0, borderLeftColor: "var(--info-ink)" }}>
-                  <strong>2. 85+ / 40+ Familiarity Split &amp; 1x Set-Piece Rule:</strong> Keep <em>In Possession Shape</em> &amp; <em>Pressing Trap</em> at <strong>85+</strong> on the Tactical Effectiveness display and hold <em>Line of Engagement</em>, <em>Build Up</em>, <em>Chance Creation</em> &amp; <em>Passing Style</em> at <strong>40+</strong> (Study 29). Cap Set-Piece sessions at <strong>1/week</strong> and use <em>3× Rest</em> days to skip daily injury rolls.
+                  <strong>2. 85+ / 40+ Familiarity Split &amp; 1x Set-Piece Rule:</strong> Keep <em>In Possession Shape</em> &amp; <em>Pressing Trap</em> at <strong>85+</strong> on the Tactical Effectiveness display and hold <em>Line of Engagement</em>, <em>Build Up</em>, <em>Chance Creation</em> &amp; <em>Passing Style</em> at <strong>40+</strong> (Study 29). Cap Set-Piece sessions at <strong>1/week</strong> and use Full-Rest days (3× Rest slots) to skip daily injury rolls.
                 </div>
 
                 <div className="iw-tip-box" style={{ margin: 0, borderLeftColor: "var(--gold-ink)" }}>

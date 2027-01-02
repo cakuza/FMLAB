@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { FM27_RAW_PAYLOAD, type RawRoleKey } from "@/lib/fm27StaffData";
 import {
@@ -303,11 +303,26 @@ export function Fm27CoachesClient({
   const [compareOpen, setCompareOpen] = useState(false);
   const [modalId, setModalId] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
   const showToast = (msg: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToastMsg(msg);
-    window.setTimeout(() => setToastMsg(null), 2000);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMsg(null);
+      toastTimerRef.current = null;
+    }, 2000);
   };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const syncPrefs = () => {
@@ -1099,7 +1114,18 @@ export function Fm27CoachesClient({
                   const shown = isExp ? entries : entries.slice(0, 2);
 
                   return (
-                    <tr key={c.id} onClick={() => setModalId(c.id)}>
+                    <tr
+                      key={c.id}
+                      tabIndex={0}
+                      onClick={() => setModalId(c.id)}
+                      onKeyDown={(e) => {
+                        if (e.target !== e.currentTarget) return;
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setModalId(c.id);
+                        }
+                      }}
+                    >
                       <td className="iw-col-rating">
                         <span className="iw-rating-desktop">
                           <Fm27Stars value={sc} />
@@ -1140,7 +1166,17 @@ export function Fm27CoachesClient({
                               <Fm27Flag code={c.natCode} />
                               <span>
                                 {c.nat} · {c.age} yrs
+                                <span className="iw-mobile-club-inline">
+                                  {" "}· {c.isFree ? "Free Agent" : NATIONAL_TEAMS.has(c.club) ? `${c.club} (Nat. Team)` : c.club}
+                                </span>
                               </span>
+                            </div>
+                            <div className="iw-mobile-roles-inline">
+                              {shown.slice(0, 2).map(([k, v], i) => (
+                                <span key={k} className={`iw-role-pill ${i === 0 ? "is-best" : ""}`} style={{ fontSize: 11 }}>
+                                  {CAT_LABELS[k]} <strong className="tabular">{v.toFixed(1)}★</strong>
+                                </span>
+                              ))}
                             </div>
                           </div>
                         </div>
@@ -1281,7 +1317,19 @@ export function Fm27CoachesClient({
               .slice(0, 2);
 
             return (
-              <article key={l.id} className="iw-leg-card" onClick={() => setModalId(l.id)}>
+              <article
+                key={l.id}
+                tabIndex={0}
+                className="iw-leg-card"
+                onClick={() => setModalId(l.id)}
+                onKeyDown={(e) => {
+                  if (e.target !== e.currentTarget) return;
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setModalId(l.id);
+                  }
+                }}
+              >
                 <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
                   <div style={{ display: "flex", alignItems: "flex-start", gap: 10, minWidth: 0, flex: 1 }}>
                     <div className="iw-avatar is-legend">{initials(l.name)}</div>
@@ -1447,7 +1495,15 @@ export function Fm27CoachesClient({
                       </button>
                       <div className="iw-meta-flag" style={{ fontSize: 12, color: "var(--ink-3)" }}>
                         <Fm27Flag code={item.natCode} />
-                        <span>{item.sub}</span>
+                        <span>
+                          {item.sub}
+                          <span className="iw-mobile-club-inline"> · {item.club}</span>
+                        </span>
+                      </div>
+                      <div className="iw-mobile-roles-inline">
+                        <span className="iw-role-pill is-best" style={{ fontSize: 11 }}>
+                          {item.badge}
+                        </span>
                       </div>
                     </div>
                   </td>
@@ -1485,6 +1541,7 @@ export function Fm27CoachesClient({
           className="iw-backdrop"
           role="dialog"
           aria-modal="true"
+          aria-label={`${modalCoach.name} profile`}
           onClick={() => setModalId(null)}
         >
           <div className="iw-sheet" onClick={(e) => e.stopPropagation()}>
@@ -1562,7 +1619,7 @@ export function Fm27CoachesClient({
                 <span>
                   {modalCoach.r9 ? "All 9 Training Areas" : "4.0★ – 5.0★ Specialist Areas"}
                 </span>
-                <span>{fmtWage(modalCoach.wageK, modalCoach.isFree)}</span>
+                <span>{fmtWage(modalCoach.wageK, modalCoach.isFree, modalCoach.club)}</span>
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 {(modalCoach.r9
@@ -1604,7 +1661,7 @@ export function Fm27CoachesClient({
                 <div style={{ fontSize: 12, fontWeight: 600, color: "var(--ink-2)", marginBottom: 8 }}>
                   In-Game Staff Attributes
                 </div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 6 }}>
+                <div className="iw-modal-attr-grid">
                   {modalCoach.a12.map((v, i) => (
                     <div
                       key={ATTR_NAMES[i]}
@@ -1751,6 +1808,7 @@ export function Fm27CoachesClient({
           className="iw-backdrop"
           role="dialog"
           aria-modal="true"
+          aria-label="Side-by-side staff comparison"
           onClick={() => setCompareOpen(false)}
         >
           <div className="iw-sheet" style={{ maxWidth: 700 }} onClick={(e) => e.stopPropagation()}>
@@ -1768,6 +1826,7 @@ export function Fm27CoachesClient({
                 </svg>
               </button>
             </div>
+            <div className="iw-table-wrap">
             <table className="iw-clean-table">
               <thead>
                 <tr>
@@ -1791,8 +1850,8 @@ export function Fm27CoachesClient({
               <tbody>
                 <tr>
                   <td style={{ color: "var(--ink-2)", fontWeight: 500 }}>Contract / Salary</td>
-                  <td>{fmtWage(cmpA.wageK, cmpA.isFree)}</td>
-                  <td>{fmtWage(cmpB.wageK, cmpB.isFree)}</td>
+                  <td>{fmtWage(cmpA.wageK, cmpA.isFree, cmpA.club)}</td>
+                  <td>{fmtWage(cmpB.wageK, cmpB.isFree, cmpB.club)}</td>
                 </tr>
                 {(cmpA.r9 || cmpB.r9
                   ? CAT_ORDER
@@ -1824,6 +1883,7 @@ export function Fm27CoachesClient({
                 })}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       )}

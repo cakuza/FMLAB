@@ -31,7 +31,7 @@ const OPT_SQUAD_STORAGE_KEY = "fmwb_fm27_opt_squad_v1";
 
 export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode }) {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
-  const [hydrated, setHydrated] = useState<boolean>(false);
+  const hydratedRef = useRef<boolean>(false);
   const [rawText, setRawText] = useState<string>(SAMPLE_CLUB_HTML_TSV);
   const [extraCoaches, setExtraCoaches] = useState<ImportedStaffMember[]>([]);
   const [sourceLabel, setSourceLabel] = useState<string>("Sample Club Staff (8 Senior + 1 U21)");
@@ -66,6 +66,7 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
   const [dbFocused, setDbFocused] = useState<boolean>(false);
   const [shortlistIds, setShortlistIds] = useState<string[]>([]);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -91,12 +92,17 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
     } catch {
       // ignore sandbox errors
     }
-    setHydrated(true);
-    return () => window.removeEventListener("fmwb-shortlist-sync", syncShort);
+    const rafHydrated = window.requestAnimationFrame(() => {
+      hydratedRef.current = true;
+    });
+    return () => {
+      window.cancelAnimationFrame(rafHydrated);
+      window.removeEventListener("fmwb-shortlist-sync", syncShort);
+    };
   }, []);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydratedRef.current) return;
     try {
       const isDefaultSample = rawText === SAMPLE_CLUB_HTML_TSV && extraCoaches.length === 0;
       if (isDefaultSample) {
@@ -110,7 +116,15 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
     } catch {
       // ignore sandbox errors
     }
-  }, [hydrated, rawText, extraCoaches, sourceLabel]);
+  }, [rawText, extraCoaches, sourceLabel]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const closeDropdown = () => setDbFocused(false);
@@ -119,8 +133,14 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
   }, []);
 
   const showToast = (msg: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToastMsg(msg);
-    window.setTimeout(() => setToastMsg(null), 2200);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMsg(null);
+      toastTimerRef.current = null;
+    }, 2200);
   };
 
   const parsed = useMemo(() => parseFmStaffHtmlOrTsv(rawText), [rawText]);
@@ -385,7 +405,7 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
               placeholder={`+ Add coach (${QUICK_COACH_INDEX.length})...`}
               aria-label="Add real coach from verified database to your squad"
               className="iw-search-pill"
-              style={{ width: 204, paddingLeft: 12 }}
+              style={{ width: "100%", maxWidth: 220, paddingLeft: 12 }}
             />
             {dbFocused && dbMatches.length > 0 && (
               <div className="iw-quick-dropdown" role="listbox">
@@ -487,7 +507,7 @@ export function Fm27OptimizerClient({ seoFooter }: { seoFooter: React.ReactNode 
               placeholder="Coach name (e.g. John Smith)..."
               aria-label="Custom coach name"
               className="iw-search-pill"
-              style={{ width: 220, paddingLeft: 12 }}
+              style={{ width: "100%", maxWidth: 220, paddingLeft: 12 }}
             />
             <select
               value={customJob}
