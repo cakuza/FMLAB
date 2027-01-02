@@ -35,7 +35,7 @@ const WONDERKIDS_FAQS: SeoFaqItem[] = [
   },
   {
     q: "Who are the best cheap bargain wonderkids in FM27?",
-    a: "Top verified sub-£3.5M transfer bargains include Däulet Orynbasar (Qaırat-Jastar ST, PA 140–170, ~£1.2M), Rui Araki (Gamba Osaka GK, PA 150–180, ~£2.9M), Adnan Efe Fettahoğlu (Fenerbahçe AM, PA 130–160, ~£360k), Belal Ateya (Al Ahly, fixed PA 165, <£3M), Laciné Megnan (Montpellier ST, PA 150–180, ~£2.7M), Guille López (~£0.8M), Sergio Esteban (~£0.9M), and Matteo Cocchi (Inter U23 DL, ~£2.5M). Note that low-wage Ajax prodigy Abdellah Ouazane (£4.3k/wk, PA 160–190) carries a £34M–£51M starting club valuation."
+    a: "Top estimated sub-£3.5M transfer bargains include Däulet Orynbasar (Qaırat-Jastar ST, PA 140–170, ~£1.2M), Rui Araki (Gamba Osaka GK, PA 150–180, ~£2.9M), Adnan Efe Fettahoğlu (Fenerbahçe AM, PA 130–160, ~£360k), Belal Ateya (Al Ahly, fixed PA 165, <£3M), Laciné Megnan (Montpellier ST, PA 150–180, ~£2.7M), Guille López (~£0.8M), Sergio Esteban (~£0.9M), and Matteo Cocchi (Inter U23 DL, ~£2.5M). Note that low-wage Ajax prodigy Abdellah Ouazane (£4.3k/wk, PA 160–190) carries a £34M–£51M starting club valuation."
   },
   {
     q: "Are there any true free agent wonderkids at the start of FM27?",
@@ -91,7 +91,7 @@ export default function Fm27WonderkidsPage() {
           heading: "Understanding Fixed Potential Versus Negative PA Ranges",
           paragraphs: [
             "Players assigned fixed Potential Ability ratings — such as Lamine Yamal at 195, Pau Cubarsí and Yan Diomandé at 185, or Désiré Doué at 184 — carry identical ceilings across every new career save. Negative database brackets operate differently: a -10 youngster rolls anywhere between 170 and 200 PA when you create your save, while -95 spans 160 to 190 and -85 spans 140 to 170.",
-            "Because dynamic brackets vary by up to 30 points from save to save, never rely blindly on internet reputation when buying dynamic prospects mid-save. Always pair database potential bands with repeated in-game scout reports and coach assessments before triggering an eight-figure bid."
+            "Because dynamic brackets vary by up to 30 points from save to save, never rely blindly on internet reputation when buying dynamic prospects mid-save. Always pair database potential bands with repeated in-game scout reports and coach assessments before triggering an eight-figure bid, and use the 8-league CA/wage benchmark selector plus side-by-side compare modal above to see which wonderkid clears your division median today."
           ]
         },
         {

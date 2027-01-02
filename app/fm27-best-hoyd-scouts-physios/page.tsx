@@ -4,9 +4,9 @@ import { Fm27RecruitmentClient } from "@/components/fm27/Fm27RecruitmentClient";
 import { buildFaqJsonLd, Fm27SeoGuide, type SeoFaqItem } from "@/components/fm27/Fm27SeoGuide";
 import { defaultOgImage, siteName, siteUrl } from "@/lib/siteMetadata";
 
-const pageTitle = "FM27 Best Head of Youth Development (HoYD), Scouts & Physios";
+const pageTitle = "FM27 Best Head of Youth Development (HoYD), Scouts & Physios (55)";
 const pageDescription =
-  "Compare 55 verified FM27 Heads of Youth Development, Chief Scouts, and Elite Physiotherapists using real attribute bands, personalities, and €0 free agents.";
+  "Hire 55 verified FM27 HoYDs, Scouts & Physios (Data: 27.1) — 28 €0 free agents incl. Model Citizen Per Mertesacker, roaming scouts & side-by-side compare.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },

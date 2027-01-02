@@ -84,7 +84,7 @@ export default function Fm27BestFreeAgentsPage() {
           heading: "Distinguishing One-Season Finishers From Multi-Year Free Value",
           paragraphs: [
             "Opening day on July 13, 2026 presents an unusually strong crop of unattached veterans, headlined by Karim Benzema (CA 145) alongside Christian Eriksen (144), Francesco Acerbi (143), Solly March (142), Oleksandr Zinchenko (141), James Milner (141), and Raphaël Guerreiro (136). Treating every veteran equally wastes wage budget: Benzema opens July 13 with an end-of-Season-1 Ret flag (strictly a one-season lock in Patch 27.1, whereas Patch 27.2 allows free agents to cancel retirement plans after signing for a new club), while Eriksen and Matías Vecino open the save carrying active injury flags.",
-            "Before locking high signing-on bonuses or Star Player promises onto aging free agents, confirm medical recovery length and expected physical decline. Prime-age options such as goalkeeper Sergio Rico (32) and development-ready U23 releases like Javi Serrano (23, PA 146) or Moïse Diarrassouba (17, PA 120–150) often return far stronger resale and multi-season value."
+            "Before locking high signing-on bonuses or Star Player promises onto aging free agents, confirm medical recovery length and expected physical decline. Prime-age options such as goalkeeper Sergio Rico (32) and development-ready U23 releases like Javi Serrano (23, PA 146) or Moïse Diarrassouba (17, PA 120–150) often return far stronger resale and multi-season value. Use the 8-league CA/wage benchmark selector and side-by-side compare modal above to check whether a free agent's wage ask sits below your league median."
           ]
         },
         {
