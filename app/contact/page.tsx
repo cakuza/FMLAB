@@ -42,8 +42,8 @@ export default function ContactPage() {
           <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
         </p>
         <p>
-          We review incoming reports regularly as part of ongoing Patch 27.1 database
-          maintenance. You can read how we verify tools and update logs on our{" "}
+          We review incoming reports regularly as part of ongoing Football Manager 27
+          (Patch 27.2 mechanics; Data: 27.1 directories) maintenance. You can read how we verify tools and update logs on our{" "}
           <Link href="/about">About page</Link>.
         </p>
 
@@ -65,7 +65,7 @@ export default function ContactPage() {
           detail on known accuracy limits.
         </p>
 
-        <h2>Patch 27.1 Database Corrections</h2>
+        <h2>Data: 27.1 Database Corrections</h2>
         <p>
           Player contracts, club budgets, staff roles, and free-agent availability shift
           after official Football Manager updates and transfers. When flagging an entry in
@@ -89,7 +89,7 @@ export default function ContactPage() {
           attribute range inside the Personality Decoder, attach the exact role name,
           formation shape, Personality label, and Media Handling Style shown on the
           player profile so the FM Workbench Team can reproduce it cleanly inside
-          Football Manager 27 Patch 27.1 and note any verified update on our{" "}
+          Football Manager 27 (Patch 27.2) and note any verified update on our{" "}
           <Link href="/about">release log</Link>.
         </p>
 

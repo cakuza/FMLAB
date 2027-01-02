@@ -51,7 +51,7 @@ const BEST_COACHES_FAQS: SeoFaqItem[] = [
   },
   {
     q: "How do I quickly sign or auto-assign coaches from this list in FM27?",
-    a: "Filter by your weakest training zone or toggle Free Agents Only, click the copy button beside any coach's name, and paste directly into the FM27 search bar (Ctrl+F / Cmd+F). Once hired, import your staff view into the Auto-Assign Staff optimizer to lock all 9 categories."
+    a: "Filter by your weakest training zone or toggle Free Agents, click the copy button beside any coach's name, and paste directly into the FM27 search bar (Ctrl+F / Cmd+F). Once hired, import your staff view into the Auto-Assign Staff optimizer to lock all 9 categories."
   }
 ];
 
