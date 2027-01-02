@@ -15,6 +15,15 @@ import {
   type WonderkidBudgetTier
 } from "@/lib/fm27RecruitmentData";
 import { FM27_DUAL_ROLES, type PlayerPosGroup } from "@/lib/fm27PlayerRoles";
+import { FM27_DIVISION_BENCHMARKS, type Fm27DivisionId } from "@/lib/fm27LeagueBenchmarks";
+import {
+  buildRecruitmentCaHandoffHref,
+  compareBackroomStaff,
+  compareFreeAgents,
+  compareWonderkids,
+  evaluateRecruitmentBenchmark,
+  matchesLowWageFilter
+} from "@/lib/fm27RecruitmentCompare";
 import { stripAccents } from "@/lib/fm27StaffOptimizer";
 import { Fm27Flag } from "./Fm27Flag";
 import {
@@ -29,6 +38,14 @@ import {
 } from "./Fm27Shell";
 
 type FaWindowFilter = "free_now" | FreeAgentWindow | "all";
+
+function ScaleIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M12 3v18M3 7h18M5 7l-2 7h6l-2-7M19 7l-2 7h6l-2-7" />
+    </svg>
+  );
+}
 
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/);
@@ -168,7 +185,11 @@ export function Fm27RecruitmentClient({
   const [brMedSub, setBrMedSub] = useState<"all" | "physio" | "scientist">("all");
   const [brSort, setBrSort] = useState<"rank_asc" | "free_first" | "age_asc">("rank_asc");
   const [activeBr, setActiveBr] = useState<Fm27BackroomRecord | null>(null);
-  const [hashReady, setHashReady] = useState<boolean>(false);
+  const [benchmarkDiv, setBenchmarkDiv] = useState<"off" | Fm27DivisionId>("epl");
+  const [beatsMedianOnly, setBeatsMedianOnly] = useState<boolean>(false);
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [compareOpen, setCompareOpen] = useState<boolean>(false);
+  const hashReadyRef = useRef<boolean>(false);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -266,16 +287,16 @@ export function Fm27RecruitmentClient({
     };
 
     applyHashQuery();
-    const t70 = window.setTimeout(() => {
+    const rafReady = window.requestAnimationFrame(() => {
       applyHashQuery();
-      setHashReady(true);
-    }, 70);
+      hashReadyRef.current = true;
+    });
     window.addEventListener("hashchange", onHashChange);
     window.addEventListener("fmwb-cmdk-jump", onCmdkJump as EventListener);
     window.addEventListener("fmwb-prefs-sync", syncPrefs);
     window.addEventListener("fmwb-shortlist-sync", syncSaved);
     return () => {
-      window.clearTimeout(t70);
+      window.cancelAnimationFrame(rafReady);
       window.removeEventListener("hashchange", onHashChange);
       window.removeEventListener("fmwb-cmdk-jump", onCmdkJump as EventListener);
       window.removeEventListener("fmwb-prefs-sync", syncPrefs);
@@ -284,7 +305,12 @@ export function Fm27RecruitmentClient({
   }, []);
 
   useEffect(() => {
-    if (!hashReady) return;
+    setCompareIds([]);
+    setCompareOpen(false);
+  }, [mode]);
+
+  useEffect(() => {
+    if (!hashReadyRef.current) return;
     const params = new URLSearchParams();
     if (mode === "freeagents") {
       if (faWindow !== "free_now") params.set("win", faWindow);
@@ -304,7 +330,7 @@ export function Fm27RecruitmentClient({
     } catch {
       // ignore sandbox errors
     }
-  }, [hashReady, mode, faWindow, faPos, wkTier, wkPos, brDept, q]);
+  }, [mode, faWindow, faPos, wkTier, wkPos, brDept, q]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -312,11 +338,21 @@ export function Fm27RecruitmentClient({
         setActiveFa(null);
         setActiveWk(null);
         setActiveBr(null);
+        setCompareOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  const toggleCompare = (id: string) => {
+    setCompareIds((prev) => {
+      if (prev.includes(id)) return prev.filter((x) => x !== id);
+      const next = prev.length >= 2 ? [prev[1], id] : [...prev, id];
+      if (next.length === 2) setCompareOpen(true);
+      return next;
+    });
+  };
 
   const toggleSaved = (id: string, name: string) => {
     const exists = savedIds.includes(id);
@@ -379,12 +415,19 @@ export function Fm27RecruitmentClient({
       }
       if (!matchesPosSlot(p.pos, p.posSlot, faPos)) return false;
       if (faUnder27 && p.age >= 27) return false;
-      if (faLowWage) {
-        if (p.club === "Free Agent") {
-          if ((p.estWageMaxK ?? 999) > 25) return false;
-        } else if (p.wageK <= 0 || p.wageK > 25) {
-          return false;
-        }
+      if (faLowWage && !matchesLowWageFilter(p, curr, period)) return false;
+      if (beatsMedianOnly && benchmarkDiv !== "off") {
+        const b = evaluateRecruitmentBenchmark({
+          ca: p.ca,
+          posStr: p.pos,
+          posSlot: p.posSlot,
+          wageK: p.wageK,
+          estWageMinK: p.estWageMinK,
+          estWageMaxK: p.estWageMaxK,
+          isFreeClub: p.club === "Free Agent",
+          divisionId: benchmarkDiv
+        });
+        if (!b.beatsMedianCa) return false;
       }
       if (faHideRet && p.statusTag?.includes("Ret")) return false;
       if (qNorm) {
@@ -404,7 +447,7 @@ export function Fm27RecruitmentClient({
       }
       return a.age - b.age || b.paCeiling - a.paCeiling;
     });
-  }, [savedOnly, savedIds, faWindow, faPos, faUnder27, faLowWage, faHideRet, qNorm, faSort]);
+  }, [savedOnly, savedIds, faWindow, faPos, faUnder27, faLowWage, faHideRet, qNorm, faSort, curr, period, beatsMedianOnly, benchmarkDiv]);
 
   const filteredWk = useMemo(() => {
     return FM27_WONDERKIDS.filter((p) => {
@@ -416,6 +459,17 @@ export function Fm27RecruitmentClient({
       if (wkU17 && p.age > 17) return false;
       if (wk180 && p.paCeiling < 175) return false;
       if (wkReady && p.ca < 140) return false;
+      if (beatsMedianOnly && benchmarkDiv !== "off") {
+        const b = evaluateRecruitmentBenchmark({
+          ca: p.ca,
+          posStr: p.pos,
+          posSlot: p.posSlot,
+          wageK: p.wageK,
+          isFreeClub: p.club === "Free Agent",
+          divisionId: benchmarkDiv
+        });
+        if (!b.beatsMedianCa) return false;
+      }
       if (qNorm) {
         const hay = stripAccents(
           `${p.name} ${p.club} ${p.clubAlias || ""} ${p.nat} ${p.pos} ${p.roleFit} ${p.foot} ${p.noteTag || ""}`
@@ -434,7 +488,7 @@ export function Fm27RecruitmentClient({
       }
       return a.age - b.age || b.paSort - a.paSort;
     });
-  }, [savedOnly, savedIds, wkTier, wkPos, wkSub5M, wkNoGiants, wkU17, wk180, wkReady, qNorm, wkSort, curr]);
+  }, [savedOnly, savedIds, wkTier, wkPos, wkSub5M, wkNoGiants, wkU17, wk180, wkReady, qNorm, wkSort, curr, beatsMedianOnly, benchmarkDiv]);
 
   const filteredBr = useMemo(() => {
     return FM27_BACKROOM_STAFF.filter((s) => {
@@ -545,7 +599,7 @@ export function Fm27RecruitmentClient({
         ? "Wage ≤ €30k/wk"
         : "Wage ≤ £25k/wk";
   const sub5MChipLabel = curr === "EUR" ? "Asking ≤ €6M" : "Asking ≤ £5M";
-  const bargainSubLabel = curr === "EUR" ? "Verified ≤ €9.5M fee" : "Verified ≤ £8M fee";
+  const bargainSubLabel = curr === "EUR" ? "Est. ≤ €9.5M fee" : "Est. ≤ £8M fee";
   const midSubLabel = curr === "EUR" ? "Academy loans / €9.5M–€65M" : "Academy loans / £8M–£55M";
 
   const countLabel =
@@ -868,6 +922,29 @@ export function Fm27RecruitmentClient({
             >
               Hide Retiring (Ret)
             </button>
+            <select
+              value={benchmarkDiv}
+              onChange={(e) => setBenchmarkDiv(e.target.value as "off" | Fm27DivisionId)}
+              className="iw-sort-pill"
+              aria-label="Benchmark league division"
+            >
+              <option value="off">No League Benchmark</option>
+              {FM27_DIVISION_BENCHMARKS.map((d) => (
+                <option key={d.id} value={d.id}>
+                  Benchmark: {d.shortName}
+                </option>
+              ))}
+            </select>
+            {benchmarkDiv !== "off" && (
+              <button
+                type="button"
+                aria-pressed={beatsMedianOnly}
+                className={`iw-chip ${beatsMedianOnly ? "is-active" : ""}`}
+                onClick={() => setBeatsMedianOnly(!beatsMedianOnly)}
+              >
+                Beats Div Median CA
+              </button>
+            )}
           </div>
         )}
 
@@ -928,6 +1005,29 @@ export function Fm27RecruitmentClient({
             >
               Ready Now (CA 140+)
             </button>
+            <select
+              value={benchmarkDiv}
+              onChange={(e) => setBenchmarkDiv(e.target.value as "off" | Fm27DivisionId)}
+              className="iw-sort-pill"
+              aria-label="Benchmark league division"
+            >
+              <option value="off">No League Benchmark</option>
+              {FM27_DIVISION_BENCHMARKS.map((d) => (
+                <option key={d.id} value={d.id}>
+                  Benchmark: {d.shortName}
+                </option>
+              ))}
+            </select>
+            {benchmarkDiv !== "off" && (
+              <button
+                type="button"
+                aria-pressed={beatsMedianOnly}
+                className={`iw-chip ${beatsMedianOnly ? "is-active" : ""}`}
+                onClick={() => setBeatsMedianOnly(!beatsMedianOnly)}
+              >
+                Beats Div Median CA
+              </button>
+            )}
           </div>
         )}
 
@@ -1168,16 +1268,30 @@ export function Fm27RecruitmentClient({
                       : `Est. / Club ${period === "yr" ? "Annual" : "Wage"}`}
                   </th>
                   <th className="iw-col-rec-act" style={{ textAlign: "right" }}>
-                    Save
+                    Act
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {filteredFa.map((p) => {
                   const saved = savedIds.includes(p.id);
+                  const inCmp = compareIds.includes(p.id);
                   const isFree = p.club === "Free Agent";
                   const isWarn = Boolean(p.isWarnTag);
                   const wageLabel = fmtFreeAgentWageText(p);
+                  const bench =
+                    benchmarkDiv !== "off"
+                      ? evaluateRecruitmentBenchmark({
+                          ca: p.ca,
+                          posStr: p.pos,
+                          posSlot: p.posSlot,
+                          wageK: p.wageK,
+                          estWageMinK: p.estWageMinK,
+                          estWageMaxK: p.estWageMaxK,
+                          isFreeClub: isFree,
+                          divisionId: benchmarkDiv
+                        })
+                      : null;
                   return (
                     <tr
                       key={p.id}
@@ -1196,6 +1310,17 @@ export function Fm27RecruitmentClient({
                           <strong style={{ fontSize: 14, color: "var(--ink-1)" }}>{p.ca}</strong>
                           <span style={{ fontSize: 11.5, color: "var(--ink-3)" }}>/ {p.pa}</span>
                         </div>
+                        {bench && (
+                          <div style={{ marginTop: 2 }}>
+                            <span
+                              className={`iw-role-pill ${bench.beatsMedianCa ? "is-best" : ""}`}
+                              style={{ fontSize: 9.5, minHeight: "1.15rem", padding: "0 5px" }}
+                              title={bench.caTierLabel}
+                            >
+                              {bench.shortBadge}
+                            </span>
+                          </div>
+                        )}
                       </td>
                       <td className="iw-col-coach">
                         <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
@@ -1313,6 +1438,20 @@ export function Fm27RecruitmentClient({
                       <td className="iw-col-rec-act" style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                         <button
                           type="button"
+                          className={`iw-icon-act ${inCmp ? "is-cmp" : ""}`}
+                          data-fm-track="skip"
+                          aria-pressed={inCmp}
+                          aria-label={inCmp ? `Remove ${p.name} from comparison` : `Compare ${p.name} side-by-side`}
+                          title={inCmp ? `Remove ${p.name} from comparison` : `Compare ${p.name} side-by-side`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleCompare(p.id);
+                          }}
+                        >
+                          <ScaleIcon />
+                        </button>
+                        <button
+                          type="button"
                           className={`iw-icon-act ${saved ? "is-saved" : ""}`}
                           title={saved ? `Remove ${p.name} from saved targets` : `Save ${p.name}`}
                           aria-label={saved ? `Remove ${p.name} from saved targets` : `Save ${p.name}`}
@@ -1374,13 +1513,14 @@ export function Fm27RecruitmentClient({
                     Est. Fee &amp; {period === "yr" ? "Annual" : "Wage"}
                   </th>
                   <th className="iw-col-rec-act" style={{ textAlign: "right" }}>
-                    Save
+                    Act
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {filteredWk.map((p) => {
                   const saved = savedIds.includes(p.id);
+                  const inCmp = compareIds.includes(p.id);
                   const isFree = p.club === "Free Agent";
                   const feeText = fmtAskingFeeText(p);
                   const linkedFa = isFree ? FM27_FREE_AGENTS.find((f) => f.id === p.id) : undefined;
@@ -1391,6 +1531,17 @@ export function Fm27RecruitmentClient({
                     : p.wageK > 0
                       ? fmtSingleWageText(p.wageK)
                       : "Youth deal";
+                  const bench =
+                    benchmarkDiv !== "off"
+                      ? evaluateRecruitmentBenchmark({
+                          ca: p.ca,
+                          posStr: p.pos,
+                          posSlot: p.posSlot,
+                          wageK: p.wageK,
+                          isFreeClub: isFree,
+                          divisionId: benchmarkDiv
+                        })
+                      : null;
                   return (
                     <tr
                       key={p.id}
@@ -1409,6 +1560,17 @@ export function Fm27RecruitmentClient({
                           <span style={{ fontSize: 12.5, color: "var(--ink-3)" }}>{p.ca} →</span>
                           <strong style={{ fontSize: 13.5, color: "var(--accent-ink)" }}>{p.pa}</strong>
                         </div>
+                        {bench && (
+                          <div style={{ marginTop: 2 }}>
+                            <span
+                              className={`iw-role-pill ${bench.beatsMedianCa ? "is-best" : ""}`}
+                              style={{ fontSize: 9.5, minHeight: "1.15rem", padding: "0 5px" }}
+                              title={bench.caTierLabel}
+                            >
+                              {bench.shortBadge}
+                            </span>
+                          </div>
+                        )}
                       </td>
                       <td className="iw-col-coach">
                         <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
@@ -1497,6 +1659,20 @@ export function Fm27RecruitmentClient({
                       <td className="iw-col-rec-act" style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                         <button
                           type="button"
+                          className={`iw-icon-act ${inCmp ? "is-cmp" : ""}`}
+                          data-fm-track="skip"
+                          aria-pressed={inCmp}
+                          aria-label={inCmp ? `Remove ${p.name} from comparison` : `Compare ${p.name} side-by-side`}
+                          title={inCmp ? `Remove ${p.name} from comparison` : `Compare ${p.name} side-by-side`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleCompare(p.id);
+                          }}
+                        >
+                          <ScaleIcon />
+                        </button>
+                        <button
+                          type="button"
                           className={`iw-icon-act ${saved ? "is-saved" : ""}`}
                           title={saved ? `Remove ${p.name} from saved targets` : `Save ${p.name}`}
                           aria-label={saved ? `Remove ${p.name} from saved targets` : `Save ${p.name}`}
@@ -1560,13 +1736,14 @@ export function Fm27RecruitmentClient({
                     Personality / Stature
                   </th>
                   <th className="iw-col-rec-act" style={{ textAlign: "right" }}>
-                    Save
+                    Act
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {filteredBr.map((s) => {
                   const saved = savedIds.includes(s.id);
+                  const inCmp = compareIds.includes(s.id);
                   return (
                     <tr
                       key={s.id}
@@ -1697,6 +1874,20 @@ export function Fm27RecruitmentClient({
                         )}
                       </td>
                       <td className="iw-col-rec-act" style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                        <button
+                          type="button"
+                          className={`iw-icon-act ${inCmp ? "is-cmp" : ""}`}
+                          data-fm-track="skip"
+                          aria-pressed={inCmp}
+                          aria-label={inCmp ? `Remove ${s.name} from comparison` : `Compare ${s.name} side-by-side`}
+                          title={inCmp ? `Remove ${s.name} from comparison` : `Compare ${s.name} side-by-side`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleCompare(s.id);
+                          }}
+                        >
+                          <ScaleIcon />
+                        </button>
                         <button
                           type="button"
                           className={`iw-icon-act ${saved ? "is-saved" : ""}`}
@@ -1846,6 +2037,25 @@ export function Fm27RecruitmentClient({
                   >
                     {savedIds.includes(activeFa.id) ? "✓ Saved" : "Save to Shortlist"}
                   </button>
+                  <button
+                    type="button"
+                    className="iw-chip"
+                    onClick={() => {
+                      const id = activeFa.id;
+                      setActiveFa(null);
+                      toggleCompare(id);
+                    }}
+                  >
+                    Compare Side-by-Side
+                  </button>
+                  <Link
+                    href={buildRecruitmentCaHandoffHref(activeFa, benchmarkDiv)}
+                    className="iw-chip"
+                    style={{ textDecoration: "none" }}
+                    title="Open CA & Meta Score Calculator with position, foot, league benchmark & wage demand"
+                  >
+                    Test Stats in CA &amp; Meta Calc →
+                  </Link>
                   <Link
                     href={inferRoleCalcHref(activeFa.pos, activeFa.roleFit, activeFa.name)}
                     className="iw-chip"
@@ -1949,6 +2159,25 @@ export function Fm27RecruitmentClient({
                   >
                     {savedIds.includes(activeWk.id) ? "✓ Saved" : "Save to Shortlist"}
                   </button>
+                  <button
+                    type="button"
+                    className="iw-chip"
+                    onClick={() => {
+                      const id = activeWk.id;
+                      setActiveWk(null);
+                      toggleCompare(id);
+                    }}
+                  >
+                    Compare Side-by-Side
+                  </button>
+                  <Link
+                    href={buildRecruitmentCaHandoffHref(activeWk, benchmarkDiv)}
+                    className="iw-chip"
+                    style={{ textDecoration: "none" }}
+                    title="Open CA & Meta Score Calculator with position, foot, league benchmark & wage"
+                  >
+                    Test Stats in CA &amp; Meta Calc →
+                  </Link>
                   <Link
                     href={inferRoleCalcHref(activeWk.pos, activeWk.roleFit, activeWk.name)}
                     className="iw-chip"
@@ -2080,6 +2309,170 @@ export function Fm27RecruitmentClient({
           </div>
         </div>
       )}
+
+      {compareIds.length > 0 && !compareOpen && (() => {
+        const lookupName = (id: string) =>
+          mode === "wonderkids"
+            ? FM27_WONDERKIDS.find((x) => x.id === id)?.name
+            : mode === "freeagents"
+              ? FM27_FREE_AGENTS.find((x) => x.id === id)?.name
+              : FM27_BACKROOM_STAFF.find((x) => x.id === id)?.name;
+        const nameA = lookupName(compareIds[0]);
+        const nameB = compareIds[1] ? lookupName(compareIds[1]) : undefined;
+        return (
+          <div className="iw-compare-dock">
+            <span style={{ fontSize: 12.5, color: "var(--ink-2)", display: "inline-flex", alignItems: "center", gap: 7 }}>
+              <ScaleIcon />
+              {compareIds.length === 1 && nameA ? (
+                <span>
+                  Selected <strong style={{ color: "var(--ink-1)" }}>{nameA}</strong> — pick one more target to compare
+                </span>
+              ) : (
+                nameA && nameB && (
+                  <span>
+                    <strong style={{ color: "var(--ink-1)" }}>{nameA}</strong> vs{" "}
+                    <strong style={{ color: "var(--ink-1)" }}>{nameB}</strong>
+                  </span>
+                )
+              )}
+            </span>
+            {compareIds.length === 2 && (
+              <button
+                type="button"
+                className="iw-chip is-active"
+                style={{ minHeight: "1.75rem", padding: "0 12px", fontSize: "0.75rem" }}
+                onClick={() => setCompareOpen(true)}
+              >
+                Compare Side-by-Side →
+              </button>
+            )}
+            <button
+              type="button"
+              className="iw-icon-act"
+              style={{ width: 26, height: 26 }}
+              aria-label="Clear comparison"
+              title="Clear comparison"
+              onClick={() => {
+                setCompareIds([]);
+                setCompareOpen(false);
+              }}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        );
+      })()}
+
+      {compareOpen && compareIds.length === 2 && (() => {
+        const divForCmp: Fm27DivisionId = benchmarkDiv === "off" ? "epl" : benchmarkDiv;
+        let titleA = "";
+        let titleB = "";
+        let subA = "";
+        let subB = "";
+        let rows: { label: string; valA: string; valB: string; winner: "a" | "b" | "tie" | "none" }[] = [];
+        if (mode === "wonderkids") {
+          const a = FM27_WONDERKIDS.find((x) => x.id === compareIds[0]);
+          const b = FM27_WONDERKIDS.find((x) => x.id === compareIds[1]);
+          if (!a || !b) return null;
+          titleA = a.name;
+          titleB = b.name;
+          subA = a.club;
+          subB = b.club;
+          rows = compareWonderkids(a, b, divForCmp);
+        } else if (mode === "freeagents") {
+          const a = FM27_FREE_AGENTS.find((x) => x.id === compareIds[0]);
+          const b = FM27_FREE_AGENTS.find((x) => x.id === compareIds[1]);
+          if (!a || !b) return null;
+          titleA = a.name;
+          titleB = b.name;
+          subA = a.club;
+          subB = b.club;
+          rows = compareFreeAgents(a, b, divForCmp);
+        } else {
+          const a = FM27_BACKROOM_STAFF.find((x) => x.id === compareIds[0]);
+          const b = FM27_BACKROOM_STAFF.find((x) => x.id === compareIds[1]);
+          if (!a || !b) return null;
+          titleA = a.name;
+          titleB = b.name;
+          subA = a.isFree ? "Free Agent" : a.club;
+          subB = b.isFree ? "Free Agent" : b.club;
+          rows = compareBackroomStaff(a, b);
+        }
+        return (
+          <div
+            className="iw-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Side-by-side recruitment comparison"
+            onClick={() => setCompareOpen(false)}
+          >
+            <div className="iw-sheet" style={{ maxWidth: 680 }} onClick={(e) => e.stopPropagation()}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 12 }}>
+                <div style={{ fontSize: 16, fontWeight: 600 }}>Side-by-Side Comparison</div>
+                <button
+                  type="button"
+                  className="iw-icon-act"
+                  aria-label="Close comparison"
+                  title="Close comparison"
+                  onClick={() => setCompareOpen(false)}
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M18 6 6 18M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              <div className="iw-table-wrap">
+                <table className="iw-clean-table">
+                  <thead>
+                    <tr>
+                      <th style={{ width: 150 }}>Metric</th>
+                      <th>
+                        <div style={{ fontSize: 14, fontWeight: 600, color: "var(--ink-1)" }}>{titleA}</div>
+                        <div style={{ fontSize: 11.5, color: "var(--ink-3)", fontWeight: 400 }}>{subA}</div>
+                      </th>
+                      <th>
+                        <div style={{ fontSize: 14, fontWeight: 600, color: "var(--ink-1)" }}>{titleB}</div>
+                        <div style={{ fontSize: 11.5, color: "var(--ink-3)", fontWeight: 400 }}>{subB}</div>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((row) => (
+                      <tr key={row.label}>
+                        <td style={{ color: "var(--ink-2)", fontWeight: 500 }}>{row.label}</td>
+                        <td>
+                          <span
+                            className="tabular"
+                            style={{
+                              fontWeight: row.winner === "a" ? 700 : 500,
+                              color: row.winner === "a" ? "var(--accent-ink)" : "var(--ink-1)"
+                            }}
+                          >
+                            {row.valA}
+                          </span>
+                        </td>
+                        <td>
+                          <span
+                            className="tabular"
+                            style={{
+                              fontWeight: row.winner === "b" ? 700 : 500,
+                              color: row.winner === "b" ? "var(--accent-ink)" : "var(--ink-1)"
+                            }}
+                          >
+                            {row.valB}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {toastMsg && (
         <div className="iw-toast" role="status" aria-live="polite">
